@@ -1,0 +1,9 @@
+[Unit]
+Description=Build bong-doodle application container image
+
+[Build]
+# Update SetWorkingDirectory to the absolute path of the bong-doodle checkout on Fatboy.
+SetWorkingDirectory=/srv/bong-doodle
+File=Dockerfile
+ImageTag=localhost/bong-doodle:latest
+Pull=missing

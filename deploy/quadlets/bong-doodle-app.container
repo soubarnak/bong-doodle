@@ -1,0 +1,48 @@
+[Unit]
+Description=bong-doodle application server
+After=network-online.target bong-doodle-db.service
+Requires=bong-doodle-db.service
+Wants=network-online.target
+
+[Container]
+Image=bong-doodle.build
+ContainerName=bong-doodle-app
+Network=bong-doodle.network
+PublishPort=127.0.0.1:4400:4400
+Volume=bong-doodle-data.volume:/app/data:Z
+
+Environment=NODE_ENV=production
+Environment=PORT=4400
+# Replace with the real public origin before starting in production.
+Environment=BETTER_AUTH_URL=https://doodle.example.com
+Environment=ADMIN_EMAILS=admin@example.com
+Environment=REQUIRE_EMAIL_VERIFICATION=true
+Environment=EMAIL_FROM="bong-doodle <no-reply@example.com>"
+# Chromium runs as the non-root node user inside the image (Dockerfile default: CHROME_NO_SANDBOX=0).
+# Uncomment CHROME_NO_SANDBOX=1 if rootless Podman on this host lacks unprivileged userns sandbox support.
+# Environment=CHROME_NO_SANDBOX=1
+
+# All credentials must be stored as Podman secrets (never inline in this unit file).
+Secret=bong-doodle-database-url,type=env,target=DATABASE_URL
+Secret=bong-doodle-better-auth-secret,type=env,target=BETTER_AUTH_SECRET
+Secret=bong-doodle-secrets-encryption-keys,type=env,target=SECRETS_ENCRYPTION_KEYS
+# Optional SMTP secrets for invitations, password resets, and verification emails:
+# Secret=bong-doodle-smtp-host,type=env,target=SMTP_HOST
+# Secret=bong-doodle-smtp-port,type=env,target=SMTP_PORT
+# Secret=bong-doodle-smtp-user,type=env,target=SMTP_USER
+# Secret=bong-doodle-smtp-pass,type=env,target=SMTP_PASS
+
+HealthCmd=node -e "fetch('http://127.0.0.1:4400/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+# Longer than the server's SHUTDOWN_LIMIT_MS (15s) so pending writes flush cleanly.
+StopTimeout=20
+
+[Service]
+Restart=always
+RestartSec=5s
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

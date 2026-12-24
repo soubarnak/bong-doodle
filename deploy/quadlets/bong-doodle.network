@@ -1,0 +1,6 @@
+[Unit]
+Description=bong-doodle private container network
+
+[Network]
+NetworkName=bong-doodle
+Internal=false

@@ -159,6 +159,7 @@ const schema = {
   SMTP_USER: str({ default: undefined }),
   SMTP_PASS: str({ default: undefined }),
   SMTP_SECURE: bool({ default: false }),
+  SMTP_TLS_SERVERNAME: str({ default: undefined }),
   EMAIL_FROM: str({ default: 'Doodle <no-reply@localhost>' }),
   /** where the app's Feedback button sends a person's note; unset = no button */
   FEEDBACK_EMAIL: str({ default: undefined }),

@@ -18,6 +18,7 @@ if (mailerConfigured) {
     port: env.SMTP_PORT,
     /* 465 = implicit TLS; anything else negotiates STARTTLS */
     secure: env.SMTP_SECURE || env.SMTP_PORT === 465,
+    tls: env.SMTP_TLS_SERVERNAME ? { servername: env.SMTP_TLS_SERVERNAME } : undefined,
     auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASS } : undefined,
   })
 }

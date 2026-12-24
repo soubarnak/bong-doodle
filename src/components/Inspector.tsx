@@ -52,6 +52,8 @@ import { frameTemplateGroups } from '../lib/frameTemplates'
 import { normalizeRotation } from '../../shared/frameRotation'
 import { MIN_FRAME_SIZE } from '../lib/frameResize'
 import { useT } from '../lib/i18n'
+import { htmlToReact } from '../lib/htmlToReact'
+import { htmlToTailwind } from '../lib/htmlToTailwind'
 import { trackExport, trackPngCopy } from '../lib/exportEvents'
 import {
   onFrameChange,
@@ -102,13 +104,13 @@ export function Inspector({
   /* what the frame actually renders at: a huge frame caps a large pick */
   const exportScale = fitExportScale(frame, exportSettings.scale)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [htmlCopy, setHtmlCopy] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [codeCopy, setCodeCopy] = useState<'idle' | 'copied' | 'copiedReact' | 'copiedTailwind' | 'failed'>('idle')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const copyTimer = useRef<number | null>(null)
   const [copyFrame, setCopyFrame] = useState(frame.id)
   if (copyFrame !== frame.id) {
     setCopyFrame(frame.id)
-    setHtmlCopy('idle')
+    setCodeCopy('idle')
     setCopiedUrl(false)
   }
   /* the frame as it was when a scrub began: the drag previews in the store
@@ -123,17 +125,18 @@ export function Inspector({
     [],
   )
 
-  async function copyHtml() {
+  async function copyCode(kind: 'html' | 'react' | 'tailwind') {
     /* one timer only, so an older copy can't clear the newest tick early */
     if (copyTimer.current) window.clearTimeout(copyTimer.current)
     try {
-      await navigator.clipboard.writeText(draft)
-      setHtmlCopy('copied')
-      copyTimer.current = window.setTimeout(() => setHtmlCopy('idle'), 1500)
+      const output = kind === 'react' ? htmlToReact(draft) : kind === 'tailwind' ? htmlToTailwind(draft) : draft
+      await navigator.clipboard.writeText(output)
+      setCodeCopy(kind === 'react' ? 'copiedReact' : kind === 'tailwind' ? 'copiedTailwind' : 'copied')
+      copyTimer.current = window.setTimeout(() => setCodeCopy('idle'), 1500)
     } catch (caught) {
       console.error(caught)
       /* a failure stays up until the next attempt, so it can be read */
-      setHtmlCopy('failed')
+      setCodeCopy('failed')
     }
   }
 
@@ -343,10 +346,10 @@ export function Inspector({
                 className={cn(fillBtn, codeBtn)}
                 title={t('inspector.copyHtmlTitle')}
                 disabled={!htmlReady}
-                onClick={copyHtml}
+                onClick={() => void copyCode('html')}
               >
                 <CopyIcon className="size-3.5" />
-                {htmlCopy === 'copied' ? t('common.copied') : t('common.copy')}
+                {codeCopy === 'copied' ? t('common.copied') : t('common.copy')}
               </Button>
               <Button
                 variant="bare"
@@ -357,8 +360,28 @@ export function Inspector({
                 <DownloadIcon className="size-3.5" />
                 {t('inspector.saveHtml')}
               </Button>
+              <Button
+                variant="bare"
+                className={cn(fillBtn, codeBtn)}
+                title="Copy as React"
+                disabled={!htmlReady}
+                onClick={() => void copyCode('react')}
+              >
+                <CopyIcon className="size-3.5" />
+                {codeCopy === 'copiedReact' ? t('common.copied') : 'Copy as React'}
+              </Button>
+              <Button
+                variant="bare"
+                className={cn(fillBtn, codeBtn)}
+                title="Copy as Tailwind"
+                disabled={!htmlReady}
+                onClick={() => void copyCode('tailwind')}
+              >
+                <CopyIcon className="size-3.5" />
+                {codeCopy === 'copiedTailwind' ? t('common.copied') : 'Copy as Tailwind'}
+              </Button>
             </div>
-            {htmlCopy === 'failed' && (
+            {codeCopy === 'failed' && (
               <p className="pt-2 text-caption text-accent-ink">{t('inspector.copyHtmlFailed')}</p>
             )}
           </div>

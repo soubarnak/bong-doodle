@@ -6,7 +6,7 @@ Keep this file under ~100 lines. Read before starting work; update when architec
 
 - Parent spec: none
 - Active tickets: none
-- Current milestone / goal: `bong-doodle` (bongbetic fork of Doop); `bong-plan` L3 interview in progress (scope includes safe foundation, rebrand using `bong-design` branding/logo, locked sign-ups, and deployment/editor phases).
+- Current milestone / goal: `bong-doodle` Phases 1–5 (foundation & rebrand, style controls, calmer editor & handoff, speed) are implemented and merged into `main`. Pending: manual Fatboy cutover (`deploy/quadlets/README.md`) and Chromium-host browser checks (`bench:canvas`, `tests/fitSelection.browser.test.ts`).
 
 ## Architecture Snapshot
 

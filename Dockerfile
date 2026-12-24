@@ -46,9 +46,13 @@ RUN apt-get update \
     fonts-liberation fonts-dejavu-core fonts-noto-color-emoji ghostscript \
   && rm -rf /var/lib/apt/lists/*
 
+# Default Chromium sandboxing ON for the non-root runtime. Set CHROME_NO_SANDBOX=1
+# at build time (--build-arg) or runtime (e.g. deploy/quadlets/bong-doodle-app.container
+# when rootless Podman lacks userns sandbox support).
+ARG CHROME_NO_SANDBOX=0
 ENV NODE_ENV=production \
     CHROME_PATH=/usr/bin/chromium \
-    CHROME_NO_SANDBOX=1 \
+    CHROME_NO_SANDBOX=${CHROME_NO_SANDBOX} \
     PORT=4400
 
 COPY package.json ./
@@ -58,8 +62,13 @@ COPY --from=build /app/server ./server
 COPY --from=build /app/shared ./shared
 COPY generated ./generated
 
+# Writable persistent data directory for uploads, fonts, and embedded DB when used.
+# App code remains owned by root (read-only to the non-root node runtime user).
+RUN mkdir -p /app/data && chown node:node /app/data && chmod 0750 /app/data
+
 EXPOSE 4400
 HEALTHCHECK --interval=30s --timeout=5s CMD node -e "fetch('http://localhost:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+USER node
 # Node runs the TypeScript source itself (type stripping); no loader, no wrapper process,
 # so `docker stop` signals the server directly and it flushes its writes before exiting
 CMD ["node", "server/index.ts"]

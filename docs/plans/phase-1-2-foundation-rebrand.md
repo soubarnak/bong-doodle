@@ -50,7 +50,7 @@ Deliver a hardened, private-by-default, web-only `bong-doodle` fork of Doop read
       }
     },
     "performance": {
-      "command": "python3 scripts/bong-verify.py performance",
+      "command": "python3 /home/dev/workspace/bong-doodle/scripts/bong-verify.py performance",
       "budgets": {
         "healthz_p95": {
           "direction": "max",

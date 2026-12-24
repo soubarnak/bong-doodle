@@ -169,46 +169,61 @@ describe('useParkedFrames viewport culling', () => {
     expectEager(box)
   })
 
-  it('keeps far off-screen pinned frames eager (selected, streaming, editing)', () => {
+  it('keeps far off-screen pinned frames eager (selected, streaming, editing) without framesDrawn or camera move', () => {
     const far = makeFrame('far', 5000, 5000, 400, 300)
-    const { world, framesDrawn } = mountHook([far], useParkedFrames)
+    const { world } = mountHook([far], useParkedFrames)
     const box = getBox(world, 'far')
 
     expectCulled(box, 400, 300)
 
-    useStore.setState({ selectedIds: ['far'], selectedId: 'far' })
-    framesDrawn([far])
-    expectEager(box)
-
-    useStore.setState({ selectedIds: [], selectedId: null })
-    framesDrawn([far])
-    expectCulled(box, 400, 300)
-
-    useStore.setState({ streams: { far: { name: 'Agent', color: '#3b82f6' } } })
-    framesDrawn([far])
-    expectEager(box)
-
-    useStore.setState({ streams: {} })
-    framesDrawn([far])
-    expectCulled(box, 400, 300)
-
-    useStore.setState({
-      presences: {
-        peer1: {
-          clientId: 'peer1',
-          name: 'Peer',
-          color: '#10b981',
-          kind: 'user',
-          activeFrameId: 'far',
-        } satisfies Presence,
-      },
+    act(() => {
+      useStore.setState({ selectedIds: ['far'], selectedId: 'far' })
     })
-    framesDrawn([far])
     expectEager(box)
 
-    useStore.setState({ presences: {} })
-    framesDrawn([far])
+    act(() => {
+      useStore.setState({ selectedIds: [], selectedId: null })
+    })
     expectCulled(box, 400, 300)
+
+    act(() => {
+      useStore.setState({ streams: { far: { name: 'Agent', color: '#3b82f6' } } })
+    })
+    expectEager(box)
+
+    act(() => {
+      useStore.setState({ streams: {} })
+    })
+    expectCulled(box, 400, 300)
+
+    act(() => {
+      useStore.setState({
+        presences: {
+          peer1: {
+            clientId: 'peer1',
+            name: 'Peer',
+            color: '#10b981',
+            kind: 'user',
+            activeFrameId: 'far',
+          } satisfies Presence,
+        },
+      })
+    })
+    expectEager(box)
+
+    act(() => {
+      useStore.setState({ presences: {} })
+    })
+    expectCulled(box, 400, 300)
+  })
+
+  it('respects the reach=1 culling boundary on the stage', () => {
+    const atBoundary = makeFrame('at-boundary', 2000, 0, 400, 300)
+    const pastBoundary = makeFrame('past-boundary', 2001, 0, 400, 300)
+    const { world } = mountHook([atBoundary, pastBoundary], useParkedFrames)
+
+    expectEager(getBox(world, 'at-boundary'))
+    expectCulled(getBox(world, 'past-boundary'), 400, 300)
   })
 
   it('coordinates CSS culling with moveBefore parking when supported', async () => {
@@ -232,7 +247,7 @@ describe('useParkedFrames viewport culling', () => {
 
       const near = makeFrame('near', 50, 50, 400, 300)
       const far = makeFrame('far', 5000, 0, 720, 480)
-      const { world, park, framesDrawn } = mountHook([near, far], useParkedWithMoveBefore)
+      const { world, park } = mountHook([near, far], useParkedWithMoveBefore)
 
       const nearBox = getBox(world, 'near')
       const farBox = getBox(world, 'far')
@@ -247,13 +262,14 @@ describe('useParkedFrames viewport culling', () => {
       expect(farHome.querySelector('iframe')).toBeNull()
 
       /* pinning a far frame removes CSS culling so layout/measurement queries stay eager */
-      useSt.setState({ selectedIds: ['far'], selectedId: 'far' })
-      framesDrawn([near, far])
+      act(() => {
+        useSt.setState({ selectedIds: ['far'], selectedId: 'far' })
+      })
       expectEager(farBox)
 
       /* unpinning and panning the camera onto the far frame unparks it and clears culling */
-      useSt.setState({ selectedIds: [], selectedId: null })
       act(() => {
+        useSt.setState({ selectedIds: [], selectedId: null })
         useCam.setState({ viewport: { x: -5000, y: 0, zoom: 1 }, source: 'local' })
       })
       expect(farBox.style.display).toBe('')

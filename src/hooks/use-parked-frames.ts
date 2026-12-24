@@ -201,6 +201,15 @@ export function useParkedFrames(
         releaseFrameDensity(frame, viewport.zoom)
       }
     })
+    const unsubStore = useStore.subscribe((state, prev) => {
+      if (
+        state.selectedIds !== prev.selectedIds ||
+        state.streams !== prev.streams ||
+        state.presences !== prev.presences
+      ) {
+        update.current()
+      }
+    })
     const resize = new ResizeObserver(() => {
       size = { width: stage.clientWidth, height: stage.clientHeight }
       update.current()
@@ -208,6 +217,7 @@ export function useParkedFrames(
     resize.observe(stage)
     return () => {
       unsub()
+      unsubStore()
       resize.disconnect()
       update.current = () => {}
     }

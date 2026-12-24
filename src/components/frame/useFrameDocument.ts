@@ -2,14 +2,18 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { withFontFaces } from '../../../shared/fonts'
 import type { Frame } from '../../../shared/types'
 import { withWebFontLinks } from '../../../shared/webFonts'
+import { useCamera } from '../../lib/camera'
 import { canvasFonts } from '../../lib/customFonts'
 import { editorSession } from '../../lib/editorSession'
 import { noteFrameDocument, requestFrame } from '../../lib/frameBridge'
 import { composeFrame, frameSource, useComposedFrame } from '../../lib/frameCompose'
+import { createFrameLoadQueue } from '../../lib/frameLoadPriority'
 import { commitFrameEdit } from '../../lib/frameMutations'
 import { useStore } from '../../lib/store'
 import { isTemporaryFrame } from './frameDuplicate'
 import { useFrameRuntime } from './useFrameRuntime'
+
+const frameLoadQueue = createFrameLoadQueue()
 
 /** Re-render the iframe at most every `ms` — keeps streaming chunk updates smooth. */
 function useThrottledValue<T>(value: T, ms: number): T {
@@ -112,6 +116,12 @@ export function useFrameDocument({
     },
   })
   const { runtimeReady } = runtime
+  const frameRectRef = useRef({ x: frame.x, y: frame.y, width: frame.width, height: frame.height })
+  // oxlint-disable-next-line react/refs -- latest geometry for priority scoring without re-posting on move
+  frameRectRef.current = { x: frame.x, y: frame.y, width: frame.width, height: frame.height }
+  const streamingRef = useRef(streaming)
+  // oxlint-disable-next-line react/refs -- latest streaming flag for priority scoring without re-posting
+  streamingRef.current = streaming
   useEffect(() => {
     if (!runtimeReady || editing || suspendPost || html !== frame.html) return
     /* This render is behind the frame: effects run in a later task than their render, and
@@ -123,26 +133,43 @@ export function useFrameDocument({
     if (live && live.html !== frame.html) return
     /* the runtime made this document itself (an edit), and the canvas's styles in it are current */
     if (html === localHtml.current && shared === shownShared.current) return
-    const basis = savedEdit.current?.html === html ? savedEdit.current.edit : undefined
-    savedEdit.current = null
-    localHtml.current = null
-    shownShared.current = shared
-    const request = ++htmlRequest.current
-    noteFrameDocument(frame.id, null)
+    const immediate = streamingRef.current || useStore.getState().selectedIds.includes(frame.id)
     let cancelled = false
-    void requestFrame(frame.id, 'doop:html', { html: composed, basis }).then((reply) => {
-      /* outdated: the runtime has edited since; that edit's save comes back instead */
-      if (!reply || reply.outdated) return
-      /* the runtime shows documents in the order they were posted: a crop
-         being dragged follows each one, even one a newer post overtakes */
-      setShownHtml(html)
-      if (request !== htmlRequest.current) return
-      /* the runtime shows it whether or not this effect is still current */
-      noteFrameDocument(frame.id, html)
-      if (!cancelled) setRuntimeDocument({ html, request })
+    const cancelLoad = frameLoadQueue.enqueue({
+      id: frame.id,
+      rect: frameRectRef.current,
+      immediate,
+      getViewport: () => ({
+        viewport: useCamera.getState().viewport,
+        size: {
+          width: window.innerWidth || 1280,
+          height: window.innerHeight || 800,
+        },
+      }),
+      run: () => {
+        if (cancelled) return
+        const basis = savedEdit.current?.html === html ? savedEdit.current.edit : undefined
+        savedEdit.current = null
+        localHtml.current = null
+        shownShared.current = shared
+        const request = ++htmlRequest.current
+        noteFrameDocument(frame.id, null)
+        return requestFrame(frame.id, 'doop:html', { html: composed, basis }).then((reply) => {
+          /* outdated: the runtime has edited since; that edit's save comes back instead */
+          if (!reply || reply.outdated) return
+          /* the runtime shows documents in the order they were posted: a crop
+             being dragged follows each one, even one a newer post overtakes */
+          setShownHtml(html)
+          if (request !== htmlRequest.current) return
+          /* the runtime shows it whether or not this effect is still current */
+          noteFrameDocument(frame.id, html)
+          if (!cancelled) setRuntimeDocument({ html, request })
+        })
+      },
     })
     return () => {
       cancelled = true
+      cancelLoad()
     }
   }, [runtimeReady, html, composed, shared, frame.html, frame.id, editing, suspendPost])
 

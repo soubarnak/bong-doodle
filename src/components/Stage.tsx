@@ -77,6 +77,8 @@ import { NO_INSETS, fitBox, fitColumnStart, type StageInsets } from '../lib/view
 import { spaceWouldScroll } from '../lib/spaceScroll'
 import { useCameraHover } from './stage/useCameraHover'
 import { useStageGestures } from './stage/useStageGestures'
+import { createZoomGesture, type ZoomGesture } from '../lib/zoomGesture'
+import { createZoomLayer, type ZoomLayer } from '../lib/zoomLayer'
 
 /* The Comment tool's cursor wins over everything under the stage — frames
    included, like the Hand tool's grab — except inside the comment UI itself
@@ -337,6 +339,8 @@ export function Stage({
   }, [])
 
   const frameZoom = useMemo(() => visibleFrameZoom(), [])
+  const zoomGestureRef = useRef<ZoomGesture | null>(null)
+  const zoomLayerRef = useRef<ZoomLayer | null>(null)
   const settleTimer = useRef(0)
   const scheduleZoom = useCallback(() => {
     const zoom = useCamera.getState().viewport.zoom
@@ -359,22 +363,45 @@ export function Stage({
      labels/pins/cursors from CSS), and the zoom pill's % directly. */
   useLayoutEffect(() => {
     let appliedZoom = 0
+    let appliedLabelZoom = 0
+    const stage = ref.current
+    const worldEl = worldRef.current
+    const zoomLayer = worldEl ? createZoomLayer(worldEl) : null
+    zoomLayerRef.current = zoomLayer
+    const zoomGesture = createZoomGesture({
+      onSettle() {
+        zoomLayer?.settle()
+        if (!stage) return
+        const zoom = useCamera.getState().viewport.zoom
+        if (zoom !== appliedZoom) {
+          stage.style.setProperty('--zoom', String(zoom))
+          appliedZoom = zoom
+        }
+      },
+    })
+    zoomGestureRef.current = zoomGesture
     function apply(vp: { x: number; y: number; zoom: number }) {
       const world = worldRef.current
       const stage = ref.current
       if (!world || !stage) return
       world.style.transform = worldTransform(vp, layoutZoomRef.current)
       /* a custom property inherits into every frame's chrome, so writing one
-         on the stage restyles all of it: --zoom only when a zoom changed it */
-      if (vp.zoom !== appliedZoom) {
+         on the stage restyles all of it: --zoom only when a zoom changed it,
+         and deferred until a continuous wheel/pinch gesture settles */
+      if (vp.zoom !== appliedZoom && !zoomGesture.isZooming()) {
         stage.style.setProperty('--zoom', String(vp.zoom))
         appliedZoom = vp.zoom
       }
       /* the camera's offset changes on every pan step, so it goes on the one
          layer that reads it (FrameLabelLayer, chrome drawn in screen px) and
-         not on the stage, over the frames */
+         not on the stage, over the frames; --zoom updates immediately here so
+         the selected frame's size badge stays accurate during zoom bursts */
       labelLayerRef.current?.style.setProperty('--vx', `${vp.x}px`)
       labelLayerRef.current?.style.setProperty('--vy', `${vp.y}px`)
+      if (labelLayerRef.current && vp.zoom !== appliedLabelZoom) {
+        labelLayerRef.current.style.setProperty('--zoom', String(vp.zoom))
+        appliedLabelZoom = vp.zoom
+      }
       const pixels = pixelGridRef.current
       if (pixels) {
         const opacity = useStore.getState().viewOptions.pixelGrid ? pixelGridOpacity(vp.zoom) : 0
@@ -397,7 +424,6 @@ export function Stage({
     /* Keep storage off the gesture path. Leaving the page, closing the tab or
        starting a follow can happen before the last move has settled. */
     let pendingSave = 0
-    const stage = ref.current
     function save(state = useStore.getState()) {
       window.clearTimeout(pendingSave)
       const page = state.activePageId
@@ -441,6 +467,10 @@ export function Stage({
       unsub()
       unsubCamera()
       window.clearTimeout(settleTimer.current)
+      zoomGesture.dispose()
+      zoomGestureRef.current = null
+      zoomLayer?.cleanup()
+      zoomLayerRef.current = null
       frameZoom.cancel()
     }
   }, [frameZoom, scheduleZoom, canvasId, pageCameras])
@@ -788,7 +818,9 @@ export function Stage({
       raf = 0
       const vp = useCamera.getState().viewport
       let { x, y, zoom } = vp
-      if (zoomDelta !== 0) {
+      const zoomed = zoomDelta !== 0
+      const panned = panX !== 0 || panY !== 0
+      if (zoomed) {
         /* exp(-deltaY/100) is the browser's own pinch↔wheel mapping, so the
            zoom tracks the finger spread 1:1 like Figma; per-event clamping
            (below) keeps discrete mouse-wheel notches from over-jumping */
@@ -799,6 +831,10 @@ export function Stage({
         y = pivotY - (pivotY - y) * scale
         zoom = next
         zoomDelta = 0
+      }
+      if (zoomed || panned) {
+        zoomLayerRef.current?.start()
+        zoomGestureRef.current?.beginZoom(zoom)
       }
       x -= panX
       y -= panY

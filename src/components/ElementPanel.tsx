@@ -17,7 +17,7 @@ import {
   type StylePatch,
 } from '../lib/frameBridge'
 import { ancestorsOf, elementHtml, findLayer, layerName, layerTreeOf, readDocument } from '../lib/layers'
-import { replaceLayerHtml } from '../lib/layerEdits'
+import { isLayerLocked, replaceLayerHtml, saveFrameHtml } from '../lib/layerEdits'
 import {
   aspectRatio,
   borderSummary,
@@ -122,6 +122,11 @@ import { LayerExportSection } from './LayerExportSection'
 import { BackgroundFill } from './fill/BackgroundFill'
 import { StopOpacity } from './fill/GradientEditor'
 import { paint as stopPaint, type Stop } from './fill/gradient'
+import { ShadowControls } from './ShadowControls'
+import { EffectsControls } from './EffectsControls'
+import { TypographySpacingControls } from './TypographySpacingControls'
+import { SelectionColorsSection } from './SelectionColorsSection'
+import { extractSelectionColors, replaceSelectionColor } from '../lib/selectionColors'
 
 const TAB_KEY = 'doop:element-panel-tab'
 /* Only refreshes wait for streaming chunks to settle; a new selection is
@@ -1340,6 +1345,37 @@ function DesignTab({
     selection.some((el) => el.textMixed?.[key] || el[key] !== info[key])
   const t = useT()
   const multiple = selection.length > 1
+  const canEditCanvas = useStore(canEditOpenCanvas)
+  const defs = useStore((s) => s.canvas?.components)
+  const writer = useStore((s) => s.canvas?.propertyWriter)
+  const selectionSelectors = useMemo(() => layers?.map((layer) => layer.selector) ?? [selector], [layers, selector])
+  const selectionColors = useMemo(
+    () => extractSelectionColors(frame.html, selectionSelectors),
+    [frame.html, selectionSelectors],
+  )
+  const colorsDisabled =
+    !canEditCanvas ||
+    !!frame.locked ||
+    selectionSelectors.some((sel) => isLayerLocked(frame, sel)) ||
+    (!!writer &&
+      selectionSelectors.some((sel) => componentContextOf(frame.html, sel, defs ?? [])?.kind === 'instance'))
+  function replaceColor(fromColor: string, toColor: string) {
+    if (colorsDisabled) return
+    const live = useStore.getState().canvas?.frames.find((f) => f.id === frame.id) ?? frame
+    const canvas = useStore.getState().canvas
+    if (
+      !canEditOpenCanvas({ canvas }) ||
+      live.locked ||
+      selectionSelectors.some((sel) => isLayerLocked(live, sel)) ||
+      (canvas?.propertyWriter &&
+        selectionSelectors.some(
+          (sel) => componentContextOf(live.html, sel, canvas.components ?? [])?.kind === 'instance',
+        ))
+    )
+      return
+    const nextHtml = replaceSelectionColor(live.html, selectionSelectors, fromColor, toColor)
+    if (nextHtml !== live.html) saveFrameHtml(live, nextHtml)
+  }
   const common = <V,>(read: (el: ElementInfo) => V) => commonValue(selection, read)
   const placeholder = multiple ? t('inspector.mixed') : undefined
   const sizeModes = SIZE_MODES.map(({ value, label }) => ({ value, label: t(label) }))
@@ -1683,6 +1719,8 @@ function DesignTab({
           )}
         </PropertySection>
       )}
+      <ShadowControls selection={selection} apply={apply} />
+      <EffectsControls selection={selection} apply={apply} />
       {selection.every((el) => el.hasText) && (
         <PropertySection title={t('inspector.sectionText')}>
           <PropertyRow label={t('inspector.rowFont')}>
@@ -1742,6 +1780,7 @@ function DesignTab({
               onCommit={(v) => apply({ color: v })}
             />
           </PropertyRow>
+          <TypographySpacingControls selection={selection} apply={apply} />
           <PropertyRow label={t('inspector.rowAlign')}>
             <Segmented
               aria-label={t('inspector.textAlignment')}
@@ -1764,6 +1803,7 @@ function DesignTab({
           </PropertyRow>
         </PropertySection>
       )}
+      <SelectionColorsSection colors={selectionColors} onReplace={replaceColor} disabled={colorsDisabled} />
     </>
   )
 }

@@ -364,8 +364,9 @@ export function Stage({
     let appliedLabelZoom = 0
     const stage = ref.current
     const zoomGesture = createZoomGesture({
-      onSettle(zoom) {
+      onSettle() {
         if (!stage) return
+        const zoom = useCamera.getState().viewport.zoom
         if (zoom !== appliedZoom) {
           stage.style.setProperty('--zoom', String(zoom))
           appliedZoom = zoom

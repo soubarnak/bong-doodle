@@ -8,12 +8,12 @@ export const settings: Catalog['settings'] = {
   canvas: '画布',
 
   generalTitle: '通用',
-  generalBlurb: '调整 Doop 在当前浏览器中的使用偏好。',
+  generalBlurb: '调整 bong-doodle 在当前浏览器中的使用偏好。',
   homeDashboardTitle: '首页工作台',
   homeDashboardDescription: '选择在当前浏览器的首页工作台上显示哪些内容。',
   showPromptBox: '显示提示框',
   showPromptBoxHint: '在首页工作台通过提示词直接开始设计。',
-  agentTitle: 'Doop Agent',
+  agentTitle: 'bong-doodle Agent',
   agentBlurb: '你的模型连接，以及在未指定连接时处理评论、@ 提及和自动化的默认模型。',
   fontsTitle: '字体',
   fontsBlurb: '供个人画布使用的自定义字体。',
@@ -25,11 +25,11 @@ export const settings: Catalog['settings'] = {
   accountTab: '账号',
   accountBlurb: '你在画布上的身份信息，以及登录此账号的方式。',
   appearanceTitle: '外观',
-  appearanceBlurb: 'Doop 在当前浏览器中的外观：浅色或深色主题，以及画布编辑器的面板布局。',
+  appearanceBlurb: 'bong-doodle 在当前浏览器中的外观：浅色或深色主题，以及画布编辑器的面板布局。',
 
-  freeTasksLeftLabel: '剩余免费 Doop Agent 任务次数',
+  freeTasksLeftLabel: '剩余免费 bong-doodle Agent 任务次数',
   meterGeminiCloud: '已选择 Gemini 云端试点——连接由管理员托管。',
-  meterNoFreeTasks: '此服务器未提供免费任务额度——请连接账号以使用 Doop Agent。',
+  meterNoFreeTasks: '此服务器未提供免费任务额度——请连接账号以使用 bong-doodle Agent。',
   meterUsedUp: '你的免费任务次数已用完。',
   meterLeft: { one: '剩余 {left} / {count} 次免费任务。', other: '剩余 {left} / {count} 次免费任务。' },
 
@@ -67,7 +67,7 @@ export const settings: Catalog['settings'] = {
   themeSetByHand: '手动设置——忽略系统主题设置。',
 
   languageTitle: '语言',
-  languageDescription: 'Doop 界面在此浏览器中的显示语言。未手动选择前，将使用此服务器的默认语言。',
+  languageDescription: 'bong-doodle 界面在此浏览器中的显示语言。未手动选择前，将使用此服务器的默认语言。',
   languageRow: '语言',
   languageAria: '语言',
   languagePicked: '已在此浏览器中选定。',

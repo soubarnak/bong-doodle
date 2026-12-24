@@ -87,7 +87,7 @@ export const workspace = {
   billingDescription:
     'Pro is billed per seat: every person in the workspace, monthly or yearly. Seats follow the people list — add someone and the next invoice grows, remove them and it shrinks.',
   billingDisabledDescription:
-    'Billing isn’t configured on this server. Workspaces are included on self-hosted doop; there is nothing to pay for here.',
+    'Billing isn’t configured on this server. Workspaces are included on self-hosted bong-doodle; there is nothing to pay for here.',
   plan: 'Plan',
   planTeam: 'Pro',
   planPersonal: 'Personal',
@@ -165,32 +165,32 @@ export const workspace = {
 
   /* Codex */
   codexManual: 'Run this in a terminal with Codex CLI installed:',
-  codexAdding: 'Adding Doop…',
+  codexAdding: 'Adding bong-doodle…',
   codexAdded: 'Added to Codex',
   codexAdd: 'Add to Codex',
-  codexConfigured: 'Doop is configured. Open a new Codex chat, then sign in to Doop when prompted.',
-  codexUpdateDesktop: 'Update Doop Desktop to add Codex directly, or use the manual setup below.',
-  openDesktop: 'Open Doop Desktop',
+  codexConfigured: 'bong-doodle is configured. Open a new Codex chat, then sign in to bong-doodle when prompted.',
+  codexUpdateDesktop: 'Update bong-doodle Desktop to add Codex directly, or use the manual setup below.',
+  openDesktop: 'Open bong-doodle Desktop',
   codexNeedsDesktop:
-    'Requires the updated Doop desktop app. Click Add to Codex there to finish setup. If the app doesn’t open, use the manual setup below.',
+    'Requires the updated bong-doodle desktop app. Click Add to Codex there to finish setup. If the app doesn’t open, use the manual setup below.',
 
   /* Vibe */
   vibeManual: 'Run this in a terminal with the Vibe CLI installed:',
-  vibeAdding: 'Adding Doop…',
+  vibeAdding: 'Adding bong-doodle…',
   vibeAdded: 'Added to Vibe',
   vibeAdd: 'Add to Vibe',
-  vibeConfigured: 'Doop is configured. Open a new Vibe session, then sign in to Doop when prompted.',
-  vibeUpdateDesktop: 'Update Doop Desktop to add Vibe directly, or use the manual setup below.',
+  vibeConfigured: 'bong-doodle is configured. Open a new Vibe session, then sign in to bong-doodle when prompted.',
+  vibeUpdateDesktop: 'Update bong-doodle Desktop to add Vibe directly, or use the manual setup below.',
   vibeNeedsDesktop:
-    'Requires the updated Doop desktop app. Click Add to Vibe there to finish setup. If the app doesn’t open, use the manual setup below.',
+    'Requires the updated bong-doodle desktop app. Click Add to Vibe there to finish setup. If the app doesn’t open, use the manual setup below.',
 
   /* Claude Desktop */
   claudeOpening: 'Opening Claude…',
   claudeOpenAgain: 'Open Claude again',
   claudeAdd: 'Add to Claude',
   claudeNeedsDesktop:
-    'Open this server in an updated Doop desktop app to add Claude directly. In a browser, you can use the manual installation below.',
-  claudeConfirm: 'Confirm the installation in Claude, then approve the Doop sign-in.',
+    'Open this server in an updated bong-doodle desktop app to add Claude directly. In a browser, you can use the manual installation below.',
+  claudeConfirm: 'Confirm the installation in Claude, then approve the bong-doodle sign-in.',
   installManually: 'Install manually',
   downloadExtension: 'Download extension',
   claudeManualOpen: ', then open it with Claude Desktop. Set',
@@ -203,5 +203,5 @@ export const workspace = {
   cursorHelpBefore: 'If Cursor does not open, open its',
   cursorHelpMiddle: 'panel and add a custom MCP server. Merge this',
   cursorHelpAfter:
-    'entry into your MCP configuration, keeping any existing servers. If Doop is already connected through a plugin, use that connection.',
+    'entry into your MCP configuration, keeping any existing servers. If bong-doodle is already connected through a plugin, use that connection.',
 } as const

@@ -34,7 +34,7 @@ export const skills: Catalog['skills'] = {
   saveFailed: '无法保存技能。',
   removeFailed: '无法移除技能。',
   menuLabel: '技能',
-  menuEmpty: '暂无技能。可在“设置 → Doop Agent”或工作区的“Agent”页面中添加。',
+  menuEmpty: '暂无技能。可在“设置 → bong-doodle Agent”或工作区的“Agent”页面中添加。',
   menuEmptyShort: '暂无技能。',
   menuNew: '新建技能',
   menuButton: '技能 (/)',

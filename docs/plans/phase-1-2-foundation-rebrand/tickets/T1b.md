@@ -1,5 +1,5 @@
 # [T1b] Align bong-verify.py readiness JSON schema and tests
-Status: ready-for-agent
+Status: done (candidate 057bada76044e6dcd0a50862cedc0fd17197bb08)
 Parent: #8
 [Parent spec](../../phase-1-2-foundation-rebrand.md)
 Blocked by: none

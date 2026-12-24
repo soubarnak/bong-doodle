@@ -46,18 +46,54 @@ describe('security headers middleware', () => {
 
 describe('bong-verify readiness reporter', () => {
   const scriptPath = path.join(process.cwd(), 'scripts', 'bong-verify.py')
+  const suiteCases: Record<string, string[]> = {
+    regression: ['rebrand_assets', 'rebrand_copy', 'quadlets'],
+    integration: ['signup_and_secrets', 'container_and_backup'],
+    e2e: ['app_shell_and_consent'],
+    security: ['headers_and_hardening'],
+  }
 
-  it('AC-3: emits valid readiness JSON for regression, integration, e2e, security, and performance subcommands', () => {
-    for (const suite of ['regression', 'integration', 'e2e', 'security', 'performance']) {
-      const result = spawnSync('python3', [scriptPath, suite], {
+  it.skipIf(process.env.BONG_VERIFY_INNER === '1')(
+    'AC-3: emits exact bong_readiness.py JSON schemas for regression, integration, e2e, security, and performance',
+    () => {
+      for (const [suite, expectedCases] of Object.entries(suiteCases)) {
+        const result = spawnSync('python3', [scriptPath, suite], {
+          encoding: 'utf8',
+          cwd: process.cwd(),
+        })
+        expect(result.status, `${suite} exit code (stderr: ${result.stderr})`).toBe(0)
+        const parsed = JSON.parse(result.stdout) as Record<string, unknown>
+        expect(Object.keys(parsed).sort(), `${suite} keys`).toEqual(['cases', 'complete'])
+        expect(typeof parsed.complete, `${suite} complete type`).toBe('boolean')
+
+        const cases = parsed.cases as Record<string, unknown>
+        expect(Object.keys(cases).sort(), `${suite} case keys`).toEqual([...expectedCases].sort())
+        for (const [name, status] of Object.entries(cases)) {
+          expect(status === 'pass' || status === 'fail', `${suite}.${name} status should be pass or fail`).toBe(true)
+        }
+      }
+
+      const perf = spawnSync('python3', [scriptPath, 'performance'], {
         encoding: 'utf8',
         cwd: process.cwd(),
       })
-      expect(result.status, `${suite} exit code (stderr: ${result.stderr})`).toBe(0)
-      const parsed: unknown = JSON.parse(result.stdout)
-      expect(typeof parsed, `${suite} JSON output type`).toBe('object')
-      expect(parsed, `${suite} JSON output`).not.toBeNull()
-      expect(Array.isArray(parsed), `${suite} JSON output should be an object`).toBe(false)
-    }
-  })
+      expect(perf.status, `performance exit code (stderr: ${perf.stderr})`).toBe(0)
+      const parsedPerf = JSON.parse(perf.stdout) as Record<string, unknown>
+      expect(Object.keys(parsedPerf).sort(), 'performance keys').toEqual(['environment', 'metrics', 'workload'])
+      expect(parsedPerf.environment).toBe('local-node')
+      expect(parsedPerf.workload).toBe('healthz-v1')
+
+      const metrics = parsedPerf.metrics as Record<string, unknown>
+      expect(Object.keys(metrics), 'performance metric keys').toEqual(['healthz_p95'])
+      const samples = metrics.healthz_p95 as unknown[]
+      expect(Array.isArray(samples), 'healthz_p95 should be an array').toBe(true)
+      expect(samples.length, 'healthz_p95 sample count').toBe(5)
+      for (const sample of samples) {
+        expect(typeof sample, 'healthz_p95 sample type').toBe('number')
+        expect(Number.isFinite(sample), 'healthz_p95 sample finite').toBe(true)
+        expect(sample as number, 'healthz_p95 sample non-negative').toBeGreaterThanOrEqual(0)
+      }
+    },
+    60_000,
+  )
 })

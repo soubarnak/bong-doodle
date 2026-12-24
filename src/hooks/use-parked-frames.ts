@@ -3,6 +3,8 @@ import type { Frame } from '../../shared/types'
 import { iframeBleed } from '../lib/frameBleed'
 import { useCamera } from '../lib/camera'
 import { FRAME_DOCUMENTS_TAKE_ZOOM_AS_DENSITY, layoutZoomFor, MAX_ZOOM } from '../lib/layoutZoom'
+import { useStore } from '../lib/store'
+import { isFrameVisible, type PinnedStates } from '../lib/viewportCulling'
 import { releaseFrameDensity, setFrameDensity } from '../lib/visibleFrameZoom'
 
 /*
@@ -42,6 +44,46 @@ function parkFrame(home: HTMLElement, iframe: HTMLIFrameElement, into: HTMLEleme
   const entry = { iframe, box: home.closest<HTMLElement>('[data-frame-box]') }
   parked.set(home, entry)
   return entry
+}
+
+function readPinnedStates(): PinnedStates {
+  const { selectedIds, streams, presences } = useStore.getState()
+  const selected = selectedIds.length > 0 ? new Set(selectedIds) : undefined
+  const streamIds = Object.keys(streams)
+  const streaming = streamIds.length > 0 ? new Set(streamIds) : undefined
+  let editing: Set<string> | undefined
+  for (const presence of Object.values(presences)) {
+    if (!presence.activeFrameId) continue
+    if (!editing) editing = new Set()
+    editing.add(presence.activeFrameId)
+  }
+  return { selected, streaming, editing }
+}
+
+function setBoxCulling(box: HTMLElement | null, frame: Pick<Frame, 'width' | 'height'>, culled: boolean): void {
+  if (!box) return
+  if (culled) {
+    const intrinsic = `${frame.width}px ${frame.height}px`
+    if (box.style.getPropertyValue('content-visibility') !== 'auto') {
+      box.style.setProperty('content-visibility', 'auto')
+    }
+    if (box.style.getPropertyValue('contain-intrinsic-size') !== intrinsic) {
+      box.style.setProperty('contain-intrinsic-size', intrinsic)
+    }
+    if (box.getAttribute('data-offscreen') !== 'true') {
+      box.setAttribute('data-offscreen', 'true')
+    }
+  } else {
+    if (box.style.getPropertyValue('content-visibility') !== '') {
+      box.style.removeProperty('content-visibility')
+    }
+    if (box.style.getPropertyValue('contain-intrinsic-size') !== '') {
+      box.style.removeProperty('contain-intrinsic-size')
+    }
+    if (box.hasAttribute('data-offscreen')) {
+      box.removeAttribute('data-offscreen')
+    }
+  }
 }
 
 /**
@@ -108,7 +150,6 @@ export function useParkedFrames(
     const world = worldRef.current
     const park = parkRef.current
     if (!stage || !world || !park) return
-    if (!CAN_PARK && !FRAME_DOCUMENTS_TAKE_ZOOM_AS_DENSITY) return
     const placed = new WeakSet<HTMLIFrameElement>()
     /* out of reach of Tab and of screen readers: a parked frame is nowhere to be seen (React 18 does not know the
        attribute) */
@@ -123,6 +164,7 @@ export function useParkedFrames(
         byId = new Map(indexed.map((f) => [f.id, f]))
       }
       const vp = useCamera.getState().viewport
+      const pins = readPinnedStates()
       for (const home of world.querySelectorAll<HTMLElement>('[data-frame-home]')) {
         const frame = byId.get(home.dataset.frameHome ?? '')
         const away = parked.get(home)
@@ -130,14 +172,17 @@ export function useParkedFrames(
         if (!frame || !iframe) continue
         const first = framesChanged && FRAME_DOCUMENTS_TAKE_ZOOM_AS_DENSITY && !placed.has(iframe)
         if (first) placed.add(iframe)
-        if (!CAN_PARK && !first) continue
         const bleed = iframeBleed(iframe)
+        const box = away?.box ?? home.closest<HTMLElement>('[data-frame-box]')
+        const culled = !isFrameVisible(frame, vp, size, { bleed, pins })
+        setBoxCulling(box, frame, culled)
+        if (!CAN_PARK && !first) continue
         const far = farOffscreen(frame, vp, size, bleed)
         if (far || farOffscreen(frame, vp, size, bleed, 0)) {
           if (!CAN_PARK) continue
-          const { box } = away ?? parkFrame(home, iframe, park)
+          const entry = away ?? parkFrame(home, iframe, park)
           const display = far ? 'none' : ''
-          if (box && box.style.display !== display) box.style.display = display
+          if (entry.box && entry.box.style.display !== display) entry.box.style.display = display
         } else if (first && vp.zoom > 1) {
           // A new document has no previous pixels to preserve. Start it sharp
           // so a delayed stage capture cannot swallow the next drawing press.
@@ -148,11 +193,21 @@ export function useParkedFrames(
     }
     update.current()
     const unsub = useCamera.subscribe(({ viewport }, prev) => {
-      if (CAN_PARK) return update.current()
+      update.current()
+      if (CAN_PARK) return
       // Older Chromium can still drop the high density on a deep zoom out.
       if (viewport.zoom >= prev.viewport.zoom) return
       for (const frame of world.querySelectorAll<HTMLIFrameElement>('[data-frame-home] > iframe')) {
         releaseFrameDensity(frame, viewport.zoom)
+      }
+    })
+    const unsubStore = useStore.subscribe((state, prev) => {
+      if (
+        state.selectedIds !== prev.selectedIds ||
+        state.streams !== prev.streams ||
+        state.presences !== prev.presences
+      ) {
+        update.current()
       }
     })
     const resize = new ResizeObserver(() => {
@@ -162,6 +217,7 @@ export function useParkedFrames(
     resize.observe(stage)
     return () => {
       unsub()
+      unsubStore()
       resize.disconnect()
       update.current = () => {}
     }

@@ -20,6 +20,7 @@ import {
 } from './ui/icons'
 import { NumberField, PropertyRow, PropertySection, SelectField } from './ui/property-field'
 import { Segmented, SegmentedItem } from './ui/segmented'
+import { SpacingDragHandles } from './SpacingDragHandles'
 
 const control = 'h-[26px] min-h-0 rounded-row bg-sub p-0 text-ink-soft'
 const caption = 'mb-1 text-caption text-ink-faint'
@@ -306,6 +307,7 @@ export function FlexLayoutControls({
         </PropertyRow>
       )}
       <PaddingControls selection={selection} apply={apply} />
+      <SpacingDragHandles selection={selection} apply={apply} />
     </PropertySection>
   )
 }

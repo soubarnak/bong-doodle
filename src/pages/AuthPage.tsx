@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { authClient } from '../lib/auth'
 import { authErrorCode, authErrorMessage } from '../lib/authError'
 import { BrandMark } from '../components/ui/brand-mark'
+import { BrandSourceLink } from '../components/BrandSourceLink'
 import { setName } from '../lib/identity'
 import { beginBrowserSignIn, supportsBrowserSignIn } from '../lib/desktop'
 import type { DesktopSignInProvider, ProviderRedirects } from '../lib/desktopAuth'
@@ -669,6 +670,7 @@ export function AuthPage({
             {t(mode === 'signin' ? 'auth.noAccountSignUp' : 'auth.haveAccountSignIn')}
           </Button>
         )}
+        <BrandSourceLink className="mt-1 text-center" />
       </AuthCard>
     </Screen>
   )

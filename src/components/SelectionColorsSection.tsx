@@ -1,3 +1,4 @@
+import { useT } from '@/lib/i18n'
 import type { SelectionColor } from '@/lib/selectionColors'
 import { Input } from '@/components/ui/input'
 import { ColorField, ColorSwatch, PropertySection, StaticField } from '@/components/ui/property-field'
@@ -9,10 +10,11 @@ export interface SelectionColorsSectionProps {
 }
 
 export function SelectionColorsSection({ colors, onReplace, disabled = false }: SelectionColorsSectionProps) {
+  const t = useT()
   if (!colors.length) return null
 
   return (
-    <PropertySection title="Selection colors">
+    <PropertySection title={t('inspector.sectionSelectionColors')}>
       <div className="flex flex-col gap-1.5">
         {colors.map(({ color, count }) => (
           <div key={color} className="flex items-center gap-1.5">

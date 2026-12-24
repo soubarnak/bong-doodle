@@ -1387,6 +1387,15 @@ function DesignTab({
      SVG's fill and stroke, as Figma's vectors do; any other layer with its
      box's background and border. */
   const paint = paintProperties(info)
+  const [expandedStrokeKey, setExpandedStrokeKey] = useState<string | null>(null)
+  const strokeKey = `${frame.id}:${selector}`
+  const hasStroke = selection.some((el) =>
+    el.vector
+      ? Boolean(el.vector.stroke && el.vector.stroke !== 'none' && el.vector.stroke !== 'transparent') ||
+        (el.vector.strokeWidth ?? 0) > 0
+      : el.borderStyle !== 'none' && el.borderWidths.some((w) => (w ?? 0) > 0),
+  )
+  const strokeCollapsed = !hasStroke && expandedStrokeKey !== strokeKey
   const sharedStroke = common((el) => rgbToHex(el.vector ? el.vector.stroke : el.borderColor) ?? '')
   const sameStroke = selection.every(
     (el) => !!el.vector === !!info.vector && (el.borderStyle === 'none') === (info.borderStyle === 'none'),
@@ -1668,7 +1677,11 @@ function DesignTab({
         <FillSection frame={frame} selector={selector} info={info} selection={picked} apply={apply} applyEach={apply} />
       )}
       {editablePaint?.stroke !== false && (
-        <PropertySection title={t('inspector.sectionStroke')}>
+        <PropertySection
+          title={t('inspector.sectionStroke')}
+          collapsed={strokeCollapsed}
+          onExpand={() => setExpandedStrokeKey(strokeKey)}
+        >
           <div className={COLOR_ROW}>
             <ColorField
               label={t('inspector.borderColor')}

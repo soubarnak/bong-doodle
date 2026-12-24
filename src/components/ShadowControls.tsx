@@ -1,6 +1,7 @@
 import type { ElementInfo, StylePatch } from '../lib/frameBridge'
 import { commonValue, rgbToHex } from '../lib/cssValues'
 import { DEFAULT_BOX_SHADOW, parseBoxShadow, serializeBoxShadow, type BoxShadowLayer } from '../lib/shadowCss'
+import { useT } from '../lib/i18n'
 import { cn } from '../lib/utils'
 import { Button } from './ui/button'
 import { PlusIcon, TrashIcon } from './ui/icons'
@@ -21,9 +22,11 @@ export function ShadowControls({
   selection: ElementInfo[]
   apply: (styles: StylePatch) => void
 }) {
+  const t = useT()
   const common = commonValue(selection, readBoxShadow)
   const mixed = selection.length > 1 && common === null
   const layers = mixed ? [] : parseBoxShadow(common)
+  const collapsed = !mixed && layers.length === 0
 
   function commit(next: readonly BoxShadowLayer[]) {
     apply({ 'box-shadow': serializeBoxShadow(next) })
@@ -44,6 +47,7 @@ export function ShadowControls({
   return (
     <PropertySection
       title="Shadow"
+      collapsed={collapsed}
       action={
         <Button
           variant="bare"
@@ -57,8 +61,7 @@ export function ShadowControls({
         </Button>
       }
     >
-      {mixed && <p className="text-caption text-ink-faint">Mixed</p>}
-      {!mixed && layers.length === 0 && <p className="text-caption text-ink-ghost">None</p>}
+      {mixed && <p className="text-caption text-ink-faint">{t('inspector.mixed')}</p>}
       {!mixed &&
         layers.map((layer, index) => {
           const hex = rgbToHex(layer.color, true)
@@ -120,7 +123,7 @@ export function ShadowControls({
                   aria-pressed={layer.inset}
                   onClick={() => updateLayer(index, { inset: !layer.inset })}
                 >
-                  Inset
+                  {t('inspector.shadowInset')}
                 </Button>
                 <Button
                   variant="bare"

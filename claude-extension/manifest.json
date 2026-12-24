@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "doodle",
   "display_name": "Doodle",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Design with Claude on a shared canvas. Create, edit and review designs together in real time.",
   "author": { "name": "Bongbetic", "url": "https://doodle.bongbetic.com" },
   "homepage": "https://doodle.bongbetic.com",

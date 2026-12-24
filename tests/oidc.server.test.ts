@@ -35,7 +35,7 @@ afterAll(async () => {
 })
 
 describe('GET /api/oidc-config', () => {
-  it('reports disabled when no OIDC env vars are set', async () => {
+  it('test_ac4_reports_disabled_with_signup_closed', async () => {
     const client = new Client(unconfigured)
     expect(await (await client.get('/api/oidc-config')).json()).toEqual({
       enabled: false,
@@ -44,12 +44,12 @@ describe('GET /api/oidc-config', () => {
       github: false,
       apple: false,
       appleNative: false,
-      emailPasswordSignup: true,
+      emailPasswordSignup: false,
       ssoAutoRedirect: false,
     })
   })
 
-  it('reports enabled with the configured display name, and never the secret', async () => {
+  it('test_ac4_reports_enabled_with_signup_closed_and_never_secret', async () => {
     const client = new Client(configured)
     const res = await client.get('/api/oidc-config')
     const body = await res.text()
@@ -61,7 +61,7 @@ describe('GET /api/oidc-config', () => {
       github: false,
       apple: false,
       appleNative: false,
-      emailPasswordSignup: true,
+      emailPasswordSignup: false,
       ssoAutoRedirect: false,
     })
     expect(body).not.toContain('test-secret')
@@ -71,7 +71,7 @@ describe('GET /api/oidc-config', () => {
 describe('email/password login, unaffected by SSO configuration', () => {
   it('still works on a server with OIDC fully configured', async () => {
     const client = new Client(configured)
-    await client.signUp('alice@test.dev', 'Alice')
+    await client.seedUser('alice@test.dev', 'Alice')
     expect((await (await client.get('/api/me')).json()).email).toBe('alice@test.dev')
   })
 })

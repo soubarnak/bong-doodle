@@ -23,8 +23,8 @@ beforeAll(async () => {
   })
   boss = new Client(server)
   mallory = new Client(server)
-  await boss.signUp('boss@test.dev', 'Boss Person')
-  await mallory.signUp('mallory@test.dev', 'Mallory')
+  await boss.seedUser('boss@test.dev', 'Boss Person', { role: 'admin' })
+  await mallory.seedUser('mallory@test.dev', 'Mallory')
 }, 70_000)
 
 afterAll(() => server?.stop())
@@ -59,9 +59,9 @@ describe('GET/PATCH /api/admin/instance-settings', () => {
     expect((await mallory.patch('/api/admin/instance-settings', { emailPasswordSignup: false })).status).toBe(404)
   })
 
-  it('starts at the defaults, with the providers and the workspaces to pick from', async () => {
+  it('test_ac4_starts_at_closed_defaults', async () => {
     const view = await (await boss.get('/api/admin/instance-settings')).json()
-    expect(view.settings).toEqual({ emailPasswordSignup: true, ssoAutoRedirect: false, defaultWorkspaceId: null })
+    expect(view.settings).toEqual({ emailPasswordSignup: false, ssoAutoRedirect: false, defaultWorkspaceId: null })
     expect(view.providers).toMatchObject({ enabled: true, displayName: 'Zitadel' })
     expect(view.ssoAdminSignedIn).toBe(false)
     expect(Array.isArray(view.workspaces)).toBe(true)

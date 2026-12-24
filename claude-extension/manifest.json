@@ -1,14 +1,14 @@
 {
   "manifest_version": "0.3",
-  "name": "doop",
-  "display_name": "Doop",
-  "version": "0.1.0",
+  "name": "doodle",
+  "display_name": "Doodle",
+  "version": "0.1.1",
   "description": "Design with Claude on a shared canvas. Create, edit and review designs together in real time.",
-  "author": { "name": "Doop", "url": "https://doop.design" },
-  "homepage": "https://doop.design",
-  "documentation": "https://github.com/kgoedecke/doop/tree/main/claude-extension",
-  "support": "https://github.com/kgoedecke/doop/issues",
-  "repository": { "type": "git", "url": "https://github.com/kgoedecke/doop" },
+  "author": { "name": "Bongbetic", "url": "https://doodle.bongbetic.com" },
+  "homepage": "https://doodle.bongbetic.com",
+  "documentation": "https://github.com/soubarnak/bong-doodle/tree/deploy/doodle-branding/claude-extension",
+  "support": "https://github.com/soubarnak/bong-doodle/issues",
+  "repository": { "type": "git", "url": "https://github.com/soubarnak/bong-doodle" },
   "license": "AGPL-3.0-only",
   "icon": "icon.png",
   "server": {
@@ -24,21 +24,21 @@
         "--auth-timeout",
         "300",
         "--static-oauth-client-metadata",
-        "{\"client_name\":\"Doop for Claude Desktop\",\"client_uri\":\"https://doop.design\"}"
+        "{\"client_name\":\"Doodle for Claude Desktop\",\"client_uri\":\"https://doodle.bongbetic.com\"}"
       ]
     }
   },
   "user_config": {
     "server_url": {
       "type": "string",
-      "title": "Doop server URL",
-      "description": "Keep this for Doop Cloud. For self-hosting, use your Doop server's URL followed by /mcp. HTTPS is required except on localhost.",
-      "default": "https://doop.design/mcp",
+      "title": "Doodle server URL",
+      "description": "Keep this for the hosted Doodle app. For self-hosting, use your Doodle server's URL followed by /mcp. HTTPS is required except on localhost.",
+      "default": "https://doodle.bongbetic.com/mcp",
       "required": true
     }
   },
   "compatibility": {
-    "platforms": ["darwin", "win32"],
+    "platforms": ["darwin", "win32", "linux"],
     "runtimes": { "node": ">=20.18.1" }
   },
   "tools_generated": true,

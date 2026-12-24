@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 import JSZip from 'jszip'
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)))
-const output = join(root, 'public/claude-extension/doop.mcpb')
+const output = join(root, 'public/claude-extension/doodle.mcpb')
 const date = new Date('2026-01-01T00:00:00Z')
 const packed = new Set()
 
@@ -75,7 +75,7 @@ const files = [
   ...(await Promise.all([...packed].map(filesIn))).flat(),
   [join(root, 'claude-extension/manifest.json'), 'manifest.json'],
   [join(root, 'claude-extension/README.md'), 'README.md'],
-  [join(root, 'public/logo.png'), 'icon.png'],
+  [join(root, 'public/apple-touch-icon.png'), 'icon.png'],
   [join(root, 'LICENSE'), 'LICENSE'],
 ]
 const contents = await Promise.all(
@@ -93,11 +93,11 @@ for (const [index, [, destination]] of files.entries()) {
   hash.update(`\0${destination}\0${mode}\0${data.length}\0`)
   hash.update(data)
 }
-const comment = `doop-inputs ${hash.digest('hex')}`
+const comment = `doodle-inputs ${hash.digest('hex')}`
 
 const current = existsSync(output) && (await readFile(output)).subarray(-comment.length).toString('latin1') === comment
 if (current && !process.argv.includes('--force')) {
-  console.log(`public/claude-extension/doop.mcpb is up to date (${packed.size} bundled packages)`)
+  console.log(`public/claude-extension/doodle.mcpb is up to date (${packed.size} bundled packages)`)
 } else {
   const zip = new JSZip()
   for (const [index, [, destination]] of files.entries()) {
@@ -114,5 +114,5 @@ if (current && !process.argv.includes('--force')) {
       comment,
     }),
   )
-  console.log(`Built public/claude-extension/doop.mcpb (${packed.size} bundled packages)`)
+  console.log(`Built public/claude-extension/doodle.mcpb (${packed.size} bundled packages)`)
 }

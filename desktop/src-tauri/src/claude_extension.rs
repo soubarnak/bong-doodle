@@ -22,7 +22,7 @@ pub async fn claude_add_extension(app: AppHandle, bundle: Vec<u8>) -> Result<(),
             .map_err(|e| e.to_string())?
             .join("claude-extension");
         fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
-        let path = directory.join("doop.mcpb");
+        let path = directory.join("doodle.mcpb");
         fs::write(&path, bundle).map_err(|e| e.to_string())?;
 
         #[cfg(target_os = "macos")]

@@ -43,10 +43,10 @@ export function ClaudeDesktopInstall({ mcpUrl }: { mcpUrl: string }) {
       manualLabel={t('workspace.installManually')}
       manual={
         <p>
-          <a className="underline underline-offset-2" href="/claude-extension/doop.mcpb" download="doop.mcpb">
+          <a className="underline underline-offset-2" href="/claude-extension/doodle.mcpb" download="doodle.mcpb">
             {t('workspace.downloadExtension')}
           </a>
-          {t('workspace.claudeManualOpen')} <strong>Doop server URL</strong> {t('workspace.claudeManualTo')}{' '}
+          {t('workspace.claudeManualOpen')} <strong>Doodle server URL</strong> {t('workspace.claudeManualTo')}{' '}
           <code className="break-all">{mcpUrl}</code>
           {t('workspace.claudeManualFallback')}{' '}
           <strong>Settings → Extensions → Advanced settings → Install Extension</strong>.

@@ -18,7 +18,7 @@ beforeAll(async () => {
   // The Docker build stage runs scripts under Bun; Claude runs the extracted
   // proxy under Node. Exercise that runtime boundary rather than Node-only.
   execFileSync('bun', ['scripts/build-claude-extension.mjs', '--force'])
-  archive = await JSZip.loadAsync(await readFile('public/claude-extension/doop.mcpb'))
+  archive = await JSZip.loadAsync(await readFile('public/claude-extension/doodle.mcpb'))
   directory = await mkdtemp(join(tmpdir(), 'doop-claude-extension-'))
   for (const file of Object.values(archive.files)) {
     if (file.dir) continue
@@ -37,7 +37,7 @@ afterAll(async () => {
 
 it('packages the same installed dependencies under Bun and Node', async () => {
   execFileSync(process.execPath, ['scripts/build-claude-extension.mjs', '--force'])
-  const nodeArchive = await JSZip.loadAsync(await readFile('public/claude-extension/doop.mcpb'))
+  const nodeArchive = await JSZip.loadAsync(await readFile('public/claude-extension/doodle.mcpb'))
   expect(Object.keys(archive.files).sort()).toEqual(Object.keys(nodeArchive.files).sort())
   for (const name of Object.keys(archive.files).filter((name) => name.endsWith('/package.json'))) {
     expect(await archive.file(name)!.async('string'), name).toBe(await nodeArchive.file(name)!.async('string'))
@@ -53,9 +53,13 @@ it('ships an installable manifest and all runtime files without repository crede
   const manifest = JSON.parse(await archive.file('manifest.json')!.async('string'))
   expect(archive.file(manifest.server.entry_point)).not.toBeNull()
   expect(archive.file(manifest.icon)).not.toBeNull()
+  expect(manifest.display_name).toBe('Doodle')
+  expect(manifest.author.name).toBe('Bongbetic')
+  expect(manifest.compatibility.platforms).toContain('linux')
+  expect(await archive.file(manifest.icon)!.async('nodebuffer')).toEqual(await readFile('public/apple-touch-icon.png'))
   expect(archive.file('LICENSE')).not.toBeNull()
   expect(manifest.server.mcp_config.command).toBe('node')
-  expect(manifest.user_config.server_url.default).toBe('https://doop.design/mcp')
+  expect(manifest.user_config.server_url.default).toBe('https://doodle.bongbetic.com/mcp')
   expect(Object.keys(archive.files).some((name) => /(^|\/)\.env($|\.)|\.mcp-auth/.test(name))).toBe(false)
   // open uses a sibling script on Linux; bundling JS alone silently loses it.
   expect(archive.file('node_modules/open/xdg-open')).not.toBeNull()
@@ -138,7 +142,7 @@ it('completes OAuth with Doop and reuses the sign-in after restarting the extens
     expect(approval.pathname).toBe('/oauth/consent')
     const oauthQuery = approval.search.slice(1)
     const named = await owner.get(`/api/mcp-consent?oauth_query=${encodeURIComponent(oauthQuery)}`)
-    expect(await named.json()).toEqual({ name: 'Doop for Claude Desktop' })
+    expect(await named.json()).toEqual({ name: 'Doodle for Claude Desktop' })
     const accepted = await owner.post('/api/mcp-consent', { accept: true, oauth_query: oauthQuery })
     expect(accepted.status).toBe(200)
     const { redirectURI } = (await accepted.json()) as { redirectURI: string }

@@ -381,4 +381,16 @@ export const inspector: Catalog['inspector'] = {
   letterSpacing: '字间距',
   sectionSelectionColors: '选中颜色',
   selectionColorCount: '{count} 处',
+
+  // Phase 4 calmer editor & handoff
+  copyAsReact: '复制为 React',
+  copyAsTailwind: '复制为 Tailwind',
+  copiedAsReact: '已复制为 React',
+  copiedAsTailwind: '已复制为 Tailwind',
+  copyFailed: '无法复制到剪贴板',
+  collapseSection: '折叠区块',
+  expandSection: '展开区块',
+  spacingHandlePadding: '拖动调整内边距',
+  spacingHandleMargin: '拖动调整外边距',
+  spacingHandleGap: '拖动调整间距',
 }

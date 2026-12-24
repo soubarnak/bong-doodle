@@ -181,4 +181,10 @@ export const stage: Catalog['stage'] = {
   posthogNoClicks: 'O PostHog não tem cliques em {page} com uma largura parecida em {days} dias',
   posthogNoRageClicks: 'O PostHog não tem cliques de raiva em {page} com uma largura parecida em {days} dias',
   posthogHeatmapFailed: 'Não foi possível carregar o mapa de calor do PostHog',
+
+  /* Phase 4 calmer editor & handoff */
+  copyAsReact: 'Copiar como React',
+  copyAsTailwind: 'Copiar como Tailwind',
+  spacingDragHint: 'Arraste para ajustar {property} ({value}px)',
+  spacingDragReset: 'Clique duas vezes para redefinir {property}',
 }

@@ -36,4 +36,8 @@ export const rail: Catalog['rail'] = {
   frameCount: { one: '{count} 个画框', other: '{count} 个画框' },
   edited: '编辑于 {time}',
   sharedWithYou: '与你共享',
+
+  // Phase 4 calmer editor
+  advanced: '高级',
+  advancedMenu: '高级工具',
 }

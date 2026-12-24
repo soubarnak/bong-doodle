@@ -178,4 +178,10 @@ export const stage: Catalog['stage'] = {
   posthogNoClicks: '过去 {days} 天，PostHog 未在此宽度附近记录到 {page} 上的点击',
   posthogNoRageClicks: '过去 {days} 天，PostHog 未在此宽度附近记录到 {page} 上的愤怒点击',
   posthogHeatmapFailed: '无法加载 PostHog 热力图',
+
+  /* Phase 4 calmer editor & handoff */
+  copyAsReact: '复制为 React',
+  copyAsTailwind: '复制为 Tailwind',
+  spacingDragHint: '拖动调整 {property}（{value}px）',
+  spacingDragReset: '双击重置 {property}',
 }

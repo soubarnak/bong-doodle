@@ -383,4 +383,16 @@ export const inspector: Catalog['inspector'] = {
   letterSpacing: 'Espaçamento entre letras',
   sectionSelectionColors: 'Cores da seleção',
   selectionColorCount: '{count} usos',
+
+  // Phase 4 calmer editor & handoff
+  copyAsReact: 'Copiar como React',
+  copyAsTailwind: 'Copiar como Tailwind',
+  copiedAsReact: 'Copiado como React',
+  copiedAsTailwind: 'Copiado como Tailwind',
+  copyFailed: 'Não foi possível copiar para a área de transferência',
+  collapseSection: 'Recolher seção',
+  expandSection: 'Expandir seção',
+  spacingHandlePadding: 'Arraste para ajustar o preenchimento',
+  spacingHandleMargin: 'Arraste para ajustar a margem',
+  spacingHandleGap: 'Arraste para ajustar o espaçamento',
 }

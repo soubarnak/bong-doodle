@@ -35,4 +35,8 @@ export const rail = {
   frameCount: { one: '{count} frame', other: '{count} frames' },
   edited: 'edited {time}',
   sharedWithYou: 'shared with you',
+
+  // Phase 4 calmer editor
+  advanced: 'Advanced',
+  advancedMenu: 'Advanced tools',
 } as const

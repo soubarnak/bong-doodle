@@ -27,7 +27,7 @@ export function getPanelLayout(): PanelLayout {
   } catch {
     /* storage unavailable: the default stands */
   }
-  return 'floating'
+  return 'docked'
 }
 
 export function setPanelLayout(layout: PanelLayout): void {

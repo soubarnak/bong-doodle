@@ -383,4 +383,16 @@ export const inspector = {
   letterSpacing: 'Letter spacing',
   sectionSelectionColors: 'Selection colors',
   selectionColorCount: '{count} uses',
+
+  // Phase 4 calmer editor & handoff
+  copyAsReact: 'Copy as React',
+  copyAsTailwind: 'Copy as Tailwind',
+  copiedAsReact: 'Copied as React',
+  copiedAsTailwind: 'Copied as Tailwind',
+  copyFailed: 'Couldn’t copy to clipboard',
+  collapseSection: 'Collapse section',
+  expandSection: 'Expand section',
+  spacingHandlePadding: 'Drag to adjust padding',
+  spacingHandleMargin: 'Drag to adjust margin',
+  spacingHandleGap: 'Drag to adjust gap',
 } as const

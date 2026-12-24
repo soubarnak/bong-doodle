@@ -135,6 +135,8 @@ describe('typographyCss helpers (AC-6)', () => {
     expect(formatLineHeight(1.5, 'ratio')).toBe('1.5')
     expect(formatLineHeight(1.2, 'ratio')).toBe('1.2')
     expect(formatLineHeight(2, 'ratio')).toBe('2')
+    expect(formatLineHeight(-4, 'px')).toBe('0px')
+    expect(formatLineHeight(-1.5, 'ratio')).toBe('0')
   })
 
   it('test_ac6_parse_and_format_letter_spacing (AC-6)', async () => {
@@ -196,6 +198,17 @@ describe('TypographySpacingControls (AC-7)', () => {
       lineHeightInput!.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
     })
     expect(apply).toHaveBeenCalledWith({ 'line-height': '32px' })
+
+    apply.mockClear()
+    act(() => {
+      lineHeightInput!.focus()
+      setInputValue(lineHeightInput!, '-5')
+    })
+    act(() => {
+      lineHeightInput!.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+    })
+    expect(apply).toHaveBeenCalledWith({ 'line-height': '0px' })
+    expect(lineHeightInput!.value).toBe('0')
 
     apply.mockClear()
     act(() => {

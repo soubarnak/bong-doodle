@@ -80,7 +80,7 @@ export function inspect(selector: unknown): ElementInfo | null {
   }
   // The list enumerates longhands, so a shorthand holding a var() (a design
   // token on border-radius) is only visible through the shorthand itself.
-  for (const shorthand of ['border-radius', 'border-color', 'border-width', 'padding', 'gap']) {
+  for (const shorthand of ['border-radius', 'border-color', 'border-width', 'padding', 'gap', 'box-shadow']) {
     const shorthandValue = el.style.getPropertyValue(shorthand)
     if (shorthandValue) inline[shorthand] = shorthandValue
   }
@@ -170,6 +170,10 @@ export function inspect(selector: unknown): ElementInfo | null {
     opacity: px(cs.opacity),
     visibility: cs.visibility,
     clipsContent: /^(hidden|clip)$/.test(cs.overflowX) && /^(hidden|clip)$/.test(cs.overflowY),
+    boxShadow: cs.boxShadow,
+    filter: cs.filter,
+    backdropFilter: cs.backdropFilter,
+    mixBlendMode: cs.mixBlendMode,
     ...background(el, cs, inline),
     /* rounded: the crisp-render zoom snaps hairlines to device pixels */
     borderWidths: [
@@ -190,6 +194,8 @@ export function inspect(selector: unknown): ElementInfo | null {
     fontFamilies,
     textAlign: cs.textAlign,
     direction: cs.direction,
+    lineHeight: cs.lineHeight,
+    letterSpacing: cs.letterSpacing,
   }
 }
 

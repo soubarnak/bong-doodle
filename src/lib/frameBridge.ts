@@ -126,6 +126,10 @@ export interface ElementInfo {
   opacity: number | null
   visibility: string
   clipsContent: boolean
+  boxShadow?: string
+  filter?: string
+  backdropFilter?: string
+  mixBlendMode?: string
   backgroundColor: string
   /** Computed CSS layers, in front-to-back order. */
   backgroundImage?: string
@@ -166,6 +170,8 @@ export interface ElementInfo {
   fontFamilies: string[]
   textAlign: string
   direction: string
+  lineHeight?: string
+  letterSpacing?: string
 }
 
 /** Inline style changes: a null or empty value removes the property. */

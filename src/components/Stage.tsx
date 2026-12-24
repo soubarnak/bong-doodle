@@ -78,6 +78,7 @@ import { spaceWouldScroll } from '../lib/spaceScroll'
 import { useCameraHover } from './stage/useCameraHover'
 import { useStageGestures } from './stage/useStageGestures'
 import { createZoomGesture, type ZoomGesture } from '../lib/zoomGesture'
+import { createZoomLayer, type ZoomLayer } from '../lib/zoomLayer'
 
 /* The Comment tool's cursor wins over everything under the stage — frames
    included, like the Hand tool's grab — except inside the comment UI itself
@@ -339,6 +340,7 @@ export function Stage({
 
   const frameZoom = useMemo(() => visibleFrameZoom(), [])
   const zoomGestureRef = useRef<ZoomGesture | null>(null)
+  const zoomLayerRef = useRef<ZoomLayer | null>(null)
   const settleTimer = useRef(0)
   const scheduleZoom = useCallback(() => {
     const zoom = useCamera.getState().viewport.zoom
@@ -363,8 +365,12 @@ export function Stage({
     let appliedZoom = 0
     let appliedLabelZoom = 0
     const stage = ref.current
+    const worldEl = worldRef.current
+    const zoomLayer = worldEl ? createZoomLayer(worldEl) : null
+    zoomLayerRef.current = zoomLayer
     const zoomGesture = createZoomGesture({
       onSettle() {
+        zoomLayer?.settle()
         if (!stage) return
         const zoom = useCamera.getState().viewport.zoom
         if (zoom !== appliedZoom) {
@@ -463,6 +469,8 @@ export function Stage({
       window.clearTimeout(settleTimer.current)
       zoomGesture.dispose()
       zoomGestureRef.current = null
+      zoomLayer?.cleanup()
+      zoomLayerRef.current = null
       frameZoom.cancel()
     }
   }, [frameZoom, scheduleZoom, canvasId, pageCameras])
@@ -810,7 +818,9 @@ export function Stage({
       raf = 0
       const vp = useCamera.getState().viewport
       let { x, y, zoom } = vp
-      if (zoomDelta !== 0) {
+      const zoomed = zoomDelta !== 0
+      const panned = panX !== 0 || panY !== 0
+      if (zoomed) {
         /* exp(-deltaY/100) is the browser's own pinch↔wheel mapping, so the
            zoom tracks the finger spread 1:1 like Figma; per-event clamping
            (below) keeps discrete mouse-wheel notches from over-jumping */
@@ -821,6 +831,9 @@ export function Stage({
         y = pivotY - (pivotY - y) * scale
         zoom = next
         zoomDelta = 0
+      }
+      if (zoomed || panned) {
+        zoomLayerRef.current?.start()
         zoomGestureRef.current?.beginZoom(zoom)
       }
       x -= panX

@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
 import { useValueScrub } from '@/hooks/use-value-scrub'
 import { slidePosition, useValueSlide } from '@/hooks/use-value-slide'
-import { ChevronDownIcon, UnlinkIcon } from './icons'
+import { ChevronDownIcon, PlusIcon, UnlinkIcon } from './icons'
 
 /* The dense property controls of an inspector rail: a 26px row with a label
    column and one or more 26px fields, each carrying a faint unit at its
@@ -98,19 +98,48 @@ export function FieldUnit({ children }: { children: ReactNode }) {
 export function PropertySection({
   title,
   action,
+  collapsed = false,
+  onExpand,
+  expandLabel,
   children,
 }: {
   title: string
   action?: ReactNode
+  collapsed?: boolean
+  onExpand?: () => void
+  expandLabel?: string
   children: ReactNode
 }) {
+  const t = useT()
+  const label = expandLabel ?? t('inspector.expandSection')
+  const headerAction =
+    collapsed && onExpand && !action ? (
+      <Button
+        variant="bare"
+        size="icon-sm"
+        className="size-5 rounded-tag text-ink-faint hover:bg-paper-deep hover:text-ink"
+        aria-label={label}
+        title={label}
+        onClick={onExpand}
+      >
+        <PlusIcon size="rail" />
+      </Button>
+    ) : (
+      action
+    )
+
   return (
-    <section className="border-b border-line-soft px-3 pt-[7px] pb-2.5 last:border-b-0">
-      <div className="mb-[5px] flex min-h-5 items-center justify-between">
+    <section
+      className={cn(
+        'border-b border-line-soft px-3 last:border-b-0',
+        collapsed ? 'py-[7px]' : 'pt-[7px] pb-2.5',
+      )}
+    >
+      <div className={cn('flex min-h-5 items-center justify-between', !collapsed && 'mb-[5px]')}>
         <h3 className="text-[12px] font-normal text-ink-soft">{title}</h3>
-        {action}
+        {headerAction}
       </div>
-      {children}
+      {!collapsed && children}
     </section>
   )
 }

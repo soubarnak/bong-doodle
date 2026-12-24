@@ -180,4 +180,10 @@ export const stage: Catalog['stage'] = {
   posthogNoRageClicks:
     'За {days} дн. PostHog не зафиксировал раздражённых кликов на странице {page} при близкой ширине экрана',
   posthogHeatmapFailed: 'Не удалось загрузить тепловую карту PostHog',
+
+  /* Phase 4 calmer editor & handoff */
+  copyAsReact: 'Копировать как React',
+  copyAsTailwind: 'Копировать как Tailwind',
+  spacingDragHint: 'Потяните, чтобы изменить {property} ({value}px)',
+  spacingDragReset: 'Дважды нажмите, чтобы сбросить {property}',
 }

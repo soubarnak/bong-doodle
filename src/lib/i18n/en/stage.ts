@@ -181,4 +181,10 @@ export const stage = {
   posthogNoClicks: 'PostHog has no clicks on {page} at about this width in {days} days',
   posthogNoRageClicks: 'PostHog has no rage clicks on {page} at about this width in {days} days',
   posthogHeatmapFailed: 'Couldn’t load the PostHog heatmap',
+
+  /* Phase 4 calmer editor & handoff */
+  copyAsReact: 'Copy as React',
+  copyAsTailwind: 'Copy as Tailwind',
+  spacingDragHint: 'Drag to adjust {property} ({value}px)',
+  spacingDragReset: 'Double-click to reset {property}',
 } as const

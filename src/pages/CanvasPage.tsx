@@ -71,13 +71,13 @@ import {
   ExportIcon,
   ImportIcon,
   LinkIcon,
+  MoreHorizontalIcon,
   PlayIcon,
   PlusIcon,
   ShareUpIcon,
   XIcon,
 } from '../components/ui/icons'
-import { Badge, badgeVariants } from '../components/ui/badge'
-import { Pressable } from '../components/ui/pressable'
+import { Badge } from '../components/ui/badge'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -576,6 +576,7 @@ export function CanvasPage({
     () => Object.values(presences).filter((p) => p.clientId !== me.clientId),
     [presences, me.clientId],
   )
+  const agentConnected = others.some((p) => p.kind === 'agent')
 
   /* whether a frame is selected; the frame itself is read by the panel that shows it (SelectedFrame) */
   const frameSelected = useStore((s) => !!s.selectedId && !!s.canvas?.frames.some((f) => f.id === s.selectedId))
@@ -788,31 +789,56 @@ export function CanvasPage({
             <CanvasActionPills actions={actions} />
             {/* the bar's one black action — it opens the MCP connection modal;
                 an agent connected through a view or comment link could not
-                change anything, so readers are not offered it */}
-            {!readOnly && (
-              <Button
-                variant="primary"
-                className={cn(docked ? barPrimaryCompactBtn : barPrimaryBtn, 'shadow-ring')}
-                onClick={openConnect}
-              >
-                <PlusIcon className="size-3.5" strokeWidth={1.4} />
-                {t('canvas.connectAi')}
-              </Button>
-            )}
+                change anything, so readers are not offered it. Once an agent
+                is connected, shrink it to a compact icon pill. */}
+            {!readOnly &&
+              (agentConnected ? (
+                <Button
+                  variant="primary"
+                  size="icon-sm"
+                  className={cn(docked ? barPillIconBtn : 'size-[30px] rounded-control', 'shadow-ring')}
+                  aria-label={t('canvas.connectAi')}
+                  title={t('canvas.connectAi')}
+                  onClick={openConnect}
+                >
+                  <PlusIcon className="size-3.5" strokeWidth={1.4} />
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  className={cn(docked ? barPrimaryCompactBtn : barPrimaryBtn, 'shadow-ring')}
+                  onClick={openConnect}
+                >
+                  <PlusIcon className="size-3.5" strokeWidth={1.4} />
+                  {t('canvas.connectAi')}
+                </Button>
+              ))}
           </div>
         ) : (
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
-            {!readOnly && (
-              <Button
-                variant="primary"
-                className={cn(docked ? barPrimaryCompactBtn : barPrimaryBtn, 'shadow-ring')}
-                onClick={openConnect}
-              >
-                <PlusIcon className="size-3.5" strokeWidth={1.4} />
-                <span className="max-sm:hidden">{t('canvas.connectAi')}</span>
-                <span className="sm:hidden">{t('canvas.connectAiShort')}</span>
-              </Button>
-            )}
+            {!readOnly &&
+              (agentConnected ? (
+                <Button
+                  variant="primary"
+                  size="icon-sm"
+                  className={cn(docked ? barPillIconBtn : 'size-[30px] rounded-control', 'shadow-ring')}
+                  aria-label={t('canvas.connectAi')}
+                  title={t('canvas.connectAi')}
+                  onClick={openConnect}
+                >
+                  <PlusIcon className="size-3.5" strokeWidth={1.4} />
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  className={cn(docked ? barPrimaryCompactBtn : barPrimaryBtn, 'shadow-ring')}
+                  onClick={openConnect}
+                >
+                  <PlusIcon className="size-3.5" strokeWidth={1.4} />
+                  <span className="max-sm:hidden">{t('canvas.connectAi')}</span>
+                  <span className="sm:hidden">{t('canvas.connectAiShort')}</span>
+                </Button>
+              ))}
             {isNarrow ? (
               <CanvasActionsMenu actions={actions} docked={docked} />
             ) : (
@@ -1237,8 +1263,9 @@ function RenameSelfModal({ current, onClose }: { current: string; onClose: () =>
   )
 }
 
-/* The id badge in the bar opens a menu that copies the id (what agents hand
-   the MCP tools) or the canvas link. */
+/* The overflow menu beside the title copies the canvas id (what agents hand
+   the MCP tools) or the canvas link without keeping a persistent id badge in
+   the top bar. */
 function CanvasIdMenu({ canvasId, onCopied }: { canvasId: string; onCopied: (msg: string) => void }) {
   const t = useT()
   async function copy(text: string, msg: string) {
@@ -1252,17 +1279,15 @@ function CanvasIdMenu({ canvasId, onCopied }: { canvasId: string; onCopied: (msg
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        {/* Pressable forwards the trigger's ref (Badge does not), so the menu
-            anchors to the badge and focus returns to it on close */}
-        <Pressable
-          layout="inline"
-          focus="ring"
-          aria-label={t('canvas.canvasIdMenu')}
+        <Button
+          variant="bare"
+          size="icon-sm"
+          aria-label={t('canvas.canvasActions')}
           title={t('canvas.canvasIdTitle')}
-          className={cn(badgeVariants({ interactive: true }), 'max-md:hidden data-[state=open]:bg-current/10')}
+          className={cn(barPillIconBtn, 'max-md:hidden data-[state=open]:bg-current/10')}
         >
-          {canvasId}
-        </Pressable>
+          <MoreHorizontalIcon className="size-3.5" />
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="bottom" align="start" width="sm">
         <DropdownMenuItem onSelect={() => void copy(canvasId, t('canvas.idCopied'))}>

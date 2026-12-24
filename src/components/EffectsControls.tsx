@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { commonValue } from '../lib/cssValues'
 import { BLEND_MODES, getBlurPx, setBlurPx, type BlendMode } from '../lib/effectsCss'
 import type { ElementInfo, StylePatch } from '../lib/frameBridge'
@@ -31,6 +32,15 @@ export function EffectsControls({
   apply: (styles: StylePatch) => void
 }) {
   const t = useT()
+  const hasEffects = selection.some(
+    (el) =>
+      getBlurPx(el.filter) > 0 ||
+      getBlurPx(el.backdropFilter) > 0 ||
+      (el.mixBlendMode != null && el.mixBlendMode !== 'normal'),
+  )
+  const selectionKey = selection.map((el) => `${el.tag}:${el.id}:${el.index}`).join('|')
+  const [expandedKey, setExpandedKey] = useState<string | null>(null)
+  const collapsed = !hasEffects && expandedKey !== selectionKey
   const layerBlur = commonValue(selection, (el) => getBlurPx(el.filter))
   const backdropBlur = commonValue(selection, (el) => getBlurPx(el.backdropFilter))
   const blendMode = commonValue(selection, (el) => (el.mixBlendMode ?? 'normal') as BlendMode)
@@ -39,7 +49,11 @@ export function EffectsControls({
   const blendOptions = BLEND_MODES.map((mode) => ({ value: mode, label: t(BLEND_MODE_LABELS[mode]) }))
 
   return (
-    <PropertySection title={t('inspector.sectionEffects')}>
+    <PropertySection
+      title={t('inspector.sectionEffects')}
+      collapsed={collapsed}
+      onExpand={() => setExpandedKey(selectionKey)}
+    >
       <PropertyRow label={t('inspector.layerBlur')}>
         <NumberField
           label={t('inspector.layerBlur')}

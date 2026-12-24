@@ -35,4 +35,6 @@ export const rail: Catalog['rail'] = {
   frameCount: { one: '{count} фрейм', few: '{count} фрейма', many: '{count} фреймов', other: '{count} фрейма' },
   edited: 'изменено {time}',
   sharedWithYou: 'вам открыт доступ',
+  advanced: 'Дополнительно',
+  advancedMenu: 'Дополнительные инструменты',
 }

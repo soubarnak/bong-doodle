@@ -17,6 +17,8 @@ import {
   standaloneSelector,
 } from '../lib/layerEdits'
 import { elementExportTarget, elementHtml, isElementHidden, isElementLocked } from '../lib/layers'
+import { htmlToReact } from '../lib/htmlToReact'
+import { htmlToTailwind } from '../lib/htmlToTailwind'
 import { MOD_KEY } from '../lib/keys'
 import { canEditOpenCanvas, pickedSelectors, useStore } from '../lib/store'
 import { useT } from '../lib/i18n'
@@ -184,6 +186,22 @@ function ElementMenuItems({ frame: shown, selector, hit, onExport }: ElementItem
               }}
             >
               {t('stage.copyHtml')}
+            </ContextMenuItem>
+            <ContextMenuItem
+              onSelect={() => {
+                const html = elementHtml(frame.html, selector)
+                if (html) navigator.clipboard.writeText(htmlToReact(html)).catch(console.error)
+              }}
+            >
+              Copy as React
+            </ContextMenuItem>
+            <ContextMenuItem
+              onSelect={() => {
+                const html = elementHtml(frame.html, selector)
+                if (html) navigator.clipboard.writeText(htmlToTailwind(html)).catch(console.error)
+              }}
+            >
+              Copy as Tailwind
             </ContextMenuItem>
             <ContextMenuItem onSelect={() => navigator.clipboard.writeText(selector).catch(console.error)}>
               {t('stage.copySelector')}

@@ -89,7 +89,7 @@ export const workspace: Catalog['workspace'] = {
   billingDescription:
     'O Pro é cobrado por assento: cada pessoa no workspace, mensal ou anualmente. Os assentos acompanham a lista de pessoas — adicione alguém e a próxima fatura aumenta, remova e ela diminui.',
   billingDisabledDescription:
-    'A cobrança não está configurada neste servidor. Workspaces estão incluídos no bong-doodle auto-hospedado; não há nada a pagar aqui.',
+    'A cobrança não está configurada neste servidor. Workspaces estão incluídos no Doodle auto-hospedado; não há nada a pagar aqui.',
   plan: 'Plano',
   planTeam: 'Pro',
   planPersonal: 'Pessoal',
@@ -167,30 +167,30 @@ export const workspace: Catalog['workspace'] = {
   deleteConfirmDescription: 'Os canvases voltam aos donos e a assinatura termina agora. Isso não pode ser desfeito.',
 
   codexManual: 'Rode isto em um terminal com o Codex CLI instalado:',
-  codexAdding: 'Adicionando o bong-doodle…',
+  codexAdding: 'Adicionando o Doodle…',
   codexAdded: 'Adicionado ao Codex',
   codexAdd: 'Adicionar ao Codex',
-  codexConfigured: 'O bong-doodle está configurado. Abra um novo chat do Codex e entre no bong-doodle quando for solicitado.',
-  codexUpdateDesktop: 'Atualize o bong-doodle Desktop para adicionar o Codex direto, ou use a configuração manual abaixo.',
-  openDesktop: 'Abrir o bong-doodle Desktop',
+  codexConfigured: 'O Doodle está configurado. Abra um novo chat do Codex e entre no Doodle quando for solicitado.',
+  codexUpdateDesktop: 'Atualize o Doodle Desktop para adicionar o Codex direto, ou use a configuração manual abaixo.',
+  openDesktop: 'Abrir o Doodle Desktop',
   codexNeedsDesktop:
-    'Requer o app desktop do bong-doodle atualizado. Clique em Adicionar ao Codex lá para concluir. Se o app não abrir, use a configuração manual abaixo.',
+    'Requer o app desktop do Doodle atualizado. Clique em Adicionar ao Codex lá para concluir. Se o app não abrir, use a configuração manual abaixo.',
 
   vibeManual: 'Rode isto em um terminal com o Vibe CLI instalado:',
-  vibeAdding: 'Adicionando o bong-doodle…',
+  vibeAdding: 'Adicionando o Doodle…',
   vibeAdded: 'Adicionado ao Vibe',
   vibeAdd: 'Adicionar ao Vibe',
-  vibeConfigured: 'O bong-doodle está configurado. Abra uma nova sessão do Vibe e entre no bong-doodle quando for solicitado.',
-  vibeUpdateDesktop: 'Atualize o bong-doodle Desktop para adicionar o Vibe direto, ou use a configuração manual abaixo.',
+  vibeConfigured: 'O Doodle está configurado. Abra uma nova sessão do Vibe e entre no Doodle quando for solicitado.',
+  vibeUpdateDesktop: 'Atualize o Doodle Desktop para adicionar o Vibe direto, ou use a configuração manual abaixo.',
   vibeNeedsDesktop:
-    'Requer o app desktop do bong-doodle atualizado. Clique em Adicionar ao Vibe lá para concluir. Se o app não abrir, use a configuração manual abaixo.',
+    'Requer o app desktop do Doodle atualizado. Clique em Adicionar ao Vibe lá para concluir. Se o app não abrir, use a configuração manual abaixo.',
 
   claudeOpening: 'Abrindo o Claude…',
   claudeOpenAgain: 'Abrir o Claude de novo',
   claudeAdd: 'Adicionar ao Claude',
   claudeNeedsDesktop:
-    'Abra este servidor em um app desktop do bong-doodle atualizado para adicionar o Claude direto. No navegador, você pode usar a instalação manual abaixo.',
-  claudeConfirm: 'Confirme a instalação no Claude e depois aprove o login no bong-doodle.',
+    'Abra este servidor em um app desktop do Doodle atualizado para adicionar o Claude direto. No navegador, você pode usar a instalação manual abaixo.',
+  claudeConfirm: 'Confirme a instalação no Claude e depois aprove o login no Doodle.',
   installManually: 'Instalar manualmente',
   downloadExtension: 'Baixe a extensão',
   claudeManualOpen: ' e abra com o Claude Desktop. Defina',
@@ -202,5 +202,5 @@ export const workspace: Catalog['workspace'] = {
   cursorHelpBefore: 'Se o Cursor não abrir, abra o painel',
   cursorHelpMiddle: 'e adicione um servidor MCP personalizado. Mescle a entrada',
   cursorHelpAfter:
-    'na sua configuração MCP, mantendo os servidores existentes. Se o bong-doodle já estiver conectado por um plugin, use essa conexão.',
+    'na sua configuração MCP, mantendo os servidores existentes. Se o Doodle já estiver conectado por um plugin, use essa conexão.',
 }

@@ -64,7 +64,7 @@ export const admin: Catalog['admin'] = {
 
   feedbackNav: 'Agent 反馈',
   feedbackTab: '反馈 · {count}',
-  feedbackEmpty: '尚无 Agent 提交反馈。当 bong-doodle 阻碍操作时 Agent 会调用 report_issue，提出建议时会调用 share_feedback。',
+  feedbackEmpty: '尚无 Agent 提交反馈。当 Doodle 阻碍操作时 Agent 会调用 report_issue，提出建议时会调用 share_feedback。',
   feedbackKind: '类型',
   feedbackAll: '全部 · {count}',
   feedbackIssues: '问题 · {count}',

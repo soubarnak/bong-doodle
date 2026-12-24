@@ -30,7 +30,7 @@ import { folders } from './folders'
 import { zhCN as extra } from '../../../integrations/optionalMessages'
 
 const defaults = {
-  exportTitle: '从 bong-doodle 导出',
+  exportTitle: '从 Doodle 导出',
   exportPdfSource: 'PDF 文档',
   exportPdfSourceBlurb: '每个画框生成一页矢量图，文本仍可选择。',
   exportLede: '选择文档类型，然后选择要导出的画框。',

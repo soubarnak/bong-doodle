@@ -47,7 +47,7 @@ export const automations = {
   exampleWeeklyCreativesName: 'Weekly ad creatives',
   exampleWeeklyCreativesBlurb: 'Pull every active Meta ad onto a canvas each Monday.',
   exampleAdVariantsName: 'Ad variants',
-  exampleAdVariantsBlurb: 'Pull this week’s creatives, then have bong-doodle spin up five variants of each.',
+  exampleAdVariantsBlurb: 'Pull this week’s creatives, then have Doodle spin up five variants of each.',
   exampleFridayUxName: 'Friday UX review',
   exampleFridayUxBlurb: 'The UX Lead reviews everything that changed this week.',
   exampleBrandA11yName: 'Brand and accessibility check',
@@ -57,7 +57,7 @@ export const automations = {
   exampleNightlyPolishName: 'Nightly polish',
   exampleNightlyPolishBlurb: 'Visual Polish tidies spacing and alignment every evening.',
   examplePosthogFrustrationName: 'Fix what frustrates visitors',
-  examplePosthogFrustrationBlurb: 'When rage clicks on a page climb, bong-doodle drafts a fix from the data.',
+  examplePosthogFrustrationBlurb: 'When rage clicks on a page climb, Doodle drafts a fix from the data.',
   examplePosthogWeeklyName: 'Weekly data-led redesign',
   examplePosthogWeeklyBlurb: 'Read a page’s PostHog insights every Monday, then draft what the numbers ask for.',
 
@@ -203,7 +203,7 @@ export const automations = {
   metaPullBlurb: 'Pull Meta ad creatives onto a canvas.',
   posthogPullBlurb: 'Read how visitors use a page before an agent redesigns it.',
   posthogPullSubtitle: 'Page insights',
-  agentTaskBlurb: 'Give bong-doodle, UX Lead or another role a brief on a canvas.',
+  agentTaskBlurb: 'Give Doodle, UX Lead or another role a brief on a canvas.',
   collapsePanel: 'Collapse panel',
   nextRun: 'Next run',
   nextCheck: 'Next reading',
@@ -238,23 +238,23 @@ export const automations = {
   disconnectTitle: 'Disconnect {name}?',
 
   /* Linear */
-  installFailed: 'Could not install bong-doodle.',
+  installFailed: 'Could not install Doodle.',
   linearConnectFailed: 'Could not connect Linear.',
   linearKeyReplaced: 'Linear key replaced.',
   linearConnected: 'Linear connected.',
-  doopAgentIn: 'bong-doodle agent · {workspace}',
+  doopAgentIn: 'Doodle agent · {workspace}',
   linearAccount: 'Linear account',
-  linearPitch: 'Delegate tickets to the bong-doodle design agent',
+  linearPitch: 'Delegate tickets to the Doodle design agent',
   automaticPickup: 'Automatic design pickup',
   readOnlyAccess: 'Read-only ticket access',
   manage: 'Manage',
   manageLinear: 'Manage Linear',
   connectLinear: 'Connect Linear',
-  linearLede: 'Choose how bong-doodle works with your Linear workspace.',
-  linearDelegate: 'Delegate an issue to bong-doodle in Linear. The design and canvas link arrive automatically.',
+  linearLede: 'Choose how Doodle works with your Linear workspace.',
+  linearDelegate: 'Delegate an issue to Doodle in Linear. The design and canvas link arrive automatically.',
   linearInstallBody:
-    'Install bong-doodle in a Linear workspace you administer. Delegated tickets create private canvases in your bong-doodle account and run on your connected model account or task allowance. Workspace members who can delegate to bong-doodle can start these runs.',
-  installAgent: 'Install bong-doodle agent',
+    'Install Doodle in a Linear workspace you administer. Delegated tickets create private canvases in your Doodle account and run on your connected model account or task allowance. Workspace members who can delegate to Doodle can start these runs.',
+  installAgent: 'Install Doodle agent',
   linearNeedsApp: 'Automatic design pickup needs a Linear app configured by this server’s administrator.',
   replaceKey: 'Replace key',
   linearKeyBefore: 'Create a personal API key in Linear under',
@@ -265,16 +265,16 @@ export const automations = {
   saveKey: 'Save key',
   linearKeyStays: 'Your current key stays connected until the replacement is verified.',
   linearDisconnectCopy:
-    'Stop automatic pickup and pending Linear design work, and remove ticket access. Existing canvases stay. To remove the bong-doodle agent from Linear too, uninstall the app in Linear Settings.',
+    'Stop automatic pickup and pending Linear design work, and remove ticket access. Existing canvases stay. To remove the Doodle agent from Linear too, uninstall the app in Linear Settings.',
 
   /* Slack */
   slackWorkspace: 'Slack workspace',
   slackPitch: 'Mention @bong-doodle with a design brief',
   slackFootnote: 'Anyone in the workspace can mention @bong-doodle; every run spends your model account or task allowance',
   slackNeedsApp: 'Needs a Slack app configured by this server’s administrator',
-  installSlack: 'Install bong-doodle in Slack',
+  installSlack: 'Install Doodle in Slack',
   slackDisconnectCopy:
-    'Stop @bong-doodle mentions and pending Slack design work in this workspace. Existing canvases stay. To remove bong-doodle from Slack too, uninstall the app in Slack’s workspace settings.',
+    'Stop @bong-doodle mentions and pending Slack design work in this workspace. Existing canvases stay. To remove Doodle from Slack too, uninstall the app in Slack’s workspace settings.',
 
   /* PostHog */
   continue: 'Continue',
@@ -303,5 +303,5 @@ export const automations = {
   posthogProjectLabel: 'Project',
   posthogPickProject: 'Pick a project',
   posthogDisconnectCopy:
-    'Agents stop reading your PostHog analytics and heatmaps stop painting. The key is deleted from bong-doodle; revoke it in PostHog too if you no longer need it.',
+    'Agents stop reading your PostHog analytics and heatmaps stop painting. The key is deleted from Doodle; revoke it in PostHog too if you no longer need it.',
 } as const

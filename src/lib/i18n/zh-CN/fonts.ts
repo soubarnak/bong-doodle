@@ -37,7 +37,7 @@ export const fonts: Catalog['fonts'] = {
   addLocalFontTitle: '将 {name} 添加到此字体库？',
   addLocalFontsTitle: '从本机添加 {count} 个字体？',
   addLocalDescription:
-    '使用此字体库的所有人都会获得该字体，使用了它的画框也会在截图与导出时携带该字体。操作系统自带或单机购买的字体通常仅限个人使用，上传共享前请先确认字体授权协议。bong-doodle 不会代为核查授权。',
+    '使用此字体库的所有人都会获得该字体，使用了它的画框也会在截图与导出时携带该字体。操作系统自带或单机购买的字体通常仅限个人使用，上传共享前请先确认字体授权协议。Doodle 不会代为核查授权。',
   addLocalConfirm: '添加字体',
   localSkipped: {
     one: '{names} 不是单个字体文件（TTF、OTF、WOFF 或 WOFF2），已跳过。',

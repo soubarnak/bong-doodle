@@ -2,16 +2,16 @@ import type { Catalog } from '..'
 
 export const agents: Catalog['agents'] = {
   title: 'Agent 团队',
-  descriptionWorkspace: '此工作区所有画布上的 bong-doodle Agent 团队。',
-  descriptionPersonal: '个人空间画布上的 bong-doodle Agent 团队。',
+  descriptionWorkspace: '此工作区所有画布上的 Doodle Agent 团队。',
+  descriptionPersonal: '个人空间画布上的 Doodle Agent 团队。',
   descriptionRest:
     '你可以关闭不需要的内置 Agent、调整它们的工作方式，或添加自定义 Agent。成员可在评论或提示框中 @ 提及它们，自动化流程也可以将步骤交给它们执行。',
   builtIn: '内置',
-  builtInNote: '关闭后的 Agent 将从 @ 提及列表和自动化步骤中移除；等待其处理的任务将转交给 bong-doodle。',
+  builtInNote: '关闭后的 Agent 将从 @ 提及列表和自动化步骤中移除；等待其处理的任务将转交给 Doodle。',
   off: '已关闭',
   edited: '已编辑',
   toggle: '启用 {name}',
-  defaultStaysOn: 'bong-doodle 始终保持开启：未指定负责人的任务都会由它处理。',
+  defaultStaysOn: 'Doodle 始终保持开启：未指定负责人的任务都会由它处理。',
   builtInLede: '为当前团队自定义该内置 Agent 的工作方式。你的指令会替换默认指令；点击“恢复默认”可随时还原。',
   reset: '恢复默认',
   yours: '自定义',
@@ -30,10 +30,10 @@ export const agents: Catalog['agents'] = {
   saveFailed: '无法保存该 Agent，请重试。',
   removeTitle: '移除 {name}？',
   removeDescription:
-    '它将不再响应 @ 提及，并从自动化步骤选择器中移除。尚未执行的任务将转交给 bong-doodle，已完成的设计会保留。',
+    '它将不再响应 @ 提及，并从自动化步骤选择器中移除。尚未执行的任务将转交给 Doodle，已完成的设计会保留。',
   addTitle: '添加自定义 Agent',
   editTitle: '编辑 {name}',
-  formLede: 'bong-doodle Agent 团队中的专家角色。每次运行时，其指令都会附加到 Agent 的提示词中。',
+  formLede: 'Doodle Agent 团队中的专家角色。每次运行时，其指令都会附加到 Agent 的提示词中。',
   name: '名称',
   namePlaceholder: 'SEO 审校员',
   fixedHint: '名称和标识符创建后保持不变，因为现有评论和任务卡会引用它们。',

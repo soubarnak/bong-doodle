@@ -45,7 +45,7 @@ export const account: Catalog['account'] = {
   emailChangeLede:
     'Сначала мы отправим ссылку для подтверждения на {email}, затем на новый адрес. Почта изменится, когда вы откроете обе ссылки.',
   emailChangeVerifyFirst: 'Сначала подтвердите текущий адрес',
-  emailChangeNeedsMail: 'На сервере bong-doodle не настроена отправка писем. Сменить адрес нельзя',
+  emailChangeNeedsMail: 'На сервере Doodle не настроена отправка писем. Сменить адрес нельзя',
   newEmailLabel: 'Новая почта',
   emailChangePasswordLabel: 'Ваш пароль',
   emailChangeSend: 'Отправить ссылку',
@@ -62,7 +62,7 @@ export const account: Catalog['account'] = {
   commentEmailsAria: 'Сообщать о новых комментариях и ответах',
   commentEmailsLabel:
     'Раз в пару минут приходит одно письмо на холст с новыми комментариями и ответами. Учитываются ваши холсты и те, куда вас пригласили или где вы писали.',
-  emailNotConfigured: 'На сервере bong-doodle не настроена почта (SMTP_HOST). Письма не отправляются независимо от выбора.',
+  emailNotConfigured: 'На сервере Doodle не настроена почта (SMTP_HOST). Письма не отправляются независимо от выбора.',
   passwordTitle: 'Пароль',
   passwordDescription:
     'После смены пароля все сеансы на других устройствах и в других браузерах завершатся. Этот сеанс останется активным.',

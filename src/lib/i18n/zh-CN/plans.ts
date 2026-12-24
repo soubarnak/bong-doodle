@@ -48,7 +48,7 @@ export const plans: Catalog['plans'] = {
   rowFonts: '自定义字体',
   rowMcp: '无限 MCP 调用',
   rowByoAgent: '自带 Agent（Claude Code、Codex、Cursor 等）',
-  rowDoopAgent: '使用自有模型账号运行 bong-doodle Agent',
+  rowDoopAgent: '使用自有模型账号运行 Doodle Agent',
   rowAutomations: '自动化',
   rowApiKeys: '用于 CLI 与 CI 流水线的团队 API 密钥',
   rowImportWeb: '从 GitHub、网站、PDF 和 SVG 导入',

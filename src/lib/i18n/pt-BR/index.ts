@@ -30,7 +30,7 @@ import { folders } from './folders'
 import { ptBR as extra } from '../../../integrations/optionalMessages'
 
 const defaults = {
-  exportTitle: 'Exportar do bong-doodle',
+  exportTitle: 'Exportar do Doodle',
   exportPdfSource: 'Documento PDF',
   exportPdfSourceBlurb: 'Uma página vetorial por frame, o texto continua selecionável.',
   exportLede: 'Escolha um tipo de documento e selecione os frames para exportar.',

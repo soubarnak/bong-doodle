@@ -44,7 +44,7 @@ export const automations: Catalog['automations'] = {
   exampleWeeklyCreativesName: 'Criativos semanais',
   exampleWeeklyCreativesBlurb: 'Traga todo anúncio ativo da Meta para um canvas toda segunda-feira.',
   exampleAdVariantsName: 'Variações de anúncios',
-  exampleAdVariantsBlurb: 'Traga os criativos da semana e peça ao bong-doodle cinco variações de cada um.',
+  exampleAdVariantsBlurb: 'Traga os criativos da semana e peça ao Doodle cinco variações de cada um.',
   exampleFridayUxName: 'Revisão de UX de sexta',
   exampleFridayUxBlurb: 'O UX Lead revisa tudo o que mudou nesta semana.',
   exampleBrandA11yName: 'Checagem de marca e acessibilidade',
@@ -55,7 +55,7 @@ export const automations: Catalog['automations'] = {
   exampleNightlyPolishBlurb: 'O Visual Polish arruma espaçamento e alinhamento toda noite.',
   examplePosthogFrustrationName: 'Corrija o que frustra os visitantes',
   examplePosthogFrustrationBlurb:
-    'Quando os rage clicks em uma página sobem, o bong-doodle rascunha uma correção a partir dos dados.',
+    'Quando os rage clicks em uma página sobem, o Doodle rascunha uma correção a partir dos dados.',
   examplePosthogWeeklyName: 'Redesign semanal guiado por dados',
   examplePosthogWeeklyBlurb: 'Lê os insights do PostHog de uma página toda segunda e rascunha o que os números pedem.',
 
@@ -199,7 +199,7 @@ export const automations: Catalog['automations'] = {
   metaPullBlurb: 'Traga criativos de anúncios da Meta para um canvas.',
   posthogPullBlurb: 'Leia como os visitantes usam uma página antes de um agente redesenhá-la.',
   posthogPullSubtitle: 'Insights da página',
-  agentTaskBlurb: 'Passe um briefing em um canvas para o bong-doodle, o UX Lead ou outro papel.',
+  agentTaskBlurb: 'Passe um briefing em um canvas para o Doodle, o UX Lead ou outro papel.',
   collapsePanel: 'Recolher painel',
   nextRun: 'Próxima execução',
   nextCheck: 'Próxima leitura',
@@ -232,23 +232,23 @@ export const automations: Catalog['automations'] = {
   metaNotConfigured: 'Não configurado neste servidor — defina META_APP_ID e META_APP_SECRET.',
   disconnectTitle: 'Desconectar {name}?',
 
-  installFailed: 'Não foi possível instalar o bong-doodle.',
+  installFailed: 'Não foi possível instalar o Doodle.',
   linearConnectFailed: 'Não foi possível conectar o Linear.',
   linearKeyReplaced: 'Chave do Linear substituída.',
   linearConnected: 'Linear conectado.',
-  doopAgentIn: 'Agente do bong-doodle · {workspace}',
+  doopAgentIn: 'Agente do Doodle · {workspace}',
   linearAccount: 'Conta do Linear',
-  linearPitch: 'Delegue tickets ao agente de design do bong-doodle',
+  linearPitch: 'Delegue tickets ao agente de design do Doodle',
   automaticPickup: 'Captura automática de design',
   readOnlyAccess: 'Acesso somente leitura aos tickets',
   manage: 'Gerenciar',
   manageLinear: 'Gerenciar Linear',
   connectLinear: 'Conectar Linear',
-  linearLede: 'Escolha como o bong-doodle trabalha com o seu workspace do Linear.',
-  linearDelegate: 'Delegue uma issue ao bong-doodle no Linear. O design e o link do canvas chegam automaticamente.',
+  linearLede: 'Escolha como o Doodle trabalha com o seu workspace do Linear.',
+  linearDelegate: 'Delegue uma issue ao Doodle no Linear. O design e o link do canvas chegam automaticamente.',
   linearInstallBody:
-    'Instale o bong-doodle em um workspace do Linear que você administra. Tickets delegados criam canvases privados na sua conta do bong-doodle e rodam na sua conta de modelo conectada ou na sua cota de tarefas. Membros do workspace que podem delegar ao bong-doodle podem iniciar essas execuções.',
-  installAgent: 'Instalar agente do bong-doodle',
+    'Instale o Doodle em um workspace do Linear que você administra. Tickets delegados criam canvases privados na sua conta do Doodle e rodam na sua conta de modelo conectada ou na sua cota de tarefas. Membros do workspace que podem delegar ao Doodle podem iniciar essas execuções.',
+  installAgent: 'Instalar agente do Doodle',
   linearNeedsApp:
     'A captura automática de design precisa de um app do Linear configurado pelo administrador deste servidor.',
   replaceKey: 'Substituir chave',
@@ -261,16 +261,16 @@ export const automations: Catalog['automations'] = {
   saveKey: 'Salvar chave',
   linearKeyStays: 'Sua chave atual continua conectada até a substituta ser verificada.',
   linearDisconnectCopy:
-    'Interrompe a captura automática e o trabalho de design pendente do Linear, e remove o acesso aos tickets. Os canvases existentes continuam. Para remover o agente do bong-doodle do Linear também, desinstale o app nas configurações do Linear.',
+    'Interrompe a captura automática e o trabalho de design pendente do Linear, e remove o acesso aos tickets. Os canvases existentes continuam. Para remover o agente do Doodle do Linear também, desinstale o app nas configurações do Linear.',
 
   slackWorkspace: 'Workspace do Slack',
   slackPitch: 'Mencione @bong-doodle com um briefing de design',
   slackFootnote:
     'Qualquer pessoa no workspace pode mencionar @bong-doodle; cada execução consome sua conta de modelo ou sua cota de tarefas',
   slackNeedsApp: 'Precisa de um app do Slack configurado pelo administrador deste servidor',
-  installSlack: 'Instalar o bong-doodle no Slack',
+  installSlack: 'Instalar o Doodle no Slack',
   slackDisconnectCopy:
-    'Interrompe as menções a @bong-doodle e o trabalho de design pendente do Slack neste workspace. Os canvases existentes continuam. Para remover o bong-doodle do Slack também, desinstale o app nas configurações do workspace do Slack.',
+    'Interrompe as menções a @bong-doodle e o trabalho de design pendente do Slack neste workspace. Os canvases existentes continuam. Para remover o Doodle do Slack também, desinstale o app nas configurações do workspace do Slack.',
 
   /* PostHog */
   continue: 'Continuar',
@@ -299,5 +299,5 @@ export const automations: Catalog['automations'] = {
   posthogProjectLabel: 'Projeto',
   posthogPickProject: 'Escolha um projeto',
   posthogDisconnectCopy:
-    'Os agentes deixam de ler suas análises do PostHog e os mapas de calor deixam de aparecer. A chave é apagada do bong-doodle; revogue-a no PostHog também se não precisar mais dela.',
+    'Os agentes deixam de ler suas análises do PostHog e os mapas de calor deixam de aparecer. A chave é apagada do Doodle; revogue-a no PostHog também se não precisar mais dela.',
 }

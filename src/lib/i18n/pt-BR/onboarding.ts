@@ -10,7 +10,7 @@ export const onboarding: Catalog['onboarding'] = {
   saveFailed: 'Não foi possível salvar suas respostas — tente de novo',
 
   roleTitle: 'O que melhor descreve você?',
-  roleLede: 'Isso nos ajuda a construir o bong-doodle para quem o usa. Escolha o mais próximo.',
+  roleLede: 'Isso nos ajuda a construir o Doodle para quem o usa. Escolha o mais próximo.',
   roleDesigner: 'Designer',
   roleDesignerBlurb: 'Produto, UX ou visual. Você pensa em frames.',
   roleEngineer: 'Engenheiro(a)',
@@ -25,7 +25,7 @@ export const onboarding: Catalog['onboarding'] = {
   roleExploringBlurb: 'Curioso(a), sem projeto ainda. Tudo bem.',
 
   intentTitle: 'O que você veio fazer primeiro?',
-  intentLede: 'Escolha o mais próximo. Isso nos diz no que o bong-doodle precisa ficar melhor.',
+  intentLede: 'Escolha o mais próximo. Isso nos diz no que o Doodle precisa ficar melhor.',
   intentLanding: 'Uma landing page',
   intentLandingBlurb: 'Site de marketing, página de lançamento, preços.',
   intentProductUi: 'Interface de produto',

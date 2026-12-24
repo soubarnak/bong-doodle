@@ -25,44 +25,56 @@ const locales = [
 ] as const
 
 describe('T5 rebrand copy, email identity, and MCP identity', () => {
+  it('labels the shared login and dashboard wordmark Doodle', () => {
+    expect(readRepoFile('src/components/ui/wordmark.tsx')).toContain("children = 'Doodle'")
+  })
+
+  it('uses Doodle across the workspace, settings and canvas', () => {
+    for (const { name } of locales) {
+      for (const page of ['workspace', 'settings', 'canvas', 'ui']) {
+        expect(readRepoFile(`src/lib/i18n/${name}/${page}.ts`)).not.toContain('bong-doodle')
+      }
+    }
+  })
+
   it('test_ac13_locales_use_bong_doodle_in_shell_auth_home', () => {
     for (const locale of locales) {
-      // Keys must stay intact (not renamed) and display bong-doodle as the product name.
-      expect(locale.shell.website, `${locale.name} shell.website`).toContain('bong-doodle')
-      expect(locale.shell.feedbackLede, `${locale.name} shell.feedbackLede`).toContain('bong-doodle')
-      expect(locale.shell.updateBody, `${locale.name} shell.updateBody`).toContain('bong-doodle')
-      expect(locale.shell.starTitle, `${locale.name} shell.starTitle`).toContain('bong-doodle')
-      expect(locale.shell.starBody, `${locale.name} shell.starBody`).toContain('bong-doodle')
+      // Keys must stay intact (not renamed) and display Doodle as the product name.
+      expect(locale.shell.website, `${locale.name} shell.website`).toContain('Doodle')
+      expect(locale.shell.feedbackLede, `${locale.name} shell.feedbackLede`).toContain('Doodle')
+      expect(locale.shell.updateBody, `${locale.name} shell.updateBody`).toContain('Doodle')
+      expect(locale.shell.starTitle, `${locale.name} shell.starTitle`).toContain('Doodle')
+      expect(locale.shell.starBody, `${locale.name} shell.starBody`).toContain('Doodle')
 
-      expect(locale.auth.networkError, `${locale.name} auth.networkError`).toContain('bong-doodle')
-      expect(locale.auth.unreachable, `${locale.name} auth.unreachable`).toContain('bong-doodle')
-      expect(locale.auth.openDoop, `${locale.name} auth.openDoop`).toContain('bong-doodle')
-      expect(locale.auth.serverTitle, `${locale.name} auth.serverTitle`).toContain('bong-doodle')
-      expect(locale.auth.serverLede, `${locale.name} auth.serverLede`).toContain('bong-doodle')
-      expect(locale.auth.desktopConnectTitle, `${locale.name} auth.desktopConnectTitle`).toContain('bong-doodle')
-      expect(locale.auth.editorConnectTitle, `${locale.name} auth.editorConnectTitle`).toContain('bong-doodle')
+      expect(locale.auth.networkError, `${locale.name} auth.networkError`).toContain('Doodle')
+      expect(locale.auth.unreachable, `${locale.name} auth.unreachable`).toContain('Doodle')
+      expect(locale.auth.openDoop, `${locale.name} auth.openDoop`).toContain('Doodle')
+      expect(locale.auth.serverTitle, `${locale.name} auth.serverTitle`).toContain('Doodle')
+      expect(locale.auth.serverLede, `${locale.name} auth.serverLede`).toContain('Doodle')
+      expect(locale.auth.desktopConnectTitle, `${locale.name} auth.desktopConnectTitle`).toContain('Doodle')
+      expect(locale.auth.editorConnectTitle, `${locale.name} auth.editorConnectTitle`).toContain('Doodle')
 
-      expect(locale.home.composerAria, `${locale.name} home.composerAria`).toContain('bong-doodle')
-      expect(locale.home.meterGeminiCloud, `${locale.name} home.meterGeminiCloud`).toContain('bong-doodle')
-      expect(locale.home.meterNoFreeTier, `${locale.name} home.meterNoFreeTier`).toContain('bong-doodle')
-      expect(locale.home.upgradeDefaultReason, `${locale.name} home.upgradeDefaultReason`).toContain('bong-doodle')
+      expect(locale.home.composerAria, `${locale.name} home.composerAria`).toContain('Doodle')
+      expect(locale.home.meterGeminiCloud, `${locale.name} home.meterGeminiCloud`).toContain('Doodle')
+      expect(locale.home.meterNoFreeTier, `${locale.name} home.meterNoFreeTier`).toContain('Doodle')
+      expect(locale.home.upgradeDefaultReason, `${locale.name} home.upgradeDefaultReason`).toContain('Doodle')
     }
   })
 
   it('test_ac14_email_from_auth_and_email_change_identify_bong_doodle', () => {
     const envSource = readRepoFile('server/env.ts')
-    expect(envSource).toMatch(/EMAIL_FROM:\s*str\(\{\s*default:\s*'bong-doodle <no-reply@localhost>'\s*\}\)/)
+    expect(envSource).toMatch(/EMAIL_FROM:\s*str\(\{\s*default:\s*'Doodle <no-reply@localhost>'\s*\}\)/)
 
     const authSource = readRepoFile('server/auth.ts')
-    expect(authSource).toMatch(/subject:\s*'Reset your bong-doodle password'/)
-    expect(authSource).toMatch(/subject:\s*'Verify your bong-doodle email'/)
+    expect(authSource).toMatch(/subject:\s*'Reset your Doodle password'/)
+    expect(authSource).toMatch(/subject:\s*'Verify your Doodle email'/)
     expect(authSource).not.toMatch(/subject:\s*'Reset your doop password'/)
     expect(authSource).not.toMatch(/subject:\s*'Verify your doop email'/)
 
     const emailChangeSource = readRepoFile('server/emailChange.ts')
-    expect(emailChangeSource).toMatch(/subject:\s*'Confirm your new bong-doodle sign-in email'/)
-    expect(emailChangeSource).toMatch(/subject:\s*'Verify your new bong-doodle sign-in email'/)
-    expect(emailChangeSource).toMatch(/subject:\s*'Your bong-doodle sign-in email changed'/)
+    expect(emailChangeSource).toMatch(/subject:\s*'Confirm your new Doodle sign-in email'/)
+    expect(emailChangeSource).toMatch(/subject:\s*'Verify your new Doodle sign-in email'/)
+    expect(emailChangeSource).toMatch(/subject:\s*'Your Doodle sign-in email changed'/)
     expect(emailChangeSource).not.toMatch(/subject:\s*'[^']*doop[^']*'/i)
   })
 

@@ -1,8 +1,8 @@
 /** The signed-out screens: sign-in, sign-up, password reset, OAuth consent,
  *  the desktop app's browser hand-offs, and the "view as" banner. */
 export const auth = {
-  networkError: 'Could not reach bong-doodle — check your connection and try again.',
-  unreachable: 'bong-doodle could not be reached — it may be restarting. Try again in a moment.',
+  networkError: 'Could not reach Doodle — check your connection and try again.',
+  unreachable: 'Doodle could not be reached — it may be restarting. Try again in a moment.',
   somethingWentWrong: 'Something went wrong',
   somethingWentWrongTitle: 'Something went wrong.',
 
@@ -44,9 +44,9 @@ export const auth = {
   resendVerification: 'Resend verification email',
 
   ssoAccountNotLinked:
-    'That email already has a bong-doodle account that could not be linked automatically — sign in with email/password instead.',
+    'That email already has a Doodle account that could not be linked automatically — sign in with email/password instead.',
   ssoEmailMismatch: "The signed-in email doesn't match the account you started from — try again.",
-  ssoEmailMissing: "Your identity provider didn't share an email address — bong-doodle needs one to sign you in.",
+  ssoEmailMissing: "Your identity provider didn't share an email address — Doodle needs one to sign you in.",
   ssoDesktopHandoff:
     'That sign-in link has expired — start again and finish in your browser within a couple of minutes.',
   ssoFailed: 'Sign-in failed — try again or use email/password.',
@@ -54,7 +54,7 @@ export const auth = {
   redirectingTo: 'Taking you to {provider}…',
   signInAnotherWay: 'Sign in another way',
   signupDisabled: 'Sign-up with email and password is off on this instance.',
-  browserSignInNotice: 'Finish signing in in your browser — bong-doodle signs you in here the moment you come back.',
+  browserSignInNotice: 'Finish signing in in your browser — Doodle signs you in here the moment you come back.',
   verificationSent: 'Verification email sent — check your inbox.',
   resetLinkSent: 'If an account exists for that email, a reset link is on its way.',
   resetLinkInvalid: 'This reset link is invalid or expired — request a new one.',
@@ -76,24 +76,24 @@ export const auth = {
   connecting: 'Connecting…',
   connect: 'Connect',
 
-  desktopLinkIncomplete: 'This sign-in link is incomplete — go back to the bong-doodle app and try again.',
-  desktopStartFailed: 'Could not start sign-in — go back to the bong-doodle app and try again.',
+  desktopLinkIncomplete: 'This sign-in link is incomplete — go back to the Doodle app and try again.',
+  desktopStartFailed: 'Could not start sign-in — go back to the Doodle app and try again.',
   desktopSigningIn: 'Signing you in…',
-  desktopToProvider: 'Taking you to your identity provider for the bong-doodle app.',
+  desktopToProvider: 'Taking you to your identity provider for the Doodle app.',
   desktopSignedIn: "You're signed in.",
-  desktopHandoffFailed: 'Could not hand the sign-in over to the bong-doodle app. Go back to the app and try again.',
-  desktopSendingBack: 'Sending you back to the bong-doodle app… You can close this tab afterwards.',
-  openDoop: 'Open bong-doodle',
-  desktopConnectTitle: 'Back to the bong-doodle app.',
+  desktopHandoffFailed: 'Could not hand the sign-in over to the Doodle app. Go back to the app and try again.',
+  desktopSendingBack: 'Sending you back to the Doodle app… You can close this tab afterwards.',
+  openDoop: 'Open Doodle',
+  desktopConnectTitle: 'Back to the Doodle app.',
   desktopConnectBody:
-    'bong-doodle finishes connecting in the app, for the account signed in there. You can close this tab afterwards.',
-  desktopConnectFailed: 'Could not hand the connection over to the bong-doodle app. Go back to the app and try again.',
+    'Doodle finishes connecting in the app, for the account signed in there. You can close this tab afterwards.',
+  desktopConnectFailed: 'Could not hand the connection over to the Doodle app. Go back to the app and try again.',
 
   /* the desktop app's server settings, behind the sign-in screen's cog */
   serverSettings: 'Server settings',
-  serverTitle: 'bong-doodle server',
-  serverLede: 'This app is connected to {host}. Enter another address to use a self-hosted bong-doodle server.',
-  serverLedeLoading: 'Enter the address of the bong-doodle server this app should use.',
+  serverTitle: 'Doodle server',
+  serverLede: 'This app is connected to {host}. Enter another address to use a self-hosted Doodle server.',
+  serverLedeLoading: 'Enter the address of the Doodle server this app should use.',
   serverAddress: 'Server address',
   serverHint: 'The app checks the server, asks you to confirm, then restarts.',
   serverConnect: 'Connect',
@@ -108,19 +108,19 @@ export const auth = {
   leaving: 'Leaving…',
 
   /* connecting a code editor (src/pages/EditorConnect.tsx) */
-  editorConnectTitle: 'Connect {editor} to bong-doodle',
+  editorConnectTitle: 'Connect {editor} to Doodle',
   editorConnectBody:
-    'The bong-doodle extension in {editor} will open your canvases and let the agents there design on them, as {email}. You can disconnect it any time in Settings → Connect AI.',
+    'The Doodle extension in {editor} will open your canvases and let the agents there design on them, as {email}. You can disconnect it any time in Settings → Connect AI.',
   editorConnectAllow: 'Connect {editor}',
   editorConnectSentTitle: 'Back to your editor.',
   editorConnectSentBody: '{editor} finishes signing in. You can close this tab afterwards.',
   editorConnectOpen: 'Open {editor}',
   editorConnectFailed: 'Could not connect the editor. Go back to it and try again.',
-  editorConnectBadLink: 'This link is incomplete or not from a bong-doodle editor extension. Start again from your editor.',
+  editorConnectBadLink: 'This link is incomplete or not from a Doodle editor extension. Start again from your editor.',
   /* signing the doop CLI in (src/pages/CliConnect.tsx) */
-  cliConnectTitle: 'Connect the bong-doodle CLI',
+  cliConnectTitle: 'Connect the Doodle CLI',
   cliConnectBody:
-    'The bong-doodle CLI on {name} will open your canvases and design on them, as {email}. Only continue if you just ran doop login there. You can disconnect it any time in Settings → Connect AI.',
+    'The Doodle CLI on {name} will open your canvases and design on them, as {email}. Only continue if you just ran doop login there. You can disconnect it any time in Settings → Connect AI.',
   cliConnectAllow: 'Connect the CLI',
   cliConnectSentTitle: 'Back to your terminal.',
   cliConnectSentBody: 'The CLI finishes signing in. You can close this tab afterwards.',
@@ -128,16 +128,16 @@ export const auth = {
   cliConnectCodeTitle: 'Paste this code in your terminal',
   cliConnectCodeBody: 'It works once, for two minutes, and only in the terminal that asked for it.',
   cliConnectFailed: 'Could not connect the CLI. Run doop login again.',
-  cliConnectBadLink: 'This link is incomplete or not from the bong-doodle CLI. Run doop login again.',
+  cliConnectBadLink: 'This link is incomplete or not from the Doodle CLI. Run doop login again.',
   /* `doop login --device` (src/pages/CliDevice.tsx) */
   cliDeviceEnterBody: 'Enter the code your terminal shows after doop login --device.',
   cliDeviceCodeLabel: 'Code',
   cliDeviceContinue: 'Continue',
   cliDeviceConfirmBody:
-    'The bong-doodle CLI on {name} will open your canvases and design on them, as {email}. Only continue if your own terminal shows {code}. You can disconnect it any time in Settings → Connect AI.',
+    'The Doodle CLI on {name} will open your canvases and design on them, as {email}. Only continue if your own terminal shows {code}. You can disconnect it any time in Settings → Connect AI.',
   cliDeviceDeny: 'Cancel sign-in',
   cliDeviceApprovedTitle: 'The CLI is connected.',
-  cliDeviceApprovedBody: 'The bong-doodle CLI on {name} finishes signing in by itself. You can close this tab.',
+  cliDeviceApprovedBody: 'The Doodle CLI on {name} finishes signing in by itself. You can close this tab.',
   cliDeviceDeniedTitle: 'Sign-in cancelled.',
   cliDeviceDeniedBody: 'The CLI was not connected. You can close this tab.',
   cliDeviceUnknown:

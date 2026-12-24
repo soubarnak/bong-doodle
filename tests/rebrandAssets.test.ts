@@ -24,11 +24,11 @@ describe('rebrand assets and metadata', () => {
     const html = readRepoFile('index.html')
 
     const titleMatch = html.match(/<title>([^<]*)<\/title>/i)
-    expect(titleMatch?.[1] ?? '').toContain('bong-doodle')
+    expect(titleMatch?.[1] ?? '').toContain('Doodle')
     expect(titleMatch?.[1] ?? '').not.toMatch(/\bdoop\b/i)
 
     const ogTitleMatch = html.match(/<meta\s+property="og:title"\s+content="([^"]*)"/i)
-    expect(ogTitleMatch?.[1] ?? '').toContain('bong-doodle')
+    expect(ogTitleMatch?.[1] ?? '').toContain('Doodle')
     expect(ogTitleMatch?.[1] ?? '').not.toMatch(/\bdoop\b/i)
 
     expect(html).toContain("localStorage.getItem('doop-theme')")
@@ -36,9 +36,9 @@ describe('rebrand assets and metadata', () => {
 
   it('test_ac11_brand_source_link_notice_and_shell_usage (AC-11)', () => {
     const brandSourceLink = readRepoFile('src/components/BrandSourceLink.tsx')
-    expect(brandSourceLink).toContain('bong-doodle')
+    expect(brandSourceLink).toContain('Doodle')
     expect(brandSourceLink.toLowerCase()).toContain('modified from doop')
-    expect(brandSourceLink).toContain('https://github.com/Bongbetic/bong-doodle')
+    expect(brandSourceLink).toContain('https://github.com/soubarnak/bong-doodle/tree/deploy/doodle-branding')
 
     const appRail = readRepoFile('src/components/AppRail.tsx')
     expect(appRail).toContain('BrandSourceLink')

@@ -30,7 +30,7 @@ import { folders } from './folders'
 import { ru as extra } from '../../../integrations/optionalMessages'
 
 const defaults = {
-  exportTitle: 'Экспорт из bong-doodle',
+  exportTitle: 'Экспорт из Doodle',
   exportPdfSource: 'Документ PDF',
   exportPdfSourceBlurb: 'По одной векторной странице на фрейм. Текст можно выделять.',
   exportLede: 'Выберите тип документа, а затем фреймы для экспорта.',

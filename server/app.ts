@@ -22,6 +22,7 @@ import { requireSession } from './middleware/session.ts'
 import { composeFrames } from './middleware/frameComposition.ts'
 import { mountCanvasLoading } from './middleware/canvasLoading.ts'
 import { requestOperation } from './middleware/operation.ts'
+import { securityHeaders } from './middleware/securityHeaders.ts'
 import { canvasRefusal, undoRequest, accessNotSaved, workBudgetRefusal } from './middleware/errors.ts'
 import { mountHealthRoutes } from './routes/health.ts'
 import { mountRelayRoutes } from './routes/relay.ts'
@@ -57,6 +58,7 @@ export function createApp(trackRequests: express.RequestHandler): express.Expres
   app.set('query parser', 'extended')
 
   app.use(trackRequests)
+  app.use(securityHeaders)
   app.get('/healthz', (_req, res) => res.json({ ok: true }))
 
   app.use(requestOperation)

@@ -1,15 +1,20 @@
 # One-command self-host: `docker compose up` → http://localhost:4400
-# Set BETTER_AUTH_SECRET (any long random string) before running in earnest:
-#   BETTER_AUTH_SECRET=$(openssl rand -hex 32) docker compose up -d
+# Required secrets — set these before running (e.g. in a .env file next to this file):
+#   BETTER_AUTH_SECRET=$(openssl rand -hex 32)
+#   POSTGRES_PASSWORD=$(openssl rand -hex 24)
+# Recommended:
+#   SECRETS_ENCRYPTION_KEYS=k1:$(openssl rand -base64 32)
 services:
   doop:
     build: .
     ports:
       - '4400:4400'
     environment:
-      DATABASE_URL: postgres://doop:doop@db:5432/doop
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-change-me-please-not-for-production}
+      DATABASE_URL: postgres://${POSTGRES_USER:-doop}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-doop}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET must be set}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:4400}
+      SECRETS_ENCRYPTION_KEYS: ${SECRETS_ENCRYPTION_KEYS:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       SIGNUP_EMAIL_DOMAINS: ${SIGNUP_EMAIL_DOMAINS:-}
       # interface language for anyone who has not picked one: en (default) | pt-BR | zh-CN | ru
       DEFAULT_LOCALE: ${DEFAULT_LOCALE:-}
@@ -21,6 +26,8 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       EMAIL_FROM: ${EMAIL_FROM:-}
+    volumes:
+      - doop-data:/app/data
     depends_on:
       db:
         condition: service_healthy
@@ -31,13 +38,13 @@ services:
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: doop
-      POSTGRES_PASSWORD: doop
-      POSTGRES_DB: doop
+      POSTGRES_USER: ${POSTGRES_USER:-doop}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-doop}
     volumes:
       - doop-pg:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U doop']
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-doop}']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -45,3 +52,4 @@ services:
 
 volumes:
   doop-pg:
+  doop-data:

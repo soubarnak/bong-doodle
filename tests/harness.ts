@@ -1,9 +1,11 @@
 import { spawn, type ChildProcess } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { request as httpRequest } from 'node:http'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { hashPassword } from 'better-auth/crypto'
 import { expect, inject } from 'vitest'
 import WebSocket from 'ws'
 import { withDefaultHeaders } from '../server/defaultHeaders.ts'
@@ -403,7 +405,43 @@ export class Client {
 
   async signUp(email: string, name: string) {
     const res = await this.post('/api/auth/sign-up/email', { email, password: 'password12345', name })
-    if (res.status !== 200) throw new Error(`sign-up failed: ${res.status} ${await res.text()}`)
+    if (res.status === 200) return this
+    const text = await res.text()
+    if (res.status === 403) {
+      try {
+        if ((JSON.parse(text) as { code?: string }).code === 'SIGNUP_DISABLED') {
+          return this.seedUser(email, name)
+        }
+      } catch {
+        /* fall through to the error below */
+      }
+    }
+    throw new Error(`sign-up failed: ${res.status} ${text}`)
+  }
+
+  /** Creates a user + credential account directly via POST /test/sql and signs in over HTTP.
+   *  Use when email/password sign-up is closed (the default) and a test needs an existing account
+   *  without opening public registration. */
+  async seedUser(
+    email: string,
+    name: string,
+    opts: { role?: string; emailVerified?: boolean; password?: string } = {},
+  ) {
+    const password = opts.password ?? 'password12345'
+    const passwordHash = await hashPassword(password)
+    const esc = (s: string) => s.replaceAll("'", "''")
+    const userId = randomUUID()
+    const accountId = randomUUID()
+    const roleSql = opts.role ? `'${esc(opts.role)}'` : 'NULL'
+    const verifiedSql = opts.emailVerified ? 'true' : 'false'
+    await this.server.sql(
+      `INSERT INTO "user" (id, name, email, email_verified, role) VALUES ('${esc(userId)}', '${esc(name)}', '${esc(email)}', ${verifiedSql}, ${roleSql})`,
+    )
+    await this.server.sql(
+      `INSERT INTO "account" (id, account_id, provider_id, user_id, password) VALUES ('${esc(accountId)}', '${esc(userId)}', 'credential', '${esc(userId)}', '${esc(passwordHash)}')`,
+    )
+    const res = await this.post('/api/auth/sign-in/email', { email, password })
+    if (res.status !== 200) throw new Error(`seedUser sign-in failed: ${res.status} ${await res.text()}`)
     return this
   }
 

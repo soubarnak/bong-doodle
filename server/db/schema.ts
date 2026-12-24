@@ -1416,7 +1416,7 @@ export const agentFeedback = pgTable(
  *  boot. Absent row = the defaults. */
 export const instanceSettings = pgTable('instance_settings', {
   id: text('id').primaryKey(),
-  emailPasswordSignup: boolean('email_password_signup').notNull().default(true),
+  emailPasswordSignup: boolean('email_password_signup').notNull().default(false),
   ssoAutoRedirect: boolean('sso_auto_redirect').notNull().default(false),
   defaultWorkspaceId: text('default_workspace_id'),
   updatedAt: bigint('updated_at', { mode: 'number' }).notNull(),

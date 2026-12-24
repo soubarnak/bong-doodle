@@ -12,6 +12,7 @@ import { useT } from '../lib/i18n'
 import { MOBILE_QUERY } from '../hooks/use-mobile'
 import { cn } from '@/lib/utils'
 import { AgentTile } from './AgentIcon'
+import { BrandSourceLink } from './BrandSourceLink'
 import { AccountMenu } from './DashShell'
 import { offersUpgrade, useMe } from '../lib/me'
 import { openUpgrade } from '../lib/upgrade'
@@ -724,6 +725,7 @@ export function RailFooter({ inDrawer = false }: { inDrawer?: boolean }) {
         </Button>
       )}
       <AccountMenu named side="top" align="start" />
+      <BrandSourceLink className="mt-2 px-2" />
     </div>
   )
 }

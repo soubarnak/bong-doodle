@@ -46,14 +46,16 @@ export function handleMcpRequest(req: Request, res: Response) {
  *  records it and agent presence reads its brand from it. */
 export function buildMcpServer(owner?: string, ownerId?: string, clientName?: string): McpServer {
   const ctx = createToolContext(owner, ownerId, clientName)
-  const server = new McpServer({ name: 'doop-canvas', version: packageJson.version }, { instructions: INSTRUCTIONS })
+  const server = new McpServer({ name: 'bong-doodle-canvas', version: packageJson.version }, {
+    instructions: INSTRUCTIONS,
+  })
   loadToolTargets(server)
   // Install the wrapper after loadToolTargets so it can read the canvas for each call.
   if (signalsEnabled()) {
     // Connections can share both the owner and the client name. Isolate their recent calls.
     const session = randomUUID()
     wrapMcpServer(server, {
-      product: 'Doop',
+      product: 'bong-doodle',
       // Keep Doop's own reports and omit the SDK tool that forwards chat reactions.
       reportTools: false,
       reactionTool: false,

@@ -595,8 +595,8 @@ function buildAuth() {
       sendResetPassword: async ({ user, url }) => {
         await sendMail({
           to: user.email,
-          subject: 'Reset your doop password',
-          text: `Hi ${user.name || 'there'},\n\nSomeone asked to reset the password for this doop account. If that was you, open this link (valid for 1 hour):\n\n${url}\n\nIf it wasn't you, ignore this email — nothing changes.`,
+          subject: 'Reset your bong-doodle password',
+          text: `Hi ${user.name || 'there'},\n\nSomeone asked to reset the password for this bong-doodle account. If that was you, open this link (valid for 1 hour):\n\n${url}\n\nIf it wasn't you, ignore this email — nothing changes.`,
         })
       },
     },
@@ -625,8 +625,8 @@ function buildAuth() {
         if (change) return sendMail(verificationMail(user, change, withLanding(url, 'done')))
         await sendMail({
           to: user.email,
-          subject: 'Verify your doop email',
-          text: `Hi ${user.name || 'there'},\n\nConfirm this email address to activate your doop account:\n\n${url}\n\nIf you didn't sign up for doop, ignore this email.`,
+          subject: 'Verify your bong-doodle email',
+          text: `Hi ${user.name || 'there'},\n\nConfirm this email address to activate your bong-doodle account:\n\n${url}\n\nIf you didn't sign up for bong-doodle, ignore this email.`,
         })
       },
     },

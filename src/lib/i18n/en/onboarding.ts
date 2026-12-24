@@ -9,7 +9,7 @@ export const onboarding = {
   saveFailed: 'Your answers could not be saved — try again',
 
   roleTitle: 'What best describes you?',
-  roleLede: 'It helps us build Doop for the people who use it. Pick the closest one.',
+  roleLede: 'It helps us build bong-doodle for the people who use it. Pick the closest one.',
   roleDesigner: 'Designer',
   roleDesignerBlurb: 'Product, UX or visual. You think in frames.',
   roleEngineer: 'Engineer',
@@ -24,7 +24,7 @@ export const onboarding = {
   roleExploringBlurb: 'Curious, no project yet. That’s fine.',
 
   intentTitle: 'What are you here to make first?',
-  intentLede: 'Pick the closest one. It tells us what to make Doop better at.',
+  intentLede: 'Pick the closest one. It tells us what to make bong-doodle better at.',
   intentLanding: 'A landing page',
   intentLandingBlurb: 'Marketing site, launch page, pricing.',
   intentProductUi: 'Product UI',

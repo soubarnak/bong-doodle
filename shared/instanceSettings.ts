@@ -18,7 +18,7 @@ export interface InstanceSettings {
 }
 
 export const DEFAULT_INSTANCE_SETTINGS: InstanceSettings = {
-  emailPasswordSignup: true,
+  emailPasswordSignup: false,
   ssoAutoRedirect: false,
   defaultWorkspaceId: null,
 }

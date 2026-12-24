@@ -1,0 +1,25 @@
+[Unit]
+Description=bong-doodle PostgreSQL 16 database
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=docker.io/library/postgres:16-alpine
+ContainerName=bong-doodle-db
+Network=bong-doodle.network
+Volume=bong-doodle-pg.volume:/var/lib/postgresql/data:Z
+Environment=POSTGRES_USER=bong_doodle
+Environment=POSTGRES_DB=bong_doodle
+Secret=bong-doodle-pg-password,type=env,target=POSTGRES_PASSWORD
+HealthCmd=pg_isready -U bong_doodle -d bong_doodle
+HealthInterval=5s
+HealthTimeout=3s
+HealthRetries=10
+
+[Service]
+Restart=always
+RestartSec=5s
+TimeoutStartSec=120
+
+[Install]
+WantedBy=default.target

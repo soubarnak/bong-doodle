@@ -1,7 +1,7 @@
 /* The ChatGPT app surface of the MCP server. ChatGPT (and any MCP Apps host)
    can render an HTML component next to a tool result; here that is a preview
    card showing the frames a tool just touched, rendered from the public
-   /i/<frame>.png route, with a button that opens it in Doop: the frame itself
+   /i/<frame>.png route, with a button that opens it in Doodle: the frame itself
    when the card shows one, else the canvas, each frame then carrying its own
    Open link. The model keeps getting the same text results it always did —
    the component only reads `structuredContent`, so other MCP clients are
@@ -23,13 +23,14 @@ import type { Frame } from '../shared/types.ts'
    below must bump the version or linked users keep the old card. A chat
    that holds a retired URI fails with "Failed to fetch template", so a
    bumped version is ADDED to RETIRED_PREVIEW_URIS, never replaced. */
-const PREVIEW_VERSION = 5
+const PREVIEW_VERSION = 6
 export const FRAME_PREVIEW_URI = `ui://doop/frame-preview-${PREVIEW_VERSION}.html`
 const RETIRED_PREVIEW_URIS: readonly string[] = [
   'ui://doop/frame-preview-1.html',
   'ui://doop/frame-preview-2.html',
   'ui://doop/frame-preview-3.html',
   'ui://doop/frame-preview-4.html',
+  'ui://doop/frame-preview-5.html',
 ]
 const PREVIEW_MIME = 'text/html;profile=mcp-app'
 
@@ -53,17 +54,19 @@ type FramePreview = {
 
 export type CanvasPreview = {
   canvas: { id: string; name: string; url: string }
+  totalFrames?: number
   frames: FramePreview[]
 }
 
 const origin = () => env.BETTER_AUTH_URL
 
 /** The structured result every previewable tool returns alongside its text. */
-export function previewOf(canvas: { id: string; name: string }, frames: Frame[]): CanvasPreview {
+export function previewOf(canvas: { id: string; name: string }, frames: Frame[], compact = false): CanvasPreview {
   const canvasUrl = `${origin()}/c/${canvas.id}`
   return {
     canvas: { id: canvas.id, name: canvas.name, url: canvasUrl },
-    frames: frames.map((f) => ({
+    ...(compact ? { totalFrames: frames.length } : {}),
+    frames: (compact ? frames.slice(0, 6) : frames).map((f) => ({
       id: f.id,
       name: f.name,
       width: f.width,
@@ -72,7 +75,7 @@ export function previewOf(canvas: { id: string; name: string }, frames: Frame[])
          card's content policy (resourceDomains below) does not allow */
       image_url: `${origin()}/i/${f.id}.jpg?scale=1&quality=${SCREENSHOT_QUALITY}&v=${f.updatedAt}&card`,
       url: `${canvasUrl}?frame=${f.id}`,
-      empty: frameLength(f) === 0,
+      empty: !compact && frameLength(f) === 0,
     })),
   }
 }
@@ -101,13 +104,14 @@ const EMBEDDING_CLIENTS: ReadonlySet<string> = new Set([
   'claude',
   'claude-ai',
   'doop for claude desktop',
+  'doodle for claude desktop',
 ])
 const BRIDGE_SUFFIX = / \(via mcp-remote [^)]*\)$/
 
 /** Whether the connecting client is told about the card. Only a listed client
  *  is: any other one may support MCP Apps with nowhere to embed a card, as Pi
  *  does, whose adapter opened one browser tab per get_canvas, edit and
- *  screenshot, with "Open in Doop" landing a signed-out browser on the sign-in
+ *  screenshot, with "Open in Doodle" landing a signed-out browser on the sign-in
  *  page. Everyone else keeps the text results, which are the same either way. */
 export function embedsPreview(clientName: string | undefined): boolean {
   if (!clientName) return false
@@ -115,7 +119,7 @@ export function embedsPreview(clientName: string | undefined): boolean {
 }
 
 const WIDGET_DESCRIPTION =
-  'Shows a rendered preview of the Doop frames this tool touched, with links that open each frame in Doop.'
+  'Shows a rendered preview of the Doodle frames this tool touched, with links that open each frame in Doodle.'
 
 /** Registers the component resource. One per server instance; the host
  *  fetches it once per URI and caches it, so the URI doubles as a version. */
@@ -127,7 +131,7 @@ function registerPreviewResource(server: McpServer, uri: string): void {
   server.registerResource(
     `doop-frame-preview-${uri.replace(/\W+/g, '-')}`,
     uri,
-    { title: 'Doop frame preview', description: WIDGET_DESCRIPTION, mimeType: PREVIEW_MIME },
+    { title: 'Doodle frame preview', description: WIDGET_DESCRIPTION, mimeType: PREVIEW_MIME },
     async () => ({
       contents: [
         {
@@ -273,11 +277,12 @@ export function framePreviewHtml(): string {
     var frames = Array.isArray(data.frames) ? data.frames : [];
     /* one frame shown: the button opens it, not the canvas around it. With
        several, it opens the canvas and each frame has its own Open link. */
+    var total = data.totalFrames ?? frames.length;
     var single = frames.length === 1 && frames[0].url ? frames[0] : null;
     var target = single ? single.url : data.canvas.url;
     var html = '<div class="head"><div><div class="title">' + esc(data.canvas.name || 'Canvas') + '</div>' +
-      '<div class="sub">' + (frames.length === 1 ? '1 frame' : frames.length + ' frames') + ' · Doop</div></div>' +
-      '<button class="open" type="button" data-href="' + esc(target) + '" title="' + esc(single ? 'Open ' + single.name + ' in Doop' : 'Open the canvas in Doop') + '">Open in Doop</button></div>';
+      '<div class="sub">' + (total === 1 ? '1 frame' : esc(total) + ' frames') + ' · Doodle</div></div>' +
+      '<button class="open" type="button" data-href="' + esc(target) + '" title="' + esc(single ? 'Open ' + single.name + ' in Doodle' : 'Open the canvas in Doodle') + '">Open in Doodle</button></div>';
     if (single && !single.image_url) html += '<p class="empty">Captured during playback</p>';
     else if (!frames.length) html += '<p class="empty">This canvas has no frames yet.</p>';
     else {
@@ -289,13 +294,13 @@ export function framePreviewHtml(): string {
         var shot = f.empty
           ? '<div class="shot missing" style="aspect-ratio:' + esc(ratio) + '; max-height: 240px;"><span>Design in progress</span></div>'
           : '<img class="shot" src="' + esc(f.image_url) + '" alt="' + esc(f.name) + '" loading="lazy" style="aspect-ratio:' + esc(ratio) + '; max-height: 480px;" />';
-        var openLink = single ? '' : '<a class="frame-open" href="' + esc(f.url) + '" data-href="' + esc(f.url) + '" title="Open ' + esc(f.name) + ' in Doop">Open</a>';
-        html += '<div class="card"><a href="' + esc(f.url) + '" data-href="' + esc(f.url) + '" title="Open ' + esc(f.name) + ' in Doop">' + shot + '</a>' +
+        var openLink = single ? '' : '<a class="frame-open" href="' + esc(f.url) + '" data-href="' + esc(f.url) + '" title="Open ' + esc(f.name) + ' in Doodle">Open</a>';
+        html += '<div class="card"><a href="' + esc(f.url) + '" data-href="' + esc(f.url) + '" title="Open ' + esc(f.name) + ' in Doodle">' + shot + '</a>' +
           '<div class="meta"><b>' + esc(f.name) + '</b><div class="side"><span>' + esc(f.width) + '×' + esc(f.height) + '</span>' + openLink + '</div></div></div>';
       }
-      if (frames.length > shown.length) {
-        var rest = frames.length - shown.length;
-        html += '<a class="card more" href="' + esc(data.canvas.url) + '" data-href="' + esc(data.canvas.url) + '">+' + rest + ' more frame' + (rest === 1 ? '' : 's') + '<span>Open in Doop</span></a>';
+      if (total > shown.length) {
+        var rest = total - shown.length;
+        html += '<a class="card more" href="' + esc(data.canvas.url) + '" data-href="' + esc(data.canvas.url) + '">+' + rest + ' more frame' + (rest === 1 ? '' : 's') + '<span>Open in Doodle</span></a>';
       }
       html += '</div>';
     }
@@ -319,7 +324,7 @@ export function framePreviewHtml(): string {
     box.style.aspectRatio = img.style.aspectRatio;
     /* A timed capture is kept only briefly. The enclosing link can still open the live frame. */
     if (new URL(img.src).searchParams.has('capture')) {
-      box.textContent = 'Timed preview unavailable · Open in Doop';
+      box.textContent = 'Timed preview unavailable · Open in Doodle';
       img.parentNode.replaceChild(box, img);
       reportSize();
       return;
@@ -345,14 +350,18 @@ export function framePreviewHtml(): string {
 
   /* MCP Apps: the host posts JSON-RPC into the frame */
   window.addEventListener('message', function (e) {
-    var m = e && e.data;
+    if (e.source !== window.parent) return;
+    var m = e.data;
     if (!m || m.jsonrpc !== '2.0') return;
     if (m.id != null && bridge.pending[m.id]) { var done = bridge.pending[m.id]; delete bridge.pending[m.id]; if (m.error) done.reject(m.error); else done.resolve(m.result); return; }
     if (m.method === 'ping' && m.id != null) { post({ jsonrpc: '2.0', id: m.id, result: {} }); return; }
-    if (m.method === 'ui/notifications/tool-result' && m.params && m.params.structuredContent) apply(m.params.structuredContent, 'tool-result');
+    if (m.method === 'ui/notifications/tool-result') {
+      if (m.params && m.params.structuredContent) apply(m.params.structuredContent, 'tool-result');
+      else unavailable();
+    }
     if (m.method === 'ui/notifications/host-context-changed' && m.params && m.params.theme) setTheme(m.params.theme);
   });
-  request('ui/initialize', { appInfo: { name: 'Doop frame preview', version: '1' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
+  request('ui/initialize', { appInfo: { name: 'Doodle frame preview', version: '1' }, appCapabilities: {}, protocolVersion: '2026-01-26' })
     .then(function (result) {
       bridge.connected = true;
       notify('ui/notifications/initialized');
@@ -364,8 +373,14 @@ export function framePreviewHtml(): string {
   /* ChatGPT's original API: the result is on window.openai; updates announce
      themselves with openai:set_globals. A remounted card may get no new
      tool-result at all, so this is also the rehydration path. */
-  function fromGlobals() {
-    var api = window.openai;
+  function unavailable() {
+    if (latest) return;
+    root.textContent = 'No preview available. Ask for get_canvas with the full view to see frames.';
+    reportSize();
+  }
+  setTimeout(unavailable, 15000);
+  function fromGlobals(event) {
+    var api = (event && event.detail && event.detail.globals) || window.openai;
     if (!api) return;
     if (api.theme) setTheme(api.theme);
     if (api.toolOutput) apply(api.toolOutput, 'toolOutput');

@@ -1620,9 +1620,9 @@ const REFRESH_MARGIN_MS = 120_000
 const DAY_MS = 86_400_000
 
 /** What the card says once OpenAI will not refresh the sign-in any more. */
-const CHATGPT_SIGNED_OUT = 'Your ChatGPT sign-in has expired. Reconnect ChatGPT in Settings → Doop Agent, then retry.'
+const CHATGPT_SIGNED_OUT = 'Your ChatGPT sign-in has expired. Reconnect ChatGPT in Settings → Doodle Agent, then retry.'
 const LECHAT_SIGNED_OUT =
-  'Your Le Chat sign-in has expired. Reconnect your Le Chat account in Settings → Doop Agent, then retry.'
+  'Your Le Chat sign-in has expired. Reconnect your Le Chat account in Settings → Doodle Agent, then retry.'
 
 /* token errors about our client, not the person's sign-in: fixed on our side,
    they must not have signed anyone out meanwhile */

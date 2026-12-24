@@ -31,6 +31,10 @@ describe('server instructions', () => {
     expect(sent.length).toBeLessThanOrEqual(OLDEST_CLAUDE_CODE_CUT)
   })
 
+  it('explains how to see frames without desktop access', () => {
+    expect(INSTRUCTIONS.slice(0, 512)).toContain('get_frame_screenshot')
+  })
+
   it('say to load the guide within the first 512 characters', () => {
     expect(INSTRUCTIONS.slice(0, 512)).toContain('get_guide({ topic: "doop-instructions" })')
   })

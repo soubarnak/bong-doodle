@@ -425,7 +425,7 @@ export class Client {
   async seedUser(
     email: string,
     name: string,
-    opts: { role?: string; emailVerified?: boolean; password?: string } = {},
+    opts: { role?: string; emailVerified?: boolean; password?: string; signIn?: boolean } = {},
   ) {
     const password = opts.password ?? 'password12345'
     const passwordHash = await hashPassword(password)
@@ -440,6 +440,7 @@ export class Client {
     await this.server.sql(
       `INSERT INTO "account" (id, account_id, provider_id, user_id, password) VALUES ('${esc(accountId)}', '${esc(userId)}', 'credential', '${esc(userId)}', '${esc(passwordHash)}')`,
     )
+    if (opts.signIn === false) return this
     const res = await this.post('/api/auth/sign-in/email', { email, password })
     if (res.status !== 200) throw new Error(`seedUser sign-in failed: ${res.status} ${await res.text()}`)
     return this

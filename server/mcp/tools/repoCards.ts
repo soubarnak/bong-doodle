@@ -9,13 +9,13 @@ export function registerRepoCardTools(server: McpServer, ctx: ToolContext): void
   const { ownerId, actorFrom, canvasFor, noCanvas, withFeedback, arrive } = ctx
 
   /* GitHub import cards queued for this account's own agent: the person has
-     no Doop Agent plan, so the server reads the repo and the agent designs */
+     no Doodle Agent plan, so the server reads the repo and the agent designs */
   server.registerTool(
     'take_repo_cards',
     {
       title: 'Take queued GitHub import cards',
       description:
-        'Take the GitHub repo import cards queued for your account on a canvas (a person imported a repo in Doop, and with no Doop Agent plan connected the work waits for you). Returns the cards you now hold: a design-system card (distill the repo’s real palette, type, radii and component idioms into markdown) and screen cards (rebuild one page or component from its source as a self-contained HTML document), each with the repository tree to investigate. Read files with read_repo_files, then deliver each with finish_repo_card. Do design-system cards first: their guide grounds the screens. Calling it again returns the cards you still hold, plus more from the queue.',
+        'Take the GitHub repo import cards queued for your account on a canvas (a person imported a repo in Doodle, and with no Doodle Agent plan connected the work waits for you). Returns the cards you now hold: a design-system card (distill the repo’s real palette, type, radii and component idioms into markdown) and screen cards (rebuild one page or component from its source as a self-contained HTML document), each with the repository tree to investigate. Read files with read_repo_files, then deliver each with finish_repo_card. Do design-system cards first: their guide grounds the screens. Calling it again returns the cards you still hold, plus more from the queue.',
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
       inputSchema: {
         canvas_id: z.string(),

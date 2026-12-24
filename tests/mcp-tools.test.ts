@@ -34,7 +34,7 @@ describe('MCP server info', () => {
     await client.connect(clientTransport)
 
     try {
-      expect(client.getServerVersion()).toEqual({ name: 'doop-canvas', version: packageJson.version })
+      expect(client.getServerVersion()).toEqual({ name: 'bong-doodle-canvas', version: packageJson.version })
     } finally {
       await client.close()
     }
@@ -139,7 +139,7 @@ describe('MCP generate_image tool contract', () => {
     })
     expect(result).toMatchObject({
       isError: true,
-      content: [{ type: 'text', text: expect.stringContaining('Settings → Doop Agent') }],
+      content: [{ type: 'text', text: expect.stringContaining('Settings → Doodle Agent') }],
     })
   })
 })
@@ -604,6 +604,7 @@ describe('MCP ChatGPT app contract', () => {
           'ui://doop/frame-preview-2.html',
           'ui://doop/frame-preview-3.html',
           'ui://doop/frame-preview-4.html',
+          'ui://doop/frame-preview-5.html',
         ]),
       )
       expect(html.text).toContain('class="retry"')

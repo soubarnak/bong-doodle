@@ -97,7 +97,7 @@ it('shows Claude Code’s command plus the sign-in step', async () => {
   await mount('c1')
   await pickAgent('Claude Code')
   expect(text()).toContain('Connect Claude Code')
-  expect(text()).toContain(`claude mcp add --transport http doop "${location.origin}/mcp"`)
+  expect(text()).toContain(`claude mcp add --transport http doodle "${location.origin}/mcp"`)
   expect(text()).toContain('/mcp')
   await click('Done')
   expect(onClose).toHaveBeenCalledOnce()

@@ -6,7 +6,7 @@
   "description": "Design with Claude on a shared canvas. Create, edit and review designs together in real time.",
   "author": { "name": "Bongbetic", "url": "https://doodle.bongbetic.com" },
   "homepage": "https://doodle.bongbetic.com",
-  "documentation": "https://github.com/soubarnak/bong-doodle/tree/deploy/doodle-branding/claude-extension",
+  "documentation": "https://github.com/soubarnak/bong-doodle/tree/main/claude-extension",
   "support": "https://github.com/soubarnak/bong-doodle/issues",
   "repository": { "type": "git", "url": "https://github.com/soubarnak/bong-doodle" },
   "license": "AGPL-3.0-only",

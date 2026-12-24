@@ -8,7 +8,7 @@ import { pagePerTest } from './browser.ts'
 /*
  * The preview card an embedding MCP client (Claude, ChatGPT) shows beside a tool
  * result, run in Chromium on ChatGPT's dialect: the result on `window.openai.toolOutput`,
- * links opened through `openExternal`, which the test records. "Open in Doop" used to
+ * links opened through `openExternal`, which the test records. "Open in Doodle" used to
  * open the bare canvas even when the card showed one frame.
  */
 
@@ -52,7 +52,7 @@ describe.skipIf(!findBrowserPath())('the frame preview card', () => {
     await showCard(data)
     await page.waitForSelector('.shot.missing')
     expect(await page.$('.retry')).toBeNull()
-    expect(await page.$eval('.shot.missing', (el) => el.textContent)).toContain('Open in Doop')
+    expect(await page.$eval('.shot.missing', (el) => el.textContent)).toContain('Open in Doodle')
     await page.click('.shot.missing')
     expect(await opened()).toEqual([data.frames[0]!.url])
   })

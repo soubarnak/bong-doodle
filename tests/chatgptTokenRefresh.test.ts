@@ -91,7 +91,7 @@ it('signs the connection out when OpenAI refuses the sign-in, and never sends it
   const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(refused())
   const refresh = withFreshToken(expired('gpt-5.6-terra', 'high'))
   await expect(refresh).rejects.toBeInstanceOf(ModelConfigurationError)
-  await expect(refresh).rejects.toThrow('Reconnect ChatGPT in Settings → Doop Agent')
+  await expect(refresh).rejects.toThrow('Reconnect ChatGPT in Settings → Doodle Agent')
   /* Settings and the composer's connection list say so, to offer the reconnect */
   expect(statusOf(await stored())).toMatchObject({ signedOut: true })
   await expect(withFreshToken(expired('gpt-5.6-terra', 'high'))).rejects.toBeInstanceOf(ModelConfigurationError)

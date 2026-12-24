@@ -105,3 +105,9 @@ describe('T5 rebrand copy, email identity, and MCP identity', () => {
     expect(license).toContain('Version 3')
   })
 })
+
+it('names Doodle in onboarding and repo import prompts', () => {
+  for (const file of ['Onboarding', 'RepoAgentGuide']) {
+    expect(readFileSync(resolve('src/components', file + '.tsx'), 'utf8')).toContain('Doodle canvas')
+  }
+})

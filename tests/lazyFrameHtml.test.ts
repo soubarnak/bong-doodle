@@ -153,7 +153,10 @@ it('answers compact canvas reads without loading any frame HTML, even for previe
     for (const view of ['pages', 'layout']) {
       const result = await client.callTool({ name: 'get_canvas', arguments: { canvas_id: canvasId, view } })
       expect(result.isError).toBeFalsy()
-      expect(result.structuredContent).toBeUndefined()
+      expect(result.structuredContent).toMatchObject({
+        canvas: { id: canvasId },
+        frames: [{ id: firstId }, { id: secondId }],
+      })
       expect(htmlLoaded(store.getFrame(firstId)!)).toBe(false)
       expect(htmlLoaded(store.getFrame(secondId)!)).toBe(false)
     }

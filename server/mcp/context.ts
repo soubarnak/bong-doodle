@@ -135,7 +135,7 @@ export function createToolContext(owner?: string, ownerId?: string, clientName?:
     result: T,
     canvasId: string,
     frames: Frame[],
-    mode?: 'image' | 'link',
+    mode?: 'image' | 'link' | 'compact',
   ) => (embedsCard ? attachPreview(result, canvasId, frames, mode) : result)
 
   return {

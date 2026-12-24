@@ -136,7 +136,7 @@ interface StepOptions {
 /** An agent with no browser to sign in with: an agent key, sent as a bearer header. */
 function agentKeySteps(t: Translate, mcpUrl: string, pointAt: Step, openAgentKeys: () => void) {
   const config = JSON.stringify(
-    { mcpServers: { doop: { type: 'http', url: mcpUrl, headers: { Authorization: 'Bearer dpk_…' } } } },
+    { mcpServers: { doodle: { type: 'http', url: mcpUrl, headers: { Authorization: 'Bearer dpk_…' } } } },
     null,
     2,
   )
@@ -165,7 +165,7 @@ function agentSteps(
   prompt: string,
   { claudeConnection, mcpConnection, canvasId, openAgentKeys }: StepOptions,
 ): { lede: string; steps: Step[] } {
-  const jsonConfig = JSON.stringify({ mcpServers: { doop: { type: 'http', url: mcpUrl } } }, null, 2)
+  const jsonConfig = JSON.stringify({ mcpServers: { doodle: { type: 'http', url: mcpUrl } } }, null, 2)
   const pointAt: Step = {
     title: t('connect.pointAtTitle'),
     body: prompt ? t('connect.pointAtWithPrompt') : t('connect.pointAtNoPrompt'),
@@ -181,11 +181,11 @@ function agentSteps(
             body: (
               <>
                 {t('connect.claudeCodeAddBefore')}
-                <code>doop</code>
+                <code>doodle</code>
                 {t('connect.claudeCodeAddAfter')}
               </>
             ),
-            code: `claude mcp add --transport http doop "${mcpUrl}"`,
+            code: `claude mcp add --transport http doodle "${mcpUrl}"`,
           },
           {
             title: t('connect.claudeCodeSignInTitle'),
@@ -194,7 +194,7 @@ function agentSteps(
                 {t('connect.claudeCodeSignInBefore')}
                 <code>/mcp</code>
                 {t('connect.claudeCodeSignInPick')}
-                <strong>doop</strong>
+                <strong>doodle</strong>
                 {t('connect.claudeCodeSignInThen')}
                 {/* Claude Code's own menu label, which it shows in English */}
                 <strong>Authenticate</strong>
@@ -319,7 +319,7 @@ function agentSteps(
             body: (
               <>
                 {t('connect.chatgptAddBefore')}
-                <strong>Doop</strong>
+                <strong>Doodle</strong>
                 {t('connect.chatgptAddDescribe')}
                 <strong>OAuth</strong>
                 {t('connect.chatgptAddReview')}
@@ -401,7 +401,7 @@ function agentSteps(
             body: (
               <>
                 {t('connect.mcpConfigBefore')}
-                <code>doop</code>
+                <code>doodle</code>
                 {t('connect.mcpConfigAfter')}
               </>
             ),

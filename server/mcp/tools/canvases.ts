@@ -89,21 +89,21 @@ export function registerCanvasTools(server: McpServer, ctx: ToolContext): void {
     },
   )
 
-  /* ChatGPT shows this when several Doop accounts are connected — the
+  /* ChatGPT shows this when several Doodle accounts are connected — the
      `openai/profile` flag marks it as the one that tells them apart. */
   server.registerTool(
     'get_profile',
     {
       title: 'Get the connected account',
       description:
-        'Return the Doop account this connection is signed in as (stable id and display name). Read-only; use it to confirm whose canvases you are working on.',
+        'Return the Doodle account this connection is signed in as (stable id and display name). Read-only; use it to confirm whose canvases you are working on.',
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       _meta: { 'openai/profile': true },
       inputSchema: {},
       outputSchema: { id: z.string(), name: z.string() },
     },
     async () => {
-      if (!ownerId) return err('this connection is not signed in to a Doop account')
+      if (!ownerId) return err('this connection is not signed in to a Doodle account')
       const profile = { id: ownerId, name: owner ?? '' }
       return { content: [{ type: 'text' as const, text: JSON.stringify(profile) }], structuredContent: profile }
     },
@@ -196,14 +196,14 @@ export function registerCanvasTools(server: McpServer, ctx: ToolContext): void {
       const overview = await canvasOverview(c, input, 'mcp')
       if (!overview.ok) return err(overview.error)
       arrive(canvas_id, agent_name)
-      // A preview duplicates the frame list and reads HTML to tell whether each frame is empty.
+      // Compact cards use the frame index alone and leave the text result compact.
       const compact = isCompactCanvasView(input.view)
       const result = await withFeedbackNotice(
         text(compact ? JSON.stringify(overview.data) : overview.data),
         canvas_id,
         agent_name ? actorFrom(agent_name) : undefined,
       )
-      return compact ? result : withPreview(result, canvas_id, overview.shown)
+      return withPreview(result, canvas_id, overview.shown, compact ? 'compact' : 'image')
     },
   )
 }

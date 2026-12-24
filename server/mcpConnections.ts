@@ -85,7 +85,11 @@ export async function listMcpConnections(userId: string, now = new Date()): Prom
     .filter(([, seen]) => seen.live)
     .map(([clientId, seen]) => ({
       clientId,
-      name: seen.name ?? 'Unknown client',
+      // Keep the registered ID for revocation, including older desktop installations.
+      name:
+        seen.name
+          ?.replace(/^doop( for claude desktop)?$/i, 'Doodle$1')
+          .replace(/^Claude Code \(doop\)$/i, 'Claude Code (doodle)') ?? 'Unknown client',
       connectedAt: seen.connectedAt,
       lastUsedAt: seen.lastUsedAt,
     }))

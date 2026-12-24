@@ -190,7 +190,7 @@ describe('OIDC account linking against a real (faked-IdP) callback', () => {
        the real owner's SSO sign-in links to that row and must not turn the
        stranger's password into a working login */
     const squatter = new Client(verifying)
-    await squatter.signUp('victim@test.dev', 'Victim')
+    await squatter.seedUser('victim@test.dev', 'Victim', { emailVerified: false, signIn: false })
     const blocked = await squatter.post('/api/auth/sign-in/email', {
       email: 'victim@test.dev',
       password: 'password12345',

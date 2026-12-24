@@ -109,7 +109,7 @@ describe('connected agents', () => {
     await connect(person, cursor)
 
     const before = await connections(person)
-    expect(before.map((c) => c.name).sort()).toEqual(['Claude Code (doop)', 'Cursor'])
+    expect(before.map((c) => c.name).sort()).toEqual(['Claude Code (doodle)', 'Cursor'])
 
     expect((await mcpPing(tokens.access_token)).status).toBe(200)
     await expect
@@ -124,9 +124,10 @@ describe('connected agents', () => {
   it('disconnecting signs the client out at once and asks for consent again', async () => {
     const person = await new Client(server).signUp('connected-cut@test.dev', 'Cutter')
     const other = await new Client(server).signUp('connected-keep@test.dev', 'Keeper')
-    const clientId = await register('Leaky Agent')
+    const clientId = await register('Doop for Claude Desktop')
     const tokens = await connect(person, clientId)
     const othersTokens = await connect(other, clientId)
+    expect((await connections(person))[0]?.name).toBe('Doodle for Claude Desktop')
     expect((await mcpPing(tokens.access_token)).status).toBe(200)
 
     expect((await person.delete(`/api/mcp-connections/${encodeURIComponent(clientId)}`)).status).toBe(200)

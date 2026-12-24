@@ -26,7 +26,7 @@ export function registerFrameLifecycleTools(server: McpServer, ctx: ToolContext)
       },
     },
     async ({ frame_id, status, agent_name }) => {
-      if (!ownerId || !owner) return err('this connection is not signed in to a Doop account')
+      if (!ownerId || !owner) return err('this connection is not signed in to a Doodle account')
       const found = await frameFor(frame_id, 'edit')
       if (!found) return noFrame(frame_id)
       const approving = store.getCanvas(found.canvasId)

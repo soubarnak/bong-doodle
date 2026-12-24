@@ -92,10 +92,10 @@ export function attachPreview<T extends { content: unknown[] }>(
   result: T,
   canvasId: string,
   frames: Frame[],
-  mode: 'image' | 'link' = 'image',
+  mode: 'image' | 'link' | 'compact' = 'image',
 ): T & { structuredContent: CanvasPreview } {
   const canvas = store.getCanvas(canvasId)
-  const preview = previewOf({ id: canvasId, name: canvas?.name ?? '' }, frames)
+  const preview = previewOf({ id: canvasId, name: canvas?.name ?? '' }, frames, mode === 'compact')
   /* A fresh capture already went to the agent. Loading the card's URL would
      request a different, metered still. Keep just the link to the frame. */
   if (mode === 'link') for (const frame of preview.frames) frame.image_url = ''

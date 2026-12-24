@@ -160,7 +160,7 @@ function escapeAttrValue(value: string): string {
 }
 
 function escapeJsxText(text: string): string {
-  return text.replace(/\{/g, "{'{'}").replace(/\}/g, "{'}'}")
+  return text.replace(/[{}]/g, (ch) => (ch === '{' ? "{'{'}" : "{'}'}"))
 }
 
 export function formatStyleObject(entries: Array<[string, string]>): string {

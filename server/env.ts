@@ -1,5 +1,6 @@
 import { optionalEnv } from './optionalEnv.ts'
 import { origin } from './envOrigin.ts'
+import { assertProductionSecrets } from './productionGuards.ts'
 import { bool, cleanEnv, EnvMissingError, makeExactValidator, port, str } from 'envalid'
 import type { ReporterOptions } from 'envalid'
 import { createHash } from 'node:crypto'
@@ -432,6 +433,11 @@ function parse() {
     throw new Error(
       `Invalid environment configuration:\n  STALL_LOG_MS: ${parsed.STALL_LOG_MS} is greater than STALL_EXIT_MS (${parsed.STALL_EXIT_MS}); the log threshold must come first`,
     )
+  assertProductionSecrets({
+    isProduction: parsed.isProduction,
+    betterAuthSecret: parsed.BETTER_AUTH_SECRET,
+    secretsEncryptionKeys: parsed.SECRETS_ENCRYPTION_KEYS,
+  })
   return parsed
 }
 

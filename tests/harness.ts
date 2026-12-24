@@ -405,8 +405,18 @@ export class Client {
 
   async signUp(email: string, name: string) {
     const res = await this.post('/api/auth/sign-up/email', { email, password: 'password12345', name })
-    if (res.status !== 200) throw new Error(`sign-up failed: ${res.status} ${await res.text()}`)
-    return this
+    if (res.status === 200) return this
+    const text = await res.text()
+    if (res.status === 403) {
+      try {
+        if ((JSON.parse(text) as { code?: string }).code === 'SIGNUP_DISABLED') {
+          return this.seedUser(email, name)
+        }
+      } catch {
+        /* fall through to the error below */
+      }
+    }
+    throw new Error(`sign-up failed: ${res.status} ${text}`)
   }
 
   /** Creates a user + credential account directly via POST /test/sql and signs in over HTTP.

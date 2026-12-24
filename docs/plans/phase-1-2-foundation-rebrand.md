@@ -40,7 +40,7 @@ Deliver a hardened, private-by-default, web-only `bong-doodle` fork of Doop read
     "e2e": {
       "command": "python3 scripts/bong-verify.py e2e",
       "cases": {
-        "app_shell_and_consent": ["AC-1", "AC-2", "AC-3", "AC-11"]
+        "app_shell_and_consent": ["AC-1", "AC-2", "AC-3", "AC-11", "AC-19"]
       }
     },
     "security": {
@@ -90,6 +90,21 @@ Deliver a hardened, private-by-default, web-only `bong-doodle` fork of Doop read
 - [ ] AC-1: HTTP responses from `createApp` (including after `mountFallbacks` for SPA routes like `/oauth/consent`, as well as `/api/*`) include `X-Frame-Options: DENY` and `Content-Security-Policy` containing `frame-ancestors 'none'`.
 - [ ] AC-2: HTTP responses include `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 - [ ] AC-3: `python3 scripts/bong-verify.py` supports `regression`, `integration`, `e2e`, `security`, and `performance` subcommands emitting valid readiness JSON.
+
+### Ticket T1b: Align bong-verify.py readiness JSON schema and tests
+- Labels: ticket, ready-for-agent
+- Blocked by: T1
+- Touches: literal:scripts/bong-verify.py, literal:tests/securityHeaders.test.ts
+- Method: check
+- Verification: sh -c 'bun run test tests/securityHeaders.test.ts && python3 scripts/bong-verify.py performance'
+- Review depth: light
+
+**Scope**
+- Align `scripts/bong-verify.py` on the plan branch with the exact `bong_readiness.py` JSON schemas (`{"complete", "cases"}` for `regression`, `integration`, `e2e`, `security`; `{"environment", "workload", "metrics"}` for `performance`) backed by real Vitest suites and `/healthz` p95 latency sampling.
+- Update `tests/securityHeaders.test.ts` (`AC-3`) to verify the exact readiness JSON schemas without mutating tracked files.
+
+**Acceptance Criteria**
+- [ ] AC-19: `scripts/bong-verify.py` emits exact `{"complete", "cases"}` for `regression`/`integration`/`e2e`/`security` and exact `{"environment", "workload", "metrics"}` with >= 3 samples for `performance`, and `tests/securityHeaders.test.ts` verifies it.
 
 ### Ticket T2: Lock sign-ups by default and enforce production secret hygiene
 - Labels: ticket, ready-for-agent

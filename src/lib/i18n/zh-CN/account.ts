@@ -44,7 +44,7 @@ export const account: Catalog['account'] = {
   emailChangeTitle: '更改登录邮箱',
   emailChangeLede: '我们会先向 {email} 发送确认链接以验证本人操作，再向新邮箱发送链接。打开两个链接后更改即生效。',
   emailChangeVerifyFirst: '更改前请先验证当前邮箱',
-  emailChangeNeedsMail: '此 Doop 实例未配置邮件服务，无法在此更改邮箱',
+  emailChangeNeedsMail: '此 bong-doodle 实例未配置邮件服务，无法在此更改邮箱',
   newEmailLabel: '新邮箱',
   emailChangePasswordLabel: '当前密码',
   emailChangeSend: '发送链接',
@@ -60,7 +60,7 @@ export const account: Catalog['account'] = {
   commentEmailsRow: '评论邮件',
   commentEmailsAria: '有新评论和回复时向我发送邮件',
   commentEmailsLabel: '你拥有、受邀参与或发表过评论的画布上的新评论与回复——每隔几分钟按画布合并为一封邮件发送。',
-  emailNotConfigured: '此 Doop 实例未配置邮件服务（SMTP_HOST），无论如何都不会发送邮件。',
+  emailNotConfigured: '此 bong-doodle 实例未配置邮件服务（SMTP_HOST），无论如何都不会发送邮件。',
 
   passwordTitle: '密码',
   passwordDescription: '修改密码会使其他所有浏览器和设备退出登录，当前设备保持登录状态。',

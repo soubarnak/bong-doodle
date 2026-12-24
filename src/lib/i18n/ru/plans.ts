@@ -49,7 +49,7 @@ export const plans: Catalog['plans'] = {
   rowFonts: 'Свои шрифты',
   rowMcp: 'Без лимита вызовов MCP',
   rowByoAgent: 'Свой агент (Claude Code, Codex, Cursor и др.)',
-  rowDoopAgent: 'Doop Agent с вашим аккаунтом модели',
+  rowDoopAgent: 'bong-doodle Agent с вашим аккаунтом модели',
   rowAutomations: 'Автоматизации',
   rowApiKeys: 'Ключи API команды для CLI и процессов CI',
   rowImportWeb: 'Импорт из GitHub, с сайтов, из PDF и SVG',

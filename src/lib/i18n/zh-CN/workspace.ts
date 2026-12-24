@@ -85,7 +85,7 @@ export const workspace: Catalog['workspace'] = {
   refreshFailed: '刷新失败',
   billingDescription:
     'Pro 按席位计费：工作区中每位成员计一个席位，可按月或按年支付。席位数量随成员列表自动调整——新增成员会计入下期账单，移除成员则会相应减少。',
-  billingDisabledDescription: '此服务器未配置计费。自托管的 Doop 已包含工作区功能，无需付费。',
+  billingDisabledDescription: '此服务器未配置计费。自托管的 bong-doodle 已包含工作区功能，无需付费。',
   plan: '套餐',
   planTeam: 'Pro',
   planPersonal: '个人',
@@ -161,31 +161,31 @@ export const workspace: Catalog['workspace'] = {
 
   /* Codex */
   codexManual: '在已安装 Codex CLI 的终端中运行以下命令：',
-  codexAdding: '正在添加 Doop…',
+  codexAdding: '正在添加 bong-doodle…',
   codexAdded: '已添加到 Codex',
   codexAdd: '添加到 Codex',
-  codexConfigured: 'Doop 已配置完成。请新建一个 Codex 对话，并在提示时登录 Doop。',
-  codexUpdateDesktop: '更新 Doop Desktop 以直接添加 Codex，或使用下方的手动配置。',
-  openDesktop: '打开 Doop Desktop',
+  codexConfigured: 'bong-doodle 已配置完成。请新建一个 Codex 对话，并在提示时登录 bong-doodle。',
+  codexUpdateDesktop: '更新 bong-doodle Desktop 以直接添加 Codex，或使用下方的手动配置。',
+  openDesktop: '打开 bong-doodle Desktop',
   codexNeedsDesktop:
-    '需要最新版 Doop 桌面端应用。在应用中点击“添加到 Codex”完成配置；若应用未打开，请使用下方的手动配置。',
+    '需要最新版 bong-doodle 桌面端应用。在应用中点击“添加到 Codex”完成配置；若应用未打开，请使用下方的手动配置。',
 
   /* Vibe */
   vibeManual: '在已安装 Vibe CLI 的终端中运行以下命令：',
-  vibeAdding: '正在添加 Doop…',
+  vibeAdding: '正在添加 bong-doodle…',
   vibeAdded: '已添加到 Vibe',
   vibeAdd: '添加到 Vibe',
-  vibeConfigured: 'Doop 已配置完成。请新建一个 Vibe 会话，并在提示时登录 Doop。',
-  vibeUpdateDesktop: '更新 Doop Desktop 以直接添加 Vibe，或使用下方的手动配置。',
+  vibeConfigured: 'bong-doodle 已配置完成。请新建一个 Vibe 会话，并在提示时登录 bong-doodle。',
+  vibeUpdateDesktop: '更新 bong-doodle Desktop 以直接添加 Vibe，或使用下方的手动配置。',
   vibeNeedsDesktop:
-    '需要最新版 Doop 桌面端应用。在应用中点击“添加到 Vibe”完成配置；若应用未打开，请使用下方的手动配置。',
+    '需要最新版 bong-doodle 桌面端应用。在应用中点击“添加到 Vibe”完成配置；若应用未打开，请使用下方的手动配置。',
 
   /* Claude Desktop */
   claudeOpening: '正在打开 Claude…',
   claudeOpenAgain: '再次打开 Claude',
   claudeAdd: '添加到 Claude',
-  claudeNeedsDesktop: '请在最新版 Doop 桌面端应用中打开此服务器以直接添加 Claude。在浏览器中可使用下方的手动安装方式。',
-  claudeConfirm: '请在 Claude 中确认安装，然后批准 Doop 登录授权。',
+  claudeNeedsDesktop: '请在最新版 bong-doodle 桌面端应用中打开此服务器以直接添加 Claude。在浏览器中可使用下方的手动安装方式。',
+  claudeConfirm: '请在 Claude 中确认安装，然后批准 bong-doodle 登录授权。',
   installManually: '手动安装',
   downloadExtension: '下载扩展',
   claudeManualOpen: '，然后用 Claude Desktop 打开。将',
@@ -197,5 +197,5 @@ export const workspace: Catalog['workspace'] = {
   connectionHelp: '连接帮助',
   cursorHelpBefore: '如果 Cursor 未自动打开，请打开其',
   cursorHelpMiddle: '面板并添加自定义 MCP 服务器。将此',
-  cursorHelpAfter: '条目合并到你的 MCP 配置中，同时保留现有服务器。如果 Doop 已通过插件连接，请直接使用该连接。',
+  cursorHelpAfter: '条目合并到你的 MCP 配置中，同时保留现有服务器。如果 bong-doodle 已通过插件连接，请直接使用该连接。',
 }

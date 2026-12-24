@@ -75,7 +75,7 @@ export const admin: Catalog['admin'] = {
   feedbackNav: 'Отзывы агентов',
   feedbackTab: 'Отзывы · {count}',
   feedbackEmpty:
-    'Сообщений пока нет. Агенты сообщают о проблемах Doop через report_issue, а об идеях — через share_feedback.',
+    'Сообщений пока нет. Агенты сообщают о проблемах bong-doodle через report_issue, а об идеях — через share_feedback.',
   feedbackKind: 'Тип',
   feedbackAll: 'Все · {count}',
   feedbackIssues: 'Проблемы · {count}',

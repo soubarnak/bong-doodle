@@ -29,7 +29,7 @@ export const webhooks: Catalog['webhooks'] = {
 
   title: 'Webhook',
   descriptionBefore:
-    '当你拥有、受邀参与或所属工作区中的画布发生事件时，Doop 会向下方每个 URL 发送签名后的 JSON POST 请求——可用于对接 Slack、n8n、工单系统或任意 HTTP 端点。每次推送都会携带 ',
+    '当你拥有、受邀参与或所属工作区中的画布发生事件时，bong-doodle 会向下方每个 URL 发送签名后的 JSON POST 请求——可用于对接 Slack、n8n、工单系统或任意 HTTP 端点。每次推送都会携带 ',
   descriptionAfter:
     ' 请求头（使用该 Webhook 的密钥进行 HMAC-SHA256 签名），供接收端验证来源。推送失败后会重试三次，持续失败的 Webhook 将自动暂停。',
   newWebhookRow: '新建 Webhook',
@@ -40,7 +40,7 @@ export const webhooks: Catalog['webhooks'] = {
   signingSecretRow: '签名密钥',
   copyNow: '请立即复制——密钥仅显示一次。请在接收端使用它验证推送签名。',
   signatureFormula:
-    'signature = "sha256=" + HMAC-SHA256(secret, X-Doop-Timestamp + "." + raw body)。文档中提供现成的验签示例。',
+    'signature = "sha256=" + HMAC-SHA256(secret, X-bong-doodle-Timestamp + "." + raw body)。文档中提供现成的验签示例。',
 
   sendTest: '发送测试',
   rotateSecret: '轮换密钥',

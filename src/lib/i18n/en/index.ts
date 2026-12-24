@@ -29,7 +29,7 @@ import { folders } from './folders'
 import { en as extra } from '../../../integrations/optionalMessages'
 
 const defaults = {
-  exportTitle: 'Export from Doop',
+  exportTitle: 'Export from bong-doodle',
   exportPdfSource: 'PDF document',
   exportPdfSourceBlurb: 'One vector page per frame, text stays selectable.',
   exportLede: 'Choose a document type, then select the frames to export.',

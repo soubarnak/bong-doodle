@@ -1,36 +1,34 @@
 import { cn } from '@/lib/utils'
 
-/** The Disc-D: a half-disc with a dot resting under its stem, reading as
- *  Doop's initial — the frame and the cursor beside it. (Identity round 10.)
- *
- *  The tile is part of the mark, so every call site gets the same lockup
- *  without having to supply its own background. */
+const B_GLYPH_PATH =
+  'M805 4456 c-17 -13 -60 -15 -267 -16 l-248 0 -15 -24 c-14 -21 -16 -60 -14 -270 1 -163 6 -251 13 -262 10 -12 52 -16 258 -20 292 -6 293 -6 283 66 -9 62 1 67 120 64 50 -1 117 -2 151 -3 107 -2 96 119 95 -1067 -2 -998 -1 -1045 18 -1150 22 -124 38 -174 77 -241 55 -95 160 -217 212 -247 11 -6 44 -25 74 -43 77 -46 219 -83 317 -83 95 0 243 35 310 73 65 37 185 149 226 212 162 244 128 577 -82 790 -99 100 -229 157 -362 159 -67 1 -75 -1 -92 -24 -17 -23 -54 -172 -66 -266 -11 -84 32 -144 102 -144 38 0 100 -35 130 -74 57 -74 56 -163 -2 -227 -70 -77 -187 -84 -288 -17 -55 37 -87 81 -115 162 -19 56 -20 83 -20 471 0 332 3 415 14 430 12 17 31 18 309 17 265 -2 305 -4 379 -23 176 -44 411 -202 498 -333 14 -21 37 -52 51 -69 41 -51 114 -195 143 -282 91 -280 68 -628 -57 -864 -89 -167 -237 -343 -350 -415 -92 -59 -220 -126 -256 -136 -20 -5 -55 -16 -78 -24 -122 -45 -380 -60 -545 -31 -306 54 -544 214 -721 484 -68 102 -90 147 -121 240 -21 63 -42 144 -47 180 -4 36 -9 394 -9 794 -1 707 -2 729 -21 748 -17 17 -34 19 -212 19 -175 0 -196 -2 -210 -18 -16 -17 -17 -84 -17 -756 0 -697 1 -744 20 -859 12 -67 37 -169 57 -227 72 -212 256 -521 363 -610 24 -19 70 -60 102 -90 120 -110 283 -206 502 -294 193 -78 608 -108 831 -60 39 8 91 19 117 24 61 12 243 85 275 110 14 11 33 20 43 20 9 0 35 13 57 29 22 16 53 36 69 45 58 33 133 93 237 189 86 80 123 125 204 245 206 306 274 537 274 927 0 186 -3 214 -42 375 -39 161 -142 376 -243 508 -39 51 -84 110 -99 130 -45 59 -155 160 -239 219 -42 30 -80 63 -83 74 -5 14 8 36 49 83 71 81 110 153 143 268 24 84 25 101 21 227 -6 158 -20 211 -84 337 -57 110 -116 193 -186 261 -62 60 -233 176 -284 193 -20 7 -48 18 -62 26 -15 8 -34 14 -43 14 -9 0 -36 7 -60 15 -129 46 -152 47 -834 52 -576 4 -652 3 -670 -11z m1445 -484 c114 -41 154 -65 225 -136 93 -91 117 -143 119 -251 2 -121 -28 -188 -121 -274 -61 -57 -82 -70 -150 -91 -68 -22 -96 -25 -223 -25 -126 0 -155 3 -219 24 -48 16 -90 38 -120 64 -54 46 -116 133 -132 185 -6 20 -15 138 -20 262 -7 197 -6 228 8 249 l15 24 282 -6 c246 -5 288 -8 336 -25z'
+
+/** The Bongbetic `b_glyph` mark on a dark rounded tile, so every call site
+ *  gets the same lockup without having to supply its own background. */
 export function Logo({ className = 'size-[30px]' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 200 200" aria-hidden>
       <rect width="200" height="200" rx="48" fill="#111110" />
-      <g fill="#fdfdfc" transform="translate(14,0)">
-        <path d="M78 36 A 64 64 0 0 1 78 164 Z" />
-        <circle cx="50" cy="146" r="19" />
+      <g fill="#fdfdfc" transform="translate(46,30) scale(0.281548)">
+        <g transform="translate(2.765143,475.709540) scale(0.100000,-0.100000)">
+          <path d={B_GLYPH_PATH} />
+        </g>
       </g>
     </svg>
   )
 }
 
-/* the mark's own box, and the one the hop needs: 12 units of headroom above
-   the stem so the resting layout already leaves room for the dot's arc */
-const MARK_BOX = { x: 42, y: 32, w: 118, h: 137 }
-const HOP_HEADROOM = 12
+/* The glyph's own box (from bong-design/assets/b_glyph.svg), plus headroom
+   when animated so the resting layout leaves room for the hop arc. */
+const MARK_BOX = { x: 0, y: 0, w: 384, h: 497 }
+const HOP_HEADROOM = 40
 
-/** The bare Disc-D, no tile: the glyph that stands for a Doop agent inline
- *  next to text (presence chips, cursor pills, activity rows). Inherits the
- *  text color unless a fill is given. The viewBox crops to the mark itself
- *  so it sits on the text baseline like a letter.
+/** The bare Bongbetic `b_glyph`, no tile: the glyph that stands for an agent
+ *  inline next to text (presence chips, cursor pills, activity rows). Inherits
+ *  the text color unless a fill is given.
  *
- *  `animated` makes the dot hop (the loading mark, as the home greeting wears
- *  it; still under reduced motion). `size` is the height in px, or `fill` to
- *  take the box a parent sizes, for a mark that changes size across
- *  breakpoints. */
+ *  `animated` makes the mark hop (still under reduced motion). `size` is the
+ *  height in px, or `fill` to take the box a parent sizes. */
 export function DoopMark({
   size = 13,
   color,
@@ -57,17 +55,14 @@ export function DoopMark({
       fill={color ?? 'currentColor'}
       aria-hidden
     >
-      <g transform="translate(14,0)">
-        <path d="M78 36 A 64 64 0 0 1 78 164 Z" />
-        <circle
-          className={cn(
-            animated &&
-              'origin-center animate-[disc-hop_2.4s_cubic-bezier(.5,0,.5,1)_infinite] [transform-box:fill-box] motion-reduce:animate-none',
-          )}
-          cx="50"
-          cy="146"
-          r="19"
-        />
+      <g
+        className={cn(
+          animated &&
+            'origin-center animate-[disc-hop_2.4s_cubic-bezier(.5,0,.5,1)_infinite] [transform-box:fill-box] motion-reduce:animate-none',
+        )}
+        transform="translate(2.765143,475.709540) scale(0.100000,-0.100000)"
+      >
+        <path d={B_GLYPH_PATH} />
       </g>
     </svg>
   )

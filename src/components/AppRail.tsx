@@ -21,6 +21,7 @@ import { CanvasSearchModal } from './CanvasSearchModal'
 import { ConnectModal } from './ConnectModal'
 import { NativeAppCard } from './NativeAppPromo'
 import { DashNavItem, DashSection, DashSidebar, DashSidebarBrand } from './ui/dash'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './ui/dropdown-menu'
 import { Dot } from './ui/dot'
 import { IconButton } from './ui/icon-button'
 import { Button } from './ui/button'
@@ -37,6 +38,7 @@ import {
   GridIcon,
   GroupIcon,
   LockIcon,
+  MoreHorizontalIcon,
   PanelCollapseIcon,
   PanelExpandIcon,
   SearchIcon,
@@ -326,6 +328,24 @@ export function AppRail({
     return [...map.values()].sort((x, y) => y.lastAt - x.lastAt).slice(0, 5)
   }, [list])
 
+  const advancedActive = active === 'community' || active === 'automations' || active === 'integrations'
+  const advancedItems = (
+    <DropdownMenuContent side="right" align="start" width="sm">
+      <DropdownMenuItem onSelect={() => go('/community')}>
+        <WebIcon size="rail" />
+        {t('rail.community')}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => go('/automations')}>
+        <WorkflowIcon size="rail" />
+        {t('rail.automations')}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => go('/integrations')}>
+        <BlocksIcon size="rail" />
+        {t('rail.integrations')}
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  )
+
   const modals = (
     <>
       {connecting && <ConnectModal onClose={() => setConnecting(false)} />}
@@ -395,19 +415,14 @@ export function AppRail({
         <FolderPlusIcon size="rail" />
       </IconButton>
       <Rule />
-      <IconButton aria-label={t('rail.community')} on={active === 'community'} onClick={() => go('/community')}>
-        <WebIcon size="rail" />
-      </IconButton>
-      <IconButton aria-label={t('rail.automations')} on={active === 'automations'} onClick={() => go('/automations')}>
-        <WorkflowIcon size="rail" />
-      </IconButton>
-      <IconButton
-        aria-label={t('rail.integrations')}
-        on={active === 'integrations'}
-        onClick={() => go('/integrations')}
-      >
-        <BlocksIcon size="rail" />
-      </IconButton>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton aria-label={t('rail.advancedMenu')} on={advancedActive}>
+            <MoreHorizontalIcon size="rail" />
+          </IconButton>
+        </DropdownMenuTrigger>
+        {advancedItems}
+      </DropdownMenu>
       <Rule />
       {agents.map((a) => (
         <span key={a.name} className="grid size-8 place-items-center" title={a.name}>
@@ -565,39 +580,21 @@ export function AppRail({
         </nav>
       </DashSection>
 
-      <DashSection id="explore" label={t('rail.explore')}>
-        <nav className="flex flex-col gap-0.5">
-          <DashNavItem
-            density="rail"
-            icon={<WebIcon size="rail" />}
-            active={active === 'community'}
-            onClick={() => go('/community')}
-          >
-            {t('rail.community')}
-          </DashNavItem>
-        </nav>
-      </DashSection>
-
-      <DashSection id="resources" label={t('rail.resources')}>
-        <nav className="flex flex-col gap-0.5">
-          <DashNavItem
-            density="rail"
-            icon={<WorkflowIcon size="rail" />}
-            active={active === 'automations'}
-            onClick={() => go('/automations')}
-          >
-            {t('rail.automations')}
-          </DashNavItem>
-          <DashNavItem
-            density="rail"
-            icon={<BlocksIcon size="rail" />}
-            active={active === 'integrations'}
-            onClick={() => go('/integrations')}
-          >
-            {t('rail.integrations')}
-          </DashNavItem>
-        </nav>
-      </DashSection>
+      <nav className="mt-3 flex flex-col gap-0.5">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <DashNavItem
+              density="rail"
+              aria-label={t('rail.advancedMenu')}
+              icon={<MoreHorizontalIcon size="rail" />}
+              active={advancedActive}
+            >
+              {t('rail.advanced')}
+            </DashNavItem>
+          </DropdownMenuTrigger>
+          {advancedItems}
+        </DropdownMenu>
+      </nav>
 
       {/* a page's own group keeps the drawer's contract: a pick puts it away */}
       <div

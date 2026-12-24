@@ -448,22 +448,7 @@ export function Home() {
         </DashHeader>
 
         <DashContent className="px-0 pt-0 md:px-0 md:pt-0">
-          <HomeHero
-            firstName={first}
-            busy={starting}
-            focusAt={composerFocusAt}
-            skillScope={scopedWorkspace ? { workspaceId: scopedWorkspace } : { personal: true }}
-            actions={{
-              onPrompt: promptCanvas,
-              onImport: () => setImporting(true),
-              onConnectAgents: () => setShowConnect(true),
-              onAutomations: () => navigate('/automations'),
-              onIntegrations: () => navigate('/integrations'),
-              onCommunity: () => navigate('/community'),
-            }}
-          />
-
-          <div className="px-4 pt-8 md:px-8 md:pt-10">
+          <div className="px-4 pt-6 md:px-8 md:pt-8">
             {currentWorkspace && !currentWorkspace.active && (
               <Callout className="mb-5 flex max-w-[760px] flex-col gap-2 sm:flex-row sm:items-center">
                 <span className="flex-1">
@@ -725,6 +710,21 @@ export function Home() {
               </div>
             )}
           </div>
+
+          <HomeHero
+            firstName={first}
+            busy={starting}
+            focusAt={composerFocusAt}
+            skillScope={scopedWorkspace ? { workspaceId: scopedWorkspace } : { personal: true }}
+            actions={{
+              onPrompt: promptCanvas,
+              onImport: () => setImporting(true),
+              onConnectAgents: () => setShowConnect(true),
+              onAutomations: () => navigate('/automations'),
+              onIntegrations: () => navigate('/integrations'),
+              onCommunity: () => navigate('/community'),
+            }}
+          />
         </DashContent>
       </DashMain>
       {showConnect && <ConnectModal onClose={() => setShowConnect(false)} />}

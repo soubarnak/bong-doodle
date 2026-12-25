@@ -56,7 +56,7 @@ function button(label: string) {
 describe('the desktop server bridge', () => {
   it('is offered only in a shell that advertises it and carries the Tauri bridge', async () => {
     expect(canChooseServer()).toBe(false)
-    await expect(chooseServer('https://doop.example.com')).rejects.toThrow(/desktop app/)
+    await expect(chooseServer('https://doodle.example.com')).rejects.toThrow(/desktop app/)
     g.__DOOP_SERVER_CHOOSE__ = true
     expect(canChooseServer()).toBe(false)
     g.__TAURI__ = { core: { invoke: vi.fn() } }
@@ -67,7 +67,7 @@ describe('the desktop server bridge', () => {
     expect(serverErrorMessage('No Doodle server answered.', 'fallback')).toBe('No Doodle server answered.')
     expect(serverErrorMessage(new Error('boom'), 'fallback')).toBe('boom')
     expect(serverErrorMessage({}, 'fallback')).toBe('fallback')
-    expect(serverHost('https://doop.example.com')).toBe('doop.example.com')
+    expect(serverHost('https://doodle.example.com')).toBe('doodle.example.com')
     expect(serverHost('http://localhost:4400')).toBe('localhost:4400')
   })
 })
@@ -79,20 +79,23 @@ describe('the sign-in screen’s server settings', () => {
   })
 
   it('opens on the current server and hands the typed address to the shell', async () => {
-    const invoke = shell({ url: 'https://doop.design', defaultUrl: 'https://doop.design', custom: false }, () => true)
+    const invoke = shell(
+      { url: 'https://doodle.bongbetic.com', defaultUrl: 'https://doodle.bongbetic.com', custom: false },
+      () => true,
+    )
     const input = await openSettings()
-    expect(input.value).toBe('https://doop.design')
-    expect(document.body.textContent).toContain('connected to doop.design')
-    expect(button('Use doop.design')).toBeUndefined()
-    await act(async () => setValue(input, 'doop.example.com'))
+    expect(input.value).toBe('https://doodle.bongbetic.com')
+    expect(document.body.textContent).toContain('connected to doodle.bongbetic.com')
+    expect(button('Use doodle.bongbetic.com')).toBeUndefined()
+    await act(async () => setValue(input, 'doodle.example.com'))
     await act(async () => button('Connect')!.click())
-    expect(invoke).toHaveBeenCalledWith('server_choose', { url: 'doop.example.com' })
+    expect(invoke).toHaveBeenCalledWith('server_choose', { url: 'doodle.example.com' })
     /* restarting: the form stays busy until the app goes away */
     expect(button('Checking…')?.disabled).toBe(true)
   })
 
   it('shows why the shell refused, and is usable again', async () => {
-    shell({ url: 'https://doop.design', defaultUrl: 'https://doop.design', custom: false }, () =>
+    shell({ url: 'https://doodle.bongbetic.com', defaultUrl: 'https://doodle.bongbetic.com', custom: false }, () =>
       Promise.reject('No Doodle server answered at https://nope.example.'),
     )
     const input = await openSettings()
@@ -104,12 +107,12 @@ describe('the sign-in screen’s server settings', () => {
 
   it('offers the way back while another server is chosen', async () => {
     const invoke = shell(
-      { url: 'https://doop.example.com', defaultUrl: 'https://doop.design', custom: true },
+      { url: 'https://doodle.example.com', defaultUrl: 'https://doodle.bongbetic.com', custom: true },
       () => false,
     )
     await openSettings()
-    await act(async () => button('Use doop.design')!.click())
-    expect(invoke).toHaveBeenCalledWith('server_choose', { url: 'https://doop.design' })
+    await act(async () => button('Use doodle.bongbetic.com')!.click())
+    expect(invoke).toHaveBeenCalledWith('server_choose', { url: 'https://doodle.bongbetic.com' })
     /* a cancelled dialog leaves the form as it was */
     expect(button('Connect')?.disabled).toBe(false)
   })

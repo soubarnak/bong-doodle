@@ -33,7 +33,7 @@ import type { FrameMap } from './frameMap.ts'
 import { hostIconLinks } from './hostedIcons.ts'
 import { refuseUnclosedUses } from './writeRefusal.ts'
 import { restingHtml, rendersWhole } from './frameRest.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /**
  * Where components meet the frame store. Every frame write is prepared here
@@ -108,15 +108,15 @@ export function contextFor(store: FrameWriteStore, adoption?: LibraryAdoption): 
 }
 
 export function referencesComponent(html: string, id: string): boolean {
-  return html.includes(` ${DOOP_ATTR.instance}="${id}"`) || html.includes(` ${DOOP_ATTR.component}="${id}"`)
+  return html.includes(` ${DOODLE_ATTR.instance}="${id}"`) || html.includes(` ${DOODLE_ATTR.component}="${id}"`)
 }
 
 function touchesComponents(html: string): boolean {
   return (
-    html.includes(DOOP_ATTR.instance) ||
-    html.includes(DOOP_ATTR.component) ||
-    html.includes(DOOP_ATTR.componentCss) ||
-    html.includes(DOOP_ATTR.componentHead) ||
+    html.includes(DOODLE_ATTR.instance) ||
+    html.includes(DOODLE_ATTR.component) ||
+    html.includes(DOODLE_ATTR.componentCss) ||
+    html.includes(DOODLE_ATTR.componentHead) ||
     html.toLowerCase().includes(`<${USE_TAG}`)
   )
 }
@@ -199,13 +199,13 @@ function prepareMains(
   /* in the URL form the frame is saved in, whatever form the main arrived in */
   const hosted = (text: string) => (store.iconOrigin ? hostIconLinks(text, store.iconOrigin) : text)
   const headTags = () => [...(headCache ??= frameHeadTags(html))]
-  for (const found of findMarked(html, DOOP_ATTR.component)) {
-    const id = attrOf(found.el, DOOP_ATTR.component) ?? ''
+  for (const found of findMarked(html, DOODLE_ATTR.component)) {
+    const id = attrOf(found.el, DOODLE_ATTR.component) ?? ''
     if (only && !only.has(id)) continue
     const def = store.components().find((candidate) => candidate.id === id)
     if (!def) {
       /* pasted from a canvas that does not have this component: plain markup here */
-      setAttr(found.el, DOOP_ATTR.component, null)
+      setAttr(found.el, DOODLE_ATTR.component, null)
       edits.push({ start: found.start, end: found.end, text: serializeOuter(found.el) })
       ctx.issues.push({
         code: 'unknown_main',
@@ -266,7 +266,7 @@ function prepareMains(
   /* a main this frame held and no longer does: the component lives on without one */
   for (const def of only ? [] : store.components()) {
     if (def.mainFrameId !== frameId || !frameId || claimed.has(def.id) || isDeleted(def)) continue
-    if (html.includes(`${DOOP_ATTR.component}="${def.id}"`)) continue
+    if (html.includes(`${DOODLE_ATTR.component}="${def.id}"`)) continue
     const saved = { ...def, mainFrameId: null, updatedAt: Date.now(), updatedBy: by }
     store.saveComponent(saved)
     moved.push(saved)
@@ -330,7 +330,7 @@ export function prepareFrameHtml(
     return !!def && !isDeleted(def) && !isHollow(def) && rendersWhole(use, defs)
   })
   if (!touchesComponents(incoming)) {
-    const lost = frameId && priorHtml.includes(`${DOOP_ATTR.component}="`)
+    const lost = frameId && priorHtml.includes(`${DOODLE_ATTR.component}="`)
     const moved = lost ? prepareMains(store, frameId, incoming, by, contextFor(store)).moved : []
     return { html: incoming, issues: removedInstances(priorHtml, incoming), changed: [], moved, adopted: [] }
   }
@@ -368,12 +368,12 @@ export function prepareFrameHtml(
 }
 
 /* the leading space: an element's attribute, not a selector in a stylesheet */
-const INSTANCE_ID = new RegExp(`\\s${DOOP_ATTR.instance}="[^"]+"`, 'g')
+const INSTANCE_ID = new RegExp(`\\s${DOODLE_ATTR.instance}="[^"]+"`, 'g')
 
 /** What a write that left out instances says of it. `prior` and `next`: the frame before and
  *  after, or as much of it as differs. */
 export function removedInstances(prior: string, next: string): ComponentIssue[] {
-  if (!prior.includes(DOOP_ATTR.instance)) return []
+  if (!prior.includes(DOODLE_ATTR.instance)) return []
   const before = prior.match(INSTANCE_ID)?.length ?? 0
   const after = next.match(INSTANCE_ID)?.length ?? 0
   if (after >= before) return []
@@ -413,8 +413,8 @@ export function prepareChunk(
   const styles = store.leanFrames
     ? []
     : closureOf(usedComponentIds(expanded), store)
-        .filter((def) => def.css.trim() && !soFar.includes(`${DOOP_ATTR.componentCss}="${def.id}"`))
-        .map((def) => `<style ${DOOP_ATTR.componentCss}="${def.id}">\n${def.css}\n</style>`)
+        .filter((def) => def.css.trim() && !soFar.includes(`${DOODLE_ATTR.componentCss}="${def.id}"`))
+        .map((def) => `<style ${DOODLE_ATTR.componentCss}="${def.id}">\n${def.css}\n</style>`)
   /* a use expanded here is gone by the last chunk's pass: what it had to say is said now */
   return { html: `${styles.join('\n')}${expanded}`, issues: ctx.issues, adopted: adoption.added }
 }

@@ -1,4 +1,4 @@
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /** Attribute values as they stand in markup, for passes over its text (shared/attrAngles.ts,
  *  shared/slotKeys.ts) that change nothing else of it. */
@@ -45,7 +45,7 @@ export function* valuesInTag(html: string, tag: string, start: number, end: numb
 /** The attributes the component engine keeps markup in, as JSON: an instance's overrides on its
  *  root, and a `<doop-use>`'s in a template, a slot or a frame at rest. */
 export const holdsOverrides = (value: QuotedValue) =>
-  value.name === DOOP_ATTR.overrides || (value.tag === 'doop-use' && value.name === 'overrides')
+  value.name === DOODLE_ATTR.overrides || (value.tag === 'doop-use' && value.name === 'overrides')
 
 const ENTITIES: Record<string, string> = {
   amp: '&',

@@ -1,6 +1,6 @@
 @.context/INDEX.md
 
-https://github.com/doop-design/doop
+https://github.com/soubarnak/bong-doodle
 
 # doop
 
@@ -58,7 +58,7 @@ desktop/           - Tauri desktop app wrapper
 desktop/src-tauri/ - Rust side of the desktop app (system webview: Windows)
 desktop/src-tauri-chromium/ - the same Rust sources on Chromium (CEF): the macOS and Linux apps
 android/, ios/     - native mobile apps
-cli/               - the doop CLI (@doop-design/cli)
+cli/               - the doop CLI (@bongbetic/doodle-cli)
 vscode-extension/  - Doodle for VS Code
 chrome-extension/  - Doodle Capture, a Chrome extension
 claude-extension/, chatgpt-plugin/, cursor-plugin/, .cursor-plugin/ - agent app packages

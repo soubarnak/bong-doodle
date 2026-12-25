@@ -8,7 +8,7 @@ import {
   webFontsUrl,
   withWebFontLinks,
 } from '../shared/webFonts.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 const INTER = webFontByFamily('Inter')!
 const LORA = webFontByFamily('Lora')!
@@ -19,14 +19,14 @@ const uploaded: CustomFont = {
   weight: '400',
   style: 'normal',
   format: 'woff2',
-  url: 'https://doop.test/a/inter.woff2',
+  url: 'https://doodle.test/a/inter.woff2',
   fileName: 'inter.woff2',
   size: 1,
   createdAt: 1,
 }
 
 function linkOf(html: string): string {
-  return new RegExp(`<link[^>]*${DOOP_ATTR.webfonts}[^>]*>`).exec(html)?.[0] ?? ''
+  return new RegExp(`<link[^>]*${DOODLE_ATTR.webfonts}[^>]*>`).exec(html)?.[0] ?? ''
 }
 
 describe('the roster', () => {
@@ -108,7 +108,7 @@ describe('withWebFontLinks', () => {
   it('grows the one link when another family comes into use, and keeps families that left', () => {
     const first = withWebFontLinks(DESIGN)
     const second = withWebFontLinks(first.replace('Hi</h1>', 'Hi</h1><p style="font-family:\'Lora\'">x</p>'))
-    expect(second.match(new RegExp(DOOP_ATTR.webfonts, 'g'))).toHaveLength(1)
+    expect(second.match(new RegExp(DOODLE_ATTR.webfonts, 'g'))).toHaveLength(1)
     expect(linkOf(second)).toContain('family=Inter:')
     expect(linkOf(second)).toContain('family=Lora:')
     const dropped = second.replace('Inter, sans-serif', 'serif')
@@ -118,14 +118,14 @@ describe('withWebFontLinks', () => {
   it('rewrites a link that carries a broken escape rather than refusing the document', () => {
     const damaged = DESIGN.replace(
       '<title>x</title>',
-      `<title>x</title><link rel="stylesheet" ${DOOP_ATTR.webfonts} href="https://fonts.googleapis.com/css2?family=Roboto%&family=Inter:wght@400">`,
+      `<title>x</title><link rel="stylesheet" ${DOODLE_ATTR.webfonts} href="https://fonts.googleapis.com/css2?family=Roboto%&family=Inter:wght@400">`,
     )
     /* the design names Inter alone, so the families wanted match the ones
        read: the broken value still has to go */
     const html = withWebFontLinks(damaged)
     expect(linkOf(html)).toContain('family=Inter:')
     expect(linkOf(html)).not.toContain('Roboto%')
-    expect(html.match(new RegExp(DOOP_ATTR.webfonts, 'g'))).toHaveLength(1)
+    expect(html.match(new RegExp(DOODLE_ATTR.webfonts, 'g'))).toHaveLength(1)
   })
 
   it('places the link in a document without a head', () => {

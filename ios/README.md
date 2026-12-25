@@ -125,7 +125,7 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   through the font's `avar` table (upstream interpolated below-default weights from the
   wrong end, so Fraunces 300 drew heavy and 700 hairline); `opsz` follows the font size
   as browsers' `font-optical-sizing: auto` does. Empty inputs paint their `placeholder`
-  in the `::placeholder` style. `doopblitz_doc_loading` stays true while a fetched
+  in the `::placeholder` style. `doodleblitz_doc_loading` stays true while a fetched
   resource waits to be applied, since applying a stylesheet starts its font and image
   fetches. Symbols a page writes as text (★ ✓ → ⌘) fall back to the system's symbol
   families (System Font, Apple Symbols, Hiragino Sans, Menlo, Zapf Dingbats), appended to
@@ -142,9 +142,9 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   borders of a half-pixel box differ by at most one device pixel and that hairline
   borders come out the same thickness wherever they sit.
 - **CSS animations**: a frame whose document reports running animations or
-  transitions (`doopblitz_doc_is_animating`) is played by a `CADisplayLink` while
+  transitions (`doodleblitz_doc_is_animating`) is played by a `CADisplayLink` while
   it is on screen: each step paints only the on-screen part of the frame as a tile
-  (`doopblitz_doc_render_region_at`) at screen density, within a budget of one
+  (`doodleblitz_doc_render_region_at`) at screen density, within a budget of one
   screen of device pixels per step (about 15 ms on an iPhone 15 Pro Max). While a
   frame plays, its tile is the playback tile alone: a static tile at another density
   and an older pose between steps made it jump, and only a playback step decides
@@ -213,7 +213,7 @@ bundle id to verify the token (`Doodle/Core/AppleSignIn.swift`).
 
 ### BlitzKit (the Rust side)
 
-`BlitzKit/rust` is a small crate exposing a C ABI (`BlitzKit/include/doopblitz.h`):
+`BlitzKit/rust` is a small crate exposing a C ABI (`BlitzKit/include/doodleblitz.h`):
 create a document from HTML at a frame size and scale, render to RGBA, hit test a
 point, query a selector, read a node's rect and inspector info. Blitz is pinned to a
 commit in `Cargo.toml`. The Xcode target runs `BlitzKit/build.sh $PLATFORM_NAME` as
@@ -291,7 +291,7 @@ A third engine gap is worked around in the bridge rather than in the fork: Blitz
 its style device when the scale changes but does not recascade, and Stylo snaps border
 and outline widths to whole device pixels at cascade time. A frame first styled at a
 fitted board's tiny scale therefore kept hairlines that had snapped up to one device
-pixel (about 11 CSS px) and showed thick borders once zoomed in. `doopblitz_doc_set_viewport`
+pixel (about 11 CSS px) and showed thick borders once zoomed in. `doodleblitz_doc_set_viewport`
 now requests a recascade on every scale change; `rescaling_restyles_device_pixel_snapped_borders`
 in `rust/tests/abi.rs` guards it. Both engine issues are worth sending upstream. Known engine gaps on both backends: `text-shadow`, 3D transforms,
 `mix-blend-mode`, CSS counters, `writing-mode`, multi-column, `<select>`, emoji
@@ -309,7 +309,7 @@ fallback and inline SVG `<pattern>` fills.
 For a local simulator test server with a trusted HTTPS certificate, launch with:
 
 ```sh
-xcrun simctl launch booted design.doop.ios -serverOrigin https://localhost:18443
+xcrun simctl launch booted com.bongbetic.doodle.ios -serverOrigin https://localhost:18443
 ```
 
 ## Validation
@@ -349,7 +349,7 @@ a claim of complete feature parity or App Store readiness.
 The app only accepts HTTPS origins, so a local server is fronted by a TLS proxy whose
 CA the simulator trusts. Debug builds accept launch arguments that sign in with test
 credentials on a `localhost` origin, open a canvas and run a scripted camera that logs
-per-phase frame times (`subsystem design.doop.ios`, category `canvas.perf`):
+per-phase frame times (`subsystem com.bongbetic.doodle.ios`, category `canvas.perf`):
 
 ```sh
 bun run dev                                               # doop on http://localhost:4400
@@ -361,9 +361,9 @@ node ios/scripts/local-https.mjs localhost.pem localhost.key 18443 &
 xcrun simctl boot "iPhone 18 Pro" && xcrun simctl keychain booted add-root-cert ca.pem
 node ios/scripts/stress-seed.mjs <dir-of-frames-with-manifest.json> 60   # prints the canvas id
 xcrun simctl install booted ios/DerivedData/Build/Products/Debug-iphonesimulator/Doodle.app
-xcrun simctl launch booted design.doop.ios -serverOrigin https://localhost:18443 \
+xcrun simctl launch booted com.bongbetic.doodle.ios -serverOrigin https://localhost:18443 \
   -testEmail <seed email> -testPassword <seed password> -openCanvas <id> -stressTest 1
-xcrun simctl spawn booted log show --last 2m --info --predicate 'subsystem == "design.doop.ios"' --style compact
+xcrun simctl spawn booted log show --last 2m --info --predicate 'subsystem == "com.bongbetic.doodle.ios"' --style compact
 ```
 
 `-holdCamera "x,y,zoom"` parks the camera for screenshots (prefix a negative x with
@@ -402,7 +402,7 @@ What the project carries for review, and what still happens outside the repo:
   hook (`server/accountDeletion.ts`) deletes canvases only that user could reach,
   removes them from shared canvases and workspaces, and drops their push tokens.
 - Settings links to `/privacy` and `/terms` on the configured server (the
-  server proxies both from the marketing site) and to support@doop.design as
+  server proxies both from the marketing site) and to support@doodle.bongbetic.com as
   the channel for support requests and for reporting a canvas.
 
 ### Shipping an update
@@ -468,7 +468,7 @@ and configure these server-only environment variables:
 DOOP_APNS_TEAM_ID=your_apple_team_id
 DOOP_APNS_KEY_ID=your_apns_key_id
 DOOP_APNS_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
-DOOP_APNS_BUNDLE_ID=design.doop.ios
+DOOP_APNS_BUNDLE_ID=com.bongbetic.doodle.ios
 ```
 
 On iOS 17.2+ the app also registers a push-to-start token (`PUT
@@ -493,7 +493,7 @@ Without push configuration, starting an activity requires opening the canvas in 
 foreground (push-to-start needs the APNs key), and the last local status becomes
 stale after two minutes and asks the user to reopen Doodle. Sign-out/server changes
 end local activities. Apple controls delivery timing and activity availability.
-APNs delivery was verified on a physical iPhone against doop.design on 2026-10-08.
+APNs delivery was verified on a physical iPhone against doodle.bongbetic.com on 2026-10-08.
 
 Server checks: `bunx vitest run tests/liveActivities.server.test.ts tests/liveActivityDelivery.test.ts`.
 

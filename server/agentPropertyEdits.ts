@@ -25,7 +25,7 @@ import { isLocalPart, isStoredPart } from '../shared/propertyTemplate.ts'
 import { propertyTree } from '../shared/propertyTree.ts'
 import type { PropertyOwner } from '../shared/componentRuntime.ts'
 import { htmlPropertyTemplate } from '../shared/nestedProperties.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { isElementId } from '../shared/elementId.ts'
 import {
   definitionVersions,
@@ -196,16 +196,16 @@ const batchSize = 20
 
 function ownerOf(el: Located['el']) {
   for (let node = el.parentNode; node && isElement(node); node = node.parentNode)
-    if (attrOf(node, DOOP_ATTR.instance) !== undefined) return node
+    if (attrOf(node, DOODLE_ATTR.instance) !== undefined) return node
 }
 
 function listedPosition(el: Located['el']) {
   for (let node = el.parentNode; node && isElement(node); node = node.parentNode) {
-    if (attrOf(node, DOOP_ATTR.instance) !== undefined) break
-    const name = attrOf(node, DOOP_ATTR.slot)
-    if (name) return { part: attrOf(node, DOOP_ATTR.part), slot_name: name }
+    if (attrOf(node, DOODLE_ATTR.instance) !== undefined) break
+    const name = attrOf(node, DOODLE_ATTR.slot)
+    if (name) return { part: attrOf(node, DOODLE_ATTR.part), slot_name: name }
   }
-  return { part: attrOf(el, DOOP_ATTR.part) }
+  return { part: attrOf(el, DOODLE_ATTR.part) }
 }
 
 /** Inspect actual attributes, including inside inert template fragments.
@@ -219,14 +219,14 @@ function inspectReferences(html: string) {
   const stack = kidsOf(doc).map((el) => ({ el, inert: false }))
   while (stack.length) {
     const { el, inert } = stack.pop()!
-    if (attrOf(el, DOOP_ATTR.slot) !== undefined) slots.push(el)
+    if (attrOf(el, DOODLE_ATTR.slot) !== undefined) slots.push(el)
     if (
       el.tagName === USE_TAG ||
-      (attrOf(el, DOOP_ATTR.overrides) !== undefined && attrOf(el, DOOP_ATTR.instance) === undefined) ||
-      attrOf(el, DOOP_ATTR.lostUse) !== undefined
+      (attrOf(el, DOODLE_ATTR.overrides) !== undefined && attrOf(el, DOODLE_ATTR.instance) === undefined) ||
+      attrOf(el, DOODLE_ATTR.lostUse) !== undefined
     )
       mixed = true
-    if (attrOf(el, DOOP_ATTR.instance) !== undefined) {
+    if (attrOf(el, DOODLE_ATTR.instance) !== undefined) {
       const location = el.sourceCodeLocation
       if (inert || !location) mixed = true
       else refs.push({ el, start: location.startOffset, end: location.endOffset })
@@ -273,10 +273,10 @@ export function inspectFrameInstances(frame: Frame, raw: unknown) {
   ) {
     return {
       instances: refs.slice(offset, offset + batchSize).map(({ el }) => {
-        const component = attrOf(el, DOOP_ATTR.instance)!
-        const key = attrOf(el, DOOP_ATTR.id)
+        const component = attrOf(el, DOODLE_ATTR.instance)!
+        const key = attrOf(el, DOODLE_ATTR.id)
         const owner = ownerOf(el)
-        const ownerId = owner && attrOf(owner, DOOP_ATTR.id)
+        const ownerId = owner && attrOf(owner, DOODLE_ATTR.id)
         return {
           ...(owner ? { parent_instance_id: isElementId(ownerId) ? ownerId : null, ...listedPosition(el) } : {}),
           instance_id: isElementId(key) ? key : null,
@@ -299,15 +299,15 @@ export function inspectFrameInstances(frame: Frame, raw: unknown) {
       error:
         'Supply instance_id with either property, part, slot, reset_instance=true, detach_instance=true, reset_slot_owner=true, edit_overrides=true or swap_to and omit the page offset.',
     }
-  const found = refs.filter(({ el }) => attrOf(el, DOOP_ATTR.id) === id)
+  const found = refs.filter(({ el }) => attrOf(el, DOODLE_ATTR.id) === id)
   if (found.length !== 1) return { error: 'Expected exactly one instance with this ID.' }
   const { el } = found[0]!
-  const def = ctx.find(attrOf(el, DOOP_ATTR.instance)!)
-  if (!def || isDeleted(def) || isHollow(def) || Number(attrOf(el, DOOP_ATTR.rev)) !== renderRevOf(def))
+  const def = ctx.find(attrOf(el, DOODLE_ATTR.instance)!)
+  if (!def || isDeleted(def) || isHollow(def) || Number(attrOf(el, DOODLE_ATTR.rev)) !== renderRevOf(def))
     return { error: 'The component is missing or its instance is out of date. Read the frame again.' }
   const writer = store.getCanvas(frame.canvasId)?.frameStore ?? 'server'
   for (let node = el.parentNode; node && isElement(node); node = node.parentNode)
-    if (attrOf(node, DOOP_ATTR.component) !== undefined) return { error: 'Edit this placement through its main.' }
+    if (attrOf(node, DOODLE_ATTR.component) !== undefined) return { error: 'Edit this placement through its main.' }
   const identity = {
     canvas_id: frame.canvasId,
     frame_id: frame.id,
@@ -325,7 +325,7 @@ export function inspectFrameInstances(frame: Frame, raw: unknown) {
       binding: { ...identity, definitions: definitionVersions(store.getComponents(frame.canvasId)) },
       slots: [...partsOf(def.template)]
         .filter(([, info]) => info.isSlot)
-        .map(([part, info]) => ({ part, name: attrOf(info.el, DOOP_ATTR.slot) })),
+        .map(([part, info]) => ({ part, name: attrOf(info.el, DOODLE_ATTR.slot) })),
     }
   }
   if (reset_slot_owner) {
@@ -342,7 +342,7 @@ export function inspectFrameInstances(frame: Frame, raw: unknown) {
   }
   const templates = new Map<string, ReturnType<typeof htmlPropertyTemplate>>()
   function templateOf(node: Located['el']) {
-    const def = ctx.find(attrOf(node, DOOP_ATTR.instance)!)
+    const def = ctx.find(attrOf(node, DOODLE_ATTR.instance)!)
     if (!def) return
     if (!templates.has(def.id))
       templates.set(
@@ -368,7 +368,7 @@ export function inspectFrameInstances(frame: Frame, raw: unknown) {
     templateOf,
     undefined,
     (_owner, { instanceId, part }, child, inSlot) =>
-      inSlot || nestedInstanceId(instanceId, part) === attrOf(child, DOOP_ATTR.id),
+      inSlot || nestedInstanceId(instanceId, part) === attrOf(child, DOODLE_ATTR.id),
   )
   if (!position) return { error: 'This instance has no unambiguous editable position. Read the frame again.' }
   const { parent } = position
@@ -396,8 +396,8 @@ export function inspectFrameInstances(frame: Frame, raw: unknown) {
     ...identity,
   }
   if (slot) {
-    const element = slots.find((node) => attrOf(node, DOOP_ATTR.slot) === slot && ownerOf(node) === el)
-    const part = element && attrOf(element, DOOP_ATTR.part)
+    const element = slots.find((node) => attrOf(node, DOODLE_ATTR.slot) === slot && ownerOf(node) === el)
+    const part = element && attrOf(element, DOODLE_ATTR.part)
     const template = part && partsOf(def.template).get(part)?.el
     const value = element && plainSlotText(element)
     const fallback = template ? plainSlotText(template) : undefined
@@ -455,7 +455,7 @@ export function inspectFrameInstances(frame: Frame, raw: unknown) {
   const bindings = directBindings(
     def.props,
     [...parts.values()].map((p) => p.el),
-    (el) => attrOf(el, DOOP_ATTR.prop),
+    (el) => attrOf(el, DOODLE_ATTR.prop),
   )
   const choice = prop && choiceDefault(prop, assignment ?? undefined)
   if (!bindings.has(property) && choice === undefined)

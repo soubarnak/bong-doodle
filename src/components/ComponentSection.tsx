@@ -53,7 +53,7 @@ import { ImagePicker } from './ImageFill'
 import { PropertyRow, SelectField, TextField } from './ui/property-field'
 import { Switch } from './ui/switch'
 import { Textarea } from './ui/textarea'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /** The Design panel's head when the selection belongs to a component. */
 export function ComponentSection({ frame, context }: { frame: Frame; context: ComponentContext | null }) {
@@ -839,10 +839,10 @@ function MainControls({ frame, context }: { frame: Frame; context: Extract<Compo
       )}
       {!isRoot && (
         <div className="flex flex-wrap gap-1.5">
-          <Button size="sm" disabled={locked} onClick={() => exposeOnMain(frame, selector, DOOP_ATTR.prop)}>
+          <Button size="sm" disabled={locked} onClick={() => exposeOnMain(frame, selector, DOODLE_ATTR.prop)}>
             {t('components.makeProp')}
           </Button>
-          <Button size="sm" disabled={locked} onClick={() => exposeOnMain(frame, selector, DOOP_ATTR.slot)}>
+          <Button size="sm" disabled={locked} onClick={() => exposeOnMain(frame, selector, DOODLE_ATTR.slot)}>
             {t('components.makeSlot')}
           </Button>
         </div>

@@ -1,7 +1,7 @@
 import type { DefaultTreeAdapterTypes as Tree } from 'parse5'
 import { attrOf, contextOfDefs, expandUses, findAllMarked, parseHtml, splice, unclosedUses } from './componentEngine.ts'
 import { type ComponentDef, HostFault, isDeleted, isHollow, USE_TAG } from './components.ts'
-import { DOOP_ATTR as attr } from './doopAttrs.ts'
+import { DOODLE_ATTR as attr } from './doodleAttrs.ts'
 import { isElementId, newElementId, withIdStream } from './elementId.ts'
 import { componentsUsedBy } from './frameCompose.ts'
 import type { SourceHtml } from './frameHtml.ts'

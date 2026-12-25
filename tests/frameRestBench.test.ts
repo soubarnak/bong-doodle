@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 vi.mock('../server/db/persist.ts', () => ({
   saveCanvas: () => {},
@@ -89,7 +89,7 @@ describe('compact storage on a heavy page', () => {
           .getFrame(frame.id)!
           .html.matchAll(
             new RegExp(
-              `<button class="btn" type="button" ${DOOP_ATTR.instance}="${button.id}" data-doop-rev="\\d+" data-doop-id="([^"]+)"`,
+              `<button class="btn" type="button" ${DOODLE_ATTR.instance}="${button.id}" data-doop-rev="\\d+" data-doop-id="([^"]+)"`,
               'g',
             ),
           ),
@@ -104,7 +104,7 @@ describe('compact storage on a heavy page', () => {
     await propagation.whenIdle()
     const defs = () => store.getComponents(canvas.id)
     const rendered = frames.map((frame) => store.getFrame(frame.id)!.html)
-    const instances = rendered.reduce((sum, html) => sum + html.split(` ${DOOP_ATTR.instance}="`).length - 1, 0)
+    const instances = rendered.reduce((sum, html) => sum + html.split(` ${DOODLE_ATTR.instance}="`).length - 1, 0)
 
     /* storing: every instance new to the server (a restart, then every frame saved) */
     forgetKeptReferences()

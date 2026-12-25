@@ -2,7 +2,7 @@
 
 `doop` is Doodle from a shell, for coding agents (Claude Code, Codex, Cursor) and for scripts and CI. Frames and
 components are local files you edit with your own tools; screenshots and exports are written to disk. It works
-against doop.design and any self-hosted server, with an [agent key](../README.md#headless-agents-agent-keys).
+against doodle.bongbetic.com and any self-hosted server, with an [agent key](../README.md#headless-agents-agent-keys).
 
 It complements the MCP server and does not replace it: MCP is the way in for chat clients and for agents
 without a shell.
@@ -10,18 +10,18 @@ without a shell.
 ## Install
 
 ```bash
-npm install -g @doop-design/cli     # or: bun add -g @doop-design/cli, pnpm add -g @doop-design/cli
+npm install -g @bongbetic/doodle-cli     # or: bun add -g @bongbetic/doodle-cli, pnpm add -g @bongbetic/doodle-cli
 doop --version
 ```
 
-Or run it without installing, which suits CI: `npx @doop-design/cli <command>` (`bunx` works the same). It
+Or run it without installing, which suits CI: `npx @bongbetic/doodle-cli <command>` (`bunx` works the same). It
 needs Node 20 or newer and has no dependencies.
 
 Every Doodle server also serves the CLI it was built with, as one file. Use that for a self-hosted server that
 is older than the latest release, or where no registry is reachable:
 
 ```bash
-curl -fsSL https://doop.design/cli/doop.mjs -o doop && chmod +x doop
+curl -fsSL https://doodle.bongbetic.com/cli/doop.mjs -o doop && chmod +x doop
 sudo mv doop /usr/local/bin/        # or anywhere on your PATH
 ```
 
@@ -47,7 +47,7 @@ For CI, or anywhere nobody is there to approve, use an agent key directly. Make 
 keys**, then either save it or pass it in the environment:
 
 ```bash
-doop login --key dpk_…              # saved for doop.design
+doop login --key dpk_…              # saved for doodle.bongbetic.com
 export DOOP_API_KEY=dpk_…           # nothing is written to disk
 ```
 
@@ -56,11 +56,11 @@ For a self-hosted server, name it: `doop login --server https://your-doop`, or s
 | Variable          | What it sets                                                        |
 | ----------------- | ------------------------------------------------------------------- |
 | `DOOP_API_KEY`    | The agent key                                                       |
-| `DOOP_SERVER`     | The server, when it is not https://doop.design                      |
+| `DOOP_SERVER`     | The server, when it is not https://doodle.bongbetic.com             |
 | `DOOP_AGENT_NAME` | The name people see beside the work (default: the agent's own name) |
 
 A key from the environment is sent only to the server you point it at: `DOOP_SERVER`, `--server`, or
-doop.design when neither is set. It is never sent to a server that only a repository's `.doop/config.json` or a
+doodle.bongbetic.com when neither is set. It is never sent to a server that only a repository's `.doop/config.json` or a
 canvas URL names, so a cloned repository cannot collect it. A key saved with `doop login` belongs to the server
 it was saved for.
 
@@ -183,10 +183,10 @@ doop call get_frame_screenshot frame_id=Wuszc9yhNj scale:=2
 ## In CI
 
 ```yaml
-- run: npx @doop-design/cli tokens push tokens.json
+- run: npx @bongbetic/doodle-cli tokens push tokens.json
   env:
     DOOP_API_KEY: ${{ secrets.DOOP_API_KEY }}
-- run: npx @doop-design/cli export --all --format png -o public/designs
+- run: npx @bongbetic/doodle-cli export --all --format png -o public/designs
   env:
     DOOP_API_KEY: ${{ secrets.DOOP_API_KEY }}
 ```
@@ -201,17 +201,17 @@ bearer token and nothing else. The name in `Doop-Agent` is the one people see be
 
 ```bash
 # read: the body is the HTML, the ETag is the frame's version
-curl -H "Authorization: Bearer $DOOP_API_KEY" -i https://doop.design/api/v1/frames/<frame id>/html
+curl -H "Authorization: Bearer $DOOP_API_KEY" -i https://doodle.bongbetic.com/api/v1/frames/<frame id>/html
 
 # replace, only while the frame is still at that version
 curl -X PUT -H "Authorization: Bearer $DOOP_API_KEY" -H "Doop-Agent: CI" \
      -H 'Content-Type: text/html' -H 'If-Match: "<version>"' \
-     --data-binary @hero.html https://doop.design/api/v1/frames/<frame id>/html
+     --data-binary @hero.html https://doodle.bongbetic.com/api/v1/frames/<frame id>/html
 
 # create
 curl -X POST -H "Authorization: Bearer $DOOP_API_KEY" -H 'Content-Type: text/html' \
      --data-binary @hero.html \
-     'https://doop.design/api/v1/canvases/<canvas id>/frames?name=Hero&width=1440&height=900'
+     'https://doodle.bongbetic.com/api/v1/canvases/<canvas id>/frames?name=Hero&width=1440&height=900'
 ```
 
 `GET …/html?form=rendered` answers the frame as it renders, with components and token values written out.

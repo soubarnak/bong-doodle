@@ -69,7 +69,7 @@ mod tests {
 
     #[test]
     fn only_web_links_go_to_the_browser() {
-        assert!(web_link("https://doop.design/desktop/signin?provider=google").is_ok());
+        assert!(web_link("https://doodle.bongbetic.com/desktop/signin?provider=google").is_ok());
         assert!(web_link("http://localhost:4300/docs").is_ok());
         for url in [
             "file:///etc/passwd",

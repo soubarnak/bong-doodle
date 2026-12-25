@@ -26,7 +26,7 @@ const BRAND: CustomFont = {
   weight: '400',
   style: 'normal',
   format: 'woff2',
-  url: 'https://doop.test/a/brand.woff2',
+  url: 'https://doodle.test/a/brand.woff2',
   fileName: 'brand.woff2',
   size: 1,
   createdAt: 1,

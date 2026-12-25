@@ -126,7 +126,7 @@ it('keeps the fragment that picks an SVG view, in markup and in CSS', async () =
 it('rejects an image at an object URL it cannot read, for the server to render', async () => {
   serve({})
   await expect(
-    inlineDocument('<html><body><img src="blob:https://doop.design/0c1d"></body></html>', opts()),
+    inlineDocument('<html><body><img src="blob:https://doodle.bongbetic.com/0c1d"></body></html>', opts()),
   ).rejects.toThrow()
 })
 
@@ -214,11 +214,11 @@ it('drops what would run once the file is opened as a page', async () => {
   serve({})
   const svg = await inlineDocument(
     '<html><body onload="go()"><a href="javascript:alert(1)" onclick="go()">x</a>' +
-      '<a href=" JavaScript:go()">y</a><a href="https://doop.design">z</a>' +
+      '<a href=" JavaScript:go()">y</a><a href="https://doodle.bongbetic.com">z</a>' +
       '<form action="javascript:go()"><button formaction="javascript:go()">b</button></form>' +
       '<svg><a xlink:href="javascript:go()"><rect onmouseover="go()"/></a></svg></body></html>',
     opts(),
   )
   expect(svg).not.toMatch(/javascript:|onload|onclick|onmouseover/i)
-  expect(svg).toContain('href="https://doop.design"')
+  expect(svg).toContain('href="https://doodle.bongbetic.com"')
 })

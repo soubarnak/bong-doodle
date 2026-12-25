@@ -47,7 +47,7 @@ X-Doop-Signature: sha256=5d41402abc4b2a76b9719d911017c592…
   "id": "evt_8f1Kq2pZ0mVt",
   "type": "comment.created",
   "at": 1791216000000,
-  "canvas": { "id": "k3Yx9", "name": "Landing page", "url": "https://doop.example.com/c/k3Yx9" },
+  "canvas": { "id": "k3Yx9", "name": "Landing page", "url": "https://doodle.example.com/c/k3Yx9" },
   "actor": { "name": "Alice", "kind": "user" },
   "comment": {
     "id": "zEkW1Tep",
@@ -60,7 +60,7 @@ X-Doop-Signature: sha256=5d41402abc4b2a76b9719d911017c592…
     "targetAgent": null,
     "resolvedBy": null,
     "resolvedAt": null,
-    "url": "https://doop.example.com/c/k3Yx9?frame=f1&comment=zEkW1Tep"
+    "url": "https://doodle.example.com/c/k3Yx9?frame=f1&comment=zEkW1Tep"
   },
   "frame": { "id": "f1", "name": "Hero", "x": 0, "y": 0, "width": 1440, "height": 900, "url": "…?frame=f1" }
 }

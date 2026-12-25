@@ -5,10 +5,10 @@
   "version": "0.1.1",
   "publisher": "doop",
   "license": "AGPL-3.0-only",
-  "homepage": "https://doop.design",
+  "homepage": "https://doodle.bongbetic.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kgoedecke/doop"
+    "url": "https://github.com/soubarnak/bong-doodle"
   },
   "icon": "media/icon.png",
   "galleryBanner": {
@@ -48,7 +48,7 @@
         {
           "id": "doop",
           "title": "Doodle",
-          "icon": "media/doop.svg"
+          "icon": "media/doodle.svg"
         }
       ]
     },
@@ -57,7 +57,7 @@
         {
           "id": "doop.canvases",
           "name": "Canvases",
-          "icon": "media/doop.svg"
+          "icon": "media/doodle.svg"
         }
       ]
     },
@@ -245,7 +245,7 @@
       "properties": {
         "doop.serverUrl": {
           "type": "string",
-          "default": "https://doop.design",
+          "default": "https://doodle.bongbetic.com",
           "markdownDescription": "The Doodle server your canvases live on. Change it for a self-hosted Doodle; you sign in again afterwards."
         },
         "doop.registerMcpServer": {

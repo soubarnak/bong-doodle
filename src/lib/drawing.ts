@@ -13,7 +13,7 @@ import type { ResolvedTheme } from './theme'
 import type { DrawingTool } from './tools'
 import { paddedBounds, subpathsData } from './svgPath'
 import { isCanvasElementHtml } from '../../shared/canvasPreview'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 export interface Point {
   x: number
@@ -158,7 +158,7 @@ function drawingElement(doc: Document, drawing: Drawing, standalone: boolean, in
     drawing.tool === 'path'
       ? doc.createElementNS('http://www.w3.org/2000/svg', 'svg')
       : doc.createElement(drawing.tool === 'text' ? 'p' : 'div')
-  el.setAttribute(DOOP_ATTR.drawing, drawing.tool)
+  el.setAttribute(DOODLE_ATTR.drawing, drawing.tool)
   el.setAttribute('data-name', names[drawing.tool])
   // Placed the way a design tool places a layer: absolute, by left and top
   // from the frame's corner, so moves rewrite those and groups can lay the
@@ -197,7 +197,7 @@ export function drawingDocument(drawing: Drawing, ink = DRAWING_INK): string {
   doc.body.style.cssText = 'width:100%;height:100%;margin:0;'
   if (drawing.tool === 'frame') doc.body.style.background = '#ffffff'
   else {
-    doc.body.setAttribute(DOOP_ATTR.canvasElement, 'true')
+    doc.body.setAttribute(DOODLE_ATTR.canvasElement, 'true')
     doc.body.append(drawingElement(doc, drawing, true, ink))
   }
   return '<!doctype html>\n' + doc.documentElement.outerHTML

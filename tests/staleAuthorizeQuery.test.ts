@@ -45,7 +45,7 @@ it('signs a spent authorize request again before it signs in', async () => {
 
   const resigned = calls.find((call) => call.url.includes('/api/auth/oauth2/authorize'))
   expect(resigned, 'the request goes back into the authorize endpoint').toBeDefined()
-  expect(new URL(resigned!.url, 'http://doop.test').searchParams.has('sig')).toBe(false)
+  expect(new URL(resigned!.url, 'http://doodle.test').searchParams.has('sig')).toBe(false)
   expect(new URLSearchParams(String(signInBody()?.oauth_query)).get('sig')).toBe('fresh')
   expect(new URLSearchParams(location.search).get('sig')).toBe('fresh')
 })

@@ -99,9 +99,9 @@ describe('parseInteractions', () => {
   })
 
   it('allows only http and https links', () => {
-    expect(parseInteractions({ on: 'click', action: 'url:https://doop.design/docs' })[0]).toMatchObject({
+    expect(parseInteractions({ on: 'click', action: 'url:https://doodle.bongbetic.com/docs' })[0]).toMatchObject({
       action: 'url',
-      target: 'https://doop.design/docs',
+      target: 'https://doodle.bongbetic.com/docs',
     })
     expect(parseInteractions({ on: 'click', action: 'url:http://example.com' })).toHaveLength(1)
     for (const bad of ['javascript:alert(1)', 'data:text/html,hi', 'ftp://example.com', 'file:///etc/passwd', 'nope'])

@@ -1,4 +1,4 @@
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /* A drawn scene (a 3D engine, a chart, a shader) lives in its <canvas>, not
    in the markup: the engine sizes the element, marks it, often makes it, and
@@ -66,7 +66,7 @@ export function noteStyleEdit(el: Element, properties: string[]): void {
 
 /* what the editor writes on a layer besides its style */
 function isEditorAttribute(name: string): boolean {
-  return name === 'id' || name.startsWith('data-doop-') || name === DOOP_ATTR.name
+  return name === 'id' || name.startsWith('data-doop-') || name === DOODLE_ATTR.name
 }
 
 /** Take out of a copy of the document (still node for node the live one) what scripts did to its scenes:

@@ -1,7 +1,7 @@
 //! Inline SVG is drawn from standalone markup, so what the cascade decides (author CSS, `var()`,
 //! `currentColor`) and what other `<svg>` elements define (icon sprites, gradients, filters) must
 //! be carried into it. Each case paints a 100×100 frame and samples its centre.
-use doopblitz::*;
+use doodleblitz::*;
 use std::ffi::CString;
 
 fn centre(html: &str) -> [u8; 3] {
@@ -13,16 +13,16 @@ fn pixel(html: &str, x: usize, y: usize) -> [u8; 3] {
         "<!doctype html><body style='margin:0;background:white'>{html}"
     ))
     .unwrap();
-    let base = CString::new("https://doop.design/").unwrap();
+    let base = CString::new("https://doodle.bongbetic.com/").unwrap();
     let (mut w, mut h, mut len) = (0, 0, 0);
     unsafe {
-        let doc = doopblitz_doc_new(html.as_ptr(), base.as_ptr(), 100, 100, 1.0);
-        let buf = doopblitz_doc_render(doc, &mut w, &mut h, &mut len);
+        let doc = doodleblitz_doc_new(html.as_ptr(), base.as_ptr(), 100, 100, 1.0);
+        let buf = doodleblitz_doc_render(doc, &mut w, &mut h, &mut len);
         let pixels = std::slice::from_raw_parts(buf, len);
         let at = (y * w as usize + x) * 4;
         let rgb = [pixels[at], pixels[at + 1], pixels[at + 2]];
-        doopblitz_buffer_free(buf, len);
-        doopblitz_doc_free(doc);
+        doodleblitz_buffer_free(buf, len);
+        doodleblitz_doc_free(doc);
         rgb
     }
 }

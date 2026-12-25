@@ -19,7 +19,7 @@ import { compactFrameHtml } from '../server/componentActions.ts'
 import { store } from '../server/store.ts'
 import type { Actor } from '../shared/types.ts'
 import { stubEnv, unstubAllEnvs } from './envStub.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /*
  * A hollow definition: the row lost its markup (an older write landed last, 2026-11-11)
@@ -52,7 +52,7 @@ function composedFrames() {
     main.id,
     {
       html: doc(
-        `<button class="btn" ${DOOP_ATTR.component}="${def.id}"><span data-doop-prop="label">Buy</span></button>`,
+        `<button class="btn" ${DOODLE_ATTR.component}="${def.id}"><span data-doop-prop="label">Buy</span></button>`,
         '.btn { padding: 8px; background: teal }',
       ),
     },
@@ -83,8 +83,8 @@ describe('a hollow component', () => {
     const { def, page } = setup()
     const compact = compactFrameHtml(store.getFrame(page.id)!)
     expect(compact).not.toContain('<doop-use')
-    expect(compact).toContain(`${DOOP_ATTR.instance}="${def.id}"`)
-    expect(compact).toContain(`${DOOP_ATTR.componentCss}="${def.id}"`)
+    expect(compact).toContain(`${DOODLE_ATTR.instance}="${def.id}"`)
+    expect(compact).toContain(`${DOODLE_ATTR.componentCss}="${def.id}"`)
     expect(compact).toContain('Go')
   })
 
@@ -93,15 +93,15 @@ describe('a hollow component', () => {
     const compact = compactFrameHtml(store.getFrame(page.id)!)
     actions.updateFrame(page.id, { html: compact.replace('<p>text</p>', '<p>edited</p>') }, actor)
     expect(html(page.id)).toContain('edited')
-    expect(html(page.id)).toContain(`${DOOP_ATTR.instance}="${def.id}"`)
+    expect(html(page.id)).toContain(`${DOODLE_ATTR.instance}="${def.id}"`)
     expect(html(page.id)).toContain('Go')
-    expect(html(page.id)).toMatch(new RegExp(`${DOOP_ATTR.componentCss}="${def.id}"[^>]*>[^<]*background: teal`))
+    expect(html(page.id)).toMatch(new RegExp(`${DOODLE_ATTR.componentCss}="${def.id}"[^>]*>[^<]*background: teal`))
   })
 
   it('keeps the stylesheet of its instances through a whole write of their frame', () => {
     const { def, page } = setup()
     actions.updateFrame(page.id, { html: html(page.id).replace('<p>text</p>', '<p>moved</p>') }, actor)
-    expect(html(page.id)).toMatch(new RegExp(`${DOOP_ATTR.componentCss}="${def.id}"[^>]*>[^<]*background: teal`))
+    expect(html(page.id)).toMatch(new RegExp(`${DOODLE_ATTR.componentCss}="${def.id}"[^>]*>[^<]*background: teal`))
   })
 
   it('gets its markup back from the next write of its main', () => {
@@ -127,7 +127,7 @@ function nested() {
     cardMain.id,
     {
       html: doc(
-        `<div class="card" ${DOOP_ATTR.component}="${card.id}"><h2 data-doop-prop="title">Title</h2><doop-use component="Button" label="Inside"></doop-use></div>`,
+        `<div class="card" ${DOODLE_ATTR.component}="${card.id}"><h2 data-doop-prop="title">Title</h2><doop-use component="Button" label="Inside"></doop-use></div>`,
         '.card { border: 1px solid }',
       ),
     },
@@ -140,7 +140,7 @@ function nested() {
     mixed.id,
     {
       html: doc(
-        `<span class="badge" ${DOOP_ATTR.component}="${badge.id}">New</span><doop-use component="Card" title="Hello"></doop-use><p>text</p>`,
+        `<span class="badge" ${DOODLE_ATTR.component}="${badge.id}">New</span><doop-use component="Card" title="Hello"></doop-use><p>text</p>`,
         '.badge { color: red }',
       ),
     },

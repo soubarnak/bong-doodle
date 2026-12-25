@@ -23,7 +23,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           path-to-signatures: 'signatures/cla.json'
-          path-to-document: 'https://github.com/kgoedecke/doop/blob/main/CLA.md'
+          path-to-document: 'https://github.com/soubarnak/bong-doodle/blob/main/CLA.md'
           branch: 'cla-signatures'
           allowlist: kgoedecke,bot*,*[bot],Claude*
           # Default is true, which locks every merged PR. release-please then cannot comment on or

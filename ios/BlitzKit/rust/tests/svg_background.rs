@@ -1,5 +1,5 @@
 //! SVG backgrounds must tile in element coordinates, including when painting a zoom tile.
-use doopblitz::*;
+use doodleblitz::*;
 use std::ffi::CString;
 use std::time::{Duration, Instant};
 
@@ -8,8 +8,8 @@ struct Document(*mut Doc);
 impl Document {
     fn new(html: &str, scale: f32) -> Self {
         let html = CString::new(html).unwrap();
-        let base = CString::new("https://doop.design/").unwrap();
-        let doc = Self(doopblitz_doc_new(
+        let base = CString::new("https://doodle.bongbetic.com/").unwrap();
+        let doc = Self(doodleblitz_doc_new(
             html.as_ptr(),
             base.as_ptr(),
             240,
@@ -19,7 +19,7 @@ impl Document {
         let deadline = Instant::now() + Duration::from_secs(5);
         loop {
             doc.render();
-            if !doopblitz_doc_loading(doc.0) {
+            if !doodleblitz_doc_loading(doc.0) {
                 break;
             }
             assert!(Instant::now() < deadline, "data URL did not finish loading");
@@ -31,10 +31,10 @@ impl Document {
     fn render(&self) -> (usize, Vec<u8>) {
         let (mut w, mut h, mut len) = (0, 0, 0);
         unsafe {
-            let buf = doopblitz_doc_render(self.0, &mut w, &mut h, &mut len);
+            let buf = doodleblitz_doc_render(self.0, &mut w, &mut h, &mut len);
             assert!(!buf.is_null());
             let pixels = std::slice::from_raw_parts(buf, len).to_vec();
-            doopblitz_buffer_free(buf, len);
+            doodleblitz_buffer_free(buf, len);
             (w as usize, pixels)
         }
     }
@@ -42,7 +42,7 @@ impl Document {
 
 impl Drop for Document {
     fn drop(&mut self) {
-        doopblitz_doc_free(self.0);
+        doodleblitz_doc_free(self.0);
     }
 }
 
@@ -125,7 +125,7 @@ fn svg_background_region_matches_full_render() {
         let (fw, full) = doc.render();
         let (mut w, mut h, mut len) = (0, 0, 0);
         unsafe {
-            let buf = doopblitz_doc_render_region(
+            let buf = doodleblitz_doc_render_region(
                 doc.0, 2.0, 100.0, 70.0, 60.0, 50.0, &mut w, &mut h, &mut len,
             );
             assert_eq!((w, h), (120, 100));
@@ -139,7 +139,7 @@ fn svg_background_region_matches_full_render() {
                     );
                 }
             }
-            doopblitz_buffer_free(buf, len);
+            doodleblitz_buffer_free(buf, len);
         }
     }
 }

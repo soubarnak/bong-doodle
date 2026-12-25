@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { attrOf, detachedMarkup, findAllMarked, kidsOf, setAttr, withDetachedCss } from './componentEngine.ts'
 import type { PropertySnapshot } from './componentPropertyCommand.ts'
 import { readOuter, type OuterCommand } from './outerInstance.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import type { SourceHtml } from './frameHtml.ts'
 import { restingHtml } from './frameRest.ts'
 import { wakingHtml } from './frameWake.ts'
@@ -35,9 +35,9 @@ const unsupported = { kind: 'unsupported', reason: 'This instance cannot be deta
 // Detach can insert a stylesheet and font tags shared by later copies.
 // Never remove an insertion while another detached element now needs it.
 function consumers(source: string) {
-  const keys = findAllMarked(source, DOOP_ATTR.detachedFrom).map(({ el }) => [
-    attrOf(el, DOOP_ATTR.detachedFrom),
-    attrOf(el, DOOP_ATTR.id),
+  const keys = findAllMarked(source, DOODLE_ATTR.detachedFrom).map(({ el }) => [
+    attrOf(el, DOODLE_ATTR.detachedFrom),
+    attrOf(el, DOODLE_ATTR.id),
   ])
   return createHash('sha256').update(JSON.stringify(keys)).digest('hex')
 }
@@ -59,16 +59,16 @@ function forward(snapshot: PropertySnapshot, target: Target, saved?: Detach) {
   const stack = [root.el]
   while (stack.length) {
     const node = stack.pop()!
-    if (node !== root.el && attrOf(node, DOOP_ATTR.instance) !== undefined) {
-      setAttr(node, DOOP_ATTR.part, null)
+    if (node !== root.el && attrOf(node, DOODLE_ATTR.instance) !== undefined) {
+      setAttr(node, DOODLE_ATTR.part, null)
       continue
     }
-    setAttr(node, DOOP_ATTR.slot, null)
+    setAttr(node, DOODLE_ATTR.slot, null)
     stack.push(...kidsOf(node))
   }
   const plain = detachedMarkup(root.el, def)
   const compact = restingHtml(plain, components)
-  if (findAllMarked(compact, DOOP_ATTR.instance).length) return unsupported
+  if (findAllMarked(compact, DOODLE_ATTR.instance).length) return unsupported
   const body = replace(source, ref.start, ref.end, compact)
   const next = withDetachedCss(body, def) as SourceHtml
   const after = wakingHtml(next, components, frameId, report)
@@ -114,12 +114,14 @@ export function prepareDetach(snapshot: PropertySnapshot, command: OuterCommand,
   // styles, authored children, nested assignments, and the original ID.
   const { source } = snapshot
   const { offset, length, consumers: expected } = saved.restore
-  const matches = findAllMarked(source, DOOP_ATTR.id).filter(({ el }) => attrOf(el, DOOP_ATTR.id) === saved.instanceId)
+  const matches = findAllMarked(source, DOODLE_ATTR.id).filter(
+    ({ el }) => attrOf(el, DOODLE_ATTR.id) === saved.instanceId,
+  )
   const root = matches[0]
   if (
     matches.length !== 1 ||
     !root ||
-    attrOf(root.el, DOOP_ATTR.detachedFrom) !== saved.componentId + '.' + saved.revision
+    attrOf(root.el, DOODLE_ATTR.detachedFrom) !== saved.componentId + '.' + saved.revision
   )
     return conflict
   if (length && (offset + length > root.start || consumers(source) !== expected)) return conflict

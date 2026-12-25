@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { parse, parseFragment, serialize } from 'parse5'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Actor, Canvas, Frame } from '../shared/types.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { comparableMarkup, sameMarkup } from '../shared/attrAngles.ts'
 import type { ComponentDef } from '../shared/components.ts'
 
@@ -159,7 +159,7 @@ describe('a canvas parse5 8.0.1 wrote', () => {
     expect(JSON.stringify(KEPT)).not.toContain('&amp;gt;svg')
     /* markup kept in an attribute, 8.0's way: a reference that is text, and a slot two levels down */
     expect(KEPT.frames.find((kept) => kept.name === 'Over')!.html).toMatch(
-      new RegExp(`${DOOP_ATTR.overrides}="[^"]*<doop-use component=`),
+      new RegExp(`${DOODLE_ATTR.overrides}="[^"]*<doop-use component=`),
     )
     expect(KEPT.components.find((kept) => kept.name === 'Rack')!.template).toContain('[&amp;amp;>b]:font-bold')
   })
@@ -185,7 +185,9 @@ describe('a canvas parse5 8.0.1 wrote', () => {
       const sent = serialize(parse(kept.html))
       expect(sent, kept.name).not.toBe(kept.html)
       actions.updateFrame(id, { html: sent }, human)
-      expect(count(html(id), `${DOOP_ATTR.overrides}=`), kept.name).toBe(count(kept.html, `${DOOP_ATTR.overrides}=`))
+      expect(count(html(id), `${DOODLE_ATTR.overrides}=`), kept.name).toBe(
+        count(kept.html, `${DOODLE_ATTR.overrides}=`),
+      )
       expect(sameMarkup(atRest(canvas.id, html(id)), atRest(canvas.id, sent)), kept.name).toBe(true)
     }
     expect(revs(canvas.id)).toEqual(before)
@@ -201,7 +203,7 @@ describe('a canvas parse5 8.0.1 wrote', () => {
       /* as elements: outside an instance a frame is its author's text (a bare `&`), which the
          row keeps and a rendered instance does not */
       expect(sameMarkup(dom(back), dom(kept.html)), kept.name).toBe(true)
-      expect(count(back, `${DOOP_ATTR.overrides}=`), kept.name).toBe(count(kept.html, `${DOOP_ATTR.overrides}=`))
+      expect(count(back, `${DOODLE_ATTR.overrides}=`), kept.name).toBe(count(kept.html, `${DOODLE_ATTR.overrides}=`))
       /* what was read is what a write of it holds, and rests as the same row */
       expect(written(canvas, id, back), kept.name).toBe(back)
       expect(atRest(canvas.id, back), kept.name).toBe(stored)
@@ -228,8 +230,8 @@ describe('a canvas parse5 8.0.1 wrote', () => {
     }
     expect(html(page.id)).toContain('<main class="[&>section]:p-8">')
     expect(html(page.id)).toContain('Yours <b>x</b>')
-    expect(html(page.id)).not.toContain(DOOP_ATTR.overrides)
-    expect(count(atRest(canvas.id, html(page.id)), DOOP_ATTR.instance)).toBe(0)
+    expect(html(page.id)).not.toContain(DOODLE_ATTR.overrides)
+    expect(count(atRest(canvas.id, html(page.id)), DOODLE_ATTR.instance)).toBe(0)
   })
 })
 
@@ -264,7 +266,7 @@ describe('markup stored before parse5 8.1', () => {
     expect(written(canvas, page.id, now)).toBe(now)
     actions.updateFrame(page.id, { html: now }, human)
     expect(html(page.id)).toBe(now)
-    expect(html(page.id)).not.toContain(DOOP_ATTR.overrides)
+    expect(html(page.id)).not.toContain(DOODLE_ATTR.overrides)
     expect(revs(canvas.id)).toEqual(before)
   })
 
@@ -273,7 +275,7 @@ describe('markup stored before parse5 8.1', () => {
     const page = frame(PAGE)
     const now = html(page.id)
     const stored = atRest(canvas.id, now)
-    expect(stored).not.toContain(DOOP_ATTR.instance)
+    expect(stored).not.toContain(DOODLE_ATTR.instance)
     /* slot content is markup inside the reference: 8.0 wrote it its own way */
     expect(stored).toContain('<p class="[&amp;&gt;b]:font-bold">Mine <b>x</b></p>')
     const storedThen = comparableMarkup(stored)
@@ -286,7 +288,7 @@ describe('markup stored before parse5 8.1', () => {
     expect(awake(canvas.id, html(page.id))).toBe(html(page.id))
     /* a row of references from then: the same frame, rendered from the old templates */
     expect(awake(canvas.id, storedThen)).toBe(now)
-    expect(awake(canvas.id, storedThen)).not.toContain(DOOP_ATTR.overrides)
+    expect(awake(canvas.id, storedThen)).not.toContain(DOODLE_ATTR.overrides)
     expect(atRest(canvas.id, awake(canvas.id, storedThen))).toBe(stored)
   })
 
@@ -356,7 +358,7 @@ describe('markup stored before parse5 8.1', () => {
       expect(atRest(canvas.id, source)).toBe(stored)
     }
     actions.updateFrame(page.id, { html: now.replace('</body>', '<p>beside</p></body>') }, human)
-    expect(html(page.id)).not.toContain(DOOP_ATTR.overrides)
+    expect(html(page.id)).not.toContain(DOODLE_ATTR.overrides)
     expect(atRest(canvas.id, html(page.id))).toContain(stored.match(/<doop-use[^>]*><\/doop-use>/)![0])
     /* nor does Rack's own main, written again, become a revision */
     actions.updateFrame(rackMain.id, { html: html(rackMain.id).replace('</body>', '<p>note</p></body>') }, human)
@@ -387,7 +389,7 @@ describe('edit_frame_html over both forms', () => {
     asStoredBefore(canvas)
     const after = edited(page.id, '<main class="[&>section]:p-4" x-show="n > 1">', '<main class="[&>section]:p-8">')
     expect(after).toContain('<main class="[&>section]:p-8">')
-    expect(after).not.toContain(DOOP_ATTR.overrides)
+    expect(after).not.toContain(DOODLE_ATTR.overrides)
   })
 
   it('finds it where the frame holds &gt;: a frame a browser saved, or serialized since the text was read', () => {
@@ -421,8 +423,8 @@ describe('edit_frame_html over both forms', () => {
     const after = edited(page.id, find, '<p class="[&amp;>b]:font-bold">Yours <b>x</b></p>')
     expect(after).toContain('<p class="[&amp;&gt;b]:font-bold">Yours <b>x</b></p>')
     /* still an instance of Card, its slot filled */
-    expect(after).not.toContain(DOOP_ATTR.overrides)
-    expect(atRest(canvas.id, after as string)).not.toContain(DOOP_ATTR.instance)
+    expect(after).not.toContain(DOODLE_ATTR.overrides)
+    expect(atRest(canvas.id, after as string)).not.toContain(DOODLE_ATTR.instance)
     expect(atRest(canvas.id, after as string)).toContain('Yours <b>x</b></p></template></doop-use>')
   })
 
@@ -432,9 +434,9 @@ describe('edit_frame_html over both forms', () => {
     asStoredBefore(canvas)
     const after = edited(page.id, 'class="[&amp;>b]:font-bold">Mine', 'class="[&amp;>b]:font-bold">Yours')
     expect(after).toContain('<p class="[&amp;>b]:font-bold">Yours <b>x</b></p>')
-    expect(after).not.toContain(DOOP_ATTR.overrides)
+    expect(after).not.toContain(DOODLE_ATTR.overrides)
     expect(compactFrameHtml(store.getFrame(page.id)!)).toContain('<p class="[&amp;&gt;b]:font-bold">Yours <b>x</b></p>')
-    expect(atRest(canvas.id, after as string)).not.toContain(DOOP_ATTR.instance)
+    expect(atRest(canvas.id, after as string)).not.toContain(DOODLE_ATTR.instance)
   })
 
   it('still says when the text stands in more than one place, or nowhere', () => {

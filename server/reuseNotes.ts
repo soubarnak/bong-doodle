@@ -4,7 +4,7 @@ import { canvasPages, COMPONENTS_PAGE, framePageId } from '../shared/pages.ts'
 import { resolveToken, type DesignToken } from '../shared/designTokens.ts'
 import type { Canvas, Frame } from '../shared/types.ts'
 import { findComponentCandidates } from './componentActions.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { firstBlock, withoutBlock } from '../shared/htmlBlocks.ts'
 import { authoredCss, declarationsOnly, hexesIn, normalHex } from './authoredCss.ts'
 
@@ -127,7 +127,7 @@ function bodyMarkup(html: string): string {
 /** A screen of a product, as opposed to a component's main, a shape on the canvas or a demo. */
 function isScreen(canvas: Canvas, frame: Frame): boolean {
   if (frame.demo) return false
-  if (frame.html.includes(DOOP_ATTR.component)) return false
+  if (frame.html.includes(DOODLE_ATTR.component)) return false
   if (isCanvasElementHtml(frame.html)) return false
   const page = canvasPages(canvas).find((candidate) => candidate.id === framePageId(canvas, frame))
   if (page?.name === COMPONENTS_PAGE) return false
@@ -151,7 +151,7 @@ export function componentSystemPlan(canvas: Canvas): string {
 
 /** After a screen is written: built without any component, on a canvas with or without a system. */
 export function componentSystemNotes(canvas: Canvas, frame: Frame): string[] {
-  if (frame.html.includes(DOOP_ATTR.instance) || !isScreen(canvas, frame)) return []
+  if (frame.html.includes(DOODLE_ATTR.instance) || !isScreen(canvas, frame)) return []
   const defs = activeComponents(canvas.components)
   if (!defs.length)
     return [

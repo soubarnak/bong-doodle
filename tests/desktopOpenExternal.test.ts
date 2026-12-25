@@ -26,15 +26,15 @@ function stubShell({ openExternalCommand }: { openExternalCommand: boolean }) {
 
 it("opens links through the shell's own command where it has one", () => {
   const { invoke, openUrl } = stubShell({ openExternalCommand: true })
-  expect(openExternal('https://doop.design/docs')).toBe(true)
-  expect(invoke).toHaveBeenCalledWith('open_external', { url: 'https://doop.design/docs' })
+  expect(openExternal('https://doodle.bongbetic.com/docs')).toBe(true)
+  expect(invoke).toHaveBeenCalledWith('open_external', { url: 'https://doodle.bongbetic.com/docs' })
   expect(openUrl).not.toHaveBeenCalled()
 })
 
 it('falls back to the opener plugin on a shell from before the command', () => {
   const { invoke, openUrl } = stubShell({ openExternalCommand: false })
-  expect(openExternal('https://doop.design/docs')).toBe(true)
-  expect(openUrl).toHaveBeenCalledWith('https://doop.design/docs')
+  expect(openExternal('https://doodle.bongbetic.com/docs')).toBe(true)
+  expect(openUrl).toHaveBeenCalledWith('https://doodle.bongbetic.com/docs')
   expect(invoke).not.toHaveBeenCalled()
 })
 
@@ -47,7 +47,7 @@ it('leaves mail and phone links to the caller', () => {
 })
 
 it('opens nothing outside a shell with IPC', () => {
-  expect(openExternal('https://doop.design/docs')).toBe(false)
+  expect(openExternal('https://doodle.bongbetic.com/docs')).toBe(false)
 })
 
 it('sends the sign-in to the browser through the command, and forgets it when the browser cannot open', async () => {

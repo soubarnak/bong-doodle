@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { isDeleted, isHollow, wireComponent, type ComponentDef } from '../shared/components.ts'
 import { packSpans } from '../shared/compactSave.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { usedComponentIds } from '../shared/frameCompose.ts'
 import { definitionSerial } from '../shared/frameRest.ts'
 import type { SourceHtml } from '../shared/frameHtml.ts'
@@ -79,7 +79,7 @@ export async function compactBrowserPage(canvasId: string, views: FrameView[], d
     if (signal.aborted) return
     if (view.kind !== 'expanded' || view.html.length < WORKER_THRESHOLD) continue
     const { frameId, html, updatedAt, rendered } = view
-    if (!html.includes(DOOP_ATTR.instance) || html.includes(DOOP_ATTR.lostUse)) continue
+    if (!html.includes(DOODLE_ATTR.instance) || html.includes(DOODLE_ATTR.lostUse)) continue
     try {
       const used = dependencies(html, definitions)
       if (!used) continue
@@ -125,7 +125,7 @@ export function mappedBrowserSource(frame: Frame, defs: readonly ComponentDef[])
   const map = currentFrameMap(frame, defs)
   if (!map?.exact) return
   const { source } = map
-  if (source.length > maxWorkerSourceChars || source.includes(DOOP_ATTR.component)) return
+  if (source.length > maxWorkerSourceChars || source.includes(DOODLE_ATTR.component)) return
   const digest = map.digest ?? digests.get(map) ?? viewDigest(map.view)
   digests.set(map, digest)
   return { source, digest, spans: packSpans(map.spans) }

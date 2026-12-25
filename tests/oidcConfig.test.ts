@@ -410,9 +410,9 @@ describe('loadAppleConfig', () => {
   )
 
   it('enables the native half on its own', () => {
-    stubEnv('APPLE_APP_BUNDLE_IDENTIFIER', 'design.doop.ios')
+    stubEnv('APPLE_APP_BUNDLE_IDENTIFIER', 'com.bongbetic.doodle.ios')
 
-    expect(loadAppleConfig()).toEqual({ web: null, appBundleIdentifier: 'design.doop.ios' })
+    expect(loadAppleConfig()).toEqual({ web: null, appBundleIdentifier: 'com.bongbetic.doodle.ios' })
     expect(loginProvidersConfig()).toEqual({
       enabled: false,
       google: false,
@@ -424,11 +424,11 @@ describe('loadAppleConfig', () => {
   })
 
   it('enables the web half on its own, never leaking the secret', () => {
-    stubEnv('APPLE_CLIENT_ID', 'design.doop.web')
+    stubEnv('APPLE_CLIENT_ID', 'com.bongbetic.doodle.web')
     stubEnv('APPLE_CLIENT_SECRET', 'a-secret')
 
     expect(loadAppleConfig()).toEqual({
-      web: { clientId: 'design.doop.web', clientSecret: 'a-secret' },
+      web: { clientId: 'com.bongbetic.doodle.web', clientSecret: 'a-secret' },
       appBundleIdentifier: null,
     })
     expect(loginProvidersConfig()).toEqual({
@@ -443,9 +443,9 @@ describe('loadAppleConfig', () => {
   })
 
   it('combines both halves', () => {
-    stubEnv('APPLE_CLIENT_ID', 'design.doop.web')
+    stubEnv('APPLE_CLIENT_ID', 'com.bongbetic.doodle.web')
     stubEnv('APPLE_CLIENT_SECRET', 'a-secret')
-    stubEnv('APPLE_APP_BUNDLE_IDENTIFIER', 'design.doop.ios')
+    stubEnv('APPLE_APP_BUNDLE_IDENTIFIER', 'com.bongbetic.doodle.ios')
 
     expect(loginProvidersConfig()).toMatchObject({ apple: true, appleNative: true })
   })

@@ -20,7 +20,7 @@ export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$HOME/.cargo/bin:$PATH"
 cd android
 ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -n design.doop.android/.MainActivity
+adb shell am start -n com.bongbetic.doodle.android/.MainActivity
 ```
 
 Alternatively, open this `android/` directory in Android Studio and run **app**.

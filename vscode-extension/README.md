@@ -41,10 +41,10 @@ key share one session, which ends with the key. Server side: `server/editorConne
 
 ## Settings
 
-| Setting                  | Default               | What it does                                               |
-| ------------------------ | --------------------- | ---------------------------------------------------------- |
-| `doop.serverUrl`         | `https://doop.design` | The Doodle server; change it for a self-hosted Doodle.     |
-| `doop.registerMcpServer` | `true`                | Offer Doodle's MCP server to this editor's own agent mode. |
+| Setting                  | Default                        | What it does                                               |
+| ------------------------ | ------------------------------ | ---------------------------------------------------------- |
+| `doop.serverUrl`         | `https://doodle.bongbetic.com` | The Doodle server; change it for a self-hosted Doodle.     |
+| `doop.registerMcpServer` | `true`                         | Offer Doodle's MCP server to this editor's own agent mode. |
 
 ## Building
 

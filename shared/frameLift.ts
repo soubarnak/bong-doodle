@@ -1,6 +1,6 @@
 import { indexOfAscii } from './asciiSearch.ts'
 import { USE_TAG, isDeleted, isHollow, type ComponentDef } from './components.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import {
   frameMap,
   mixedDocument,
@@ -92,9 +92,9 @@ export function liftMixed(
 ): FrameMap | undefined {
   /* a placeholder, or a reference nothing has rendered: only the whole conversion reads those */
   if (!holdsOnly(html, kept)) return undefined
-  const holdsInstance = html.includes(DOOP_ATTR.instance)
+  const holdsInstance = html.includes(DOODLE_ATTR.instance)
   /* a marker in capitals, which the whole conversion reads for the others beside it */
-  if (!holdsInstance && indexOfAscii(html, DOOP_ATTR.instance) !== -1) return undefined
+  if (!holdsInstance && indexOfAscii(html, DOODLE_ATTR.instance) !== -1) return undefined
   if (holdsInstance && html.length > maxParse) return undefined
   const resting: RestingReferences = holdsInstance
     ? restingReferences(html, defs, options)
@@ -150,7 +150,7 @@ export function replaceReferences(
 
 /** Are the kept references the only ones in this document, and no placeholder in it? */
 function holdsOnly(html: string, kept: readonly KeptReference[]): boolean {
-  if (html.includes(DOOP_ATTR.lostUse)) return false
+  if (html.includes(DOODLE_ATTR.lostUse)) return false
   let cursor = 0
   for (const { span, start } of kept) {
     if (html.slice(cursor, start).includes(`<${USE_TAG}`)) return false

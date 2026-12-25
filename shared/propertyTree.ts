@@ -1,5 +1,5 @@
 import { isDeleted, isHollow, MAX_NESTING_DEPTH, renderRevOf, type WireComponentDef } from './components.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { isElementId } from './elementId.ts'
 import { propertyPath, type PropertyPosition } from './propertyPath.ts'
 import { visiblePropertySlots } from './propertySlots.ts'
@@ -22,7 +22,7 @@ export function propertyTree<T extends Node>(
   const children = new Map<T, T[]>()
   const fills = new Map<T, T[]>()
   function containing(node: T) {
-    for (let p = parent(node); p; p = parent(p)) if (attr(p, DOOP_ATTR.instance) != null) return p
+    for (let p = parent(node); p; p = parent(p)) if (attr(p, DOODLE_ATTR.instance) != null) return p
   }
   function add(map: Map<T, T[]>, owner: T, node: T) {
     const list = map.get(owner)
@@ -30,7 +30,7 @@ export function propertyTree<T extends Node>(
     else map.set(owner, [node])
   }
   for (const node of instances) {
-    const id = attr(node, DOOP_ATTR.id)
+    const id = attr(node, DOODLE_ATTR.id)
     if (id) ids.set(id, ids.has(id) ? null : node)
     const owner = containing(node)
     if (owner) {
@@ -39,7 +39,7 @@ export function propertyTree<T extends Node>(
     }
   }
   for (const slot of slots) {
-    const owner = attr(slot, DOOP_ATTR.instance) != null ? slot : containing(slot)
+    const owner = attr(slot, DOODLE_ATTR.instance) != null ? slot : containing(slot)
     if (owner) add(fills, owner, slot)
   }
   const ownerOf = (node: T) => owners.get(node)
@@ -53,13 +53,13 @@ export function propertyTree<T extends Node>(
     verify?: Parameters<typeof propertyPath<T>>[1]['verify'],
   ): PropertyPosition | undefined {
     const selected = ids.get(target)
-    if (!selected || attr(selected, DOOP_ATTR.component) != null) return
+    if (!selected || attr(selected, DOODLE_ATTR.component) != null) return
     const chain: T[] = []
     for (let node: T | undefined = selected; node; node = ownerOf(node)) {
       if (chain.length >= MAX_NESTING_DEPTH) return
       chain.push(node)
     }
-    for (let p = parent(selected); p; p = parent(p)) if (attr(p, DOOP_ATTR.component) != null) return
+    for (let p = parent(selected); p; p = parent(p)) if (attr(p, DOODLE_ATTR.component) != null) return
     // A reset reconstructs every assignment below the selection. Ordinary
     // edits only need the ancestors and their immediate placement markers.
     const scope = new Set(chain.reverse())
@@ -88,13 +88,13 @@ export function propertyTree<T extends Node>(
     const occupied = new Set<string>()
     let result: PropertyPosition | undefined
     for (const node of local) {
-      const id = attr(node, DOOP_ATTR.id)
+      const id = attr(node, DOODLE_ATTR.id)
       if (!isElementId(id) || ids.get(id) !== node) return
       if (!scope.has(node) && placed.has(node)) continue
-      const def = definition(attr(node, DOOP_ATTR.instance) ?? '')
-      if (!def || isHollow(def) || isDeleted(def) || Number(attr(node, DOOP_ATTR.rev)) !== renderRevOf(def)) return
+      const def = definition(attr(node, DOODLE_ATTR.instance) ?? '')
+      if (!def || isHollow(def) || isDeleted(def) || Number(attr(node, DOODLE_ATTR.rev)) !== renderRevOf(def)) return
       const owner = ownerOf(node)
-      const props = attr(node, DOOP_ATTR.props)
+      const props = attr(node, DOODLE_ATTR.props)
       if (owner && props != null) {
         try {
           const values = JSON.parse(props)
@@ -113,9 +113,9 @@ export function propertyTree<T extends Node>(
         }
       }
       if (owner && !placed.has(node)) {
-        const part = attr(node, DOOP_ATTR.part)
+        const part = attr(node, DOODLE_ATTR.part)
         if (!part) return
-        const position = JSON.stringify([attr(owner, DOOP_ATTR.id), part])
+        const position = JSON.stringify([attr(owner, DOODLE_ATTR.id), part])
         const use = templateOf(owner)?.children.get(part)
         if (!use || occupied.has(position) || (use !== def.id && !swapped.has(node))) return
         occupied.add(position)
@@ -126,8 +126,8 @@ export function propertyTree<T extends Node>(
           scope.has(node) &&
           !chain.includes(node) &&
           (props != null ||
-            attr(node, DOOP_ATTR.inherited) != null ||
-            attr(node, DOOP_ATTR.overrides) != null ||
+            attr(node, DOODLE_ATTR.inherited) != null ||
+            attr(node, DOODLE_ATTR.overrides) != null ||
             swapped.has(node)))
       ) {
         const position = propertyPath(node, path)

@@ -207,7 +207,7 @@ it('shows native handoff errors and allows retry', async () => {
 })
 
 // Decode the actual rendered install link to catch a wrong config envelope or endpoint.
-it.each(['https://doop.design', 'http://localhost:4301'])(
+it.each(['https://doodle.bongbetic.com', 'http://localhost:4301'])(
   'offers an Add to Cursor link for %s with a manual fallback and canvas prompt',
   async (origin) => {
     vi.stubGlobal('location', new URL(origin))

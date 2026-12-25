@@ -1,7 +1,7 @@
 import { attrOf, findAllMarked, findMarked, matchesUseRanges } from './componentEngine.ts'
 import type { PropertySnapshot } from './componentPropertyCommand.ts'
 import { USE_TAG, isDeleted, isHollow } from './components.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { componentsUsedBy } from './frameCompose.ts'
 import { restingHtml } from './frameRest.ts'
 import { wakingHtml } from './frameWake.ts'
@@ -34,13 +34,13 @@ export function readOuter(snapshot: PropertySnapshot, target: OuterTarget) {
   if (report.lost || report.revived.length) return unsupported
   const ids = new Set<string>()
   let root
-  for (const located of findAllMarked(before, DOOP_ATTR.id)) {
-    const id = attrOf(located.el, DOOP_ATTR.id)!
+  for (const located of findAllMarked(before, DOODLE_ATTR.id)) {
+    const id = attrOf(located.el, DOODLE_ATTR.id)!
     if (ids.has(id)) return conflict
     ids.add(id)
     if (id === instanceId) root = located
   }
-  if (!root || attrOf(root.el, DOOP_ATTR.instance) !== componentId) return conflict
+  if (!root || attrOf(root.el, DOODLE_ATTR.instance) !== componentId) return conflict
   const expanded = before.slice(root.start, root.end)
   if (
     wakingHtml(reference, components, frameId) !== expanded ||

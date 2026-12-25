@@ -21,7 +21,7 @@ const text = () => document.body.textContent ?? ''
 
 beforeEach(() => {
   vi.resetAllMocks()
-  vi.stubGlobal('location', new URL('https://doop.design'))
+  vi.stubGlobal('location', new URL('https://doodle.bongbetic.com'))
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
@@ -47,9 +47,11 @@ it('opens the desktop setup from the browser and keeps the manual command availa
   const link = Array.from(document.body.querySelectorAll('a')).find(
     (a) => a.textContent?.trim() === 'Open Doodle Desktop',
   )!
-  expect(link.getAttribute('href')).toBe('doop://connect/codex?origin=https%3A%2F%2Fdoop.design&canvas=canvas-1')
+  expect(link.getAttribute('href')).toBe(
+    'doop://connect/codex?origin=https%3A%2F%2Fdoodle.bongbetic.com&canvas=canvas-1',
+  )
   expect(document.querySelector('[data-slot="collapsible-trigger"]')?.getAttribute('aria-expanded')).toBe('false')
-  expect(text()).toContain('codex mcp add doop --url https://doop.design/mcp')
+  expect(text()).toContain('codex mcp add doop --url https://doodle.bongbetic.com/mcp')
   expect(text()).toContain('codex mcp login doop')
   expect(document.querySelector('a[download]')).toBeNull()
   expect(mocks.invoke).not.toHaveBeenCalled()
@@ -100,7 +102,9 @@ it('opens a matching handoff as a review screen and requires a click to write co
   native()
   vi.stubGlobal(
     'location',
-    new URL('https://doop.design/desktop/connect/codex?origin=https%3A%2F%2Fdoop.design&canvas=from-browser'),
+    new URL(
+      'https://doodle.bongbetic.com/desktop/connect/codex?origin=https%3A%2F%2Fdoodle.bongbetic.com&canvas=from-browser',
+    ),
   )
   await act(async () => root.render(<DesktopCodexSetup />))
   expect(button('Add to Codex')).toBeDefined()
@@ -113,7 +117,10 @@ it('opens a matching handoff as a review screen and requires a click to write co
 
 it('rejects a different server handoff without offering an installation button', async () => {
   native()
-  vi.stubGlobal('location', new URL('https://doop.design/desktop/connect/codex?origin=http%3A%2F%2Flocalhost%3A4301'))
+  vi.stubGlobal(
+    'location',
+    new URL('https://doodle.bongbetic.com/desktop/connect/codex?origin=http%3A%2F%2Flocalhost%3A4301'),
+  )
   await act(async () => root.render(<DesktopCodexSetup />))
   expect(text()).toContain('Open the matching Doodle server')
   expect(button('Add to Codex')).toBeUndefined()

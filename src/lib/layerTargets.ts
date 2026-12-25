@@ -1,6 +1,6 @@
 import type { Frame } from '../../shared/types'
 import { isCanvasElementHtml } from '../../shared/canvasPreview'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 import { buildLayerTree, isElementLocked, readDocument, type DropTarget } from './layers'
 import { useStore } from './store'
 
@@ -8,9 +8,9 @@ import { useStore } from './store'
  * including a nested instance root, belongs to its enclosing component.
  * Check every member before applying any part of a mixed selection. */
 export function linkedLayers(frame: Pick<Frame, 'html'>, selectors: readonly string[]) {
-  if (!useStore.getState().canvas?.propertyWriter || !frame.html.includes(DOOP_ATTR.instance)) return
+  if (!useStore.getState().canvas?.propertyWriter || !frame.html.includes(DOODLE_ATTR.instance)) return
   const doc = readDocument(frame.html)
-  const marker = '[' + DOOP_ATTR.instance + ']'
+  const marker = '[' + DOODLE_ATTR.instance + ']'
   let root = false
   for (const selector of selectors) {
     try {
@@ -69,7 +69,7 @@ export function standaloneDocument(markup: string, { measured = true }: { measur
   const doc = new DOMParser().parseFromString('<!doctype html><html><head></head><body></body></html>', 'text/html')
   doc.documentElement.style.cssText = 'width:100%;height:100%;margin:0;'
   doc.body.style.cssText = 'width:100%;height:100%;margin:0;'
-  doc.body.setAttribute(DOOP_ATTR.canvasElement, 'true')
+  doc.body.setAttribute(DOODLE_ATTR.canvasElement, 'true')
   doc.body.innerHTML = markup
   const el = doc.body.firstElementChild as HTMLElement | SVGElement | null
   if (!el || doc.body.children.length !== 1) return ''

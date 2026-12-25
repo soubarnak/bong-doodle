@@ -7,7 +7,7 @@ import { applyCursor } from './sheets'
 import { normalizeTextParagraph, paragraphStyleDiff, prepareText } from './paragraphs'
 import { activeEl, editing, forgetTextRange, postTextState, setActiveElement, setEditing } from './textSelection'
 import { clearTimeout, setTimeout } from './timers'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /* Inline text editing. The parent flips edit mode on. Instead of designMode
    (which makes the whole document a caret trap), we hit-test: hovering a
@@ -151,7 +151,7 @@ export function postEdited(discrete?: boolean): void {
 }
 
 let protectInstances = false
-const instance = '[' + DOOP_ATTR.instance + ']'
+const instance = '[' + DOODLE_ATTR.instance + ']'
 
 // Text editing can move to another block without leaving the iframe.
 // A blocked target (undefined) must refuse entry, even when its own
@@ -253,7 +253,7 @@ export function installEdit(): void {
   document.addEventListener('input', () => {
     if (!editing || !activeEl) return
     editedInSession = true
-    activeEl.setAttribute(DOOP_ATTR.text, '')
+    activeEl.setAttribute(DOODLE_ATTR.text, '')
     postTextState()
     if (editTimer) clearTimeout(editTimer)
     editTimer = setTimeout(postEdited, 400)

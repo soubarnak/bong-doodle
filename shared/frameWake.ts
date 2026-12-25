@@ -12,7 +12,7 @@ import {
 import { idsMadeUp, withoutIdStream } from './elementId.ts'
 import type { ReferenceSpan } from './frameMap.ts'
 import { ParseBudgetError, type ParseBudget, type ParseLimits } from './parseBudget.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /**
  * A frame read from storage: at rest → rendered (server/frameRest.ts has the whole
@@ -28,11 +28,11 @@ import { DOOP_ATTR } from './doopAttrs.ts'
 export const RENDERED_ANSWER_CHARS = 3_500_000
 
 /* the two attributes as `markRoot` writes them, side by side */
-export const INSTANCE_MARK = new RegExp(`\\s${DOOP_ATTR.instance}="([^"]+)" ${DOOP_ATTR.rev}="(\\d+)"`, 'g')
+export const INSTANCE_MARK = new RegExp(`\\s${DOODLE_ATTR.instance}="([^"]+)" ${DOODLE_ATTR.rev}="(\\d+)"`, 'g')
 
 /** Does this document hold a written-out instance marked older than its component's markup? */
 function holdsInstancesBehind(html: string, defs: readonly ComponentDef[], lookup?: ReadOptions['lookup']): boolean {
-  if ((!defs.length && !lookup) || !html.includes(DOOP_ATTR.instance)) return false
+  if ((!defs.length && !lookup) || !html.includes(DOODLE_ATTR.instance)) return false
   for (const match of html.matchAll(INSTANCE_MARK)) {
     lookup?.(match[1]!)
     const def = defs.find((candidate) => candidate.id === match[1])
@@ -252,7 +252,7 @@ export function placeheldHtml(stored: string, where: string, notify: WakeNotify 
 }
 
 function holdsReferences(stored: string): boolean {
-  return indexOfAscii(stored, `<${USE_TAG}`) !== -1 || stored.includes(DOOP_ATTR.lostUse)
+  return indexOfAscii(stored, `<${USE_TAG}`) !== -1 || stored.includes(DOODLE_ATTR.lostUse)
 }
 
 /** Does reading this stored HTML look at its components' earlier revisions? An instance

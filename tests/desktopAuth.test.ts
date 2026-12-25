@@ -51,8 +51,8 @@ describe('desktop sign-in start page', () => {
       callbackURL: '/c/abc',
       newUserCallbackURL: '/api/welcome',
     }
-    const url = new URL(desktopSignInURL('https://doop.design', request))
-    expect(url.origin + url.pathname).toBe('https://doop.design/desktop/signin')
+    const url = new URL(desktopSignInURL('https://doodle.bongbetic.com', request))
+    expect(url.origin + url.pathname).toBe('https://doodle.bongbetic.com/desktop/signin')
     expect(parseDesktopSignInQuery(url.search)).toEqual(request)
   })
 

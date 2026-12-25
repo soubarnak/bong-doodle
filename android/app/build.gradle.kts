@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "design.doop.android"
+    namespace = "com.bongbetic.doodle.android"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
     ndkVersion = "30.0.16248370"
     defaultConfig {
-        applicationId = "design.doop.android"
+        applicationId = "com.bongbetic.doodle.android"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -38,7 +38,7 @@ val buildRenderer by tasks.registering(Exec::class) {
     workingDir(rootDir)
     commandLine("python3", "scripts/build-native.py")
     inputs.files(fileTree("../../ios/BlitzKit/rust/src"), file("../../ios/BlitzKit/rust/Cargo.toml"),
-        file("../../ios/BlitzKit/rust/Cargo.lock"), file("../../ios/BlitzKit/include/doopblitz.h"),
+        file("../../ios/BlitzKit/rust/Cargo.lock"), file("../../ios/BlitzKit/include/doodleblitz.h"),
         file("src/main/cpp/blitz_jni.c"), file("../scripts/build-native.py"))
     outputs.dir(layout.buildDirectory.dir("native/jniLibs"))
 }

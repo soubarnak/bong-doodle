@@ -8,7 +8,7 @@ import { ActorDefinitions } from '../actors/actorDefinitions.ts'
 import { ActorTokenStore } from '../actors/actorTokenStore.ts'
 import { actorDatabase, sqliteUnavailable } from './actorSqlite.ts'
 import { stubEnv, unstubAllEnvs } from './envStub.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /* the activity lines the server writes: how many frames a token write restyled is in them */
 const activity = vi.hoisted(() => [] as string[])
@@ -412,7 +412,7 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
     /* the frame with a lost reference is restyled as the server restyles it, and stored with
        the reference back in place of its placeholder */
     expect(run.changed).toContain(broken)
-    expect(store.getFrame(broken)!.html).toContain(DOOP_ATTR.lostUse)
+    expect(store.getFrame(broken)!.html).toContain(DOODLE_ATTR.lostUse)
     expect(restingHtml(store.getFrame(broken)!.html, defs())).toContain('<doop-use component="Gone"')
     expect(store.getTokens(canvas.id).find((t) => t.name === '--accent')?.value).toBe('var(--primary)')
     expect(store.getTokens(canvas.id).find((t) => t.name === '--ring')?.value).toContain('var(--primary)')

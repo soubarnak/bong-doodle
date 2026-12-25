@@ -1,10 +1,10 @@
 import { referenceStyles } from '../shared/componentCommands.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { htmlBlocks, withoutBlocks } from '../shared/htmlBlocks.ts'
 
 /* What the CSS an author wrote into a frame says: its colors and its fonts. */
 
-const DOOP_STYLE = new RegExp(`\\b(?:${DOOP_ATTR.tokens}|${DOOP_ATTR.fonts}|${DOOP_ATTR.componentCss})\\b`, 'i')
+const DOOP_STYLE = new RegExp(`\\b(?:${DOODLE_ATTR.tokens}|${DOODLE_ATTR.fonts}|${DOODLE_ATTR.componentCss})\\b`, 'i')
 
 /** The CSS the author wrote: their <style> blocks and style attributes, without the blocks Doodle writes. */
 export function authoredCss(html: string): { sheets: string[]; inline: string[] } {

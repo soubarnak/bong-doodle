@@ -255,7 +255,7 @@ pub async fn vibe_add_mcp(window: WebviewWindow) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    const URL: &str = "https://doop.design/mcp";
+    const URL: &str = "https://doodle.bongbetic.com/mcp";
 
     #[test]
     fn appends_to_an_empty_or_commented_config_and_is_idempotent() {
@@ -290,7 +290,7 @@ mod tests {
     #[test]
     fn preserves_an_existing_oauth_connection_and_repairs_only_missing_auth() {
         let installed =
-            "[[mcp_servers]]\nname = 'doop'\ntransport = 'http'\nurl = 'https://doop.design/mcp'\n";
+            "[[mcp_servers]]\nname = 'doop'\ntransport = 'http'\nurl = 'https://doodle.bongbetic.com/mcp'\n";
         let with_auth = format!("{installed}\n[mcp_servers.auth]\ntype = 'oauth'\nscopes = ['custom-scope']\nclient_id = 'custom-client'\nredirect_port = 49000\n");
         assert_eq!(edit_config(&with_auth, URL).unwrap(), with_auth);
         let repaired = edit_config(installed, URL).unwrap();
@@ -309,7 +309,7 @@ mod tests {
     #[test]
     fn refuses_contradictory_existing_settings_without_exposing_contents() {
         let installed =
-            "[[mcp_servers]]\nname = 'doop'\ntransport = 'http'\nurl = 'https://doop.design/mcp'\n";
+            "[[mcp_servers]]\nname = 'doop'\ntransport = 'http'\nurl = 'https://doodle.bongbetic.com/mcp'\n";
         for text in [
             "[[mcp_servers]]\nname = 'doop'\ntransport = 'http'\nurl = 'https://other.example/mcp'\n".to_string(),
             format!("{installed}command = 'secret-command'\n"),
@@ -350,7 +350,7 @@ mod tests {
             }
             assert_eq!(edit_config(&after, URL).unwrap(), after);
         }
-        let before = "mcp_servers = [{name = 'doop', transport = 'streamable-http', url = 'https://doop.design/mcp'}]\n";
+        let before = "mcp_servers = [{name = 'doop', transport = 'streamable-http', url = 'https://doodle.bongbetic.com/mcp'}]\n";
         let after = edit_config(before, URL).unwrap();
         assert!(after.contains("streamable-http"));
         assert_eq!(edit_config(&after, URL).unwrap(), after);
@@ -382,7 +382,7 @@ mod tests {
     #[test]
     fn derives_endpoint_from_the_webview_and_drops_page_parameters() {
         assert_eq!(
-            mcp_url(Url::parse("https://doop.design/c/123?token=secret#fragment").unwrap())
+            mcp_url(Url::parse("https://doodle.bongbetic.com/c/123?token=secret#fragment").unwrap())
                 .unwrap(),
             URL
         );
@@ -392,7 +392,7 @@ mod tests {
         );
         for invalid in [
             "file:///tmp/app",
-            "https://user:pass@doop.design",
+            "https://user:pass@doodle.bongbetic.com",
             "doop://connect/vibe",
         ] {
             assert!(mcp_url(Url::parse(invalid).unwrap()).is_err());

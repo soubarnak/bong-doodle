@@ -1,14 +1,14 @@
 import recorderUrl from 'posthog-js/dist/recorder.js?url'
 import type record from 'posthog-js/dist/recorder'
 import type { serializedNodeWithId } from 'posthog-js/dist/rrweb-types'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 import { postToFrame } from './frameBridge'
 
 type Recorder = typeof record
 type Options = NonNullable<Parameters<Recorder>[0]>
 
 /** Every sandboxed design document: canvas frames and prototype player screens. */
-const FRAME_ATTRIBUTES = [DOOP_ATTR.frame, DOOP_ATTR.protoFrame] as const
+const FRAME_ATTRIBUTES = [DOODLE_ATTR.frame, DOODLE_ATTR.protoFrame] as const
 const FRAME_SELECTOR = FRAME_ATTRIBUTES.map((name) => `iframe[${name}]`).join(', ')
 const isFrameElement = (element: unknown): element is HTMLIFrameElement =>
   element instanceof HTMLIFrameElement && element.matches(FRAME_SELECTOR)
@@ -42,7 +42,7 @@ export function installFrameReplay(
       type: 'doop:replay',
       /* a parked frame (useParkedFrames) is out of sight in the replay as on the canvas: it records nothing, so its
          live changes cost nothing, and records itself afresh once it is back */
-      options: frame.closest(`[${DOOP_ATTR.park}]`) ? null : options,
+      options: frame.closest(`[${DOODLE_ATTR.park}]`) ? null : options,
       generation,
       snapshot,
       url: new URL(recorderUrl, location.href).href,

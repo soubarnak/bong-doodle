@@ -523,11 +523,11 @@ private struct NativeSettings: View {
                 Section {
                     Link("Privacy policy", destination: app.client.server.origin.appendingPathComponent("privacy"))
                     Link("Terms of service", destination: app.client.server.origin.appendingPathComponent("terms"))
-                    Link("Contact support, or report a canvas", destination: URL(string: "mailto:support@doop.design?subject=Doodle%20for%20iOS")!)
+                    Link("Contact support, or report a canvas", destination: URL(string: "https://github.com/soubarnak/bong-doodle/issues")!)
                 } header: { Text("Help") }
                 Section {
-                    TextField("https://doop.design", text: $address).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityLabel("Doodle server address")
-                    Button("Use Doodle Cloud") { address = "https://doop.design" }
+                    TextField("https://doodle.bongbetic.com", text: $address).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityLabel("Doodle server address")
+                    Button("Use Doodle Cloud") { address = "https://doodle.bongbetic.com" }
                 } header: { Text("Server") } footer: { Text("Doodle Cloud or your own HTTPS server. Your account and canvases stay on that server.") }
                 if let error { Section { Text(error).foregroundStyle(.red) } }
                 Section { Text("Built for iPhone and iPad. Native controls, live HTML designs.").foregroundStyle(.secondary) }

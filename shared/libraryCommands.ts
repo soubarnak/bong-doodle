@@ -25,7 +25,7 @@ import {
 import { referencedTokens, tokensUsedBy, type DesignToken } from './designTokens.ts'
 import { InvalidCommandError, isRecord } from './frameCommands.ts'
 import { blankComponent, bumpRevision, type FrameWriteStore, type LibraryAdoption } from './framePipeline.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /**
  * What a canvas takes from elsewhere: a component its workspace library publishes, taken up by
@@ -636,7 +636,7 @@ function importDependencies(
   if (!root) fail(`component “${origin.name}” has no markup`)
   store.saveComponent({ ...def, head: origin.head })
   progress.pending.push(`“${def.name}” imported`)
-  setAttr(root, DOOP_ATTR.component, def.id)
+  setAttr(root, DOODLE_ATTR.component, def.id)
   writeNewMain(store, { ...def, head: origin.head }, serializeOuter(root), source.css(origin))
   store.log(`imported component “${def.name}” from a library`)
   return true

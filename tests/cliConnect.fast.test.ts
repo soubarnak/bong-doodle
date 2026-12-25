@@ -44,8 +44,8 @@ describe('parseCliConnect', () => {
 
   it('reads the page’s query the way the CLI wrote it', () => {
     const request = { state: STATE, challenge: CHALLENGE, name: 'Kevin’s MacBook', port: 40123 }
-    const url = new URL(cliConnectURL('https://doop.design', request))
-    expect(url.origin + url.pathname).toBe('https://doop.design/cli/connect')
+    const url = new URL(cliConnectURL('https://doodle.bongbetic.com', request))
+    expect(url.origin + url.pathname).toBe('https://doodle.bongbetic.com/cli/connect')
     expect(parseCliConnectQuery(url.search)).toEqual(request)
   })
 })

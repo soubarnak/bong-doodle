@@ -39,7 +39,7 @@ afterEach(() => {
 
 it('opens the official ChatGPT setup and copies the production MCP URL without downloading a file', async () => {
   const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
-  await openChatGPT('https://doop.design', 'canvas-1')
+  await openChatGPT('https://doodle.bongbetic.com', 'canvas-1')
   expect(link('Open ChatGPT setup')?.href).toBe('https://chatgpt.com/plugins')
   expect(link('Open ChatGPT setup')?.target).toBe('_blank')
   expect(link('Open ChatGPT setup')?.rel).toBe('noopener noreferrer')
@@ -51,10 +51,10 @@ it('opens the official ChatGPT setup and copies the production MCP URL without d
   expect(document.body.querySelector('a[download]')).toBeNull()
 
   const serverBlock = Array.from(document.body.querySelectorAll('[data-slot="code-block"]')).find((block) =>
-    block.textContent?.startsWith('https://doop.design/mcp'),
+    block.textContent?.startsWith('https://doodle.bongbetic.com/mcp'),
   )!
   await act(async () => serverBlock.querySelector('button')!.click())
-  expect(writeText).toHaveBeenCalledWith('https://doop.design/mcp')
+  expect(writeText).toHaveBeenCalledWith('https://doodle.bongbetic.com/mcp')
   expect(serverBlock.querySelector('button')?.getAttribute('aria-label')).toBe('Copied')
 })
 
@@ -70,7 +70,7 @@ it.each([
   await openChatGPT(origin)
   expect(link('Open ChatGPT setup')).toBeDefined()
   expect(text()).toContain(`${origin}/mcp`)
-  expect(text()).not.toContain('https://doop.design/mcp')
+  expect(text()).not.toContain('https://doodle.bongbetic.com/mcp')
   expect(text()).not.toContain('Work on Doodle canvas')
   expect(text()).not.toContain('listening for ChatGPT')
   expect(text()).toContain('tell it which canvas to work on')
@@ -102,5 +102,5 @@ it.each([
   expect(text()).toContain('ChatGPT cannot reach this address directly')
   expect(text()).toContain('OpenAI Secure MCP Tunnel')
   expect(text()).not.toContain('Work on Doodle canvas')
-  expect(text()).not.toContain('https://doop.design/mcp')
+  expect(text()).not.toContain('https://doodle.bongbetic.com/mcp')
 })

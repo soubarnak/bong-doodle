@@ -517,7 +517,7 @@ mod tests {
     fn session() -> Session {
         Session {
             cwd: "/tmp/run".into(),
-            mcp: McpServer { name: "doop".into(), url: "https://doop.test/local-agent/mcp/1".into(), token: "t0ken".into() },
+            mcp: McpServer { name: "doop".into(), url: "https://doodle.test/local-agent/mcp/1".into(), token: "t0ken".into() },
             prompt: "Draw a pricing page".into(),
             required_mode: None,
             tool_prefix: "doop_".into(),
@@ -560,7 +560,7 @@ mod tests {
         assert_eq!(sent[0]["method"], "session/new");
         assert_eq!(sent[0]["params"]["cwd"], "/tmp/run");
         assert_eq!(sent[0]["params"]["mcpServers"], json!([{
-            "type": "http", "name": "doop", "url": "https://doop.test/local-agent/mcp/1",
+            "type": "http", "name": "doop", "url": "https://doodle.test/local-agent/mcp/1",
             "headers": [{"name": "Authorization", "value": "Bearer t0ken"}],
         }]));
 

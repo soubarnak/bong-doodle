@@ -306,8 +306,8 @@ page: [INDEX.md](INDEX.md).
   frame as it is now), 422 `refused` (inline data), 400 `invalid` (a body that is not HTML, a bad `If-Match`),
   413 `too_large`. The agent is its account plus the `Doop-Agent` header, the identity an MCP agent of that
   name has. Tested in `tests/agentApi.server.test.ts`.
-- Doodle CLI (`cli/doop.ts`, `cli/doop/`, built to `public/cli/doop.mjs` by `bun run build:cli` and served at
-  `/cli/doop.mjs`; the same bundle is the npm package `@doop-design/cli`, packed into `cli/dist` by
+- Doodle CLI (`cli/doodle.ts`, `cli/doodle/`, built to `public/cli/doop.mjs` by `bun run build:cli` and served at
+  `/cli/doop.mjs`; the same bundle is the npm package `@bongbetic/doodle-cli`, packed into `cli/dist` by
   `bun run pack:cli` with its own version in `cli/package.json`, released as in
   [RELEASE.md](../RELEASE.md#doop-cli-npm)): Doodle from a shell, for coding agents and scripts. Frame HTML goes over the agent API;
   everything else is plain `tools/call` requests to `/mcp` (no session, no SDK), so it has the MCP tools'
@@ -318,7 +318,7 @@ page: [INDEX.md](INDEX.md).
     `doop expand --Ab3…` and `--canvas -Ab3…` work as written. The short options are `-h`, `-v` and `-o`, each
     on its own.
   - Browser sign-in (`shared/cliConnect.ts`, `server/cliConnect.ts`, `src/pages/CliConnect.tsx`,
-    `cli/doop/login.ts`): `doop login` with no key listens on a loopback port and opens `/cli/connect` with a
+    `cli/doodle/login.ts`): `doop login` with no key listens on a loopback port and opens `/cli/connect` with a
     random `state`, the port, the machine's name and the hash of a secret verifier. The page, signed in, asks
     the person to confirm; `POST /api/cli/connect` answers a two-minute, single-use code as the loopback
     address to go to (`http://127.0.0.1:<port>/callback`, nothing else) or, with `--no-browser`, as the code
@@ -349,7 +349,7 @@ page: [INDEX.md](INDEX.md).
     `cliConnect.fast.test.ts`, `cliConnect.server.test.ts`, and the whole flow in `doopCli.server.test.ts`.
   - Sign-in: `doop login --key`, kept per server in `~/.config/doop/credentials.json` (0600), or `DOOP_API_KEY`.
     A saved key goes to the server it was saved for. A key from the environment or `--key` goes only to a
-    server its holder named (`--server`, `DOOP_SERVER`, else doop.design), never to one that only a
+    server its holder named (`--server`, `DOOP_SERVER`, else doodle.bongbetic.com), never to one that only a
     `.doop/config.json` or a `doop link` URL names (exit 4): a cloned repository must not collect it.
     A linked directory uses its config's server, whichever one was signed in to last, and `doop login` signs in
     to a server its holder named (never the linked one unasked) and checks the key it was given. `agent_name` is
@@ -394,14 +394,14 @@ page: [INDEX.md](INDEX.md).
   - `pull` and `push` refuse `--canvas` for another canvas than the linked one, and what the server said
     beside an earlier step (warnings, claimed feedback) is printed even when a later step fails.
   - `doop call <tool> key=text… key:=json… key@=file…` runs any MCP tool with `canvas_id` and `agent_name` filled in, `doop tools`
-    lists them, and `doop guide` prints the CLI's own primer (`cli/doop/primer.ts`) ahead of the agent guide.
+    lists them, and `doop guide` prints the CLI's own primer (`cli/doodle/primer.ts`) ahead of the agent guide.
     `doop init` writes a marked block into `AGENTS.md` and, in a repository set up for Claude or with
     `--skill`, `.claude/skills/doop/SKILL.md`.
   - `doop import jsx` converts static JSX without running it. `doop import paper` reads artboards and tokens
     through Paper MCP. Select artboards by name, `--id` or `--all`. An id skips the artboard list. Each
     `get_jsx` requests inline styles. Width and height each come from the markup, then the remembered
     artboard, then `--width` or `--height` for a missing dimension. Use `-o <dir>` for HTML files instead of
-    canvas frames. See `cli/doop/importDesign.ts`, `shared/jsxToHtml.ts` and `tests/paperImport.server.test.ts`.
+    canvas frames. See `cli/doodle/importDesign.ts`, `shared/jsxToHtml.ts` and `tests/paperImport.server.test.ts`.
   - Output is text, or one JSON document (`ok`, `data`, `notes`, `feedback`) with `--json`. Exit codes: 1
     failed, 2 usage, 3 conflict, 4 not signed in, 5 not found, 6 wait timed out. Tested in
     `tests/doopCli.server.test.ts` against a real server.

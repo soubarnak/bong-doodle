@@ -1,6 +1,6 @@
 # Doodle for Cursor
 
-Design on [Doodle](https://doop.design) with Cursor while your team watches and edits the same canvas. The plugin connects Cursor to Doodle's hosted MCP server and includes the `doop-design` skill for canvas work and implementing designs in a codebase.
+Design on [Doodle](https://doodle.bongbetic.com) with Cursor while your team watches and edits the same canvas. The plugin connects Cursor to Doodle's hosted MCP server and includes the `bong-doodle` skill for canvas work and implementing designs in a codebase.
 
 ## Connect now
 
@@ -8,7 +8,7 @@ On a Doodle canvas, choose **Connect AI → Cursor → Add to Cursor**. Cursor a
 
 In Cursor's Agent chat, send the canvas prompt from Doodle or a request such as:
 
-> Work on this Doodle canvas: https://doop.design/c/YOUR_CANVAS_ID. Design a pricing page that follows its existing guidelines.
+> Work on this Doodle canvas: https://doodle.bongbetic.com/c/YOUR_CANVAS_ID. Design a pricing page that follows its existing guidelines.
 
 The server supplies its current design instructions on connection. Changes appear live in Doodle, and the agent can inspect screenshots to refine its work. Your Doodle account must have access to the canvas. A Doodle model-provider API key is not required when using your own Cursor agent.
 
@@ -16,15 +16,15 @@ The server supplies its current design instructions on connection. Changes appea
 
 This source package is ready for review; it is **not yet listed in the public Cursor Marketplace**. After Cursor approves the listing, users can find Doodle in Cursor's **Customize** panel and install it at user or project scope. They then enable the `doop` server and complete its OAuth sign-in. There is no manual file download.
 
-Teams can import `https://github.com/doop-design/doop` from **Dashboard → Plugins & MCPs → Team Marketplaces**. The repository's `.cursor-plugin/marketplace.json` points to this `cursor-plugin/` directory. Availability and install policy depend on the team's Cursor plan and settings.
+Teams can import `https://github.com/soubarnak/bong-doodle` from **Dashboard → Plugins & MCPs → Team Marketplaces**. The repository's `.cursor-plugin/marketplace.json` points to this `cursor-plugin/` directory. Availability and install policy depend on the team's Cursor plan and settings.
 
 If you previously added Doodle through an MCP install link or a manual config, keep only one active connection to that endpoint when installing the plugin.
 
 ## What is included
 
 - `.cursor-plugin/plugin.json`: plugin identity, metadata, and component paths.
-- `mcp.json`: one remote HTTP connection to `https://doop.design/mcp`, authenticated with OAuth.
-- `skills/doop-design/SKILL.md`: a scoped workflow that loads Doodle's live guide, reads canvas context, and reviews screenshots.
+- `mcp.json`: one remote HTTP connection to `https://doodle.bongbetic.com/mcp`, authenticated with OAuth.
+- `skills/bong-doodle/SKILL.md`: a scoped workflow that loads Doodle's live guide, reads canvas context, and reviews screenshots.
 - `assets/logo.png` and `LICENSE`: Doodle's logo and AGPL-3.0 license.
 
 The plugin has no executable hooks, shell commands, bundled runtime, or embedded credentials. Doodle enforces the signed-in account's canvas access on server requests. Authorizing the connection allows the agent to read and modify accessible designs; disconnect it from Cursor when it is no longer needed.
@@ -38,7 +38,7 @@ mkdir -p ~/.cursor/plugins/local
 cp -R cursor-plugin ~/.cursor/plugins/local/doop
 ```
 
-Use an empty destination for the first copy. For later iterations, replace the files in that test copy. Run **Developer: Reload Window** in Cursor and confirm that Customize shows the `doop` MCP server and the `doop-design` skill. Cursor ignores symlinks pointing outside its local plugin directory. Local plugin imports must be allowed by your organization; an installed marketplace plugin with the same name takes precedence.
+Use an empty destination for the first copy. For later iterations, replace the files in that test copy. Run **Developer: Reload Window** in Cursor and confirm that Customize shows the `doop` MCP server and the `bong-doodle` skill. Cursor ignores symlinks pointing outside its local plugin directory. Local plugin imports must be allowed by your organization; an installed marketplace plugin with the same name takes precedence.
 
 This plugin always targets the hosted service. To test against your local Doodle server, use **Connect AI → Cursor** on that local instance instead; its Add to Cursor link uses the current instance's `/mcp` URL. Cursor running on your machine can access localhost. Cloud agents need a publicly reachable endpoint. Do not commit a local URL or test credentials to the production plugin.
 
@@ -53,7 +53,7 @@ Before submission, test in Cursor with a test account and canvas:
 
 Confirm that `.cursor-plugin/marketplace.json` points to `cursor-plugin/` and that both are present on the published branch.
 
-A maintainer then submits `https://github.com/doop-design/doop` at [Cursor's publishing page](https://cursor.com/marketplace/publish). Cursor reviews plugins before listing them and reviews updates. Do not advertise a marketplace URL or install command until Cursor has approved the listing and assigned its identifier.
+A maintainer then submits `https://github.com/soubarnak/bong-doodle` at [Cursor's publishing page](https://cursor.com/marketplace/publish). Cursor reviews plugins before listing them and reviews updates. Do not advertise a marketplace URL or install command until Cursor has approved the listing and assigned its identifier.
 
 Use the root marketplace manifest to select **doop** from `cursor-plugin/`. Confirm the plugin name is available, provide any publisher details requested by Cursor, and include a working reviewer sign-in path to a test canvas. Increment the plugin's version when shipping updates.
 

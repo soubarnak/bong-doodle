@@ -1,14 +1,14 @@
 # doop
 
-[Doodle](https://doop.design) from a shell, for coding agents (Claude Code, Codex, Cursor), scripts and CI. Frames
+[Doodle](https://doodle.bongbetic.com) from a shell, for coding agents (Claude Code, Codex, Cursor), scripts and CI. Frames
 and components on a Doodle canvas become local files you edit with your own tools; screenshots and exports are
 written to disk.
 
 ```bash
-npm install -g @doop-design/cli     # or: bun add -g, pnpm add -g
+npm install -g @bongbetic/doodle-cli     # or: bun add -g, pnpm add -g
 ```
 
-Or run it without installing: `npx @doop-design/cli <command>`. Needs Node 20 or newer.
+Or run it without installing: `npx @bongbetic/doodle-cli <command>`. Needs Node 20 or newer.
 
 ## Use
 
@@ -30,6 +30,6 @@ For CI, sign in with an agent key from **Settings → Agent keys**: `doop login 
 
 ## Docs
 
-Commands, conflicts, components, CI use and the HTTP API underneath: <https://doop.design/docs/cli>.
+Commands, conflicts, components, CI use and the HTTP API underneath: <https://github.com/soubarnak/bong-doodle/blob/main/docs/cli.md>.
 
-Doodle is open source under the GNU AGPL v3: <https://github.com/doop-design/doop>.
+Doodle is open source under the GNU AGPL v3: <https://github.com/soubarnak/bong-doodle>.

@@ -9,7 +9,7 @@ import {
   type WireComponentDef,
 } from './components.ts'
 import type { PropertyEdit, PropertyOwner } from './componentRuntime.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { isElementId } from './elementId.ts'
 
 export type PropertyPosition = Pick<PropertyEdit, 'parent'> & {
@@ -42,7 +42,7 @@ export function propertyPath<T extends object>(
 ): PropertyPosition | undefined {
   let configured: PropertyPosition['configured']
   function validRoot(node: T) {
-    const part = attr(node, DOOP_ATTR.part)
+    const part = attr(node, DOODLE_ATTR.part)
     return part == null || (!!part && templateOf(node)?.rootPart === part)
   }
   const path: PropertyOwner[] = []
@@ -50,9 +50,9 @@ export function propertyPath<T extends object>(
   for (let owner = ownerOf(child); owner; owner = ownerOf(child)) {
     if (path.length >= MAX_NESTING_DEPTH - 1) return
     const slot = placed.get(child)
-    const part = slot?.part ?? attr(child, DOOP_ATTR.part)
-    const instanceId = attr(owner, DOOP_ATTR.id)
-    const componentId = attr(owner, DOOP_ATTR.instance)
+    const part = slot?.part ?? attr(child, DOODLE_ATTR.part)
+    const instanceId = attr(owner, DOODLE_ATTR.id)
+    const componentId = attr(owner, DOODLE_ATTR.instance)
     const def = componentId && definition(componentId)
     if (
       !part ||
@@ -61,7 +61,7 @@ export function propertyPath<T extends object>(
       def.id !== componentId ||
       isHollow(def) ||
       isDeleted(def) ||
-      Number(attr(owner, DOOP_ATTR.rev)) !== renderRevOf(def)
+      Number(attr(owner, DOODLE_ATTR.rev)) !== renderRevOf(def)
     )
       return
     const step = { instanceId, componentId, revision: def.rev, part }
@@ -74,15 +74,15 @@ export function propertyPath<T extends object>(
     if (path.at(-1)?.slotName) return
     const template = templateOf(owner)
     const original = template?.editable.get(part)
-    if (!original || (original !== attr(child, DOOP_ATTR.instance) && !swapped.has(child))) return
+    if (!original || (original !== attr(child, DOODLE_ATTR.instance) && !swapped.has(child))) return
     const defaults = template?.configured.get(part)
     if (defaults) {
-      const raw = attr(child, DOOP_ATTR.inherited)
+      const raw = attr(child, DOODLE_ATTR.inherited)
       const inherited = raw == null ? Object.keys(defaults) : inheritedNames(raw)
       // No marker means an untouched placement. A legacy replacement may
       // have omitted props deliberately, so never guess at its assignments.
       // A child configured only with slot content has no props marker.
-      const props = attr(child, DOOP_ATTR.props) ?? '{}'
+      const props = attr(child, DOODLE_ATTR.props) ?? '{}'
       if (!inherited) return
       if (raw == null) {
         if (props !== stableJson(defaults)) return

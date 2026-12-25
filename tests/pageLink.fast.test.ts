@@ -129,8 +129,8 @@ describe('the query the address bar carries for the open page', () => {
 
 describe('a page link', () => {
   it('always names the page', () => {
-    expect(pageLink('c', 'first', 'https://doop.test')).toBe('https://doop.test/c/c?page=first')
-    expect(pageLink('c', 'c:page1', 'https://doop.test')).toBe('https://doop.test/c/c?page=c%3Apage1')
+    expect(pageLink('c', 'first', 'https://doodle.test')).toBe('https://doodle.test/c/c?page=first')
+    expect(pageLink('c', 'c:page1', 'https://doodle.test')).toBe('https://doodle.test/c/c?page=c%3Apage1')
   })
 })
 

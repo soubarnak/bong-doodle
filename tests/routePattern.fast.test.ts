@@ -70,14 +70,14 @@ describe('routePattern', () => {
   })
 
   it('drops the origin of a whole URL', () => {
-    expect(routePattern('https://doop.design/api/canvases/Ab3_xY-9kQ?x=1')).toBe('/api/canvases/:id')
+    expect(routePattern('https://doodle.bongbetic.com/api/canvases/Ab3_xY-9kQ?x=1')).toBe('/api/canvases/:id')
     expect(routePattern('http://localhost:4400/api/me')).toBe('/api/me')
   })
 
   it('reads a path with no segments as the root', () => {
     expect(routePattern('')).toBe('/')
     expect(routePattern('/')).toBe('/')
-    expect(routePattern('https://doop.design')).toBe('/')
+    expect(routePattern('https://doodle.bongbetic.com')).toBe('/')
   })
 
   it('ignores doubled and trailing slashes', () => {

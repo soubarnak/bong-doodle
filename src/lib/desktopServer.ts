@@ -48,7 +48,7 @@ export function serverErrorMessage(error: unknown, fallback: string): string {
   return fallback
 }
 
-/** `https://doop.example.com` as `doop.example.com`. */
+/** `https://doodle.example.com` as `doodle.example.com`. */
 export function serverHost(url: string): string {
   try {
     return new URL(url).host

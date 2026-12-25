@@ -15,7 +15,7 @@
  * at the press, `resizedImage` gives its box for each move, and `imageHtml`
  * writes the result once, at the release.
  */
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 import { rotateVector } from '../../shared/frameRotation'
 import type { Frame } from '../../shared/types'
 import { movesHeight, movesWidth, type ResizeHandle } from './elementResize'
@@ -65,10 +65,10 @@ function serialize(doc: Document): string {
 
 /** The one image of a standalone image shell, or null for anything else. */
 function shellImage(doc: Document): HTMLImageElement | null {
-  if (!doc.body.hasAttribute(DOOP_ATTR.canvasElement)) return null
+  if (!doc.body.hasAttribute(DOODLE_ATTR.canvasElement)) return null
   const layers = [...doc.body.children].filter((el) => !['STYLE', 'SCRIPT'].includes(el.tagName))
   const [only, ...rest] = layers
-  if (!only || rest.length || only.tagName !== 'IMG' || only.getAttribute(DOOP_ATTR.drawing) !== 'image') return null
+  if (!only || rest.length || only.tagName !== 'IMG' || only.getAttribute(DOODLE_ATTR.drawing) !== 'image') return null
   return only as HTMLImageElement
 }
 

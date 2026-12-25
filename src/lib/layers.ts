@@ -1,7 +1,7 @@
 import type { WireComponentDef } from '../../shared/components'
 import { newElementId } from '../../shared/elementId'
 import { holdsPlaced } from './groupLayout'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /**
  * The Layers panel's view of a frame: the element tree of its HTML, parsed
@@ -167,7 +167,7 @@ function detailOf(el: Element): string {
 function toNode(el: Element, internal: boolean): LayerNode {
   const node = defaultNode(el, internal)
   if (internal) node.internal = true
-  const name = el.getAttribute(DOOP_ATTR.name)?.trim()
+  const name = el.getAttribute(DOODLE_ATTR.name)?.trim()
   if (!name) return node
   const namedParts = nameOverrides(el)
   return { ...node, label: name, detail: '', named: true, ...(namedParts.length ? { namedParts } : {}) }
@@ -177,12 +177,12 @@ function toNode(el: Element, internal: boolean): LayerNode {
  *  main carries is rendered onto every instance too, so the attribute alone
  *  cannot tell an instance's own name from an inherited one. */
 function nameOverrides(el: Element): string[] {
-  if (!el.hasAttribute(DOOP_ATTR.instance)) return []
+  if (!el.hasAttribute(DOODLE_ATTR.instance)) return []
   try {
-    const parts: unknown = JSON.parse(el.getAttribute(DOOP_ATTR.overrides) ?? '{}')
+    const parts: unknown = JSON.parse(el.getAttribute(DOODLE_ATTR.overrides) ?? '{}')
     if (!parts || typeof parts !== 'object') return []
     return Object.entries(parts as Record<string, { attrs?: Record<string, unknown> } | null>)
-      .filter(([, part]) => typeof part?.attrs?.[DOOP_ATTR.name] === 'string')
+      .filter(([, part]) => typeof part?.attrs?.[DOODLE_ATTR.name] === 'string')
       .map(([key]) => key)
   } catch {
     return []
@@ -191,23 +191,23 @@ function nameOverrides(el: Element): string[] {
 
 function defaultNode(el: Element, internal: boolean): LayerNode {
   const tag = el.tagName.toLowerCase()
-  const drawingName = el.hasAttribute(DOOP_ATTR.drawing) ? el.getAttribute('data-name') : null
+  const drawingName = el.hasAttribute(DOODLE_ATTR.drawing) ? el.getAttribute('data-name') : null
   const base = {
     selector: elementPath(el),
     tag,
     detail: drawingName ? '' : detailOf(el),
-    hidden: el.hasAttribute(DOOP_ATTR.hidden),
-    locked: el.hasAttribute(DOOP_ATTR.locked),
-    ...(el.hasAttribute(DOOP_ATTR.component)
-      ? { component: 'main' as const, componentId: el.getAttribute(DOOP_ATTR.component) ?? '' }
-      : el.hasAttribute(DOOP_ATTR.instance)
-        ? { component: 'instance' as const, componentId: el.getAttribute(DOOP_ATTR.instance) ?? '' }
+    hidden: el.hasAttribute(DOODLE_ATTR.hidden),
+    locked: el.hasAttribute(DOODLE_ATTR.locked),
+    ...(el.hasAttribute(DOODLE_ATTR.component)
+      ? { component: 'main' as const, componentId: el.getAttribute(DOODLE_ATTR.component) ?? '' }
+      : el.hasAttribute(DOODLE_ATTR.instance)
+        ? { component: 'instance' as const, componentId: el.getAttribute(DOODLE_ATTR.instance) ?? '' }
         : {}),
   }
   if (el.namespaceURI === 'http://www.w3.org/2000/svg')
     return { ...base, label: drawingName ?? 'svg', kind: 'svg', children: [] }
   if (IMAGE_TAGS.has(el.tagName)) return { ...base, label: drawingName ?? tag, kind: 'image', children: [] }
-  const children = layerChildren(el, internal || el.hasAttribute(DOOP_ATTR.instance))
+  const children = layerChildren(el, internal || el.hasAttribute(DOODLE_ATTR.instance))
   const text = ownText(el)
   if (children.length === 0 && text) {
     return { ...base, label: text.length > 60 ? text.slice(0, 57) + '…' : text, detail: '', kind: 'text', children }
@@ -219,7 +219,7 @@ function layerChildren(el: Element, internal = false): LayerNode[] {
   const out: LayerNode[] = []
   for (const child of el.children) {
     /* an imported file's gradients and clips ride in a hidden defs host */
-    if (!HIDDEN_TAGS.has(child.tagName) && !child.hasAttribute(DOOP_ATTR.defs)) out.push(toNode(child, internal))
+    if (!HIDDEN_TAGS.has(child.tagName) && !child.hasAttribute(DOODLE_ATTR.defs)) out.push(toNode(child, internal))
   }
   return out
 }
@@ -329,7 +329,7 @@ export function elementHtml(html: string, selector: string): string | null {
 }
 
 export function elementName(html: string, selector: string): string | null {
-  return find(readDocument(html), selector)?.getAttribute(DOOP_ATTR.name) ?? null
+  return find(readDocument(html), selector)?.getAttribute(DOODLE_ATTR.name) ?? null
 }
 
 /** Compare a queued rename's document while allowing earlier renames to
@@ -337,20 +337,20 @@ export function elementName(html: string, selector: string): string | null {
  *  change can invalidate positional paths. */
 export function htmlWithoutLayerNames(html: string): string {
   const doc = parse(html)
-  for (const el of doc.querySelectorAll(`[${DOOP_ATTR.name}]`)) el.removeAttribute(DOOP_ATTR.name)
-  for (const el of doc.querySelectorAll(`[${DOOP_ATTR.id}]`)) el.removeAttribute(DOOP_ATTR.id)
+  for (const el of doc.querySelectorAll(`[${DOODLE_ATTR.name}]`)) el.removeAttribute(DOODLE_ATTR.name)
+  for (const el of doc.querySelectorAll(`[${DOODLE_ATTR.id}]`)) el.removeAttribute(DOODLE_ATTR.id)
   return serialize(doc)
 }
 
 /** The `data-doop-id` the element at `selector` carries, or null. */
 export function elementIdAt(html: string, selector: string): string | null {
-  return find(readDocument(html), selector)?.getAttribute(DOOP_ATTR.id) ?? null
+  return find(readDocument(html), selector)?.getAttribute(DOODLE_ATTR.id) ?? null
 }
 
 /** An element id no element in `html` carries yet. */
 export function freshElementId(html: string): string {
   let id = newElementId()
-  while (html.includes(`${DOOP_ATTR.id}="${id}"`)) id = newElementId()
+  while (html.includes(`${DOODLE_ATTR.id}="${id}"`)) id = newElementId()
   return id
 }
 
@@ -360,7 +360,7 @@ export function clearElementId(html: string, selector: string): string | null {
   const doc = parse(html)
   const el = find(doc, selector)
   if (!el) return null
-  el.removeAttribute(DOOP_ATTR.id)
+  el.removeAttribute(DOODLE_ATTR.id)
   return serialize(doc)
 }
 
@@ -371,9 +371,9 @@ export function setElementName(html: string, selector: string, name: string | nu
   const doc = parse(html)
   const el = find(doc, selector)
   if (!el) return null
-  if (name === null) el.removeAttribute(DOOP_ATTR.name)
-  else el.setAttribute(DOOP_ATTR.name, name)
-  if (stamp && !el.hasAttribute(DOOP_ATTR.id)) el.setAttribute(DOOP_ATTR.id, stamp)
+  if (name === null) el.removeAttribute(DOODLE_ATTR.name)
+  else el.setAttribute(DOODLE_ATTR.name, name)
+  if (stamp && !el.hasAttribute(DOODLE_ATTR.id)) el.setAttribute(DOODLE_ATTR.id, stamp)
   return serialize(doc)
 }
 
@@ -384,7 +384,7 @@ export function setElementName(html: string, selector: string, name: string | nu
 export function isElementLocked(html: string, selector: string, own = false): boolean {
   const el = find(readDocument(html), selector)
   if (!el) return false
-  return own ? el.hasAttribute(DOOP_ATTR.locked) : !!el.closest(`[${DOOP_ATTR.locked}]`)
+  return own ? el.hasAttribute(DOODLE_ATTR.locked) : !!el.closest(`[${DOODLE_ATTR.locked}]`)
 }
 
 /** The frame's HTML with the element's own lock set or cleared, or null when
@@ -393,8 +393,8 @@ export function setElementLocked(html: string, selector: string, locked: boolean
   const doc = parse(html)
   const el = find(doc, selector)
   if (!el) return null
-  if (locked) el.setAttribute(DOOP_ATTR.locked, 'true')
-  else el.removeAttribute(DOOP_ATTR.locked)
+  if (locked) el.setAttribute(DOODLE_ATTR.locked, 'true')
+  else el.removeAttribute(DOODLE_ATTR.locked)
   return serialize(doc)
 }
 
@@ -448,9 +448,9 @@ export function elementFate(before: string, after: string, selector: string): 'k
   if (!el) return 'unsure'
   if (after.includes(el.outerHTML)) return 'kept'
   const doc = parse(after)
-  const id = el.getAttribute(DOOP_ATTR.id)
+  const id = el.getAttribute(DOODLE_ATTR.id)
   if (id)
-    return [...doc.querySelectorAll(`[${DOOP_ATTR.id}]`)].some((e) => e.getAttribute(DOOP_ATTR.id) === id)
+    return [...doc.querySelectorAll(`[${DOODLE_ATTR.id}]`)].some((e) => e.getAttribute(DOODLE_ATTR.id) === id)
       ? 'kept'
       : 'gone'
   const shape = shapeOf(el)
@@ -492,13 +492,13 @@ export function replaceElement(html: string, selector: string, outerHtml: string
 /* The Layers panel's eye on an element. The element stays in the markup,
    marked and switched off with an inline display — so the live frame, every
    export and an agent's screenshot agree it is not there, with no runtime
-   rule to carry around (DOOP_ATTR.hidden), and the inline display it had
-   before is kept beside it (DOOP_ATTR.display) to put exactly that back. */
+   rule to carry around (DOODLE_ATTR.hidden), and the inline display it had
+   before is kept beside it (DOODLE_ATTR.display) to put exactly that back. */
 
 /** Whether the element is hidden; null when the selector no longer resolves. */
 export function isElementHidden(html: string, selector: string): boolean | null {
   const el = find(readDocument(html), selector)
-  return el ? el.hasAttribute(DOOP_ATTR.hidden) : null
+  return el ? el.hasAttribute(DOODLE_ATTR.hidden) : null
 }
 
 /** The frame's HTML with the element hidden or shown — the input itself
@@ -509,19 +509,19 @@ export function setElementHidden(html: string, selector: string, hidden: boolean
   const doc = parse(html)
   const el = find(doc, selector)
   if (!el) return null
-  if (el.hasAttribute(DOOP_ATTR.hidden) === hidden) return html
+  if (el.hasAttribute(DOODLE_ATTR.hidden) === hidden) return html
   const { style } = el as HTMLElement
   if (hidden) {
     if (style.display) {
       const priority = style.getPropertyPriority('display')
-      el.setAttribute(DOOP_ATTR.display, priority ? `${style.display} !${priority}` : style.display)
+      el.setAttribute(DOODLE_ATTR.display, priority ? `${style.display} !${priority}` : style.display)
     }
-    el.setAttribute(DOOP_ATTR.hidden, 'true')
+    el.setAttribute(DOODLE_ATTR.hidden, 'true')
     style.setProperty('display', 'none', 'important')
   } else {
-    const prior = el.getAttribute(DOOP_ATTR.display)
-    el.removeAttribute(DOOP_ATTR.hidden)
-    el.removeAttribute(DOOP_ATTR.display)
+    const prior = el.getAttribute(DOODLE_ATTR.display)
+    el.removeAttribute(DOODLE_ATTR.hidden)
+    el.removeAttribute(DOODLE_ATTR.display)
     if (prior) {
       const [value = '', priority = ''] = prior.split(' !')
       style.setProperty('display', value, priority)
@@ -703,7 +703,7 @@ export function placeElement(html: string, target: DropTarget, outerHtml: string
   const at = find(doc, target.selector)
   if (!at || !doc.body.contains(at)) return null
   const parent = target.place === 'inside' ? at : at.parentElement
-  if (!parent || parent === doc.documentElement || parent.closest(`[${DOOP_ATTR.locked}]`)) return null
+  if (!parent || parent === doc.documentElement || parent.closest(`[${DOODLE_ATTR.locked}]`)) return null
   if (target.place === 'inside' && !holdsChildren(at.tagName)) return null
   // Parse in the slot's own context, as insertElements does, so rows, cells
   // and SVG children keep their wrappers and namespace.
@@ -744,7 +744,7 @@ function alreadyAt(el: Element, at: Element, where: DropPlace): boolean {
 
 /* a canvas group whose last layer left goes with it, as in a design tool */
 function dropEmptyCanvasGroup(left: Element | null, parent: Element) {
-  if (left && left !== parent && left.getAttribute(DOOP_ATTR.drawing) === 'group' && !left.children.length)
+  if (left && left !== parent && left.getAttribute(DOODLE_ATTR.drawing) === 'group' && !left.children.length)
     left.remove()
 }
 
@@ -769,7 +769,7 @@ function move(doc: Document, el: Element, at: Element, where: DropPlace, flow?: 
   if (alreadyAt(el, at, where) && !flow?.orderChanged && flow?.transform === undefined && !flow?.absolute) return null
   if (where === 'inside' && !holdsChildren(at.tagName)) return null
   const parent = where === 'inside' ? at : at.parentElement
-  if (!parent || parent.closest(`[${DOOP_ATTR.locked}]`) || !doc.body.contains(parent)) return null
+  if (!parent || parent.closest(`[${DOODLE_ATTR.locked}]`) || !doc.body.contains(parent)) return null
   const left = el.parentElement
   if (where === 'inside') at.prepend(el)
   else if (where === 'before') at.before(el)
@@ -829,7 +829,7 @@ export function moveElements(
   if (members.some((el) => el === at || el.contains(at))) return null
   if (target.place === 'inside' && !holdsChildren(at.tagName)) return null
   const parent = target.place === 'inside' ? at : at.parentElement
-  if (!parent || parent.closest(`[${DOOP_ATTR.locked}]`) || !doc.body.contains(parent)) return null
+  if (!parent || parent.closest(`[${DOODLE_ATTR.locked}]`) || !doc.body.contains(parent)) return null
   const before = serialize(doc)
   const left = members.map((el) => el.parentElement)
   if (target.place === 'inside') at.prepend(...members)
@@ -878,7 +878,7 @@ export function reorderElements(
   const els = selectors.map((sel) => find(doc, sel))
   if (els.some((el) => !el)) return null
   const set = new Set(els as Element[])
-  for (const el of set) if (!el.parentElement || el.parentElement.closest(`[${DOOP_ATTR.locked}]`)) return null
+  for (const el of set) if (!el.parentElement || el.parentElement.closest(`[${DOODLE_ATTR.locked}]`)) return null
   /* document order; a step forward is applied from the last member back, so
      a member never leaps over another */
   const ordered = [...set].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
@@ -941,11 +941,11 @@ function renameIds(doc: Document, copies: Element[], clashesOnly = false): Recor
   /* a copy is a new element: the comments and links on the original stay
      the original's (a layer moving in from another frame keeps its id) */
   for (const copy of copies) {
-    for (const node of [copy, ...copy.querySelectorAll(`[${DOOP_ATTR.id}]`)]) {
+    for (const node of [copy, ...copy.querySelectorAll(`[${DOODLE_ATTR.id}]`)]) {
       /* a layer moving in from a duplicated frame can bring an id this
          document already holds: the element here keeps its comments */
-      const taken = doc.querySelector(`[${DOOP_ATTR.id}="${CSS.escape(node.getAttribute(DOOP_ATTR.id) ?? '')}"]`)
-      if (!clashesOnly || taken) node.removeAttribute(DOOP_ATTR.id)
+      const taken = doc.querySelector(`[${DOODLE_ATTR.id}="${CSS.escape(node.getAttribute(DOODLE_ATTR.id) ?? '')}"]`)
+      if (!clashesOnly || taken) node.removeAttribute(DOODLE_ATTR.id)
     }
   }
   const renamed = new Map<string, string>()
@@ -1048,12 +1048,12 @@ export function groupElements(
   if (inGivenOrder && els.length !== found.length) return null
   const parent = els[0]!.parentElement
   if (!parent || els.some((el) => el.parentElement !== parent)) return null
-  if (UNWRAPPABLE_PARENTS.has(parent.tagName) || parent.closest(`[${DOOP_ATTR.locked}]`)) return null
-  if (els.some((el) => el.hasAttribute(DOOP_ATTR.locked))) return null
+  if (UNWRAPPABLE_PARENTS.has(parent.tagName) || parent.closest(`[${DOODLE_ATTR.locked}]`)) return null
+  if (els.some((el) => el.hasAttribute(DOODLE_ATTR.locked))) return null
   const svg = parent.namespaceURI === 'http://www.w3.org/2000/svg'
   const wrapper = svg ? doc.createElementNS(parent.namespaceURI, 'g') : doc.createElement('div')
-  wrapper.setAttribute(DOOP_ATTR.name, name)
-  if (drawing && !svg) wrapper.setAttribute(DOOP_ATTR.drawing, 'group')
+  wrapper.setAttribute(DOODLE_ATTR.name, name)
+  if (drawing && !svg) wrapper.setAttribute(DOODLE_ATTR.drawing, 'group')
   if (style && !svg) wrapper.setAttribute('style', style)
   els[0]!.before(wrapper)
   for (const el of inGivenOrder ? found : els) {
@@ -1087,8 +1087,8 @@ export function ungroupElements(
       el.children.length > 0 &&
       !ownText(el) &&
       !IMAGE_TAGS.has(el.tagName) &&
-      !el.closest(`[${DOOP_ATTR.locked}]`) &&
-      (!el.hasAttribute(DOOP_ATTR.drawing) || el.getAttribute(DOOP_ATTR.drawing) === 'group') &&
+      !el.closest(`[${DOODLE_ATTR.locked}]`) &&
+      (!el.hasAttribute(DOODLE_ATTR.drawing) || el.getAttribute(DOODLE_ATTR.drawing) === 'group') &&
       !(el.parentElement && UNWRAPPABLE_PARENTS.has(el.parentElement.tagName)),
   )
   if (!groups.length) return null
@@ -1242,7 +1242,7 @@ export function replaceElementsWith(
   if (!found?.length) return null
   const els = inDocumentOrder(found)
   const first = els[0]!
-  if (els.some((el) => el === doc.body || el.closest(`[${DOOP_ATTR.locked}]`))) return null
+  if (els.some((el) => el === doc.body || el.closest(`[${DOODLE_ATTR.locked}]`))) return null
   const source = (first.parentElement ?? doc.body).cloneNode(false) as Element
   source.innerHTML = outerHtml
   if (!source.children.length) return null
@@ -1264,5 +1264,5 @@ export function replaceElementsWith(
 export function rootPartKey(def: WireComponentDef): string | undefined {
   const holder = document.createElement('template')
   holder.innerHTML = def.template
-  return holder.content.firstElementChild?.getAttribute(DOOP_ATTR.part) ?? undefined
+  return holder.content.firstElementChild?.getAttribute(DOODLE_ATTR.part) ?? undefined
 }

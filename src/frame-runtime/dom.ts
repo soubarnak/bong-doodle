@@ -1,10 +1,10 @@
 /* Small lookups every part of the runtime shares. */
 
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /* a locked element, or anything inside a locked box, is off limits to the
    stage: not hovered, not picked, not edited */
-export const LOCKED = `[${DOOP_ATTR.locked}]`
+export const LOCKED = `[${DOODLE_ATTR.locked}]`
 
 export function isLocked(el: Element | null | undefined): boolean {
   return !!(el && el.closest && el.closest(LOCKED))

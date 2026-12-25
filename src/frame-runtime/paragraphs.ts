@@ -1,4 +1,4 @@
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 export function prepareText(el: Element): void {
   // Pre-wrapped newlines are separate visual lines, but native list commands
@@ -63,8 +63,8 @@ export function normalizeTextParagraph<T extends Element>(
 export function serializeText(root: Element): void {
   // Normalize the saved clone while native undo is active; deactivate
   // reconciles the live host when the editing session ends.
-  const live = document.querySelectorAll(`p[${DOOP_ATTR.text}]`)
-  root.querySelectorAll(`p[${DOOP_ATTR.text}]`).forEach((paragraph, index) => {
+  const live = document.querySelectorAll(`p[${DOODLE_ATTR.text}]`)
+  root.querySelectorAll(`p[${DOODLE_ATTR.text}]`).forEach((paragraph, index) => {
     if (paragraph.querySelector('ul,ol,div,p')) normalizeTextParagraph(paragraph, paragraphStyleDiff(live[index]!))
   })
 }

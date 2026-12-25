@@ -29,7 +29,7 @@ import { usesFamily } from './fonts.ts'
 import { bumpRevision } from './framePipeline.ts'
 import { INSTANCE_MARK } from './frameWake.ts'
 import { WEB_FONTS } from './webFonts.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /**
  * The design token commands of the canvas write entry (server/canvasWrites.ts:
@@ -239,11 +239,11 @@ export function restyledHtml(html: string, renames: readonly RenameStep[], sourc
 const RESTYLE_MARKERS = [
   'var(',
   '<doop-use',
-  DOOP_ATTR.lostUse,
-  DOOP_ATTR.instance,
-  DOOP_ATTR.component,
-  DOOP_ATTR.tokens,
-  DOOP_ATTR.webfonts,
+  DOODLE_ATTR.lostUse,
+  DOODLE_ATTR.instance,
+  DOODLE_ATTR.component,
+  DOODLE_ATTR.tokens,
+  DOODLE_ATTR.webfonts,
 ]
 
 /**

@@ -39,7 +39,7 @@ page: [INDEX.md](INDEX.md).
   `tauri-runtime-cef` 3.0.0-alpha.8 (CEF 156, Chromium 156), so frame iframes render out of the
   editor's process. Same name, bundle id and executable as the WebKit app it replaces, so the
   WebKit app updates into it. Linking the CEF runtime makes `build.rs` set `cfg(chromium)`, which
-  selects the runtime in `main()`. The profile lives in `design.doop.desktop/cef` under
+  selects the runtime in `main()`. The profile lives in `com.bongbetic.doodle.desktop/cef` under
   Application Support on macOS or the XDG data directory on Linux (`cef-dev` for debug
   builds). Only macOS migrates WebKit cookies and localStorage (`src/webkit_migration.rs`). Menu
   types go through `ShellRuntime`. Run it with `bun run dev:chromium` or `build:chromium` in

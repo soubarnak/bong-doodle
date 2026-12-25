@@ -6,9 +6,9 @@ describe('local sign-in link', () => {
     for (const host of ['localhost', 'perf.doop.localhost', '127.0.0.1', '[::1]'])
       expect(isLoopbackHost(host), host).toBe(true)
     for (const host of [
-      'doop.design',
-      'app.doop.design',
-      'localhost.doop.design',
+      'doodle.bongbetic.com',
+      'app.doodle.bongbetic.com',
+      'localhost.doodle.bongbetic.com',
       'evil-localhost',
       'perf.127.0.0.1.nip.io',
       '127.0.0.2',

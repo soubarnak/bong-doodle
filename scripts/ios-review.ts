@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { changelogSection } from './discord-release.ts'
 
-const appId = '6820090720' // Doodle Design, design.doop.ios
+const appId = '6820090720' // Doodle Design, com.bongbetic.doodle.ios
 type Resource = {
   type: string
   id: string

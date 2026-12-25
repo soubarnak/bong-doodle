@@ -1,6 +1,6 @@
 import { slotsOf } from '../shared/componentEngine.ts'
 import { type ComponentDef, markRenderRev } from '../shared/components.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { withCanvasSupplies, type CanvasSupplies } from '../shared/frameCommands.ts'
 import { sameSource, storedForm } from '../shared/frameCompose.ts'
 import { restingMap, wakingMap } from '../shared/frameLift.ts'
@@ -40,8 +40,8 @@ export type FinishedRender =
   | { kind: 'unchanged'; icons?: string; map?: undefined }
   | { kind: 'rerender' | 'write'; html: string; icons?: string; map?: FrameMap }
 
-const SLOT_TAGS = new RegExp(`<[^<>]* ${DOOP_ATTR.slot}="([^"]*)"[^<>]*>`, 'g')
-const PART_KEY = new RegExp(` ${DOOP_ATTR.part}="([^"]*)"`)
+const SLOT_TAGS = new RegExp(`<[^<>]* ${DOODLE_ATTR.slot}="([^"]*)"[^<>]*>`, 'g')
+const PART_KEY = new RegExp(` ${DOODLE_ATTR.part}="([^"]*)"`)
 
 /* every slot of the instances in a document, as `<part key> <name>` */
 function slotsIn(html: string): Set<string> {

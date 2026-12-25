@@ -18,7 +18,7 @@ import { alignParts, attrOf, parseTemplateRoot, templateElements } from '../serv
 import { whenIdle } from '../server/propagation.ts'
 import { store } from '../server/store.ts'
 import type { Actor } from '../shared/types.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /*
  * A part key is how an instance's overrides find their element. Agent reports (2026-11-11):
@@ -30,7 +30,7 @@ const actor = { name: 'Tester', kind: 'agent', color: '#000', clientId: 'x' } as
 /** The key on the element whose `label` (a `<doop-use>`) or text is `label`. */
 function keyOf(template: string, label: string): string | undefined {
   const tag = new RegExp(`<[^>]*\\blabel="${label}"[^>]*>|<[^>]*>${label}<`).exec(template)?.[0] ?? ''
-  return new RegExp(`${DOOP_ATTR.part}="([a-z]+)"`).exec(tag)?.[1]
+  return new RegExp(`${DOODLE_ATTR.part}="([a-z]+)"`).exec(tag)?.[1]
 }
 
 function footer() {
@@ -70,8 +70,8 @@ describe('a nested instance added to a main', () => {
     expect(new Set(keys).size).toBe(3)
     /* the main's frame carries the same keys as the template */
     const main = store.getFrame(after.mainFrameId!)!.html
-    const nested = [...main.matchAll(new RegExp(`<button[^>]*${DOOP_ATTR.instance}[^>]*>`, 'g'))].map(
-      ([tag]) => new RegExp(`${DOOP_ATTR.part}="([a-z]+)"`).exec(tag)?.[1],
+    const nested = [...main.matchAll(new RegExp(`<button[^>]*${DOODLE_ATTR.instance}[^>]*>`, 'g'))].map(
+      ([tag]) => new RegExp(`${DOODLE_ATTR.part}="([a-z]+)"`).exec(tag)?.[1],
     )
     expect(nested).toEqual(keys)
   })
@@ -111,7 +111,7 @@ describe('a main read back in short form and saved', () => {
     const { canvas, def } = footer()
     const main = store.getFrame(def.mainFrameId!)!
     const compact = compactFrameHtml(main)
-    expect(compact).toContain(`${DOOP_ATTR.part}="${keyOf(def.template, 'Skip')}"`)
+    expect(compact).toContain(`${DOODLE_ATTR.part}="${keyOf(def.template, 'Skip')}"`)
     actions.updateFrame(main.id, { html: compact }, actor)
     const after = store.getComponents(canvas.id).find((d) => d.id === def.id)!
     expect(after.template).toBe(def.template)
@@ -122,7 +122,7 @@ describe('a main read back in short form and saved', () => {
     const { def } = footer()
     const main = store.getFrame(def.mainFrameId!)!
     const ids = () =>
-      [...store.getFrame(main.id)!.html.matchAll(new RegExp(`<button[^>]*${DOOP_ATTR.instance}[^>]*>`, 'g'))].map(
+      [...store.getFrame(main.id)!.html.matchAll(new RegExp(`<button[^>]*${DOODLE_ATTR.instance}[^>]*>`, 'g'))].map(
         ([tag]) => /data-doop-id="([^"]+)"/.exec(tag)?.[1],
       )
     const before = ids()
@@ -141,7 +141,7 @@ describe('slot identity across a main rewrite', () => {
     alignParts(root, parseTemplateRoot(`<section>${before}</section>`))
     return templateElements(root)
       .slice(1)
-      .map((el) => attrOf(el, DOOP_ATTR.part))
+      .map((el) => attrOf(el, DOODLE_ATTR.part))
   }
 
   it('keeps the instance fill when a new sibling occupies the old position and the slot moves into a footer', async () => {

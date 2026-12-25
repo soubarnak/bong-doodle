@@ -91,7 +91,7 @@
 		000000000000000000000315 /* Blitz/AgentMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Blitz/AgentMark.swift; sourceTree = "<group>"; };
 		000000000000000000000311 /* Blitz/BlitzCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Blitz/BlitzCanvasView.swift; sourceTree = "<group>"; };
 		000000000000000000000313 /* Blitz/CanvasStress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Blitz/CanvasStress.swift; sourceTree = "<group>"; };
-		000000000000000000000312 /* doopblitz.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = doopblitz.h; path = BlitzKit/include/doopblitz.h; sourceTree = SOURCE_ROOT; };
+		000000000000000000000312 /* doodleblitz.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = doodleblitz.h; path = BlitzKit/include/doodleblitz.h; sourceTree = SOURCE_ROOT; };
 		000000000000000000000064 /* DoodleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoodleApp.swift; sourceTree = "<group>"; };
 		000000000000000000000330 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		000000000000000000000331 /* DoodleActivity/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = DoodleActivity/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -173,7 +173,7 @@
 				000000000000000000000391 /* Blitz/FrameWorkBadge.swift */,
 				000000000000000000000311 /* Blitz/BlitzCanvasView.swift */,
 				000000000000000000000313 /* Blitz/CanvasStress.swift */,
-				000000000000000000000312 /* doopblitz.h */,
+				000000000000000000000312 /* doodleblitz.h */,
 				000000000000000000000064 /* DoodleApp.swift */,
 				000000000000000000000330 /* PrivacyInfo.xcprivacy */,
 				000000000000000000000066 /* ContentView.swift */,
@@ -301,7 +301,7 @@
 			);
 			name = "Build Blitz library";
 			outputPaths = (
-				"$(SRCROOT)/BlitzKit/lib/$(PLATFORM_NAME)/libdoopblitz.a",
+				"$(SRCROOT)/BlitzKit/lib/$(PLATFORM_NAME)/libdoodleblitz.a",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
@@ -411,7 +411,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LIBRARY_SEARCH_PATHS = "$(SRCROOT)/BlitzKit/lib/$(PLATFORM_NAME)";
 				OTHER_LDFLAGS = (
-					"-ldoopblitz",
+					"-ldoodleblitz",
 					"-lc++",
 					"-framework",
 					Security,
@@ -432,9 +432,9 @@
 					"-framework",
 					Metal,
 				);
-				SWIFT_OBJC_BRIDGING_HEADER = BlitzKit/include/doopblitz.h;
+				SWIFT_OBJC_BRIDGING_HEADER = BlitzKit/include/doodleblitz.h;
 				MARKETING_VERSION = 0.2.0; /* x-release-please-version */
-				PRODUCT_BUNDLE_IDENTIFIER = design.doop.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bongbetic.doodle.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -467,7 +467,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LIBRARY_SEARCH_PATHS = "$(SRCROOT)/BlitzKit/lib/$(PLATFORM_NAME)";
 				OTHER_LDFLAGS = (
-					"-ldoopblitz",
+					"-ldoodleblitz",
 					"-lc++",
 					"-framework",
 					Security,
@@ -488,9 +488,9 @@
 					"-framework",
 					Metal,
 				);
-				SWIFT_OBJC_BRIDGING_HEADER = BlitzKit/include/doopblitz.h;
+				SWIFT_OBJC_BRIDGING_HEADER = BlitzKit/include/doodleblitz.h;
 				MARKETING_VERSION = 0.2.0; /* x-release-please-version */
-				PRODUCT_BUNDLE_IDENTIFIER = design.doop.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bongbetic.doodle.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -512,7 +512,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Doodle Agent Status";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				MARKETING_VERSION = 0.2.0; /* x-release-please-version */
-				PRODUCT_BUNDLE_IDENTIFIER = design.doop.ios.activity;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bongbetic.doodle.ios.activity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -534,7 +534,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Doodle Agent Status";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				MARKETING_VERSION = 0.2.0; /* x-release-please-version */
-				PRODUCT_BUNDLE_IDENTIFIER = design.doop.ios.activity;
+				PRODUCT_BUNDLE_IDENTIFIER = com.bongbetic.doodle.ios.activity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

@@ -6,7 +6,7 @@ import {
   USE_TAG,
   type PartOverride,
 } from './components.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { staticTemplateFills } from './propertySlots.ts'
 
 export type LocalPart = Pick<PartOverride, 'style' | 'text'>
@@ -114,7 +114,7 @@ export function isStoredPart(value: unknown): value is StoredPart {
     if (key === 'text' && typeof field === 'string') continue
     if ((key !== 'style' && key !== 'attrs') || !record(field) || !Object.keys(field).length) return false
     for (const [name, value] of Object.entries(field)) {
-      if (key === 'attrs' && ![DOOP_ATTR.name, 'title', 'alt', 'aria-label'].includes(name)) return false
+      if (key === 'attrs' && ![DOODLE_ATTR.name, 'title', 'alt', 'aria-label'].includes(name)) return false
       if (!name || name in Object.prototype || (value !== null && typeof value !== 'string')) return false
     }
   }
@@ -142,7 +142,7 @@ export function propertyTemplate<
   const seen = new Set<string>()
   let rootPart: string | undefined
   for (const el of elements) {
-    const part = attr(el, DOOP_ATTR.part)
+    const part = attr(el, DOODLE_ATTR.part)
     const tag = el.tagName.toLowerCase()
     if (part && seen.has(part)) return
     if (part) seen.add(part)
@@ -153,14 +153,14 @@ export function propertyTemplate<
       if (el.childNodes.length && !staticTemplateFills(el, definition(component)?.slots)) return
       children.set(part, component)
     }
-    if (!part || part in Object.prototype || attr(el, DOOP_ATTR.if) != null || attr(el, DOOP_ATTR.slot) != null)
+    if (!part || part in Object.prototype || attr(el, DOODLE_ATTR.if) != null || attr(el, DOODLE_ATTR.slot) != null)
       continue
     let visible = true
     for (let node = parent(el); node; node = parent(node)) {
       if (
-        attr(node, DOOP_ATTR.if) != null ||
-        attr(node, DOOP_ATTR.slot) != null ||
-        parseBindings(attr(node, DOOP_ATTR.prop) ?? '', node.tagName).some(({ target }) => target === null)
+        attr(node, DOODLE_ATTR.if) != null ||
+        attr(node, DOODLE_ATTR.slot) != null ||
+        parseBindings(attr(node, DOODLE_ATTR.prop) ?? '', node.tagName).some(({ target }) => target === null)
       ) {
         visible = false
         break
@@ -169,7 +169,7 @@ export function propertyTemplate<
     if (!visible) continue
     if (tag === USE_TAG) {
       const id = children.get(part)!
-      const names = attributes(el).filter((key) => key !== 'component' && key !== DOOP_ATTR.part)
+      const names = attributes(el).filter((key) => key !== 'component' && key !== DOODLE_ATTR.part)
       if (names.length || el.childNodes.length) {
         const child = definition(id)
         if (
@@ -192,7 +192,7 @@ export function propertyTemplate<
       editable.set(part, id)
       continue
     }
-    const bindings = parseBindings(attr(el, DOOP_ATTR.prop) ?? '', tag)
+    const bindings = parseBindings(attr(el, DOODLE_ATTR.prop) ?? '', tag)
     if (bindings.some(({ target }) => target === 'style' || target?.startsWith('style.') || target?.startsWith('--')))
       continue
     local.set(part, el)
@@ -204,7 +204,7 @@ export function propertyTemplate<
       return independentStyle(attr(el, 'style') ?? '', field.style, current)
     }
     if (
-      attr(el, DOOP_ATTR.prop) != null ||
+      attr(el, DOODLE_ATTR.prop) != null ||
       !/^(a|b|button|code|div|em|h[1-6]|i|label|li|p|small|span|strong|u)$/.test(el.tagName.toLowerCase())
     )
       return
@@ -224,7 +224,7 @@ export function propertyTemplate<
       // Reconciliation prunes text and styles identical to the template.
       // Avoid accepting pins that would disappear on the next compaction.
       if (value.attrs) {
-        const bindings = parseBindings(attr(el, DOOP_ATTR.prop) ?? '', el.tagName)
+        const bindings = parseBindings(attr(el, DOODLE_ATTR.prop) ?? '', el.tagName)
         for (const [name, text] of Object.entries(value.attrs)) {
           if ((attr(el, name) ?? null) === text || bindings.some(({ target }) => target === name)) return false
         }

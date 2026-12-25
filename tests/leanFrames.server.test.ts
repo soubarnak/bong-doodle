@@ -5,7 +5,7 @@ import { COMPOSES_HEADER } from '../shared/frameCompose.ts'
 import { findBrowserPath } from '../server/screenshot.ts'
 import type { Canvas, Frame, ServerMessage, WireFrame } from '../shared/types.ts'
 import { Client, startServer, type Server } from './harness.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /**
  * Lean frame storage against the real server, under both settings of its switch.
@@ -24,8 +24,8 @@ const BADGE = '<span class="badge" style="display:block;height:40px"><b data-doo
 const BADGE_CSS = '.badge { background: var(--accent); color: white }'
 
 const shared = (html: string | undefined) => ({
-  tokens: !!html?.includes(`<style ${DOOP_ATTR.tokens}>`),
-  component: !!html?.includes(`<style ${DOOP_ATTR.componentCss}=`),
+  tokens: !!html?.includes(`<style ${DOODLE_ATTR.tokens}>`),
+  component: !!html?.includes(`<style ${DOODLE_ATTR.componentCss}=`),
 })
 
 describe.each([
@@ -290,7 +290,7 @@ describe.each([
     }
     expect(shared(version.html)).toEqual({ tokens: true, component: true })
     expect(version.html).toContain('--brand:#00aa00')
-    expect(version.html.match(new RegExp(DOOP_ATTR.tokens, 'g'))).toHaveLength(1)
+    expect(version.html.match(new RegExp(DOODLE_ATTR.tokens, 'g'))).toHaveLength(1)
   })
 
   describe.skipIf(!findBrowserPath())('with a renderer', () => {

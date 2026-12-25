@@ -12,7 +12,7 @@ import { compactFrameHtml, frameEditProblem, unbalancedProblem, instancesIn } fr
 import { frameSummary } from '../../canvasOverview.ts'
 import { streamChunkNotes } from '../../componentTools.ts'
 import { componentSystemPlan } from '../../reuseNotes.ts'
-import { DOOP_ATTR } from '../../../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../../../shared/doodleAttrs.ts'
 import {
   text,
   textWithNudge,
@@ -126,7 +126,7 @@ export function registerFrameTools(server: McpServer, ctx: ToolContext): void {
         if (read.error) return err(read.error)
         return withFeedbackNotice(text(read), f.canvasId, agent_name ? actorFrom(agent_name) : undefined)
       }
-      const instances = f.html.includes(DOOP_ATTR.instance) ? instancesIn(f) : []
+      const instances = f.html.includes(DOODLE_ATTR.instance) ? instancesIn(f) : []
       const images = (await imagesForFrames([f.id])).get(f.id)
       return await withFeedbackNotice(
         text({

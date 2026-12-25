@@ -1,6 +1,6 @@
 #!/bin/bash
-# Build the doopblitz static library for the iOS simulator and device targets.
-# Output: ios/BlitzKit/lib/<PLATFORM_NAME>/libdoopblitz.a, which the Xcode
+# Build the doodleblitz static library for the iOS simulator and device targets.
+# Output: ios/BlitzKit/lib/<PLATFORM_NAME>/libdoodleblitz.a, which the Xcode
 # project links through LIBRARY_SEARCH_PATHS = BlitzKit/lib/$(PLATFORM_NAME).
 # Usage: ios/BlitzKit/build.sh [iphonesimulator|iphoneos|all]  (default: all)
 set -euo pipefail
@@ -12,8 +12,8 @@ build() {
   rustup target list --installed | grep -q "^$target$" || rustup target add "$target"
   cargo build --release --target "$target"
   mkdir -p "../lib/$platform"
-  cp "target/$target/release/libdoopblitz.a" "../lib/$platform/libdoopblitz.a"
-  echo "built ../lib/$platform/libdoopblitz.a"
+  cp "target/$target/release/libdoodleblitz.a" "../lib/$platform/libdoodleblitz.a"
+  echo "built ../lib/$platform/libdoodleblitz.a"
 }
 case "$want" in
   all) build iphonesimulator aarch64-apple-ios-sim; build iphoneos aarch64-apple-ios ;;

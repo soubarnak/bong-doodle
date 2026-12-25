@@ -58,7 +58,7 @@ import {
   type FlowPlacement,
   type MovedElement,
 } from './layers'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 export {
   linkedLayers,
@@ -574,7 +574,7 @@ export function styledCopy(html: string, selector: string): { html: string; sele
  *  dark section keeps its colors to itself), as a paste of several does. */
 export function styledCopies(html: string, selectors: string[]): { html: string; selectors: string[] } | null {
   const scopes = selectors.map(() => newScope())
-  const duplicated = duplicateElements(html, selectors, { name: DOOP_ATTR.carriedScope, value: scopes })
+  const duplicated = duplicateElements(html, selectors, { name: DOODLE_ATTR.carriedScope, value: scopes })
   if (!duplicated || duplicated.selectors.length !== selectors.length) return null
   const css = Object.keys(duplicated.renamed).length
     ? renameInCss(
@@ -731,7 +731,7 @@ function placedCopy(
 function withoutElementIds(markup: string): string {
   const tpl = document.createElement('template')
   tpl.innerHTML = markup
-  for (const el of tpl.content.querySelectorAll(`[${DOOP_ATTR.id}]`)) el.removeAttribute(DOOP_ATTR.id)
+  for (const el of tpl.content.querySelectorAll(`[${DOODLE_ATTR.id}]`)) el.removeAttribute(DOODLE_ATTR.id)
   return tpl.innerHTML
 }
 

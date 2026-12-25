@@ -203,10 +203,10 @@ describe('prompt building', () => {
   it('reads mrkdwn mentions, channels and links as text and drops the bot mention', () => {
     expect(
       plainText(
-        `<@${botUserId}> make <#C1|design-reviews> happy: use <https://doop.design|our site> &amp; <https://x.y> for <@U9|sam>`,
+        `<@${botUserId}> make <#C1|design-reviews> happy: use <https://doodle.bongbetic.com|our site> &amp; <https://x.y> for <@U9|sam>`,
         botUserId,
       ),
-    ).toBe('make #design-reviews happy: use our site (https://doop.design) & https://x.y for @sam')
+    ).toBe('make #design-reviews happy: use our site (https://doodle.bongbetic.com) & https://x.y for @sam')
     expect(plainText('<@U9> and <!here>', botUserId)).toBe('@someone and @here')
   })
 

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { connectPeer } from '../cli/doop/mcpPeer.ts'
-import { CliError } from '../cli/doop/errors.ts'
+import { connectPeer } from '../cli/doodle/mcpPeer.ts'
+import { CliError } from '../cli/doodle/errors.ts'
 
 afterEach(() => vi.unstubAllGlobals())
 

@@ -1,5 +1,5 @@
 import { MAX_PROPERTY_CHANGES } from '../../shared/componentRuntime'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 import { elementIdSelector } from '../../shared/elementId'
 import type { WireComponentDef } from '../../shared/components'
 import { readDocument } from './layers'
@@ -31,9 +31,9 @@ function shapeParts(
   if (shapes.length > MAX_PROPERTY_CHANGES) return null
   const targets = []
   for (const shape of shapes) {
-    const part = shape.getAttribute(DOOP_ATTR.part)
+    const part = shape.getAttribute(DOODLE_ATTR.part)
     if (!part || !template.hasLocalPart(part)) return null
-    const path = elementIdSelector(instanceId) + ` [${DOOP_ATTR.part}="${CSS.escape(part)}"]`
+    const path = elementIdSelector(instanceId) + ` [${DOODLE_ATTR.part}="${CSS.escape(part)}"]`
     if (doc.querySelector(path) !== shape || isLayerLocked(frame, path)) return null
     const child = componentContextOf(frame.html, path, defs)
     if (child?.kind !== 'instance' || child.instanceId !== instanceId || child.slot) return null

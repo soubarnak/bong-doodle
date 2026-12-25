@@ -6,7 +6,7 @@ import { packMap } from '../shared/frameMap.ts'
 import { blankComponent } from '../shared/framePipeline.ts'
 import { restingHtml } from '../shared/frameRest.ts'
 import { wakingHtml } from '../shared/frameWake.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import type { Frame } from '../shared/types.ts'
 import { priorState } from '../server/actions/versions.ts'
 import {
@@ -62,7 +62,7 @@ function large(id: string): Frame {
     y: 0,
     width: 10,
     height: 10,
-    html: `<div ${DOOP_ATTR.instance}="chip">${id}${'x'.repeat(35000)}</div>`,
+    html: `<div ${DOODLE_ATTR.instance}="chip">${id}${'x'.repeat(35000)}</div>`,
     createdAt: 1,
     updatedAt: 1,
     updatedBy: 'Ada',

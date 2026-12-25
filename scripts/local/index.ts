@@ -27,7 +27,7 @@ import { parseArgs } from 'node:util'
 import { optionalLocalSettings } from '../../server/optionalEnv.ts'
 
 const PASSWORD = 'password12345'
-const DEFAULT_USER = 'dev@doop.test'
+const DEFAULT_USER = 'dev@doodle.test'
 const ROOT = path.join(homedir(), '.doop-local')
 const SEEDS = path.join(import.meta.dirname, 'seeds')
 /* the web ports `up` picks from; the API takes the one 100 above (dev mode). 4300/4400 stay free for `bun run dev` */
@@ -48,7 +48,7 @@ const SILENCED = [
   /* mail to real people (its presence would also require verifying every new account's email) */
   'SMTP_HOST',
   ...optionalLocalSettings,
-  /* a limit on who may sign up, which would refuse the local accounts (@doop.test) */
+  /* a limit on who may sign up, which would refuse the local accounts (@doodle.test) */
   'SIGNUP_EMAIL_DOMAINS',
   /* a storage bucket: uploads stay on disk, in the app's own folder */
   'BUCKET',

@@ -85,7 +85,7 @@ function ServerModal({ onClose }: { onClose: () => void }) {
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          placeholder="https://doop.example.com"
+          placeholder="https://doodle.example.com"
           value={address}
           disabled={busy}
           onChange={(event) => setAddress(event.target.value)}

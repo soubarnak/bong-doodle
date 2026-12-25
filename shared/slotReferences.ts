@@ -1,7 +1,7 @@
 import type { DefaultTreeAdapterTypes as Tree } from 'parse5'
 import { attrOf, isElement, kidsOf, matchesUseRanges, partsOfShared, reviveLostUses } from './componentEngine.ts'
 import { MAX_INSTANCE_DEPTH, USE_TAG, type ComponentDef } from './components.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { isElementId } from './elementId.ts'
 import type { SourceHtml } from './frameHtml.ts'
 import { isSlotFill } from './slotKeys.ts'
@@ -34,8 +34,8 @@ export function slotReferences(
   for (const child of use.childNodes) {
     if (!isElement(child) || child.tagName !== 'template' || !('content' in child) || !isSlotFill(child.attrs)) return
     /* its name now: stored with its key, the slot may have been renamed since */
-    const slot = slots?.get(attrOf(child, DOOP_ATTR.slotKey) ?? '')
-    const name = attrOf(slot?.isSlot ? slot.el : child, slot?.isSlot ? DOOP_ATTR.slot : 'slot')
+    const slot = slots?.get(attrOf(child, DOODLE_ATTR.slotKey) ?? '')
+    const name = attrOf(slot?.isSlot ? slot.el : child, slot?.isSlot ? DOODLE_ATTR.slot : 'slot')
     const span = child.sourceCodeLocation
     if (!name || (def && !names.delete(name)) || !span?.startTag || !span.endTag || span.startOffset !== at) return
     const start = span.startTag.endOffset
@@ -47,11 +47,11 @@ export function slotReferences(
       const el = stack.pop()!
       if (
         el.tagName === 'template' ||
-        attrOf(el, DOOP_ATTR.instance) !== undefined ||
-        attrOf(el, DOOP_ATTR.component) !== undefined ||
-        attrOf(el, DOOP_ATTR.lostUse) !== undefined ||
-        attrOf(el, DOOP_ATTR.overrides) !== undefined ||
-        attrOf(el, DOOP_ATTR.slot) !== undefined
+        attrOf(el, DOODLE_ATTR.instance) !== undefined ||
+        attrOf(el, DOODLE_ATTR.component) !== undefined ||
+        attrOf(el, DOODLE_ATTR.lostUse) !== undefined ||
+        attrOf(el, DOODLE_ATTR.overrides) !== undefined ||
+        attrOf(el, DOODLE_ATTR.slot) !== undefined
       )
         return
       if (el.tagName !== USE_TAG) {
@@ -68,7 +68,7 @@ export function slotReferences(
         !range.endTag ||
         range.startOffset < start ||
         range.endOffset > end ||
-        attrOf(el, DOOP_ATTR.part) !== undefined
+        attrOf(el, DOODLE_ATTR.part) !== undefined
       )
         return
       ranges.set(range.startOffset - start, range.endOffset - start)

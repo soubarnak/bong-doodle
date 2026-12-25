@@ -9,7 +9,7 @@ import safeParse from 'postcss-safe-parser'
 import selectorParser, { type Node as SelectorNode } from 'postcss-selector-parser'
 import { parseHtml as parse } from './componentEngine.ts'
 import { elementIs } from './parse5Select.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /**
  * What a main element takes along from its frame: the rules it uses, scoped so
@@ -454,7 +454,7 @@ function keptAncestors(
 
 /* a theme is a state the document or a part of it switches into: what the main shows now is
    one of its themes, so a condition on another one is kept, not tested */
-const THEME_ATTRIBUTE = new RegExp(`\\[\\s*${DOOP_ATTR.theme}\\b(?:[^\\]"']|"[^"]*"|'[^']*')*\\]`, 'gi')
+const THEME_ATTRIBUTE = new RegExp(`\\[\\s*${DOODLE_ATTR.theme}\\b(?:[^\\]"']|"[^"]*"|'[^']*')*\\]`, 'gi')
 const DOCUMENT_ROOT = /^(?::root|html|body)(?![\w-])/i
 
 function withoutTheme(compound: string): string {
@@ -515,7 +515,7 @@ function tokensOf(root: Element, isNested: (el: Element) => boolean): Omit<Subtr
   return { own, nested }
 }
 
-const isInstanceRoot = (el: Element) => el.attrs.some((attr) => attr.name === DOOP_ATTR.instance)
+const isInstanceRoot = (el: Element) => el.attrs.some((attr) => attr.name === DOODLE_ATTR.instance)
 
 function mainTokens(root: Element, variantAttrs: string[]): SubtreeTokens {
   const tokens = tokensOf(root, isInstanceRoot)
@@ -577,10 +577,10 @@ export function unmatchedSelectors(sheet: string, root: Element, variantAttrs: s
 export function componentSourceCss(html: string): Map<string, string> {
   const sources = new Map<string, string[]>()
   /* most frames hold no main made from css: no second parse for them */
-  if (!html.includes(DOOP_ATTR.componentSource)) return new Map()
+  if (!html.includes(DOODLE_ATTR.componentSource)) return new Map()
   walkElements(parse(html), (el) => {
     if (el.tagName !== 'style') return
-    const id = el.attrs.find((attr) => attr.name === DOOP_ATTR.componentSource)?.value
+    const id = el.attrs.find((attr) => attr.name === DOODLE_ATTR.componentSource)?.value
     const text = el.childNodes[0]
     if (id) sources.set(id, [...(sources.get(id) ?? []), text && 'value' in text ? text.value : ''])
   })
@@ -603,11 +603,11 @@ function cssVarsIn(text: string): string[] {
    and reading them back would freeze a token's value into a component and bump it on the next save */
 /* a component's source block is that component's own CSS (`componentSourceCss`), not the page's */
 const MANAGED_STYLE_ATTRS = new Set<string>([
-  DOOP_ATTR.componentCss,
-  DOOP_ATTR.detachedCss,
-  DOOP_ATTR.tokens,
-  DOOP_ATTR.fonts,
-  DOOP_ATTR.componentSource,
+  DOODLE_ATTR.componentCss,
+  DOODLE_ATTR.detachedCss,
+  DOODLE_ATTR.tokens,
+  DOODLE_ATTR.fonts,
+  DOODLE_ATTR.componentSource,
 ])
 
 /** Everything in a frame's own stylesheets (never another component's copy, nor a managed block). */
@@ -630,7 +630,7 @@ export function frameHeadTags(html: string): string[] {
   const doc = parse(html)
   const tags: string[] = []
   walkElements(doc, (el) => {
-    if (el.attrs.some((attr) => attr.name === DOOP_ATTR.componentHead || attr.name === DOOP_ATTR.webfonts)) return
+    if (el.attrs.some((attr) => attr.name === DOODLE_ATTR.componentHead || attr.name === DOODLE_ATTR.webfonts)) return
     const attrOf = (name: string) => el.attrs.find((attr) => attr.name === name)?.value
     if (el.tagName === 'link' && attrOf('rel')?.toLowerCase() === 'stylesheet' && attrOf('href'))
       tags.push(serializeOuter(el))
@@ -657,7 +657,7 @@ export function extractComponentCss(
   variantAttrs: string[] = [],
   own?: string,
 ): ExtractedCss {
-  const scope = `[${DOOP_ATTR.instance}="${componentId}"]`
+  const scope = `[${DOODLE_ATTR.instance}="${componentId}"]`
   const tokens = mainTokens(root, variantAttrs)
   const pageNodes = parseCss(sheet)
   const ownNodes = own === undefined ? [] : parseCss(own)

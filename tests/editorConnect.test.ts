@@ -9,13 +9,13 @@ describe('editorRedirect', () => {
   it('takes the deep link of every editor the extension runs in', () => {
     expect(editorRedirect('vscode://doop.doop/auth')?.editor).toBe('VS Code')
     expect(editorRedirect('cursor://doop.doop/auth')?.editor).toBe('Cursor')
-    expect(editorRedirect('vscode-insiders://Doodle.Doodle/auth')?.editor).toBe('VS Code Insiders')
+    expect(editorRedirect('vscode-insiders://Doop.Doop/auth')?.editor).toBe('VS Code Insiders')
     expect(editorRedirect('vscode://doop.doop/auth?windowId=2')?.editor).toBe('VS Code')
   })
 
   it('refuses anything that would hand the code to someone else', () => {
     for (const bad of [
-      'https://doop.design/auth',
+      'https://doodle.bongbetic.com/auth',
       'https://evil.test/auth',
       'vscode://other.extension/auth',
       'vscode://doop.doop/other',

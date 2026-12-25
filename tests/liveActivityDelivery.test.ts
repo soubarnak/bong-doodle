@@ -136,7 +136,7 @@ it('starts an activity on registered devices for a task on any canvas the user b
     token: 'cd'.repeat(32),
     userId: 'u',
     environment: 'sandbox',
-    origin: 'https://doop.design',
+    origin: 'https://doodle.bongbetic.com',
     expiresAt: Date.now() + 600_000,
   })
   const send = vi.fn(async (_token: string, _environment: string, _payload: object, _priority?: number) => 200)
@@ -149,7 +149,7 @@ it('starts an activity on registered devices for a task on any canvas the user b
       aps: expect.objectContaining({
         event: 'start',
         'attributes-type': 'AgentActivityAttributes',
-        attributes: { canvasID: 'other', serverOrigin: 'https://doop.design' },
+        attributes: { canvasID: 'other', serverOrigin: 'https://doodle.bongbetic.com' },
         'content-state': expect.objectContaining({
           phase: 'working',
           agentName: 'Claude',
@@ -172,7 +172,7 @@ it('does not start activities for canvases the user cannot access, and drops dea
     token: 'ef'.repeat(32),
     userId: 'u',
     environment: 'sandbox',
-    origin: 'https://doop.design',
+    origin: 'https://doodle.bongbetic.com',
     expiresAt: Date.now() + 600_000,
   })
   const send = vi.fn(async () => 200)
@@ -220,7 +220,7 @@ it('registers push-to-start tokens on their own route instead of the activity id
     const put = await fetch(`${base}/push-to-start`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ token, environment: 'production', origin: 'https://doop.design' }),
+      body: JSON.stringify({ token, environment: 'production', origin: 'https://doodle.bongbetic.com' }),
     })
     expect(put.status).toBe(200)
     expect(await rig.db.select().from(schema.liveActivityStarters)).toMatchObject([{ token, userId: 'u' }])

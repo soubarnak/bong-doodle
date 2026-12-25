@@ -5,7 +5,7 @@ import type { ComponentCode, ComponentProp } from './components.ts'
 import type { DesignTokenInput } from './designTokens.ts'
 import type { ComponentCapture, CapturedProp } from './storybookAcquire.ts'
 import type { StoryCapture } from './storybookCapture.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /**
  * Captures of a Storybook component made into what Doodle's component and token tools take.
@@ -39,7 +39,7 @@ export interface Kit {
 
 const ROOT_CLASS = 'sb-root'
 const MAX_COMPONENT_CSS = 400_000
-const DARK = `[${DOOP_ATTR.theme}="dark"]`
+const DARK = `[${DOODLE_ATTR.theme}="dark"]`
 
 /* ------------------------------------------------------------------ */
 /* Markup                                                              */
@@ -463,7 +463,7 @@ function bindTexts(root: Element, texts: ComponentCapture['texts']): string[] {
     marks.set(found, [...(marks.get(found) ?? []), text.name])
     bound.push(text.name)
   }
-  for (const [el, names] of marks) setAttr(el, DOOP_ATTR.prop, names.join(','))
+  for (const [el, names] of marks) setAttr(el, DOODLE_ATTR.prop, names.join(','))
   return bound
 }
 

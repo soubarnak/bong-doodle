@@ -1,6 +1,6 @@
 import { stableJson } from './components.ts'
 import { isStoredPart, type StoredPart, type PropertyTemplate } from './propertyTemplate.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /** A visible swap leaves just {swap: id} on its owning instance. Reconstruct
  * that marker from the actual children and the template in both readers.
@@ -18,9 +18,9 @@ export function propertySwaps<T extends object>(
   type Change = { swap: string } | StoredPart
   const markers = new Map<T, { seen: Set<string>; changes: Map<string, Change> }>()
   for (const node of instances) {
-    const raw = attr(node, DOOP_ATTR.overrides)
+    const raw = attr(node, DOODLE_ATTR.overrides)
     if (raw == null || !scope.has(node)) continue
-    if (!placed.has(node) && ownerOf(node) && attr(node, DOOP_ATTR.part) == null) return
+    if (!placed.has(node) && ownerOf(node) && attr(node, DOODLE_ATTR.part) == null) return
     const template = templateOf(node)
     if (!template) return
     let parsed: unknown
@@ -48,8 +48,8 @@ export function propertySwaps<T extends object>(
     if (!owner) continue
     const marker = markers.get(owner)
     if (!marker) continue
-    const part = attr(node, DOOP_ATTR.part)
-    const id = attr(node, DOOP_ATTR.instance)
+    const part = attr(node, DOODLE_ATTR.part)
+    const id = attr(node, DOODLE_ATTR.instance)
     if (!part || !id || marker.seen.has(part)) return
     marker.seen.add(part)
     // A style marker on the owner doesn't make its configured children swaps.
@@ -61,7 +61,7 @@ export function propertySwaps<T extends object>(
     swapped.add(node)
   }
   for (const [owner, { changes }] of markers) {
-    if (!changes.size || stableJson(Object.fromEntries(changes)) !== attr(owner, DOOP_ATTR.overrides)) return
+    if (!changes.size || stableJson(Object.fromEntries(changes)) !== attr(owner, DOODLE_ATTR.overrides)) return
   }
   return swapped
 }

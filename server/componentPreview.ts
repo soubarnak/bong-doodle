@@ -12,7 +12,7 @@ import { withCanvasFaces } from './canvasFaces.ts'
 import { wholeDocument } from './frameCompose.ts'
 import { contextFor } from './components.ts'
 import { renderInstance } from './componentEngine.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { renderedHeight } from './renderLimits.ts'
 import { renderGrown, type RenderOptions } from './screenshot.ts'
 
@@ -54,7 +54,7 @@ function stylesFor(canvasId: string, def: ComponentDef, seen = new Set<string>()
     const dependency = contextFor(canvasId).find(match[1]!)
     return dependency ? stylesFor(canvasId, dependency, seen) : ''
   })
-  return `${nested.join('')}${def.head.join('\n')}<style ${DOOP_ATTR.componentCss}="${def.id}">\n${def.css}\n</style>\n`
+  return `${nested.join('')}${def.head.join('\n')}<style ${DOODLE_ATTR.componentCss}="${def.id}">\n${def.css}\n</style>\n`
 }
 
 const label = (combo: Record<string, string>) =>

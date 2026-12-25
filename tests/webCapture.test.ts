@@ -74,7 +74,7 @@ describe('capture import', () => {
       viewport: { x: 0, y: 0, zoom: 1 },
     } as unknown as ReturnType<typeof useStore.getState>)
     vi.mocked(api.uploadAsset).mockResolvedValue({
-      url: 'https://doop.test/a/abc.css',
+      url: 'https://doodle.test/a/abc.css',
       mime: 'text/css',
       size: css.length,
     })
@@ -84,8 +84,8 @@ describe('capture import', () => {
     expect(await blob.text()).toBe(css)
     const frame = vi.mocked(api.createFrame).mock.lastCall![1]
     expect(frame.html!.length).toBeLessThan(1000)
-    expect(frame.html).toContain('<link rel="stylesheet" href="https://doop.test/a/abc.css">')
-    expect(frame.html).toContain("style-src 'unsafe-inline' https://doop.test/a/abc.css;")
+    expect(frame.html).toContain('<link rel="stylesheet" href="https://doodle.test/a/abc.css">')
+    expect(frame.html).toContain("style-src 'unsafe-inline' https://doodle.test/a/abc.css;")
     expect(frame).not.toHaveProperty('stylesheet')
   })
   it('does not create a partially styled frame if the asset upload fails', async () => {

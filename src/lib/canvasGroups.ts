@@ -16,10 +16,10 @@ import { dropEntry, keepShell, noteSaved, recordShellRewrite, trackSave, type Hi
 import { buildLayerTree, elementHtml, placeElement, setElementsHidden, type LayerNode } from './layers'
 import { isStackLocked, standaloneDocument, standaloneSelector } from './layerEdits'
 import { carriedCss, newScope, renameInCss, scopeMarkup, withCarriedCss } from './styleCarry'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 const GROUP = 'group'
-const COMPONENT_MAIN = `[${DOOP_ATTR.component}]`
+const COMPONENT_MAIN = `[${DOODLE_ATTR.component}]`
 
 interface Box {
   x: number
@@ -149,7 +149,7 @@ export function groupCanvasShapes(shapes: Frame[], name: string): boolean {
     return false
   }
   const group = document.createElement('div')
-  group.setAttribute(DOOP_ATTR.drawing, GROUP)
+  group.setAttribute(DOODLE_ATTR.drawing, GROUP)
   group.setAttribute('data-name', name)
   let html = standaloneDocument(group.outerHTML, { measured: false })
   const groupPath = buildLayerTree(html)[0]?.selector
@@ -173,7 +173,7 @@ export function groupCanvasShapes(shapes: Frame[], name: string): boolean {
     el.style.setProperty('width', pct(at.width, box.width))
     el.style.setProperty('height', pct(at.height, box.height))
     /* the Layers row showed the frame's name: the layer keeps it */
-    if (shape.name !== found.node.label) el.setAttribute(DOOP_ATTR.name, shape.name)
+    if (shape.name !== found.node.label) el.setAttribute(DOODLE_ATTR.name, shape.name)
     const moved = placeElement(html, { selector: groupPath, place: 'inside' }, el.outerHTML)
     if (!moved) {
       notice(`Couldn’t group “${shape.name}”`)
@@ -268,7 +268,7 @@ function restore(frame: Frame) {
 function withoutScope(html: string, scope: string | undefined): string {
   if (!scope) return html
   const doc = new DOMParser().parseFromString(html, 'text/html')
-  for (const el of doc.querySelectorAll(`[${DOOP_ATTR.carriedScope}="${scope}"]`)) el.remove()
+  for (const el of doc.querySelectorAll(`[${DOODLE_ATTR.carriedScope}="${scope}"]`)) el.remove()
   return '<!doctype html>\n' + doc.documentElement.outerHTML
 }
 
@@ -367,7 +367,7 @@ export function framedShapesDocument(
        on it the same way */
     el.style.setProperty('isolation', 'isolate')
     el.style.setProperty('z-index', 'auto')
-    if (shape.name !== found.node.label) el.setAttribute(DOOP_ATTR.name, shape.name)
+    if (shape.name !== found.node.label) el.setAttribute(DOODLE_ATTR.name, shape.name)
     const placed = placeElement(
       html,
       after ? { selector: after, place: 'after' } : { selector: 'body', place: 'inside' },
@@ -437,8 +437,8 @@ export function selectedCanvasGroup(): Frame | null {
   const shape = standaloneSelector(frame)
   if (!shape || (picked && picked.selector !== shape)) return null
   const doc = new DOMParser().parseFromString(frame.html, 'text/html')
-  const root = doc.body.querySelector(`:scope > [${DOOP_ATTR.drawing}]`)
-  return root?.getAttribute(DOOP_ATTR.drawing) === GROUP && root.children.length ? frame : null
+  const root = doc.body.querySelector(`:scope > [${DOODLE_ATTR.drawing}]`)
+  return root?.getAttribute(DOODLE_ATTR.drawing) === GROUP && root.children.length ? frame : null
 }
 
 /** ⇧⌘G on a canvas group: each of its layers becomes a shape of its own
@@ -466,7 +466,7 @@ async function splitGroup(
   const kept = layers.at(-1)
   if (!kept) return false
   const doc = new DOMParser().parseFromString(host.html, 'text/html')
-  const wrapper = doc.body.querySelector(`:scope > [${DOOP_ATTR.drawing}]`)
+  const wrapper = doc.body.querySelector(`:scope > [${DOODLE_ATTR.drawing}]`)
   if (host.rotation || transformed(wrapper)) {
     notice('A turned or flipped group can’t be ungrouped on the canvas yet')
     return false
@@ -478,20 +478,20 @@ async function splitGroup(
       .map((c) => c.elementId!),
   )
   /* the wrapper goes, and a comment on it would lose its element */
-  const wrapperId = wrapper?.getAttribute(DOOP_ATTR.id)
+  const wrapperId = wrapper?.getAttribute(DOODLE_ATTR.id)
   if (wrapperId && commented.has(wrapperId)) {
     notice(`“${host.name}” has comments on the group itself, which would lose their place`)
     return false
   }
   /* a hidden group, or a group in a hidden frame, splits into hidden shapes */
-  const groupHidden = host.hidden || !!wrapper?.hasAttribute(DOOP_ATTR.hidden)
+  const groupHidden = host.hidden || !!wrapper?.hasAttribute(DOODLE_ATTR.hidden)
   const parts: { node: LayerNode; markup: string; box: Box; name: string; hidden: boolean; scope: string }[] = []
   for (const node of layers) {
     const markup = elementHtml(host.html, node.selector)
     const live = doc.querySelector(node.selector)
     if (markup === null || !live) return false
     if (node !== kept) {
-      const ids = [live, ...live.querySelectorAll(`[${DOOP_ATTR.id}]`)].map((el) => el.getAttribute(DOOP_ATTR.id))
+      const ids = [live, ...live.querySelectorAll(`[${DOODLE_ATTR.id}]`)].map((el) => el.getAttribute(DOODLE_ATTR.id))
       if (
         ids.some((id) => id && commented.has(id)) ||
         live.matches(COMPONENT_MAIN) ||
@@ -508,10 +508,10 @@ async function splitGroup(
       notice(`“${node.label}” is placed in a way that can’t be ungrouped on the canvas yet`)
       return false
     }
-    const ownHidden = el.hasAttribute(DOOP_ATTR.hidden)
+    const ownHidden = el.hasAttribute(DOODLE_ATTR.hidden)
     const hidden = ownHidden || groupHidden
-    const name = el.getAttribute(DOOP_ATTR.name) ?? node.label
-    el.removeAttribute(DOOP_ATTR.name)
+    const name = el.getAttribute(DOODLE_ATTR.name) ?? node.label
+    el.removeAttribute(DOODLE_ATTR.name)
     parts.push({
       node,
       markup: ownHidden ? unhide(el) : el.outerHTML,

@@ -10,7 +10,7 @@
  */
 
 import { sameMarkup } from './attrAngles.ts'
-import { DOOP_ATTR_PREFIX } from './doopAttrs.ts'
+import { DOODLE_ATTR_PREFIX } from './doodleAttrs.ts'
 
 export const USE_TAG = 'doop-use'
 export const MAX_COMPONENTS = 500
@@ -342,7 +342,7 @@ export function isPropName(value: unknown): value is string {
     typeof value === 'string' &&
     PROP_NAME.test(value) &&
     !RESERVED_PROP_NAMES.has(value) &&
-    !value.startsWith(DOOP_ATTR_PREFIX)
+    !value.startsWith(DOODLE_ATTR_PREFIX)
   )
 }
 

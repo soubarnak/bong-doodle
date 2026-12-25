@@ -6,8 +6,8 @@
   "author": {
     "name": "Doodle"
   },
-  "homepage": "https://doop.design",
-  "repository": "https://github.com/kgoedecke/doop",
+  "homepage": "https://doodle.bongbetic.com",
+  "repository": "https://github.com/soubarnak/bong-doodle",
   "license": "AGPL-3.0-only",
   "keywords": ["design", "canvas", "html", "multiplayer", "mcp"],
   "logo": "assets/logo.png",

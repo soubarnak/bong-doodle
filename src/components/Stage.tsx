@@ -7,7 +7,7 @@ import { usePaper, type Paper } from '../lib/paper'
 import { roleAllows } from '../../shared/canvasRole'
 import { onViewCommand } from '../lib/viewMenu'
 import type { Frame } from '../../shared/types'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 import { currentPageCanvas, usePageCanvas, usePageLoading } from '../lib/pages'
 import { sendWs } from '../lib/ws'
 import { wheelScrollUnder } from '../lib/wheelScroll'
@@ -1057,7 +1057,7 @@ export function Stage({
           One transparent pixel inside the viewport keeps their paint available. */}
       <div
         ref={parkRef}
-        {...{ [DOOP_ATTR.park]: '' }}
+        {...{ [DOODLE_ATTR.park]: '' }}
         className="pointer-events-none absolute left-0 top-0 size-px overflow-clip opacity-0"
         style={{ zoom: layoutZoom }}
       />

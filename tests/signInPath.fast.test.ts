@@ -22,7 +22,7 @@ describe('authorizeResumePath', () => {
     '&exp=1796251289&ba_iat=1796250689840&ba_param=ba_iat&ba_param=client_id&ba_param=state&sig=KyXx8DPNZmG7%3D'
 
   it('goes back into the authorize endpoint with the request and without its signature', () => {
-    const resume = new URL(authorizeResumePath(signed), 'http://doop.test')
+    const resume = new URL(authorizeResumePath(signed), 'http://doodle.test')
     expect(resume.pathname).toBe('/api/auth/oauth2/authorize')
     expect(Object.fromEntries(resume.searchParams)).toEqual({
       response_type: 'code',
@@ -36,13 +36,13 @@ describe('authorizeResumePath', () => {
   it('drops a failed provider sign-in and the prompt that asked for the sign-in page', () => {
     const resume = new URL(
       authorizeResumePath(`${signed}&error=access_denied&prompt=login+consent`),
-      'http://doop.test',
+      'http://doodle.test',
     )
     expect(resume.searchParams.has('error')).toBe(false)
     expect(resume.searchParams.get('prompt')).toBe('consent')
-    expect(new URL(authorizeResumePath(`${signed}&prompt=login`), 'http://doop.test').searchParams.has('prompt')).toBe(
-      false,
-    )
+    expect(
+      new URL(authorizeResumePath(`${signed}&prompt=login`), 'http://doodle.test').searchParams.has('prompt'),
+    ).toBe(false)
   })
 })
 

@@ -22,7 +22,7 @@ import {
   MAX_IMPORT_CSS_BYTES,
   MAX_IMPORT_CSS_FETCH_BYTES,
 } from './limits.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { placeInHead } from '../shared/htmlSlots.ts'
 
 /**
@@ -640,7 +640,7 @@ export async function importPage(rawUrl: string, options: { includePreview?: boo
       `<meta name="${IMPORT_SOURCE_META}" content="${encodeURIComponent(requestedUrl.href)}">` +
       `<meta http-equiv="Content-Security-Policy" content="${IMPORT_CSP}">` +
       `<base href="${documentBase.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">` +
-      (css.trim() ? `<style ${DOOP_ATTR.import}>\n${css.replace(/<\/style/gi, '<\\/style')}\n</style>` : '')
+      (css.trim() ? `<style ${DOODLE_ATTR.import}>\n${css.replace(/<\/style/gi, '<\\/style')}\n</style>` : '')
     html = placeInHead(html, inject)
     html = '<!doctype html>\n' + html
 

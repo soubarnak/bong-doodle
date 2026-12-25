@@ -1,6 +1,6 @@
 import { placedCounts } from '../shared/componentCommands.ts'
 import { USE_TAG, type ComponentDef } from '../shared/components.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import type { Frame } from '../shared/types.ts'
 import { styleIn } from './authoredCss.ts'
 import { htmlKey, htmlLoaded, residentSource } from './frameHtml.ts'
@@ -104,7 +104,7 @@ export function outlineToFile(
   }
 }
 
-const NAMES_COMPONENT = new RegExp(`<${USE_TAG}\\b|\\s${DOOP_ATTR.instance}=`)
+const NAMES_COMPONENT = new RegExp(`<${USE_TAG}\\b|\\s${DOODLE_ATTR.instance}=`)
 
 /** The frame as it stands now has this outline: its row said so, or was just written with it. */
 export function keepOutline(frame: Frame, outline: FrameOutline) {

@@ -1,4 +1,4 @@
-//! Which Doodle server the shell opens. Official builds open doop.design (or
+//! Which Doodle server the shell opens. Official builds open doodle.bongbetic.com (or
 //! the `DOOP_APP_URL` they were built with); the sign-in screen's server
 //! settings (src/components/ServerSettings.tsx) let a person point the same
 //! build at a self-hosted instance instead, through `server_choose`.
@@ -19,9 +19,9 @@
 //!
 //! A server that never loads leaves no page to change it from. So at launch
 //! the shell checks a chosen server answers and, when it does not, asks in a
-//! native dialog whether to try again or go back to doop.design (every
+//! native dialog whether to try again or go back to doodle.bongbetic.com (every
 //! platform: Windows and Linux have no menu bar), and on macOS the app menu
-//! also has "Use doop.design…" while another server is chosen.
+//! also has "Use doodle.bongbetic.com…" while another server is chosen.
 use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -104,9 +104,9 @@ fn save(app: &AppHandle, url: Option<&str>) -> Result<(), String> {
     }
 }
 
-/// A typed address as the origin it names: `doop.example.com`,
-/// `https://doop.example.com/c/abc` and `HTTPS://Doodle.Example.com/` are all
-/// `https://doop.example.com`. Only a server it is safe to hand the shell's
+/// A typed address as the origin it names: `doodle.example.com`,
+/// `https://doodle.example.com/c/abc` and `HTTPS://Doodle.Example.com/` are all
+/// `https://doodle.example.com`. Only a server it is safe to hand the shell's
 /// IPC to: https, or http on this computer (see `secure`).
 pub fn normalize(input: &str) -> Result<String, String> {
     let origin = parse_origin(input)?;
@@ -161,7 +161,7 @@ fn parse_origin(input: &str) -> Result<Url, String> {
     Ok(url)
 }
 
-/// doop.design and www.doop.design are one server.
+/// doodle.bongbetic.com and www.doodle.bongbetic.com are one server.
 fn same_server(a: &str, b: &str) -> bool {
     let bare = |url: &str| url.trim_end_matches('/').replacen("://www.", "://", 1);
     bare(a) == bare(b)
@@ -181,7 +181,7 @@ pub fn app_hosts(server: &str) -> Vec<String> {
     hosts
 }
 
-/// The shell capability, granted to `server` instead of doop.design.
+/// The shell capability, granted to `server` instead of doodle.bongbetic.com.
 fn capability_for(server: &str) -> Result<String, String> {
     let mut capability: Value =
         serde_json::from_str(CAPABILITY).map_err(|error| error.to_string())?;
@@ -423,12 +423,12 @@ mod tests {
     #[test]
     fn normalizes_typed_addresses_to_origins() {
         assert_eq!(
-            normalize("doop.example.com").unwrap(),
-            "https://doop.example.com"
+            normalize("doodle.example.com").unwrap(),
+            "https://doodle.example.com"
         );
         assert_eq!(
             normalize(" HTTPS://Doodle.Example.com/c/abc?x=1#y ").unwrap(),
-            "https://doop.example.com"
+            "https://doodle.example.com"
         );
         assert_eq!(
             normalize("http://localhost:4400/").unwrap(),
@@ -440,8 +440,8 @@ mod tests {
         );
         assert_eq!(normalize("http://[::1]:4400").unwrap(), "http://[::1]:4400");
         assert_eq!(
-            normalize("https://doop.example.com:443").unwrap(),
-            "https://doop.example.com"
+            normalize("https://doodle.example.com:443").unwrap(),
+            "https://doodle.example.com"
         );
     }
 
@@ -450,14 +450,14 @@ mod tests {
         assert!(normalize("").is_err());
         assert!(normalize("file:///etc/passwd").is_err());
         assert!(normalize("javascript://alert(1)").is_err());
-        assert!(normalize("https://user:pass@doop.example.com").is_err());
+        assert!(normalize("https://user:pass@doodle.example.com").is_err());
         assert!(normalize("https://").is_err());
     }
 
     #[test]
     fn keeps_plain_http_to_this_computer() {
         for remote in [
-            "http://doop.example.com",
+            "http://doodle.example.com",
             "http://192.168.1.20:4400",
             "http://localhost.example.com",
         ] {
@@ -512,38 +512,38 @@ mod tests {
     #[test]
     fn www_and_bare_hosts_are_one_server() {
         assert!(same_server(
-            "https://www.doop.design",
-            "https://doop.design/"
+            "https://www.doodle.bongbetic.com",
+            "https://doodle.bongbetic.com/"
         ));
         assert!(!same_server(
-            "https://doop.example.com",
-            "https://doop.design"
+            "https://doodle.example.com",
+            "https://doodle.bongbetic.com"
         ));
     }
 
     #[test]
     fn keeps_the_chosen_hosts_in_the_window() {
-        let hosts = app_hosts("https://doop.example.com");
-        assert!(hosts.contains(&"doop.example.com".to_string()));
-        assert!(hosts.contains(&"www.doop.example.com".to_string()));
+        let hosts = app_hosts("https://doodle.example.com");
+        assert!(hosts.contains(&"doodle.example.com".to_string()));
+        assert!(hosts.contains(&"www.doodle.example.com".to_string()));
         assert!(hosts.contains(&"localhost".to_string()));
-        assert!(!hosts.contains(&"doop.design".to_string()));
+        assert!(!hosts.contains(&"doodle.bongbetic.com".to_string()));
     }
 
     #[test]
     fn grants_the_bundled_permissions_to_the_chosen_origin() {
         let capability: Value =
-            serde_json::from_str(&capability_for("https://doop.example.com").unwrap()).unwrap();
+            serde_json::from_str(&capability_for("https://doodle.example.com").unwrap()).unwrap();
         let bundled: Value = serde_json::from_str(CAPABILITY).unwrap();
         assert_eq!(
             capability["remote"]["urls"],
-            json!(["https://doop.example.com"])
+            json!(["https://doodle.example.com"])
         );
         assert_eq!(capability["permissions"], bundled["permissions"]);
         assert_eq!(capability["windows"], bundled["windows"]);
         assert_ne!(capability["identifier"], bundled["identifier"]);
         // the runtime accepts it as a capability file
-        assert!(capability_for("https://doop.example.com")
+        assert!(capability_for("https://doodle.example.com")
             .unwrap()
             .parse::<tauri::utils::acl::capability::CapabilityFile>()
             .is_ok());
@@ -551,7 +551,7 @@ mod tests {
 
     #[test]
     fn reads_the_launch_dialog_by_its_buttons() {
-        let back = "Use doop.design";
+        let back = "Use doodle.bongbetic.com";
         let custom = |label: &str| MessageDialogResult::Custom(label.into());
         assert_eq!(launch_choice(&custom(RETRY), back), LaunchChoice::Retry);
         assert_eq!(

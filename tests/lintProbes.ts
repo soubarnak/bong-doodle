@@ -88,8 +88,8 @@ const BUILTIN_REPORTS = [
 
 /* the names each folder's scripts are given, one a line, then two no folder has */
 const NODE_SCRIPT = `process.exitCode = 0
-console.log(Buffer.from('a'), new URL('https://doop.design'))
-await fetch('https://doop.design')
+console.log(Buffer.from('a'), new URL('https://doodle.bongbetic.com'))
+await fetch('https://doodle.bongbetic.com')
 clearTimeout(setTimeout(() => {}, 1))
 clearInterval(setInterval(() => {}, 1))
 window.close()
@@ -399,7 +399,7 @@ other.scripting.executeScript({ func: () => LIMIT })
 
 /** @isolated - what it may not reach */
 export function reach(this: unknown, n: number) {
-  location = 'https://doop.design' as unknown as Location
+  location = 'https://doodle.bongbetic.com' as unknown as Location
   onload = null
   document = null as unknown as Document
   const arrow = () => this
@@ -454,7 +454,7 @@ export const ISOLATED_PROBES: LintProbe[] = [
   ['cli/isolatedCalls.ts', ISOLATED_CALLS, ISOLATED_CALL_REPORTS],
   ['server/isolatedMarks.ts', ISOLATED_MARKS, ISOLATED_MARK_REPORTS],
   ['shared/isolatedMarks.ts', ISOLATED_MARKS, ISOLATED_MARK_REPORTS],
-  ['cli/doop/isolatedMarks.ts', ISOLATED_MARKS, ISOLATED_MARK_REPORTS],
+  ['cli/doodle/isolatedMarks.ts', ISOLATED_MARKS, ISOLATED_MARK_REPORTS],
   /* only those three folders, and only their TypeScript */
   ['src/lib/isolatedCalls.ts', ISOLATED_CALLS, []],
   ['src/lib/isolatedMarks.ts', ISOLATED_MARKS, []],

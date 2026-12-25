@@ -147,7 +147,7 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
   }
 
   beforeAll(async () => {
-    await run('node', ['scripts/build-doop-cli.mjs'])
+    await run('node', ['scripts/build-doodle-cli.mjs'])
     // Match the card’s 16px background to avoid platform-dependent downsampling.
     const png = gradientPng(16)
     const avif = await sharp(png).avif().toBuffer()

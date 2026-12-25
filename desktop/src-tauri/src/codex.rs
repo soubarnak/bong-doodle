@@ -161,7 +161,7 @@ pub async fn codex_add_mcp(window: WebviewWindow) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    const URL: &str = "https://doop.design/mcp";
+    const URL: &str = "https://doodle.bongbetic.com/mcp";
 
     #[test]
     fn preserves_settings_comments_and_other_servers_and_is_idempotent() {
@@ -177,7 +177,7 @@ mod tests {
 
     #[test]
     fn keeps_existing_credentials_and_enables_same_server() {
-        let before = "[mcp_servers.doop]\nurl = 'https://doop.design/mcp'\nenabled = false\nbearer_token_env_var = 'DOOP_TOKEN'\n";
+        let before = "[mcp_servers.doop]\nurl = 'https://doodle.bongbetic.com/mcp'\nenabled = false\nbearer_token_env_var = 'DOOP_TOKEN'\n";
         let after = edit_config(before, URL).unwrap();
         let parsed = after.parse::<DocumentMut>().unwrap();
         assert_eq!(
@@ -198,7 +198,7 @@ mod tests {
             "[mcp_servers]\ndoop = 3",
             "[mcp_servers.doop]\ncommand = 'something'",
             "[mcp_servers.doop]\nurl = 'https://other.example/mcp'",
-            "[mcp_servers.doop]\nurl = 'https://doop.design/mcp'\ncommand = 'something'",
+            "[mcp_servers.doop]\nurl = 'https://doodle.bongbetic.com/mcp'\ncommand = 'something'",
         ] {
             let error = edit_config(text, URL).unwrap_err();
             assert!(!error.contains("invalid-secret"));
@@ -226,7 +226,7 @@ mod tests {
     #[test]
     fn derives_endpoint_from_the_webview_and_drops_page_parameters() {
         assert_eq!(
-            mcp_url(Url::parse("https://doop.design/c/123?token=secret#fragment").unwrap())
+            mcp_url(Url::parse("https://doodle.bongbetic.com/c/123?token=secret#fragment").unwrap())
                 .unwrap(),
             URL
         );
@@ -236,7 +236,7 @@ mod tests {
         );
         for invalid in [
             "file:///tmp/app",
-            "https://user:pass@doop.design",
+            "https://user:pass@doodle.bongbetic.com",
             "doop://connect/codex",
         ] {
             assert!(mcp_url(Url::parse(invalid).unwrap()).is_err());

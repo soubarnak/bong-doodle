@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { attrOf, findMarked, splice } from '../shared/componentEngine.ts'
 import { referenceChange, type ReferenceChange, type PropertyPatch } from '../shared/componentPropertyCommand.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { replaceReferences } from '../shared/frameLift.ts'
 import type { FrameMap } from '../shared/frameMap.ts'
 import { approvalAfterDesignChange, nextVersion } from '../shared/frameFields.ts'
@@ -47,8 +47,8 @@ function patchView(html: string, patch: PropertyPatch, map: FrameMap | undefined
   if (moved?.source === patch.source) return { view: moved.view, map: moved }
   const edits: { start: number; end: number; text: string }[] = []
   const found = new Set<string>()
-  for (const { el, start, end } of findMarked(html, DOOP_ATTR.instance)) {
-    const id = attrOf(el, DOOP_ATTR.id)
+  for (const { el, start, end } of findMarked(html, DOODLE_ATTR.instance)) {
+    const id = attrOf(el, DOODLE_ATTR.id)
     const change = id ? renders.get(id) : undefined
     if (!id || !change) continue
     if (found.has(id) || html.slice(start, end) !== change.shown) return

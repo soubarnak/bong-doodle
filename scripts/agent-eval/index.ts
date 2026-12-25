@@ -39,7 +39,7 @@ import { lookIn } from './look.ts'
 import { TASKS, type Task } from './tasks.ts'
 
 const APP = `agent-eval-${randomUUID().slice(0, 18)}`
-const EMAIL = 'dev@doop.test'
+const EMAIL = 'dev@doodle.test'
 const PASSWORD = 'password12345'
 
 const { values } = parseArgs({

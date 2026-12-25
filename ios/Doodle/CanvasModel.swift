@@ -189,7 +189,7 @@ final class CanvasModel: ObservableObject {
     private var socket: URLSessionWebSocketTask?
     private let clientID = "ios-" + UUID().uuidString
     private var pendingMoves = PendingFrameMoves()
-    private let connectionLog = Logger(subsystem: "design.doop.ios", category: "canvas.connection")
+    private let connectionLog = Logger(subsystem: "com.bongbetic.doodle.ios", category: "canvas.connection")
 
     init(id: String, client: DoodleClient, userID: String? = nil) {
         self.id = id

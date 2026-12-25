@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kgoedecke/doop/actions/workflows/ci.yml"><img src="https://github.com/kgoedecke/doop/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/soubarnak/bong-doodle/actions/workflows/ci.yml"><img src="https://github.com/soubarnak/bong-doodle/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-111110" alt="License: AGPL-3.0"></a>
-  <a href="https://doop.design"><img src="https://img.shields.io/badge/cloud-doop.design-2743EE" alt="Doodle Cloud"></a>
+  <a href="https://doodle.bongbetic.com"><img src="https://img.shields.io/badge/cloud-doodle.bongbetic.com-2743EE" alt="Doodle Cloud"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-111110" alt="PRs welcome"></a>
   <a href="https://discord.gg/EMvwFq6QAC"><img src="https://img.shields.io/badge/chat-Discord-5865F2" alt="Discord"></a>
 </p>
 
-**[Doodle](https://doop.design/?utm_source=github) is the open-source alternative to [Paper.design](https://paper.design) — a multiplayer
+**[Doodle](https://doodle.bongbetic.com/?utm_source=github) is the open-source alternative to [Paper.design](https://paper.design) — a multiplayer
 design canvas for humans _and_ AI agents.** Every design lives on a shareable **Canvas**
 (`/c/<id>`) holding **Frames** — artboards that render real HTML in sandboxed iframes. People edit
 in the browser; AI agents edit through the built-in **MCP server**, streaming their designs in
@@ -88,7 +88,7 @@ OpenRouter brings Qwen, GLM, MiniMax and more ([details](#past-the-free-tasks-co
 ## Quickstart
 
 ```bash
-git clone https://github.com/kgoedecke/doop && cd doop
+git clone https://github.com/soubarnak/bong-doodle && cd doop
 bun install
 bun run dev
 ```
@@ -125,7 +125,7 @@ For PGlite backups, stop Doodle and wait for it to exit before copying `data/pg`
 If PGlite fails to start, make a copy of `data/pg` before attempting recovery.
 `pg_resetwal` can discard recent changes, including canvas edits.
 
-Prefer not to run anything? **[doop.design](https://doop.design)** is the hosted version.
+Prefer not to run anything? **[doodle.bongbetic.com](https://doodle.bongbetic.com)** is the hosted version.
 
 Once you sign in, Home is where you start: describe what you want and Doodle makes a canvas with
 drafts queued for the Doodle Agent, or pick up one of your canvases, workspaces and connected agents.
@@ -225,7 +225,7 @@ render; the desktop app opens its native save panel. Every frame also has a publ
 `og:image` or in docs.
 
 Figma, Canva and Photoshop (PSD) import and export are currently available in
-[Doodle Cloud](https://doop.design) and not part of the open source.
+[Doodle Cloud](https://doodle.bongbetic.com) and not part of the open source.
 
 ## Integrations
 
@@ -239,7 +239,7 @@ Figma, Canva and Photoshop (PSD) import and export are currently available in
 
 The Figma integration (import frames as editable HTML, export frames back to Figma) and the Canva
 integration (import designs as editable frames, send frames back with live text) are currently
-available in [Doodle Cloud](https://doop.design) and not part of the open source. A self-hosted
+available in [Doodle Cloud](https://doodle.bongbetic.com) and not part of the open source. A self-hosted
 Integrations page shows Linear, Slack and Meta Ads.
 
 <p align="center">
@@ -508,7 +508,7 @@ and Doodle picks the cheapest one available:
 | Where Doodle runs                            | Flow                                           | What the user does                                              |
 | -------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------- |
 | Same machine as the browser (dev, self-host) | Loopback catch — Doodle holds `127.0.0.1:1455` | Approve in the OpenAI tab. Nothing to copy, no setup            |
-| Hosted (doop.design)                         | Device code (`/api/accounts/deviceauth/*`)     | Type a short code at `auth.openai.com/codex/device`             |
+| Hosted (doodle.bongbetic.com)                | Device code (`/api/accounts/deviceauth/*`)     | Type a short code at `auth.openai.com/codex/device`             |
 | Device codes disallowed                      | Browser redirect + paste                       | Paste the dead `localhost:1455` page's address back into Doodle |
 
 The device flow needs **device code authorization** switched on in ChatGPT → Settings → Security
@@ -755,7 +755,7 @@ Any container host works; Railway/Fly are the least friction:
    the PGlite fallback is embedded/single-process and only suits a single instance with a
    persistent volume mounted at `/app/data`.
 3. Set `BETTER_AUTH_SECRET` (long random string) and `BETTER_AUTH_URL` (the public origin,
-   e.g. `https://doop.example.com`). Extra allowed origins: `TRUSTED_ORIGINS` (comma-separated).
+   e.g. `https://doodle.example.com`). Extra allowed origins: `TRUSTED_ORIGINS` (comma-separated).
 4. Health check: `GET /healthz`. The server trusts one proxy hop (`trust proxy`), so
    TLS termination at the platform edge works out of the box.
 
@@ -917,10 +917,10 @@ to the public page directly in Chromium.
 An agent that has a shell (Claude Code, Codex, Cursor) or a CI job can work on a canvas without MCP,
 through the `doop` CLI: frames and components are local files it edits with its own tools, and
 screenshots and exports are written to disk. It is one dependency-free file, on npm as
-`@doop-design/cli`. It signs in through the browser, or with an agent key in CI.
+`@bongbetic/doodle-cli`. It signs in through the browser, or with an agent key in CI.
 
 ```bash
-npm install -g @doop-design/cli        # or bun add -g, pnpm add -g; npx @doop-design/cli runs it uninstalled
+npm install -g @bongbetic/doodle-cli        # or bun add -g, pnpm add -g; npx @bongbetic/doodle-cli runs it uninstalled
 export DOOP_SERVER=http://localhost:4300
 doop login                             # approve in the browser; in CI set DOOP_API_KEY to an agent key
 

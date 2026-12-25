@@ -136,7 +136,7 @@ One line each; the reference page has the detail.
     with minor and patch releases grouped by ecosystem.
   - `.github/workflows/cla.yml` - CLA check (this is an AGPL-3.0 project with CLA-based
     contribution).
-  - `.github/workflows/publish-cli.yml` - publishes the doop CLI to npm as `@doop-design/cli` on a `cli-v*` tag
+  - `.github/workflows/publish-cli.yml` - publishes the doop CLI to npm as `@bongbetic/doodle-cli` on a `cli-v*` tag
     ([RELEASE.md](RELEASE.md#doop-cli-npm)).
   - `.github/workflows/desktop.yml` / `desktop-release.yml` - Tauri desktop app CI and installer
     release (tag `desktop-v*`, universal macOS DMG, Windows NSIS, Linux AppImage/.deb/.rpm,

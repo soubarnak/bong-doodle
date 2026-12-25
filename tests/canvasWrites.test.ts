@@ -4,7 +4,7 @@ import { activityOf, saveActivity } from './support/activityLog.ts'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import type { FrameRunner } from '../server/propagation.ts'
 import type { Actor, Frame, ServerMessage } from '../shared/types'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 const APPROVED = DEFAULT_FRAME_STATUSES.find((s) => s.category === 'approved')!
 
@@ -146,7 +146,7 @@ describe('browser saves', () => {
     const def = blankComponent({ name: 'Badge', by: user.name, props: [] })
     store.saveComponent(canvasId, def)
     const frame = screen()
-    const patch = { html: large(`<b ${DOOP_ATTR.component}="${def.id}">New badge</b>`), name: 'Edited', width: 960 }
+    const patch = { html: large(`<b ${DOODLE_ATTR.component}="${def.id}">New badge</b>`), name: 'Edited', width: 960 }
     const prior = { ...frame }
     const run = vi.spyOn(Piscina.prototype, 'run')
     const request = openTransaction()
@@ -418,7 +418,7 @@ describe('large direct HTML edits', () => {
     const frame = large()
     actions.updateFrame(
       frame.id,
-      { html: frame.html.replace('<p>first</p>', `<p ${DOOP_ATTR.component}="${def.id}">first</p>`) },
+      { html: frame.html.replace('<p>first</p>', `<p ${DOODLE_ATTR.component}="${def.id}">first</p>`) },
       user,
     )
     const revision = () => store.getComponents(canvasId).find((item) => item.id === def.id)!
@@ -985,7 +985,11 @@ describe('streams through the canvas write entry', () => {
     const def = blankComponent({ name: 'Pill', by: 'Tester', props: [] })
     store.saveComponent(canvasId, def)
     const main = actions.createFrame(canvasId, { name: 'Pill main', html: '' }, user)!
-    actions.updateFrame(main.id, { html: doc(`<div class="pill" ${DOOP_ATTR.component}="${def.id}">Old</div>`) }, user)
+    actions.updateFrame(
+      main.id,
+      { html: doc(`<div class="pill" ${DOODLE_ATTR.component}="${def.id}">Old</div>`) },
+      user,
+    )
     const refusedFrame = actions.createFrame(canvasId, { name: 'Too heavy' }, agent)!
     actions.appendFrameHtml(refusedFrame.id, doc(`<doop-use component="${def.id}"></doop-use>`), agent, {
       start: true,
@@ -1014,7 +1018,11 @@ describe('settling idle streams', () => {
     const def = blankComponent({ name, by: 'Tester', props: [] })
     store.saveComponent(canvasId, def)
     const main = actions.createFrame(canvasId, { name: `${name} main`, html: '' }, user)!
-    actions.updateFrame(main.id, { html: doc(`<div class="pill" ${DOOP_ATTR.component}="${def.id}">Old</div>`) }, user)
+    actions.updateFrame(
+      main.id,
+      { html: doc(`<div class="pill" ${DOODLE_ATTR.component}="${def.id}">Old</div>`) },
+      user,
+    )
     const frame = actions.createFrame(canvasId, { name: `${name} page` }, agent)!
     actions.appendFrameHtml(frame.id, doc(`<doop-use component="${def.id}"></doop-use>`), agent, { start: true })
     updateComponent(canvasId, def.id, { html: `<div class="pill">Fresh</div>` }, user)

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Actor } from '../shared/types'
 import { MAX_COMPONENT_HISTORY } from '../shared/components'
 import { stubEnv, unstubAllEnvs } from './envStub.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 vi.mock('../server/db/persist.ts', () => ({
   saveComponent: () => {},
@@ -62,7 +62,7 @@ const doc = (body: string, css = '') =>
   `<!doctype html><html><head><style>${css}</style></head><body>${body}</body></html>`
 
 const html = (frameId: string) => store.getFrame(frameId)!.html
-const SHARED = [DOOP_ATTR.tokens, DOOP_ATTR.componentCss, DOOP_ATTR.componentHead]
+const SHARED = [DOODLE_ATTR.tokens, DOODLE_ATTR.componentCss, DOODLE_ATTR.componentHead]
 
 /** A canvas with two tokens, a Button component styled through one of them, a frame
  *  using the Button and a token, and a frame that uses nothing shared. */
@@ -83,7 +83,7 @@ function setup() {
     main.id,
     {
       html: doc(
-        `<button class="btn" ${DOOP_ATTR.component}="${button.id}"><span data-doop-prop="label">Buy</span></button>`,
+        `<button class="btn" ${DOODLE_ATTR.component}="${button.id}"><span data-doop-prop="label">Buy</span></button>`,
         '.btn { color: var(--brand); padding: 8px }',
       ),
     },
@@ -151,12 +151,12 @@ describe.each([
   it(lean ? 'stores a frame’s source' : 'stores the composed document', () => {
     const { page, canvasId } = start()
     const stored = html(page.id)
-    expect(stored).toContain(`${DOOP_ATTR.instance}=`)
-    for (const mark of [DOOP_ATTR.tokens, DOOP_ATTR.componentCss]) expect(stored.includes(mark)).toBe(!lean)
+    expect(stored).toContain(`${DOODLE_ATTR.instance}=`)
+    for (const mark of [DOODLE_ATTR.tokens, DOODLE_ATTR.componentCss]) expect(stored.includes(mark)).toBe(!lean)
     /* what is rendered is the same document either way */
     const composed = composedHtml(canvasId, stored)
-    expect(composed).toContain(`<style ${DOOP_ATTR.tokens}>`)
-    expect(composed).toMatch(new RegExp(`<style ${DOOP_ATTR.componentCss}="[^"]+">[^<]*color: var\\(--brand\\)`))
+    expect(composed).toContain(`<style ${DOODLE_ATTR.tokens}>`)
+    expect(composed).toMatch(new RegExp(`<style ${DOODLE_ATTR.componentCss}="[^"]+">[^<]*color: var\\(--brand\\)`))
     /* --brand is named only by the Button's rules */
     expect(composed).toMatch(/--brand:blue/)
     if (!lean) expect(composed).toBe(stored)
@@ -205,7 +205,7 @@ describe.each([
     actions.setTokens(canvasId, [{ name: '--brand', newName: '--accent' }], human)
     expect(store.getComponents(canvasId).find((def) => def.id === button.id)!.css).toContain('var(--accent)')
     const composed = composedHtml(canvasId, html(page.id))
-    expect(composed).toMatch(new RegExp(`<style ${DOOP_ATTR.componentCss}="[^"]+">[^<]*color: var\\(--accent\\)`))
+    expect(composed).toMatch(new RegExp(`<style ${DOODLE_ATTR.componentCss}="[^"]+">[^<]*color: var\\(--accent\\)`))
     expect(composed).toContain('--accent:blue')
     expect(composed).not.toContain('--brand')
   })
@@ -256,9 +256,9 @@ describe.each([
     const { page } = start()
     const shell = printShell(store.getFrame(page.id)!)
     /* the design is the iframe's srcdoc: the canvas's styles are in it, escaped with it */
-    expect(shell).toContain(`<style ${DOOP_ATTR.tokens}>`)
+    expect(shell).toContain(`<style ${DOODLE_ATTR.tokens}>`)
     expect(shell).toContain('--ink:#111')
-    expect(shell).toMatch(new RegExp(`<style ${DOOP_ATTR.componentCss}=&quot;[^&]+&quot;>`))
+    expect(shell).toMatch(new RegExp(`<style ${DOODLE_ATTR.componentCss}=&quot;[^&]+&quot;>`))
   })
 })
 
@@ -278,15 +278,15 @@ describe('a canvas holding frames of both forms', () => {
       human,
     )!
     sent.length = 0
-    expect(design).toContain(DOOP_ATTR.tokens)
-    expect(html(twin.id)).not.toContain(DOOP_ATTR.tokens)
+    expect(design).toContain(DOODLE_ATTR.tokens)
+    expect(html(twin.id)).not.toContain(DOODLE_ATTR.tokens)
     return { ...made, twin }
   }
 
   /* instance ids differ between two frames: compare what the canvas supplied */
   const blocks = (composed: string) => ({
     tokens: /<style data-doop-tokens>[\s\S]*?<\/style>/.exec(composed)?.[0],
-    component: new RegExp(`<style ${DOOP_ATTR.componentCss}="[^"]+">[\\s\\S]*?</style>`).exec(composed)?.[0],
+    component: new RegExp(`<style ${DOODLE_ATTR.componentCss}="[^"]+">[\\s\\S]*?</style>`).exec(composed)?.[0],
   })
 
   it('composes an old stored frame and a lean one to the same styles, through every change', async () => {
@@ -302,7 +302,7 @@ describe('a canvas holding frames of both forms', () => {
     same()
     expect(composedHtml(canvasId, html(page.id))).toContain('padding: 20px')
     /* the stale blocks were replaced, not added to */
-    expect(composedHtml(canvasId, html(page.id)).match(new RegExp(DOOP_ATTR.tokens, 'g'))).toHaveLength(1)
+    expect(composedHtml(canvasId, html(page.id)).match(new RegExp(DOODLE_ATTR.tokens, 'g'))).toHaveLength(1)
   })
 
   it('leaves the old stored frame unwritten when only shared styles change', async () => {
@@ -329,8 +329,8 @@ describe('a canvas holding frames of both forms', () => {
     const { twin } = mixed()
     stubEnv('DOOP_LEAN_FRAME_STORAGE', 'false')
     actions.updateFrame(twin.id, { html: html(twin.id).replace('Title', 'Renamed') }, human)
-    expect(html(twin.id)).toContain(DOOP_ATTR.tokens)
-    expect(html(twin.id)).toContain(DOOP_ATTR.componentCss)
+    expect(html(twin.id)).toContain(DOODLE_ATTR.tokens)
+    expect(html(twin.id)).toContain(DOODLE_ATTR.componentCss)
   })
 })
 
@@ -339,7 +339,7 @@ describe.each([
   ['DOOP_LEAN_FRAME_STORAGE=false', 'false'],
 ] as const)('revisions of a component’s rules alone, %s', (_name, setting) => {
   const markOf = (frameId: string, componentId: string) =>
-    Number(new RegExp(`${DOOP_ATTR.instance}="${componentId}" data-doop-rev="(\\d+)"`).exec(html(frameId))![1])
+    Number(new RegExp(`${DOODLE_ATTR.instance}="${componentId}" data-doop-rev="(\\d+)"`).exec(html(frameId))![1])
   const defOf = (canvasId: string, id: string) => store.getComponents(canvasId).find((def) => def.id === id)!
 
   /** more rules-only revisions than the history kept of a component */

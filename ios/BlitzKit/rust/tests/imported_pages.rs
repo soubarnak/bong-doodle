@@ -1,6 +1,6 @@
 //! Pages imported from a website: their images resolve against the page's own `<base href>`, and
 //! content that fades in with an entry animation shows through the page's reduced-motion fallback.
-use doopblitz::*;
+use doodleblitz::*;
 use std::ffi::CString;
 use std::io::{BufRead, BufReader, Cursor, Write};
 use std::net::TcpListener;
@@ -63,7 +63,7 @@ fn serve() -> u16 {
 fn pixel_after_loading(html: &str, base_url: &str, x: usize, y: usize) -> [u8; 3] {
     let html = CString::new(html).unwrap();
     let base = CString::new(base_url).unwrap();
-    let doc = doopblitz_doc_new(html.as_ptr(), base.as_ptr(), 100, 100, 1.0);
+    let doc = doodleblitz_doc_new(html.as_ptr(), base.as_ptr(), 100, 100, 1.0);
     loaded_pixel_and_free(doc, x, y)
 }
 
@@ -71,17 +71,17 @@ fn loaded_pixel_and_free(doc: *mut Doc, x: usize, y: usize) -> [u8; 3] {
     let deadline = Instant::now() + Duration::from_secs(10);
     let (mut w, mut h, mut len) = (0, 0, 0);
     loop {
-        doopblitz_buffer_free(doopblitz_doc_render(doc, &mut w, &mut h, &mut len), len);
-        if !doopblitz_doc_loading(doc) || Instant::now() > deadline {
+        doodleblitz_buffer_free(doodleblitz_doc_render(doc, &mut w, &mut h, &mut len), len);
+        if !doodleblitz_doc_loading(doc) || Instant::now() > deadline {
             break;
         }
         std::thread::sleep(Duration::from_millis(10));
     }
     // A fetch can land between the paint and the check; paint once more to take it in.
-    let buf = doopblitz_doc_render(doc, &mut w, &mut h, &mut len);
+    let buf = doodleblitz_doc_render(doc, &mut w, &mut h, &mut len);
     let pixels = unsafe { std::slice::from_raw_parts(buf, len) }.to_vec();
-    doopblitz_buffer_free(buf, len);
-    doopblitz_doc_free(doc);
+    doodleblitz_buffer_free(buf, len);
+    doodleblitz_doc_free(doc);
     let i = (y * w as usize + x) * 4;
     [pixels[i], pixels[i + 1], pixels[i + 2]]
 }
@@ -123,13 +123,13 @@ fn box_at_time_zero(css: &str) -> u8 {
          <body style='margin:0'><div class=a style='width:100px;height:100px;background:#000'></div>"
     );
     let html = CString::new(html).unwrap();
-    let base = CString::new("https://doop.design/").unwrap();
-    let doc = doopblitz_doc_new(html.as_ptr(), base.as_ptr(), 100, 100, 1.0);
+    let base = CString::new("https://doodle.bongbetic.com/").unwrap();
+    let doc = doodleblitz_doc_new(html.as_ptr(), base.as_ptr(), 100, 100, 1.0);
     let (mut w, mut h, mut len) = (0, 0, 0);
-    let buf = doopblitz_doc_render_at(doc, 0.0, &mut w, &mut h, &mut len);
+    let buf = doodleblitz_doc_render_at(doc, 0.0, &mut w, &mut h, &mut len);
     let value = unsafe { std::slice::from_raw_parts(buf, len) }[(50 * w as usize + 50) * 4];
-    doopblitz_buffer_free(buf, len);
-    doopblitz_doc_free(doc);
+    doodleblitz_buffer_free(buf, len);
+    doodleblitz_doc_free(doc);
     value
 }
 
@@ -171,10 +171,10 @@ style="position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-b
 #[test]
 fn updated_frame_paints_a_redirected_background_image() {
     let base = CString::new(format!("http://127.0.0.1:{}/", serve())).unwrap();
-    let doc = doopblitz_doc_new(c"<body>".as_ptr(), base.as_ptr(), 100, 100, 1.0);
+    let doc = doodleblitz_doc_new(c"<body>".as_ptr(), base.as_ptr(), 100, 100, 1.0);
     let (mut w, mut h, mut len) = (0, 0, 0);
-    doopblitz_buffer_free(doopblitz_doc_render(doc, &mut w, &mut h, &mut len), len);
+    doodleblitz_buffer_free(doodleblitz_doc_render(doc, &mut w, &mut h, &mut len), len);
     let updated = c"<base href='/site/'><body style='margin:0'><div style='width:100px;height:100px;background:url(/a/photo.png)'></div>";
-    doopblitz_doc_set_html(doc, updated.as_ptr());
+    doodleblitz_doc_set_html(doc, updated.as_ptr());
     assert_eq!(loaded_pixel_and_free(doc, 50, 50), RED);
 }

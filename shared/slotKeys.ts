@@ -1,4 +1,4 @@
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { htmlTokens } from './htmlTokens.ts'
 import { holdsOverrides, readValue, valuesInTag, writeValue } from './quotedValues.ts'
 
@@ -19,11 +19,11 @@ interface SlotFill {
   key?: string
 }
 
-const FILL = new RegExp(`^<template slot="([^"]*)"(?: ${DOOP_ATTR.slotKey}="([^"]*)")?>$`)
+const FILL = new RegExp(`^<template slot="([^"]*)"(?: ${DOODLE_ATTR.slotKey}="([^"]*)")?>$`)
 const STRINGS = /"(?:[^"\\]|\\.)*"/g
 
 const tagOf = ({ name, key }: SlotFill) =>
-  `<template slot="${name}"${key === undefined ? '' : ` ${DOOP_ATTR.slotKey}="${key}"`}>`
+  `<template slot="${name}"${key === undefined ? '' : ` ${DOODLE_ATTR.slotKey}="${key}"`}>`
 
 /** The markup with the tag of every slot's content put through `change`. */
 function mapFills(markup: string, change: (fill: SlotFill) => string): string {
@@ -71,18 +71,18 @@ function mapOverrides(json: string, change: (fill: SlotFill) => string): string 
  *  when stored, and nothing else? */
 export function isSlotFill(attrs: ArrayLike<{ name: string }>): boolean {
   return (
-    attrs[0]?.name === 'slot' && (attrs.length === 1 || (attrs.length === 2 && attrs[1]?.name === DOOP_ATTR.slotKey))
+    attrs[0]?.name === 'slot' && (attrs.length === 1 || (attrs.length === 2 && attrs[1]?.name === DOODLE_ATTR.slotKey))
   )
 }
 
 export function withoutSlotKeys(markup: string): string {
-  return markup.includes(DOOP_ATTR.slotKey) ? mapFills(markup, ({ name }) => tagOf({ name })) : markup
+  return markup.includes(DOODLE_ATTR.slotKey) ? mapFills(markup, ({ name }) => tagOf({ name })) : markup
 }
 
 /** Stored markup as someone edited it from `before`. Content they gave another slot's name goes to
  *  that slot: the key left beside the name is dropped. */
 export function slotsAsEdited(markup: string, before: string): string {
-  if (!markup.includes(DOOP_ATTR.slotKey)) return markup
+  if (!markup.includes(DOODLE_ATTR.slotKey)) return markup
   const known = new Set<string>()
   mapFills(before, (fill) => {
     known.add(tagOf(fill))

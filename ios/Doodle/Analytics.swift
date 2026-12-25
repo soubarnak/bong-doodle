@@ -6,7 +6,7 @@ import SwiftUI
 /// `src/lib/posthog.ts`. The server the app talks to decides: it hands out its
 /// public PostHog token on `/api/analytics-config` and the events go through its
 /// same-origin `/relay`, so a self-hosted server without a token gets nothing
-/// and doop.design's events never leave for a third-party host. Events carry
+/// and doodle.bongbetic.com's events never leave for a third-party host. Events carry
 /// PostHog's own `$lib = posthog-ios` and `$os = iOS`, plus `ios_app`, so they
 /// split from mobile Safari in the same project as the web and desktop apps.
 @MainActor

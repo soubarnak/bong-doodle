@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { slotsOf } from '../shared/componentEngine.ts'
 import type { ComponentDef } from '../shared/components.ts'
 import { isDeleted, isHollow, renderRevOf } from '../shared/components.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { componentsUsedBy } from '../shared/frameCompose.ts'
 import type { SourceHtml } from '../shared/frameHtml.ts'
 import { restingHtml } from '../shared/frameRest.ts'
@@ -44,9 +44,9 @@ export function verifyCompactRead(
     view.length >= WORKER_THRESHOLD ||
     stored.length >= WORKER_THRESHOLD ||
     !stored.includes('<doop-use ') ||
-    stored.includes(DOOP_ATTR.instance) ||
-    stored.includes(DOOP_ATTR.component) ||
-    view.includes(DOOP_ATTR.lostUse)
+    stored.includes(DOODLE_ATTR.instance) ||
+    stored.includes(DOODLE_ATTR.component) ||
+    view.includes(DOODLE_ATTR.lostUse)
   )
     return
   try {

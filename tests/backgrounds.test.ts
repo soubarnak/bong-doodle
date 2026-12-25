@@ -59,7 +59,7 @@ const CATALOG: BackgroundEntry[] = [
   }),
 ]
 
-const ORIGIN = 'https://doop.test'
+const ORIGIN = 'https://doodle.test'
 
 describe('browseBackgrounds', () => {
   afterEach(() => setCatalogForTests([]))

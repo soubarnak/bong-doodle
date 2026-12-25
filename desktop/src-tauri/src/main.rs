@@ -98,12 +98,12 @@ fn focus_main_window(app: &AppHandle) {
 /// The hosted app this shell wraps unless the person picks another server
 /// (src/server.rs). Self-hosters can also build a shell that opens their own
 /// instance by default:
-///   DOOP_APP_URL=https://doop.example.com npm run build
+///   DOOP_APP_URL=https://doodle.example.com npm run build
 /// (When overriding, also put the origin in capabilities/default.json or the
 /// page cannot reach the shell's IPC — external links then open in-window.)
 const APP_URL: &str = match option_env!("DOOP_APP_URL") {
     Some(url) => url,
-    None => "https://doop.design",
+    None => "https://doodle.bongbetic.com",
 };
 
 /// The server this launch opens (src/server.rs), without a trailing slash.
@@ -314,7 +314,7 @@ fn chromium_runtime() -> tauri_runtime_cef::Cef {
 /// identifier in step with both tauri.conf.json files.
 #[cfg(chromium)]
 fn chromium_profile_dir() -> Option<PathBuf> {
-    const IDENTIFIER: &str = "design.doop.desktop";
+    const IDENTIFIER: &str = "com.bongbetic.doodle.desktop";
     let profile = if cfg!(debug_assertions) {
         "cef-dev"
     } else {

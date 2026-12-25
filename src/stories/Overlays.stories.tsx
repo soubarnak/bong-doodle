@@ -75,7 +75,7 @@ export const ModalSourceStory: Story = {
     <Modal size="md" showClose onClose={() => {}}>
       <div className="flex flex-col gap-[5px]">
         <ModalTitle>Import the design system</ModalTitle>
-        <ModalSource href="https://github.com/kgoedecke/doop">kgoedecke/doop@main</ModalSource>
+        <ModalSource href="https://github.com/soubarnak/bong-doodle">soubarnak/bong-doodle@main</ModalSource>
       </div>
       <ModalLede>Each component or page you pick becomes a card on the board.</ModalLede>
     </Modal>

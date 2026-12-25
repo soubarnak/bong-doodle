@@ -1,13 +1,13 @@
 # doop desktop
 
 A thin [Tauri](https://tauri.app) shell around the hosted app. It loads
-`https://doop.design` in a native window — there is no bundled frontend, so
+`https://doodle.bongbetic.com` in a native window — there is no bundled frontend, so
 every deploy is instantly "in" the desktop app and the binary only
 needs a new release when the shell itself changes (icon, menu, Tauri bump).
 
 The released installers (macOS DMG, Windows NSIS setup, and the Linux AppImage,
 .deb and .rpm) talk to the hosted
-service at doop.design. Self-hosting your own doop instance? The cog on the
+service at doodle.bongbetic.com. Self-hosting your own doop instance? The cog on the
 sign-in screen points the same app at it: the shell checks that the address
 answers as a Doodle server (`/api/locale-config`, following redirects to where
 the pages really load; https only, plain http only on this computer), asks for confirmation in a
@@ -15,22 +15,22 @@ native dialog (the server gets the app's IPC, Claude Code included), saves it
 as `server.json` in the app's data directory and restarts onto it
 (`src-tauri/src/server.rs`). The server gets `capabilities/default.json` for
 its own origin at runtime. If a chosen server does not answer at launch, a
-native dialog offers Try Again or Use doop.design (on every platform), and on
-macOS the app menu has "Use doop.design…" while one is chosen. Shells advertise this with
+native dialog offers Try Again or Use doodle.bongbetic.com (on every platform), and on
+macOS the app menu has "Use doodle.bongbetic.com…" while one is chosen. Shells advertise this with
 `__DOOP_SERVER_CHOOSE__`. Debug builds keep their pick in `server-dev.json`.
 
 You can also build a shell that opens your instance by default, without
 patching anything:
 
 ```sh
-DOOP_APP_URL=https://doop.example.com bun run build            # Windows
-DOOP_APP_URL=https://doop.example.com bun run build:chromium   # macOS, Linux
+DOOP_APP_URL=https://doodle.example.com bun run build            # Windows
+DOOP_APP_URL=https://doodle.example.com bun run build:chromium   # macOS, Linux
 ```
 
 The URL is baked in at compile time (`src-tauri/src/main.rs`); the in-shell
 navigation allowlist follows it automatically.
 
-Links outside doop.design open in the system browser (`src-tauri/src/main.rs`).
+Links outside doodle.bongbetic.com open in the system browser (`src-tauri/src/main.rs`).
 Google / Microsoft / SSO sign-in runs there too: identity providers refuse
 embedded webviews, so the page opens the provider in the browser and the
 finished sign-in returns through a `doop://auth?token=…` link (deep-link
@@ -50,7 +50,7 @@ in the `init` message).
 
 Official release builds update themselves through `tauri-plugin-updater`
 (`src-tauri/src/updates.rs`). Fifteen seconds after launch and then once a day
-the shell reads `https://doop.design/desktop/latest.json`, downloads a newer
+the shell reads `https://doodle.bongbetic.com/desktop/latest.json`, downloads a newer
 version in the background and asks to restart into it. **Later** keeps the
 download: macOS installs it when the app quits, Windows and Linux ask again at
 the next check. On macOS, **doop → Check for Updates…** runs the same check on demand
@@ -62,7 +62,7 @@ server).
 The feed and its packages are produced by `desktop-release.yml`:
 
 - With `TAURI_SIGNING_PRIVATE_KEY` and its password configured, macOS signs
-  `doop.app.tar.gz` and Windows signs the NSIS installer for the updater.
+  `doodle.app.tar.gz` and Windows signs the NSIS installer for the updater.
   The `sign-linux` job signs the finished AppImage, .deb and .rpm on a separate
   runner. A Linux app updates in its original format. An AppImage rewrites
   itself and a .deb or .rpm reinstalls through `pkexec`. A `desktop-v*` tag
@@ -71,7 +71,7 @@ The feed and its packages are produced by `desktop-release.yml`:
   writes `latest.json` (the platform entries point at the tag's assets),
   attaches everything to the release and then copies `latest.json` onto the
   fixed `desktop-updates` prerelease (never mark it latest, never delete it).
-- `doop.design/desktop/latest.json` redirects there (the hosted deployment serves it),
+- `doodle.bongbetic.com/desktop/latest.json` redirects there (the hosted deployment serves it),
   so the feed can move without shipping a new shell.
 
 The key's public half is `plugins.updater.pubkey` in `tauri.conf.json`; the
@@ -79,7 +79,7 @@ plugin refuses any package that does not verify against it. Losing the private
 key means no installed app can be updated again without a manual reinstall, so
 it is backed up with the Apple signing material. Shells released before the
 updater (0.9.x and older) have none: their Check for Updates… reads the DMG
-redirect at `https://doop.design/download/mac`, so keep that route current
+redirect at `https://doodle.bongbetic.com/download/mac`, so keep that route current
 too.
 
 ## Develop
@@ -301,8 +301,8 @@ Run `bun run build:chromium --bundles deb,rpm,appimage` followed by
 `bash scripts/check-linux-packages.sh` on an x86-64 build host with
 `jq`, `dpkg-deb` and `rpm`. The .deb and .rpm require GTK 4.14 or later.
 CEF needs X11 or XWayland. Linux uses a new Chromium profile under
-`$XDG_DATA_HOME/design.doop.desktop/cef` (defaulting to
-`~/.local/share/design.doop.desktop/cef`). Users switching from WebKitGTK
+`$XDG_DATA_HOME/com.bongbetic.doodle.desktop/cef` (defaulting to
+`~/.local/share/com.bongbetic.doodle.desktop/cef`). Users switching from WebKitGTK
 will need to sign in again.
 
 ### macOS builds
@@ -319,11 +319,11 @@ notarized and packed (`brew install create-dmg` to run it locally).
 
 ### Replacing the macOS WebKit app
 
-The Chromium app is `doop` (`design.doop.desktop`) with the executable
+The Chromium app is `doop` (`com.bongbetic.doodle.desktop`) with the executable
 `doop-desktop`, exactly as the WebKit app was: the updater swaps the bundle in
 place and relaunches it by the old executable's path, and macOS keeps the
 app's permissions and keychain items. Chromium keeps its profile in
-`~/Library/Application Support/design.doop.desktop/cef` (debug builds use
+`~/Library/Application Support/com.bongbetic.doodle.desktop/cef` (debug builds use
 `cef-dev`, since they encrypt cookies with a mock keychain).
 
 On its first launch the app opens hidden on the app origin's `/favicon.ico`
@@ -343,7 +343,7 @@ without migrating and leaves the next launch to try again.
 To test it on a machine with the WebKit app installed: quit the WebKit app
 (both share the bundle id, so a running one takes the launch over), build
 the Chromium app against the same server, and launch it. Delete
-`~/Library/Application Support/design.doop.desktop/cef` (`cef-dev` for a
+`~/Library/Application Support/com.bongbetic.doodle.desktop/cef` (`cef-dev` for a
 debug build) to run the migration again.
 
 `DOOP_CEF_DEBUG_PORT=9333 bun run dev:chromium` opens Chrome's remote
@@ -417,7 +417,7 @@ What Azure holds (subscription "Azure subscription 1", resource group
   portal before then).
 - App registration `doop-desktop-signing`, holding the **Artifact Signing
   Certificate Profile Signer** role on the account, with a federated
-  credential for `repo:kgoedecke/doop:environment:desktop-release`.
+  credential for `repo:soubarnak/bong-doodle:environment:desktop-release`.
 
 On the GitHub side the repo needs a `desktop-release` environment and two
 repository variables (they are identifiers, not secrets):
@@ -449,7 +449,7 @@ Signing from another repo means adding a federated credential for that repo's
    gh secret set APPLE_TEAM_ID   # 10-char team id from the developer portal
    ```
 4. Tag a release. Tauri signs and notarizes during the build; the resulting
-   DMG opens with no warnings and can be linked from doop.design.
+   DMG opens with no warnings and can be linked from doodle.bongbetic.com.
 
 ## DMG background
 

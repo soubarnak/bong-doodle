@@ -26,7 +26,7 @@ import { updateComponent } from '../server/componentActions.ts'
 import { parse, runOperation, usage, WorkBudgetError } from '../server/workBudget.ts'
 import type { Actor } from '../shared/types.ts'
 import { stubEnv, unstubAllEnvs } from './envStub.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 const OWNER = 'owner-budget'
 const actor = { name: 'Tester', kind: 'user', color: '#000', clientId: 'x' } as unknown as Actor
@@ -47,7 +47,7 @@ function setup(pages = 2) {
     mainFrame.id,
     {
       html: doc(
-        `<button class="btn" ${DOOP_ATTR.component}="${def.id}"><span data-doop-prop="label">Buy</span></button>`,
+        `<button class="btn" ${DOODLE_ATTR.component}="${def.id}"><span data-doop-prop="label">Buy</span></button>`,
         '.btn { padding: 8px }',
       ),
     },

@@ -13,7 +13,7 @@ import { Client, freePort, startServer, type Server } from './harness.ts'
  * "true", and the SHA-256 of the app's nonce in the nonce claim.
  */
 
-const BUNDLE_ID = 'design.doop.test'
+const BUNDLE_ID = 'com.bongbetic.doodle.test'
 const KID = 'test-key-1'
 
 let privateKey: CryptoKey
@@ -70,7 +70,11 @@ beforeAll(async () => {
   jwksUrl = `http://localhost:${port}/keys`
   ;[native, webOnly] = await Promise.all([
     startServer({ APPLE_APP_BUNDLE_IDENTIFIER: BUNDLE_ID, APPLE_JWKS_URL: jwksUrl }),
-    startServer({ APPLE_CLIENT_ID: 'design.doop.web', APPLE_CLIENT_SECRET: 'web-secret', APPLE_JWKS_URL: jwksUrl }),
+    startServer({
+      APPLE_CLIENT_ID: 'com.bongbetic.doodle.web',
+      APPLE_CLIENT_SECRET: 'web-secret',
+      APPLE_JWKS_URL: jwksUrl,
+    }),
   ])
 }, 90_000)
 

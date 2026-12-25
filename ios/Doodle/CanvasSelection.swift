@@ -17,7 +17,7 @@ struct CanvasSelection: Sendable {
 }
 
 struct CanvasClipboard: Codable {
-    static let type = "design.doop.canvas-selection"
+    static let type = "com.bongbetic.doodle.canvas-selection"
     let frame: DesignFrame
     /// nil means a complete frame; otherwise this is the selected element's markup.
     let markup: String?

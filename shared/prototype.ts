@@ -1,6 +1,6 @@
 import type { Canvas, Frame } from './types.ts'
 import { canvasPages, pageFrames } from './pages.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /**
  * Clickable prototypes. Interactions live in the frame HTML as data
@@ -91,7 +91,7 @@ export const DEFAULT_PROTO_DURATION = 300
 export const MAX_PROTO_DURATION = 5000
 export const MAX_PROTO_DELAY = 600_000
 /** Matches every element that may carry an interaction. */
-export const PROTO_SELECTOR = `[${DOOP_ATTR.on}],[${DOOP_ATTR.interactions}]`
+export const PROTO_SELECTOR = `[${DOODLE_ATTR.on}],[${DOODLE_ATTR.interactions}]`
 
 export interface Interaction {
   trigger: ProtoTrigger
@@ -125,15 +125,15 @@ export interface InteractionAttrs {
  *  a scanner's attribute map). */
 export function readInteractionAttrs(get: (name: string) => string | null | undefined): InteractionAttrs {
   return {
-    on: get(DOOP_ATTR.on),
-    action: get(DOOP_ATTR.action),
-    transition: get(DOOP_ATTR.transition),
-    duration: get(DOOP_ATTR.duration),
-    position: get(DOOP_ATTR.overlayPosition),
-    offset: get(DOOP_ATTR.overlayOffset),
-    closeOutside: get(DOOP_ATTR.overlayCloseOutside),
-    backdrop: get(DOOP_ATTR.overlayBackdrop),
-    interactions: get(DOOP_ATTR.interactions),
+    on: get(DOODLE_ATTR.on),
+    action: get(DOODLE_ATTR.action),
+    transition: get(DOODLE_ATTR.transition),
+    duration: get(DOODLE_ATTR.duration),
+    position: get(DOODLE_ATTR.overlayPosition),
+    offset: get(DOODLE_ATTR.overlayOffset),
+    closeOutside: get(DOODLE_ATTR.overlayCloseOutside),
+    backdrop: get(DOODLE_ATTR.overlayBackdrop),
+    interactions: get(DOODLE_ATTR.interactions),
   }
 }
 
@@ -323,15 +323,15 @@ export function overlayValues(
  */
 export function interactionAttributes(list: Interaction[]): Record<string, string | null> {
   const none: Record<string, string | null> = {
-    [DOOP_ATTR.on]: null,
-    [DOOP_ATTR.action]: null,
-    [DOOP_ATTR.transition]: null,
-    [DOOP_ATTR.duration]: null,
-    [DOOP_ATTR.overlayPosition]: null,
-    [DOOP_ATTR.overlayOffset]: null,
-    [DOOP_ATTR.overlayCloseOutside]: null,
-    [DOOP_ATTR.overlayBackdrop]: null,
-    [DOOP_ATTR.interactions]: null,
+    [DOODLE_ATTR.on]: null,
+    [DOODLE_ATTR.action]: null,
+    [DOODLE_ATTR.transition]: null,
+    [DOODLE_ATTR.duration]: null,
+    [DOODLE_ATTR.overlayPosition]: null,
+    [DOODLE_ATTR.overlayOffset]: null,
+    [DOODLE_ATTR.overlayCloseOutside]: null,
+    [DOODLE_ATTR.overlayBackdrop]: null,
+    [DOODLE_ATTR.interactions]: null,
   }
   const [only] = list
   if (!only) return none
@@ -339,14 +339,14 @@ export function interactionAttributes(list: Interaction[]): Record<string, strin
     const o = overlayValues(only)
     return {
       ...none,
-      [DOOP_ATTR.on]: triggerString(only),
-      [DOOP_ATTR.action]: actionString(only),
-      [DOOP_ATTR.transition]: only.transition === 'instant' ? null : only.transition,
-      [DOOP_ATTR.duration]: only.duration === DEFAULT_PROTO_DURATION ? null : String(only.duration),
-      [DOOP_ATTR.overlayPosition]: o.position ?? null,
-      [DOOP_ATTR.overlayOffset]: o.offset ?? null,
-      [DOOP_ATTR.overlayCloseOutside]: o.closeOutside ?? null,
-      [DOOP_ATTR.overlayBackdrop]: o.backdrop ?? null,
+      [DOODLE_ATTR.on]: triggerString(only),
+      [DOODLE_ATTR.action]: actionString(only),
+      [DOODLE_ATTR.transition]: only.transition === 'instant' ? null : only.transition,
+      [DOODLE_ATTR.duration]: only.duration === DEFAULT_PROTO_DURATION ? null : String(only.duration),
+      [DOODLE_ATTR.overlayPosition]: o.position ?? null,
+      [DOODLE_ATTR.overlayOffset]: o.offset ?? null,
+      [DOODLE_ATTR.overlayCloseOutside]: o.closeOutside ?? null,
+      [DOODLE_ATTR.overlayBackdrop]: o.backdrop ?? null,
     }
   }
   const entries = list.map((i) => {
@@ -362,7 +362,7 @@ export function interactionAttributes(list: Interaction[]): Record<string, strin
       ...(o.backdrop ? { backdrop: o.backdrop === 'true' } : {}),
     }
   })
-  return { ...none, [DOOP_ATTR.interactions]: JSON.stringify(entries) }
+  return { ...none, [DOODLE_ATTR.interactions]: JSON.stringify(entries) }
 }
 
 /** Interactions whose action leaves the frame for another one. */
@@ -372,7 +372,7 @@ export function targetsFrame(i: Interaction): i is Interaction & { target: strin
 
 /* an action or interactions attribute and its value, quoted or not */
 const TARGET_ATTRS = new RegExp(
-  `(\\s(?:${DOOP_ATTR.action}|${DOOP_ATTR.interactions})\\s*=\\s*)("[^"]*"|'[^']*'|[^\\s"'=<>\`]+)`,
+  `(\\s(?:${DOODLE_ATTR.action}|${DOODLE_ATTR.interactions})\\s*=\\s*)("[^"]*"|'[^']*'|[^\\s"'=<>\`]+)`,
   'gi',
 )
 
@@ -450,7 +450,7 @@ function textAfter(html: string, from: number): string {
     .slice(0, 40)
 }
 
-const interactionMarker = new RegExp([DOOP_ATTR.on, DOOP_ATTR.interactions, DOOP_ATTR.action].join('|'), 'i')
+const interactionMarker = new RegExp([DOODLE_ATTR.on, DOODLE_ATTR.interactions, DOODLE_ATTR.action].join('|'), 'i')
 
 /** Every element in the HTML that carries interactions. Script and style
  *  bodies are skipped, in any letter case (HTML tag names are, and the `i`
@@ -477,7 +477,7 @@ export function scanInteractions(html: string): ScannedInteractive[] {
   return out
 
   function collect(rawTag: string, attrs: Map<string, string>, end: number) {
-    if (!attrs.has(DOOP_ATTR.on) && !attrs.has(DOOP_ATTR.interactions) && !attrs.has(DOOP_ATTR.action)) return
+    if (!attrs.has(DOODLE_ATTR.on) && !attrs.has(DOODLE_ATTR.interactions) && !attrs.has(DOODLE_ATTR.action)) return
     // Only decode values used by an interactive element. Most text and attributes
     // on a design (including long styles and SVG paths) never enter the report.
     const get = (name: string) => {

@@ -21,7 +21,7 @@ const PROBES: [string, string, number][] = [
   ['shared/generated.ts', "import { actors } from '../generated/actors/index.js'", 1],
   /* and nothing outside the five layers either */
   ['shared/tests.ts', "import { seed } from '../tests/harness.ts'", 1],
-  ['shared/cli.ts', "import { run } from '../cli/doop.ts'", 1],
+  ['shared/cli.ts', "import { run } from '../cli/doodle.ts'", 1],
   ['shared/root.ts', "import pkg from '../package.json'", 1],
   ['shared/testsDir.ts', "import { seed } from '../tests'", 1],
   ['shared/ok.ts', "import { createHash } from 'node:crypto'\nimport type { Frame } from './types.ts'", 0],

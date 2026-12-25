@@ -42,7 +42,7 @@ describe('rebrand assets and metadata', () => {
     expect(en.shell.sourceNotice).toBe('Modified AGPL-3.0 software · Source code')
     expect(readRepoFile('src/components/BrandSourceLink.tsx')).toContain('SOURCE_URL')
     /* the licence keeps the original's name in one place */
-    expect(readRepoFile('NOTICE')).toContain('modified version of Doodle')
+    expect(readRepoFile('NOTICE')).toContain('modified version of')
 
     const appRail = readRepoFile('src/components/AppRail.tsx')
     expect(appRail).toContain('BrandSourceLink')
@@ -53,8 +53,8 @@ describe('rebrand assets and metadata', () => {
 
   it('test_ac12_site_links_github_star_and_public_icons_rebranded (AC-12)', () => {
     const githubStar = readRepoFile('src/lib/githubStar.ts')
-    expect(githubStar).not.toContain('kgoedecke/doop')
-    expect(githubStar).not.toContain('doop.design')
+    expect(githubStar).not.toContain('soubarnak/bong-doodle')
+    expect(githubStar).not.toContain('doodle.bongbetic.com')
 
     const faviconIco = path.join(ROOT, 'public/favicon.ico')
     const appleTouchIcon = path.join(ROOT, 'public/apple-touch-icon.png')

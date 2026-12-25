@@ -15,8 +15,8 @@
     // bundled by esbuild into every frame's srcdoc (src/frame-runtime/vitePlugin.ts)
     "src/frame-runtime/main.ts",
     // bundled by scripts/build-*.mjs
-    "cli/doop.ts",
-    "cli/doop-storybook.ts",
+    "cli/doodle.ts",
+    "cli/doodle-storybook.ts",
     "vscode-extension/src/extension.ts",
     "chrome-extension/*.js",
     "scripts/**/*.{ts,mts,mjs}",

@@ -1,7 +1,7 @@
 //! Web fonts (variable weights, inline SVG text), input placeholders and the loading flag.
 //! Fonts come from macOS's own variable fonts through `file:` URLs, so the tests need no
 //! network; they run on the macOS CI runner.
-use doopblitz::*;
+use doodleblitz::*;
 use std::ffi::CString;
 use std::time::{Duration, Instant};
 
@@ -22,12 +22,12 @@ impl Frame {
             "<!doctype html><body style='margin:0;background:white'>{body}"
         ))
         .unwrap();
-        let base = CString::new("https://doop.design/").unwrap();
-        let doc = doopblitz_doc_new(html.as_ptr(), base.as_ptr(), width, height, 1.0);
+        let base = CString::new("https://doodle.bongbetic.com/").unwrap();
+        let doc = doodleblitz_doc_new(html.as_ptr(), base.as_ptr(), width, height, 1.0);
         let deadline = Instant::now() + Duration::from_secs(10);
         let frame = loop {
             let frame = Self::render(doc);
-            if !doopblitz_doc_loading(doc) {
+            if !doodleblitz_doc_loading(doc) {
                 break frame;
             }
             assert!(
@@ -36,16 +36,16 @@ impl Frame {
             );
             std::thread::sleep(Duration::from_millis(10));
         };
-        doopblitz_doc_free(doc);
+        doodleblitz_doc_free(doc);
         frame
     }
 
     fn render(doc: *mut Doc) -> Self {
         let (mut w, mut h, mut len) = (0, 0, 0);
         unsafe {
-            let buf = doopblitz_doc_render(doc, &mut w, &mut h, &mut len);
+            let buf = doodleblitz_doc_render(doc, &mut w, &mut h, &mut len);
             let pixels = std::slice::from_raw_parts(buf, len).to_vec();
-            doopblitz_buffer_free(buf, len);
+            doodleblitz_buffer_free(buf, len);
             Self {
                 width: w as usize,
                 pixels,

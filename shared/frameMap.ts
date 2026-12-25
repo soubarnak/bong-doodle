@@ -1,7 +1,7 @@
 import { USE_TAG, type ComponentDef } from './components.ts'
 import { indexOfAscii } from './asciiSearch.ts'
 import { sharedEnd, sharedStart } from './commonEnds.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import type { SourceHtml } from './frameHtml.ts'
 import { htmlTokens } from './htmlTokens.ts'
 
@@ -64,9 +64,9 @@ export function frameMap<Def>(
   defs: readonly Def[],
   exact: boolean,
 ): FrameMap<Def> | undefined {
-  if (!spans.length || indexOfAscii(source, DOOP_ATTR.instance) !== -1 || source.includes(DOOP_ATTR.lostUse))
+  if (!spans.length || indexOfAscii(source, DOODLE_ATTR.instance) !== -1 || source.includes(DOODLE_ATTR.lostUse))
     return undefined
-  if (view.includes(DOOP_ATTR.lostUse) || indexOfAscii(view, `<${USE_TAG}`) !== -1) return undefined
+  if (view.includes(DOODLE_ATTR.lostUse) || indexOfAscii(view, `<${USE_TAG}`) !== -1) return undefined
   if (!spans.every((span) => source.startsWith(CLOSE, span.end - CLOSE.length))) return undefined
   return mapOf(source, view, spans, defs, exact)
 }

@@ -1,5 +1,5 @@
 import type { DefaultTreeAdapterTypes as Tree } from 'parse5'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import type { InstanceEdit } from './componentRuntime.ts'
 import { isPropName, stableJson, type ComponentDef } from './components.ts'
 import { validParts, type Assignment, type NestedProperties } from './nestedProperties.ts'
@@ -10,7 +10,7 @@ import type { PropertyTemplate } from './propertyTemplate.ts'
 export function directAssignment(el: Tree.Element, parts: NestedProperties) {
   const props: Record<string, string> = {}
   for (const { name, value } of el.attrs) {
-    if (name === 'component' || name === 'id' || name === 'overrides' || name === DOOP_ATTR.part) continue
+    if (name === 'component' || name === 'id' || name === 'overrides' || name === DOODLE_ATTR.part) continue
     if (!isPropName(name)) return
     props[name] = value
   }

@@ -21,7 +21,7 @@ import { cssPath } from './geometry'
 import { dropPendingTextSave, postEdited } from './edit'
 import { patchStyle } from './inlineStyle'
 import type { StylePatch } from './types'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /* Rich text inside the text being edited: the formatting bar's commands,
    the Design panel's styles on a selected run, list shortcuts and paste.
@@ -89,7 +89,8 @@ function textNodesIn(el: Node, range: Range | null): Text[] {
    item of it): such an element is one text layer, as a drawing text, an
    edited paragraph or a bulleted list is. */
 export function isTextBlock(el: Element): boolean {
-  if (hasOwnText(el) || el.hasAttribute(DOOP_ATTR.text) || el.getAttribute(DOOP_ATTR.drawing) === 'text') return true
+  if (hasOwnText(el) || el.hasAttribute(DOODLE_ATTR.text) || el.getAttribute(DOODLE_ATTR.drawing) === 'text')
+    return true
   const children = el.querySelectorAll('*')
   if (!children.length || !textNodesIn(el, null).length) return false
   const list = /^(UL|OL)$/.test(el.tagName)
@@ -174,7 +175,7 @@ export function styleTextRange(el: HTMLElement, styles: StylePatch): void {
     startNode.nodeType === 3 && range.startOffset > 0 && startNode.nodeValue![range.startOffset - 1] === ' '
   if (padStart) range.setStart(startNode, range.startOffset - 1)
   const partial: (string | null)[] = []
-  Array.prototype.forEach.call(el.querySelectorAll(`[${DOOP_ATTR.id}]`), (node: Element) => {
+  Array.prototype.forEach.call(el.querySelectorAll(`[${DOODLE_ATTR.id}]`), (node: Element) => {
     if (!range.intersectsNode(node)) return
     const whole = document.createRange()
     whole.selectNode(node)
@@ -182,7 +183,7 @@ export function styleTextRange(el: HTMLElement, styles: StylePatch): void {
       range.compareBoundaryPoints(Range.START_TO_START, whole) > 0 ||
       range.compareBoundaryPoints(Range.END_TO_END, whole) < 0
     ) {
-      partial.push(node.getAttribute(DOOP_ATTR.id))
+      partial.push(node.getAttribute(DOODLE_ATTR.id))
     }
   })
   let host: Node = range.commonAncestorContainer
@@ -221,10 +222,10 @@ export function styleTextRange(el: HTMLElement, styles: StylePatch): void {
       host.removeChild(chain)
     }
     if (!run.getAttribute('style')) run.removeAttribute('style')
-    run.setAttribute(DOOP_ATTR.run, '')
+    run.setAttribute(DOODLE_ATTR.run, '')
   })
-  fragment.querySelectorAll(`[${DOOP_ATTR.id}]`).forEach((node) => {
-    if (partial.indexOf(node.getAttribute(DOOP_ATTR.id)) !== -1) node.removeAttribute(DOOP_ATTR.id)
+  fragment.querySelectorAll(`[${DOODLE_ATTR.id}]`).forEach((node) => {
+    if (partial.indexOf(node.getAttribute(DOODLE_ATTR.id)) !== -1) node.removeAttribute(DOODLE_ATTR.id)
   })
   const holder = document.createElement('div')
   holder.appendChild(fragment)
@@ -236,9 +237,9 @@ export function styleTextRange(el: HTMLElement, styles: StylePatch): void {
   document.execCommand('insertHTML', false, holder.innerHTML)
   restoreSpaces(el, text)
   textSnapshots.set(el, el.textContent!)
-  const runs = el.querySelectorAll(`[${DOOP_ATTR.run}]`)
+  const runs = el.querySelectorAll(`[${DOODLE_ATTR.run}]`)
   runs.forEach((run) => {
-    run.removeAttribute(DOOP_ATTR.run)
+    run.removeAttribute(DOODLE_ATTR.run)
   })
   dropPendingTextSave()
   if (runs.length) {
@@ -249,7 +250,7 @@ export function styleTextRange(el: HTMLElement, styles: StylePatch): void {
     selection.addRange(selected)
     rememberTextRange(selected)
   }
-  el.setAttribute(DOOP_ATTR.text, '')
+  el.setAttribute(DOODLE_ATTR.text, '')
 }
 
 /* insertHTML keeps a space at the insertion's edge from collapsing by making
@@ -429,7 +430,7 @@ export function formatText(command: unknown): void {
   // Native commands preserve the browser's undo stack, including typed text.
   document.execCommand(command, false, undefined)
   /* read again: the command's input event runs listeners that may end the edit */
-  activeEl!.setAttribute(DOOP_ATTR.text, '')
+  activeEl!.setAttribute(DOODLE_ATTR.text, '')
   styleLists(activeEl!, command, selection)
   dropPendingTextSave()
   postEdited(true)
@@ -477,7 +478,7 @@ export function formatLayers(selectors: string[], command: unknown): string[] | 
     el.blur()
     if (editable === null) el.removeAttribute('contenteditable')
     else el.setAttribute('contenteditable', editable)
-    el.setAttribute(DOOP_ATTR.text, '')
+    el.setAttribute(DOODLE_ATTR.text, '')
     changed = true
     const normalized = normalizeTextParagraph(el, paragraphStyleDiff(el))
     if (normalized !== el) retagged = true

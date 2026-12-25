@@ -20,7 +20,7 @@ import {
   useMarkup,
   type EngineContext,
 } from './componentEngine.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /**
  * A frame at rest and a frame awake. In memory and on the wire a frame's HTML is
@@ -127,7 +127,7 @@ function serialOf(def: ComponentDef): number {
 }
 
 /* every instance marker in a piece of markup: the instance itself, and the ones nested in it */
-const INSTANCE_IDS = new RegExp(`\\s${DOOP_ATTR.instance}="([^"]+)"`, 'g')
+const INSTANCE_IDS = new RegExp(`\\s${DOODLE_ATTR.instance}="([^"]+)"`, 'g')
 
 /** Everything this instance's markup renders from: its own component, the ones its template
  *  nests, and the ones placed in its slots and overrides, which its reference names too.
@@ -175,7 +175,7 @@ export function restingReferences(
 
 function restingNow(html: string, defs: readonly ComponentDef[], options: RestOptions): RestingReferences {
   const asIs = (text: string): RestingReferences => ({ source: text as SourceHtml, edits: [], used: [], exact: true })
-  if (!html.includes(DOOP_ATTR.instance)) return asIs(reviveLostUses(html))
+  if (!html.includes(DOODLE_ATTR.instance)) return asIs(reviveLostUses(html))
   const ctx = contextOfDefs(() => defs)
   const strict = strictContext(defs)
   const edits: RestingReferences['edits'] = []
@@ -183,8 +183,8 @@ function restingNow(html: string, defs: readonly ComponentDef[], options: RestOp
   let exact = true
   const doc = options.accept && parseHtml(html, { sourceCodeLocationInfo: true })
   if (doc && !options.accept!(doc)) return asIs(html)
-  for (const found of findMarked(doc ?? html, DOOP_ATTR.instance)) {
-    const id = attrOf(found.el, DOOP_ATTR.instance) ?? ''
+  for (const found of findMarked(doc ?? html, DOODLE_ATTR.instance)) {
+    const id = attrOf(found.el, DOODLE_ATTR.instance) ?? ''
     const def = defs.find((candidate) => candidate.id === id)
     if (!def || isDeleted(def) || isHollow(def)) continue
     const text = html.slice(found.start, found.end)
@@ -220,17 +220,17 @@ function referenceFor(
   strict: EngineContext,
 ): Reference | undefined {
   /* its id is what comments and links name: one without would get a new id on every read */
-  if (!isElementId(attrOf(el, DOOP_ATTR.id)) || holdsHollow(el, ctx)) return undefined
+  if (!isElementId(attrOf(el, DOODLE_ATTR.id)) || holdsHollow(el, ctx)) return undefined
   try {
     const state = reconcileInstance(el, ctx)
     if (!state) return undefined
-    const part = attrOf(el, DOOP_ATTR.part)
+    const part = attrOf(el, DOODLE_ATTR.part)
     const rendered = renderInstance(def, def, state.overrides, state.instanceId, {
       ctx: strict,
       stack: [],
     })
     if (!rendered) return undefined
-    setAttr(rendered, DOOP_ATTR.part, part ?? null)
+    setAttr(rendered, DOODLE_ATTR.part, part ?? null)
     const expected = serializeOuter(rendered)
     /* by id, so a rename cannot break it; with its place in a main and its element id */
     const reference = useMarkup(def.id, state, def, part, true)

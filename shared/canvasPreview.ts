@@ -1,8 +1,8 @@
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { readingOrder } from './frameOrder.ts'
 import type { Canvas, Frame } from './types.ts'
 
-const CANVAS_ELEMENT = new RegExp(`\\b${DOOP_ATTR.canvasElement}=`, 'i')
+const CANVAS_ELEMENT = new RegExp(`\\b${DOODLE_ATTR.canvasElement}=`, 'i')
 
 /** A standalone shape or picture on the canvas, not a frame (src/lib/drawing.ts). Its body tag
  *  says so. Asked of every frame of a canvas after each write to it, so nothing past that tag

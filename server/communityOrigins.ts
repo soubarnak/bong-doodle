@@ -1,6 +1,6 @@
 import { parse, parseFragment, type DefaultTreeAdapterTypes as Tree } from 'parse5'
 import { USE_TAG } from '../shared/components.ts'
-import { DOOP_ATTR, FIGMA_COMPONENT_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR, FIGMA_COMPONENT_ATTR } from '../shared/doodleAttrs.ts'
 import { escapeAttr, kidsOf } from '../shared/componentEngine.ts'
 
 const marker = new RegExp(FIGMA_COMPONENT_ATTR, 'i')
@@ -20,7 +20,7 @@ export function withoutImportIdentity(html: string): string {
       const { startOffset: start, endOffset: end } = location
       if (name === FIGMA_COMPONENT_ATTR) edits.push({ start, end, value: '' })
       else if (
-        (name === DOOP_ATTR.overrides || (el.tagName === USE_TAG && name === 'overrides')) &&
+        (name === DOODLE_ATTR.overrides || (el.tagName === USE_TAG && name === 'overrides')) &&
         marker.test(value)
       ) {
         // Compact uses and rendered instances may carry nested markup in a slot or part override.

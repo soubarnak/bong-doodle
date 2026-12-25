@@ -1,5 +1,5 @@
 import { isTokenName } from '../shared/designTokens.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { sharedDependencies } from '../shared/frameCompose.ts'
 import type { Canvas } from '../shared/types.ts'
 import { isFrameMidStream } from './actions/playback.ts'
@@ -50,7 +50,7 @@ export async function tokenImpact(canvasId: string, name: string, after?: string
       !htmlLoaded(frame) ||
       isFrameMidStream(id) ||
       streams?.streaming.includes(id) ||
-      frame.html.includes(DOOP_ATTR.lostUse)
+      frame.html.includes(DOODLE_ATTR.lostUse)
     ) {
       unavailable.push(id)
       continue

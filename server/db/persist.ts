@@ -81,7 +81,7 @@ import { definitionSerial } from '../frameRest.ts'
 import { moveFrameMap, rendersFrom, restingMap } from '../../shared/frameLift.ts'
 import { unpackMap, type FrameMap } from '../../shared/frameMap.ts'
 import { workerOperation, type WorkerReply } from '../workerOperation.ts'
-import { DOOP_ATTR } from '../../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs.ts'
 import { frameThread, WORKER_THRESHOLD } from '../frameThread.ts'
 import type compactFrame from '../compactFrameWorker.ts'
 import type {
@@ -203,7 +203,7 @@ function atRest(canvasId: string, html: string, prior?: FrameMap): Resting | Pro
     const key = restingKey(canvasId, html, defs, stored)
     const kept = keptResting.get(key)
     if (kept !== undefined) return { html: kept }
-    if (html.length < WORKER_THRESHOLD || !html.includes(DOOP_ATTR.instance)) {
+    if (html.length < WORKER_THRESHOLD || !html.includes(DOODLE_ATTR.instance)) {
       const { source, map } = convert(canvasId, () => restingMap(html, defs, { stored }))
       return keepResting(key, { html: source, map })
     }
@@ -1094,7 +1094,7 @@ function storesAs(canvasId: string, map: FrameMap): boolean {
  *  every instance overrides. */
 function namesAssets(canvasId: string, { source, defs }: FrameMap): boolean {
   const markup = defs.map(
-    ({ id, template, props }) => `<i ${DOOP_ATTR.instance}="${id}"></i>${template}${JSON.stringify(props)}`,
+    ({ id, template, props }) => `<i ${DOODLE_ATTR.instance}="${id}"></i>${template}${JSON.stringify(props)}`,
   )
   return extractAssetIds(assetView(canvasId, [source, ...markup].join('\n'))).size > 0
 }

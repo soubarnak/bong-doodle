@@ -11,7 +11,7 @@ import { takeUpNamed, type NameResolution } from '../shared/libraryCommands.ts'
 import { env } from './env.ts'
 import { store } from './store.ts'
 import { noteCanvas } from './workBudget.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /**
  * Where components meet the server's frame store. The pass every frame write is prepared
@@ -35,7 +35,7 @@ export function writeStoreFor(canvasId: string): FrameWriteStore {
     components: () => store.getComponents(canvasId),
     frameHtml: (frameId) => store.getFrame(frameId)?.html,
     frameHoldsMain: (frameId, componentId) =>
-      !!store.getFrame(frameId)?.html.includes(`${DOOP_ATTR.component}="${componentId}"`),
+      !!store.getFrame(frameId)?.html.includes(`${DOODLE_ATTR.component}="${componentId}"`),
     saveComponent: (def) => store.saveComponent(canvasId, def),
     iconOrigin: env.BETTER_AUTH_URL,
     get leanFrames() {

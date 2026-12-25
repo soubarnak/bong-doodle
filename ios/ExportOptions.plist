@@ -12,9 +12,9 @@
 	<string>Apple Distribution</string>
 	<key>provisioningProfiles</key>
 	<dict>
-		<key>design.doop.ios</key>
+		<key>com.bongbetic.doodle.ios</key>
 		<string>Doodle App Store CI</string>
-		<key>design.doop.ios.activity</key>
+		<key>com.bongbetic.doodle.ios.activity</key>
 		<string>Doodle Activity App Store CI</string>
 	</dict>
 	<key>teamID</key>

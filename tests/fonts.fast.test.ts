@@ -1,4 +1,4 @@
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readFontFile } from '../server/fontFile.ts'
@@ -22,7 +22,7 @@ function font(family: string, over: Partial<CustomFont> = {}): CustomFont {
     weight: '400',
     style: 'normal',
     format: 'woff2',
-    url: `https://doop.test/a/${id}.woff2`,
+    url: `https://doodle.test/a/${id}.woff2`,
     fileName: `${id}.woff2`,
     size: 1000,
     createdAt: 1,
@@ -99,12 +99,12 @@ describe('readFontFile', () => {
 
 describe('usesFamily', () => {
   it('takes no key or id made up at random for a family', () => {
-    for (const attr of [DOOP_ATTR.part, DOOP_ATTR.id, DOOP_ATTR.slotKey])
+    for (const attr of [DOODLE_ATTR.part, DOODLE_ATTR.id, DOODLE_ATTR.slotKey])
       expect(usesFamily(`<b ${attr}="lato">text</b>`, 'Lato')).toBe(false)
-    expect(usesFamily(`<b ${DOOP_ATTR.overrides}='{"lato":{"text":"Hi"}}'></b>`, 'Lato')).toBe(false)
-    expect(usesFamily(`<b ${DOOP_ATTR.part}="lato" style="font-family:'Lato'">text</b>`, 'Lato')).toBe(true)
-    expect(usesFamily(`<b ${DOOP_ATTR.part}="lato" style="font-family:Lato">text</b>`, 'Lato')).toBe(true)
-    expect(usesFamily(`<b ${DOOP_ATTR.overrides}='{"lato":{"style":"font-family:Lato"}}'></b>`, 'Lato')).toBe(true)
+    expect(usesFamily(`<b ${DOODLE_ATTR.overrides}='{"lato":{"text":"Hi"}}'></b>`, 'Lato')).toBe(false)
+    expect(usesFamily(`<b ${DOODLE_ATTR.part}="lato" style="font-family:'Lato'">text</b>`, 'Lato')).toBe(true)
+    expect(usesFamily(`<b ${DOODLE_ATTR.part}="lato" style="font-family:Lato">text</b>`, 'Lato')).toBe(true)
+    expect(usesFamily(`<b ${DOODLE_ATTR.overrides}='{"lato":{"style":"font-family:Lato"}}'></b>`, 'Lato')).toBe(true)
   })
 
   it('finds a family quoted, in a stack, in a custom property, or entity-encoded in a style attribute', () => {
@@ -186,7 +186,7 @@ describe('withFontFaces', () => {
   })
 
   it('cannot be broken out of by a hostile family name or URL', () => {
-    const evil = font('</style><script>alert(1)</script>', { url: 'https://doop.test/a/x.woff2")}</style>' })
+    const evil = font('</style><script>alert(1)</script>', { url: 'https://doodle.test/a/x.woff2")}</style>' })
     const rule = fontFaceRule(evil)
     expect(rule).not.toContain('<')
     expect(rule).not.toContain('>')

@@ -28,7 +28,7 @@ subprocess.run([str(toolchain / "bin/aarch64-linux-android26-clang"), "-shared",
     "-Wl,-z,max-page-size=16384", "-Wl,--gc-sections", "-Wl,-soname,libdoop_android.so",
     "-Wl,--exclude-libs,ALL", "-I" + str(root / "ios/BlitzKit/include"),
     str(root / "android/app/src/main/cpp/blitz_jni.c"),
-    str(crate / "target/aarch64-linux-android/release/libdoopblitz.a"),
+    str(crate / "target/aarch64-linux-android/release/libdoodleblitz.a"),
     "-lc++_shared", "-llog", "-landroid", "-ljnigraphics", "-ldl", "-lm", "-o", str(out / "libdoop_android.so")],
     env=env, check=True)
 shutil.copy2(toolchain / "sysroot/usr/lib/aarch64-linux-android/libc++_shared.so", out)

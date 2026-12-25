@@ -10,36 +10,36 @@ import { changelogSection, DESCRIPTION_LIMIT, discordMessage } from '../scripts/
 
 const run = promisify(execFile)
 const SCRIPT = path.resolve(import.meta.dirname, '../scripts/discord-release.ts')
-const RELEASE_URL = 'https://github.com/doop-design/doop/releases/tag/v0.16.0'
+const RELEASE_URL = 'https://github.com/soubarnak/bong-doodle/releases/tag/v0.16.0'
 
 const CHANGELOG = `# Changelog
 
-## [0.16.0](https://github.com/doop-design/doop/compare/v0.15.0...v0.16.0) (2026-11-27)
+## [0.16.0](https://github.com/soubarnak/bong-doodle/compare/v0.15.0...v0.16.0) (2026-11-27)
 
 
 ### Features
 
-* **agents:** custom agents ([#510](https://github.com/doop-design/doop/issues/510)) ([802d7a2](https://github.com/doop-design/doop/commit/802d7a2))
-* describe hand-placed layers ([b04df14](https://github.com/doop-design/doop/commit/b04df14))
+* **agents:** custom agents ([#510](https://github.com/soubarnak/bong-doodle/issues/510)) ([802d7a2](https://github.com/soubarnak/bong-doodle/commit/802d7a2))
+* describe hand-placed layers ([b04df14](https://github.com/soubarnak/bong-doodle/commit/b04df14))
 
 
 ### Bug Fixes
 
-* **canvas:** races from the [#261](https://github.com/doop-design/doop/issues/261) review ([#263](https://github.com/doop-design/doop/issues/263)) ([9319a7c](https://github.com/doop-design/doop/commit/9319a7c))
+* **canvas:** races from the [#261](https://github.com/soubarnak/bong-doodle/issues/261) review ([#263](https://github.com/soubarnak/bong-doodle/issues/263)) ([9319a7c](https://github.com/soubarnak/bong-doodle/commit/9319a7c))
 
-## [0.15.0](https://github.com/doop-design/doop/compare/v0.14.0...v0.15.0) (2026-11-16)
+## [0.15.0](https://github.com/soubarnak/bong-doodle/compare/v0.14.0...v0.15.0) (2026-11-16)
 
 
 ### Features
 
-* **older:** not part of 0.16.0 ([5ce1770](https://github.com/doop-design/doop/commit/5ce1770))
+* **older:** not part of 0.16.0 ([5ce1770](https://github.com/soubarnak/bong-doodle/commit/5ce1770))
 
 ## 0.1.0 (2026-08-01)
 
 
 ### Features
 
-* first release ([a1b2c3d](https://github.com/doop-design/doop/commit/a1b2c3d))
+* first release ([a1b2c3d](https://github.com/soubarnak/bong-doodle/commit/a1b2c3d))
 `
 
 describe('changelogSection', () => {

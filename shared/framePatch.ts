@@ -1,6 +1,6 @@
 import { USE_TAG, isDeleted, isHollow, type ComponentDef } from './components.ts'
 import { attrOf, expandUses, findMarked, instanceEdits, splice, usedComponentIds } from './componentEngine.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { componentClosure, sourceOf, syncComponentHead } from './frameCompose.ts'
 import { liftMixed, rendersFrom } from './frameLift.ts'
 import { mixedDocument, type FrameForm, type FrameMap, type KeptReference, type MixedDocument } from './frameMap.ts'
@@ -40,7 +40,7 @@ export interface PatchOptions extends PrepareOptions {
 }
 
 /* the attribute however it is written: any quotes or none, in capitals, with no value */
-const MAIN = new RegExp(`${DOOP_ATTR.component}(?![\\w-])`, 'i')
+const MAIN = new RegExp(`${DOODLE_ATTR.component}(?![\\w-])`, 'i')
 
 /** `map` describes the frame as it is; `finish` is `prepareFrameDocument`'s. */
 export function prepareFramePatch(
@@ -56,7 +56,7 @@ export function prepareFramePatch(
   if (store.components().some((def) => def.mainFrameId === frameId)) return undefined
   const mixed = mixedDocument(map, incoming, forms)
   if (!mixed?.kept.length || mixed.html.length > maxParse) return undefined
-  if (mixed.html.includes(DOOP_ATTR.lostUse) || MAIN.test(mixed.html)) return undefined
+  if (mixed.html.includes(DOODLE_ATTR.lostUse) || MAIN.test(mixed.html)) return undefined
 
   const { source } = map
   const adoption: LibraryAdoption = { by, added: [] }
@@ -65,8 +65,8 @@ export function prepareFramePatch(
   const expanded = betweenKept(mixed, source, (text) => expandUses(text, ctx, [], 0, { final: true }))
   if (refuseUnclosed) refuseUnclosedUses(ctx.issues)
   const taken = idsOf(expanded.kept, source)
-  const instances = findMarked(expanded.html, DOOP_ATTR.instance)
-  if (!taken || instances.some(({ el, start }) => (taken.get(attrOf(el, DOOP_ATTR.id) ?? '') ?? -1) > start))
+  const instances = findMarked(expanded.html, DOODLE_ATTR.instance)
+  if (!taken || instances.some(({ el, start }) => (taken.get(attrOf(el, DOODLE_ATTR.id) ?? '') ?? -1) > start))
     return undefined
   const edits = instanceEdits(expanded.html, ctx, { uniqueIds: true, instances, taken: new Set(taken.keys()) })
   const rendered = realigned(splice(expanded.html, edits), expanded.kept, source)
@@ -139,7 +139,7 @@ function realigned(html: string, kept: readonly KeptReference[], source: string)
 }
 
 /* as `useMarkup` writes one: its component, its place in a main, its id */
-const REFERENCE_ID = new RegExp(`^<${USE_TAG} component="[^"]*"(?: ${DOOP_ATTR.part}="[^"]*")? id="([^"]*)"`)
+const REFERENCE_ID = new RegExp(`^<${USE_TAG} component="[^"]*"(?: ${DOODLE_ATTR.part}="[^"]*")? id="([^"]*)"`)
 
 /** Where each kept reference's element id stands. Undefined when one has none to go by. */
 function idsOf(kept: readonly KeptReference[], source: string): Map<string, number> | undefined {

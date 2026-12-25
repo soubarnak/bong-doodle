@@ -29,7 +29,7 @@ const ASSETS = `http://127.0.0.1:${ASSET_PORT}`
 const FIXTURES = path.join(import.meta.dirname, 'fixtures')
 const SITE = path.join(FIXTURES, 'doop-site', 'canvas.json')
 const PHOTOS_DIR = path.join(WORK_DIR, 'photos')
-export const EMAIL = 'bench@doop.test'
+export const EMAIL = 'bench@doodle.test'
 export const PASSWORD = 'password12345'
 
 export interface SeededCanvas {

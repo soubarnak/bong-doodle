@@ -28,7 +28,7 @@ export const People: Story = {
         className="py-1.5"
         avatar={<Avatar name="Kevin Goedecke" color={colorFor('kevin')} size={28} />}
         name="Kevin Goedecke (you)"
-        detail="kevin@doop.design"
+        detail="kevin@doodle.bongbetic.com"
         trailing={<span className="text-label text-ink-faint">Owner</span>}
       />
       <PersonRow
@@ -142,7 +142,7 @@ export const ChoicesWithAction: Story = {
   name: 'ChoiceList with row actions',
   render: () => (
     <ChoiceList className="max-w-[560px]">
-      {['doop-design/doop', 'acme/website'].map((repo) => (
+      {['soubarnak/bong-doodle', 'acme/website'].map((repo) => (
         <ChoiceRow
           key={repo}
           icon={<AppIcon brand="github" />}

@@ -9,7 +9,7 @@ import {
   tokensUsedBy,
   type DesignToken,
 } from './designTokens.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { withoutBlocks } from './htmlBlocks.ts'
 import { headSlots } from './htmlSlots.ts'
 
@@ -75,7 +75,7 @@ export function topSettled(html: string): boolean {
 export function usedComponentIds(html: string): Set<string> {
   const ids = new Set<string>()
   /* the leading space: an element's attribute, not a selector in a stylesheet */
-  for (const match of html.matchAll(new RegExp(`\\s${DOOP_ATTR.instance}="([^"]+)"`, 'g'))) ids.add(match[1]!)
+  for (const match of html.matchAll(new RegExp(`\\s${DOODLE_ATTR.instance}="([^"]+)"`, 'g'))) ids.add(match[1]!)
   return ids
 }
 
@@ -100,17 +100,17 @@ export function componentClosure<T extends SharedComponent>(ids: Iterable<string
 
 /** The components whose blocks this document carries when composed. */
 export function componentsUsedBy<T extends SharedComponent>(html: string, defs: readonly T[]): T[] {
-  if (!defs.length || !html.includes(DOOP_ATTR.instance)) return []
+  if (!defs.length || !html.includes(DOODLE_ATTR.instance)) return []
   return componentClosure(usedComponentIds(html), defs)
 }
 
-const COMPONENT_CSS = new RegExp(`\\b${DOOP_ATTR.componentCss}="([^"]*)"`, 'i')
-const COMPONENT_HEAD = new RegExp(`\\s${DOOP_ATTR.componentHead}(?=[\\s=/>])`, 'i')
+const COMPONENT_CSS = new RegExp(`\\b${DOODLE_ATTR.componentCss}="([^"]*)"`, 'i')
+const COMPONENT_HEAD = new RegExp(`\\s${DOODLE_ATTR.componentHead}(?=[\\s=/>])`, 'i')
 
 /** Everything a component put in the head: its stylesheet, and the links and scripts it brought.
  *  The stylesheets of the components in `keep` stay. */
 export function stripComponentHead(html: string, keep: ReadonlySet<string> = new Set()): string {
-  if (!html.includes(DOOP_ATTR.componentCss) && !html.includes(DOOP_ATTR.componentHead)) return html
+  if (!html.includes(DOODLE_ATTR.componentCss) && !html.includes(DOODLE_ATTR.componentHead)) return html
   const styled = withoutBlocks(html, 'style', COMPONENT_CSS, {
     line: true,
     drop: ({ tag }) => !keep.has(COMPONENT_CSS.exec(tag)?.[1] ?? ''),
@@ -122,7 +122,7 @@ export function stripComponentHead(html: string, keep: ReadonlySet<string> = new
 /** A head tag with the mark that says a component brought it, so `frameHeadTags` and the next
  *  `syncComponentHead` can tell it from the frame's own. */
 function markedHeadTag(tag: string): string {
-  return tag.replace(/^<(link|script)\b/i, `<$1 ${DOOP_ATTR.componentHead}`)
+  return tag.replace(/^<(link|script)\b/i, `<$1 ${DOODLE_ATTR.componentHead}`)
 }
 
 /** Put exactly the component stylesheets this document needs into its head. */
@@ -136,7 +136,7 @@ export function syncComponentHead(html: string, defs: readonly SharedComponent[]
       const marked = markedHeadTag(tag)
       if (!stripped.includes(tag) && !blocks.includes(marked)) blocks.push(marked)
     }
-    if (def.css.trim()) blocks.push(`<style ${DOOP_ATTR.componentCss}="${def.id}">\n${def.css}\n</style>`)
+    if (def.css.trim()) blocks.push(`<style ${DOODLE_ATTR.componentCss}="${def.id}">\n${def.css}\n</style>`)
   }
   if (!blocks.length) return stripped === html ? html : stripped
   return insertIntoHead(stripped, blocks.join('\n'))
@@ -171,7 +171,7 @@ export function stripSharedBlocks(html: string, keep: ReadonlySet<string> = new 
 }
 
 function stripTokenBlocks(html: string): string {
-  return html.includes(DOOP_ATTR.tokens) ? withoutBlocks(html, 'style', TOKEN_BLOCK) : html
+  return html.includes(DOODLE_ATTR.tokens) ? withoutBlocks(html, 'style', TOKEN_BLOCK) : html
 }
 
 /** The source of a document on a canvas with these components. */

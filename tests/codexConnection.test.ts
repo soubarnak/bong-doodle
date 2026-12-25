@@ -9,7 +9,7 @@ import {
 
 afterEach(() => vi.unstubAllGlobals())
 
-it.each(['https://doop.design', 'https://design.example.com:8443', 'http://localhost:4301'])(
+it.each(['https://doodle.bongbetic.com', 'https://design.example.com:8443', 'http://localhost:4301'])(
   'hands off %s with canvas context, without embedding commands or credentials',
   (origin) => {
     const link = codexDesktopLink(origin, 'canvas-123')
@@ -21,26 +21,30 @@ it.each(['https://doop.design', 'https://design.example.com:8443', 'http://local
 )
 
 it('accepts the production www alias and strips unsupported handoff parameters', () => {
-  const target = codexSetupTarget(`${codexDesktopLink('https://doop.design')}\u0026command=evil\u0026canvas=../auth`)!
+  const target = codexSetupTarget(
+    `${codexDesktopLink('https://doodle.bongbetic.com')}\u0026command=evil\u0026canvas=../auth`,
+  )!
   expect(target).not.toContain('command')
   expect(target).not.toContain('canvas')
-  expect(parseCodexSetup(new URL(target, 'https://doop.design').search, 'https://doop.design')).toEqual({
+  expect(
+    parseCodexSetup(new URL(target, 'https://doodle.bongbetic.com').search, 'https://doodle.bongbetic.com'),
+  ).toEqual({
     canvasId: undefined,
   })
 })
 
 it.each([
-  'https://connect/codex?origin=https://doop.design',
-  'doop://connect/other?origin=https://doop.design',
-  'doop://auth?origin=https://doop.design',
-  'doop://connect:123/codex?origin=https://doop.design',
-  'doop://user@connect/codex?origin=https://doop.design',
-  'doop://connect/codex?origin=https://doop.design#fragment',
+  'https://connect/codex?origin=https://doodle.bongbetic.com',
+  'doop://connect/other?origin=https://doodle.bongbetic.com',
+  'doop://auth?origin=https://doodle.bongbetic.com',
+  'doop://connect:123/codex?origin=https://doodle.bongbetic.com',
+  'doop://user@connect/codex?origin=https://doodle.bongbetic.com',
+  'doop://connect/codex?origin=https://doodle.bongbetic.com#fragment',
   'doop://connect/codex',
   'doop://connect/codex?origin=file:///tmp',
-  'doop://connect/codex?origin=https://doop.design/mcp',
-  'doop://connect/codex?origin=https://user:secret@doop.design',
-  'doop://connect/codex?origin=https://doop.design?token=secret',
+  'doop://connect/codex?origin=https://doodle.bongbetic.com/mcp',
+  'doop://connect/codex?origin=https://user:secret@doodle.bongbetic.com',
+  'doop://connect/codex?origin=https://doodle.bongbetic.com?token=secret',
   'not a url',
 ])('ignores malformed or unrelated deep links: %s', (link) => {
   expect(codexSetupTarget(link)).toBeNull()

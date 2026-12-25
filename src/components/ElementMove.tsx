@@ -49,7 +49,7 @@ import {
 import { currentPageCanvas } from '../lib/pages'
 import { pickedSelectors, useStore } from '../lib/store'
 import { useCamera } from '../lib/camera'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 interface Preview {
   rect: DrawingRect
@@ -948,7 +948,7 @@ export function useElementMove(frame: Frame, layoutZoom: number) {
       if (ready && !(await ready.then(() => true).catch(captureLoadFailed))) return undefined
       if (!(await frameShows(frame.id, frame.html))) return undefined
       /* a copy is made of a layer, a drawing included, by the layer move */
-      return frame.html.includes(DOOP_ATTR.drawing) && !duplicating
+      return frame.html.includes(DOODLE_ATTR.drawing) && !duplicating
         ? requestFrame(frame.id, 'doop:drawing-hit', {
             ...frameDesignPoint(origin, frame),
             standalone,

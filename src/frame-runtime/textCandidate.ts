@@ -1,6 +1,6 @@
 import { activeEl } from './textSelection'
 import { isLocked, LOCKED } from './dom'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 export function hasOwnText(el: Element): boolean {
   for (let n = el.firstChild; n; n = n.nextSibling) {
@@ -15,7 +15,7 @@ export function candidate(start: EventTarget | Node | null): HTMLElement | null 
   let el = (node && node.nodeType === 3 ? node.parentElement : node) as HTMLElement | null
   if (isLocked(el)) return null
   if (activeEl && activeEl.contains(el)) return activeEl
-  const root = el && el.closest<HTMLElement>(`[${DOOP_ATTR.text}],[${DOOP_ATTR.drawing}="text"]`)
+  const root = el && el.closest<HTMLElement>(`[${DOODLE_ATTR.text}],[${DOODLE_ATTR.drawing}="text"]`)
   if (root && !root.querySelector(LOCKED)) return root
   while (el && el !== document.body && el !== document.documentElement) {
     if (hasOwnText(el)) {

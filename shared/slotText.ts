@@ -2,7 +2,7 @@ import { serializeOuter, type DefaultTreeAdapterTypes as Tree } from 'parse5'
 import { attrOf, findAllMarked, isElement, kidsOf, partsOf, slotFill } from './componentEngine.ts'
 import type { SlotTextEdit } from './componentRuntime.ts'
 import type { ComponentDef } from './components.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { restingHtml } from './frameRest.ts'
 import { wakingHtml } from './frameWake.ts'
 import { plainSlotText, textOnly } from './propertySlots.ts'
@@ -12,7 +12,7 @@ type Slot = Pick<SlotTextEdit, 'part' | 'slotName'>
 
 /* by its key where it has one: it may have been stored under an earlier name */
 function fills(el: Tree.Element, { part, slotName }: Slot) {
-  const key = attrOf(el, DOOP_ATTR.slotKey)
+  const key = attrOf(el, DOODLE_ATTR.slotKey)
   return key === undefined ? attrOf(el, 'slot') === slotName : key === part
 }
 
@@ -40,14 +40,14 @@ function keepsText(
   expectedSiblings: string[],
 ) {
   const view = wakingHtml(reference, required, 'slot text')
-  const slots = findAllMarked(view, DOOP_ATTR.slot).filter(
-    ({ el }) => attrOf(el, DOOP_ATTR.part) === edit.part && attrOf(el, DOOP_ATTR.slot) === edit.slotName,
+  const slots = findAllMarked(view, DOODLE_ATTR.slot).filter(
+    ({ el }) => attrOf(el, DOODLE_ATTR.part) === edit.part && attrOf(el, DOODLE_ATTR.slot) === edit.slotName,
   )
   const slot = slots[0]?.el
   if (slots.length !== 1 || !slot || plainSlotText(slot) !== value) return false
   let node = slot.parentNode
-  while (node && isElement(node) && attrOf(node, DOOP_ATTR.instance) === undefined) node = node.parentNode
-  if (!node || !isElement(node) || attrOf(node, DOOP_ATTR.id) !== edit.instanceId) return false
+  while (node && isElement(node) && attrOf(node, DOODLE_ATTR.instance) === undefined) node = node.parentNode
+  if (!node || !isElement(node) || attrOf(node, DOODLE_ATTR.id) !== edit.instanceId) return false
   const compact = restingHtml(view, required)
   const root = findAllMarked(compact, 'component').find(({ start, end }) => start === 0 && end === compact.length)?.el
   if (!root || attrOf(root, 'id') !== edit.instanceId) return false
@@ -74,7 +74,7 @@ export function changeSlotText(
   const template = partsOf(def.template).get(part)
   if (
     !template?.isSlot ||
-    attrOf(template.el, DOOP_ATTR.slot) !== slotName ||
+    attrOf(template.el, DOODLE_ATTR.slot) !== slotName ||
     !def.slots.some((slot) => slot.name === slotName)
   )
     return conflict

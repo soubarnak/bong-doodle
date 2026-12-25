@@ -49,7 +49,7 @@ enum Trigger {
     Manual,
 }
 
-/// Official installers point at doop.design. Replacing a self-hosted shell
+/// Official installers point at doodle.bongbetic.com. Replacing a self-hosted shell
 /// with one would silently change its server, and a debug build would be
 /// replaced by a release. On macOS the feed names the Chromium build, so the
 /// WebKit app updates into it and the Chromium app keeps updating from it.
@@ -57,7 +57,7 @@ fn updates_enabled() -> bool {
     !cfg!(debug_assertions)
         && matches!(
             crate::APP_URL.trim_end_matches('/'),
-            "https://doop.design" | "https://www.doop.design"
+            "https://doodle.bongbetic.com" | "https://www.doodle.bongbetic.com"
         )
 }
 
@@ -236,7 +236,7 @@ async fn install(app: &AppHandle, update: Update, bytes: Vec<u8>) -> Result<(), 
             dialog(
                 app,
                 "Couldn’t install the update",
-                "Download the latest doop from doop.design and install it over this version.",
+                "Download the latest doop from doodle.bongbetic.com and install it over this version.",
             )
             .set_level(MessageLevel::Error)
             .show()

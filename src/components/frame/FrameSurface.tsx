@@ -11,7 +11,7 @@ import { imageBoxStyle } from '../../lib/imageCrop'
 import { PixelGrid } from '../PixelGrid'
 import { cn } from '@/lib/utils'
 import { DUP_CURSOR } from './frameDuplicate'
-import { DOOP_ATTR } from '../../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../../shared/doodleAttrs'
 import { useSurfaceHover } from '../stage/useCameraHover'
 import { designPoint } from './coordinates'
 import type { useFrameDocument } from './useFrameDocument'
@@ -233,7 +233,7 @@ export function FrameSurface({
             data-bleed={bleed || undefined}
             data-standalone={standalone ? '' : undefined}
             title={frame.name}
-            {...{ [DOOP_ATTR.frame]: '' }}
+            {...{ [DOODLE_ATTR.frame]: '' }}
             sandbox="allow-scripts"
             srcDoc={FRAME_BOOTSTRAP}
             /* Chromium's zoom and inverse transform are set on visible

@@ -1,4 +1,4 @@
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 // The frame previews paint on the same shapes the linked editor saves.
 // Definition trees (masks, filters, etc.) are never paint targets.
@@ -17,7 +17,7 @@ export function vectorShapes(el: Element | null): SVGElement[] {
     for (let c = node.firstElementChild; c; c = c.nextElementSibling) {
       const name = c.tagName.toLowerCase()
       if (VECTOR_SHAPE.test(name)) shapes.push(c as SVGElement)
-      else if (!VECTOR_SKIP.test(name) && !(c.hasAttribute && c.hasAttribute(DOOP_ATTR.defs))) walk(c)
+      else if (!VECTOR_SKIP.test(name) && !(c.hasAttribute && c.hasAttribute(DOODLE_ATTR.defs))) walk(c)
     }
   })(el)
   return shapes

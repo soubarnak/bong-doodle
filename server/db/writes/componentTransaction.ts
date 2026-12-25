@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { and, eq, getTableColumns, gt, inArray, lte } from 'drizzle-orm'
 import { isDeleted, isHollow, type ComponentDef } from '../../../shared/components.ts'
 import { propertyRequest, type PropertyPatch, type PropertySnapshot } from '../../../shared/componentPropertyCommand.ts'
-import { DOOP_ATTR } from '../../../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../../../shared/doodleAttrs.ts'
 import { cachedPropertySource } from '../../browserSource.ts'
 import { isActorCanvas } from '../../actorCanvasRegistry.ts'
 import { frameThread, WORKER_THRESHOLD } from '../../frameThread.ts'
@@ -149,7 +149,7 @@ export async function commitServerPropertyEdit(
   const { targetRequestId } = request
   const prior = targetRequestId ? await lookup(targetRequestId) : undefined
   let verified: PropertySnapshot['source'] | null | undefined
-  if (source.length >= WORKER_THRESHOLD && source.includes(DOOP_ATTR.instance)) {
+  if (source.length >= WORKER_THRESHOLD && source.includes(DOODLE_ATTR.instance)) {
     const candidate = cachedPropertySource(canvasId, frameId, host.version, source, host.components)
     if (verifying >= MAX_PENDING_VERIFICATIONS) return { kind: 'pending' } as const
     verifying++

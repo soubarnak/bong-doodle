@@ -72,7 +72,7 @@ import { store } from './store.ts'
 import { sourceHtml } from './frameCompose.ts'
 import { readAgentFrame } from './framePatch.ts'
 import { mayPublishLibrary } from './workspaces.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /**
  * What a person or an agent can do with components. Each operation ends in an
@@ -389,7 +389,7 @@ export function instancesIn(frame: Frame): readonly AgentInstance[] {
   const read = readAgentFrame(frame)
   if (read) return read.instances
   const ctx = contextFor(frame.canvasId)
-  return findMarked(frame.html, DOOP_ATTR.instance).flatMap(({ el }) => describeInstance(el, ctx) ?? [])
+  return findMarked(frame.html, DOODLE_ATTR.instance).flatMap(({ el }) => describeInstance(el, ctx) ?? [])
 }
 
 /* ------------------------------------------------------------------ */
@@ -633,7 +633,8 @@ function collectShapes(canvas: Canvas): { shapes: Map<string, Occurrence[]>; siz
     const stack: Tree.ChildNode[] = [...doc.childNodes]
     for (let node = stack.pop(); node; node = stack.pop()) {
       if (!isElement(node)) continue
-      if (attrOf(node, DOOP_ATTR.instance) !== undefined || attrOf(node, DOOP_ATTR.component) !== undefined) continue
+      if (attrOf(node, DOODLE_ATTR.instance) !== undefined || attrOf(node, DOODLE_ATTR.component) !== undefined)
+        continue
       if (node.tagName === 'svg' || node.tagName === 'head' || node.tagName === 'style' || node.tagName === 'script')
         continue
       stack.push(...node.childNodes)

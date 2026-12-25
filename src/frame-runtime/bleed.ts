@@ -1,7 +1,7 @@
 import { postToEditor } from './channel'
 import type { Rect } from './types'
 import { requestAnimationFrame } from './timers'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /* A standalone element (a shape on the canvas, no frame around it) is the
    whole document, and an iframe paints nothing past its edge, so a stroke
@@ -38,7 +38,7 @@ export function setBleed(px: number): void {
   if (!bleedSheet) return
   bleedSheet.replaceSync(
     bleed
-      ? `html:root{overflow:hidden!important}html:root>body[${DOOP_ATTR.canvasElement}]{position:fixed!important;` +
+      ? `html:root{overflow:hidden!important}html:root>body[${DOODLE_ATTR.canvasElement}]{position:fixed!important;` +
           'inset:' +
           bleed +
           'px!important;width:auto!important;height:auto!important;margin:0!important}'
@@ -57,12 +57,12 @@ const BLEED_MAX = 1024
 
 function neededBleed(): number {
   const body = document.body
-  if (!body || !body.hasAttribute(DOOP_ATTR.canvasElement)) return 0
+  if (!body || !body.hasAttribute(DOODLE_ATTR.canvasElement)) return 0
   const width = frameWidth()
   const height = frameHeight()
   let need = 0
   for (const shape of body.querySelectorAll<SVGGraphicsElement>('path,rect,circle,ellipse,line,polyline,polygon')) {
-    if (shape.closest(`defs,clipPath,mask,symbol,pattern,marker,[${DOOP_ATTR.defs}]`)) continue
+    if (shape.closest(`defs,clipPath,mask,symbol,pattern,marker,[${DOODLE_ATTR.defs}]`)) continue
     const cs = getComputedStyle(shape)
     if (cs.stroke === 'none' || cs.display === 'none') continue
     /* a circle of the stroke's width, through the shape's transform: how

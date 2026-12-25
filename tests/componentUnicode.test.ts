@@ -19,7 +19,7 @@ import { store } from '../server/store.ts'
 import { indexOfAscii, lastIndexOfAscii } from '../shared/asciiSearch.ts'
 import { USE_TAG } from '../shared/components.ts'
 import type { Actor } from '../shared/types.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /* "İ" (U+0130) lowercases to two code units: offsets found in a lowercased copy of a frame
    pointed one character past every match after it (agent reports, 2026-11-11, Turkish UI) */
@@ -33,7 +33,7 @@ function canvasWithButton() {
   const main = actions.createFrame(canvas.id, { name: 'Buton main', html: '' }, actor)!
   actions.updateFrame(
     main.id,
-    { html: doc(`<button ${DOOP_ATTR.component}="${def.id}"><span data-doop-prop="label">Aç</span></button>`) },
+    { html: doc(`<button ${DOODLE_ATTR.component}="${def.id}"><span data-doop-prop="label">Aç</span></button>`) },
     actor,
   )
   return { canvas, def }
@@ -55,7 +55,7 @@ describe('a frame with a Turkish capital dotted I', () => {
     )
     const html = store.getFrame(page.id)!.html
     expect(html).not.toContain(`<${USE_TAG}`)
-    expect(html.split(`${DOOP_ATTR.instance}="${def.id}"`)).toHaveLength(4)
+    expect(html.split(`${DOODLE_ATTR.instance}="${def.id}"`)).toHaveLength(4)
     expect(html).toContain('İş emrini aç')
     expect(html).toContain('İptal')
     expect(html).not.toContain('&lt;')

@@ -15,7 +15,7 @@ An extension (`server/storybook/`, `src/integrations/storybook/`), removable as 
 1. **Acquire**: render each story and capture it in the page (`shared/storybookCapture.ts`,
    `captureStoryInPage`, self-contained so it runs in any Chromium). The server does it for a public
    Storybook in its renderer (`server/storybook/browser.ts`); the CLI
-   (`cli/doop-storybook.ts`, served as `/cli/doop-storybook.mjs`) does it on the developer's machine
+   (`cli/doodle-storybook.ts`, served as `/cli/doodle-storybook.mjs`) does it on the developer's machine
    for `localhost` or a private Storybook and sends the captures over MCP with an agent key.
 2. **Build**: captures → component inputs and tokens (`shared/storybookKit.ts`, pure).
 3. **Write**: tokens, fonts, components on the canvas, the source remembered for sync

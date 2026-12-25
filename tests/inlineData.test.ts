@@ -39,7 +39,7 @@ vi.mock('../server/fonts.ts', async (importOriginal) => {
         weight: '300',
         style: 'normal',
         format: 'truetype',
-        url: 'https://doop.test/a/x.ttf',
+        url: 'https://doodle.test/a/x.ttf',
         fileName,
         size: buf.length,
         createdAt: 1,

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { stubEnv, unstubAllEnvs } from './envStub.ts'
 import type { Actor } from '../shared/types'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /* Frame writes mirror into Postgres and broadcast; only the saved HTML and
    what the room is sent matter here. */
@@ -202,14 +202,14 @@ describe('design tokens on frame writes', () => {
     )
     /* what a mid-stream screenshot renders: the stored document, and what viewers are sent */
     const first = store.getFrame(frame.id)!.html
-    expect(first).toContain(`<head><style ${DOOP_ATTR.tokens}>:root{--color-ink:#111}</style>`)
-    expect(sent.at(-1)?.html).toContain(DOOP_ATTR.tokens)
+    expect(first).toContain(`<head><style ${DOODLE_ATTR.tokens}>:root{--color-ink:#111}</style>`)
+    expect(sent.at(-1)?.html).toContain(DOODLE_ATTR.tokens)
     actions.appendFrameHtml(frame.id, '<section style="padding:var(--spacing-4)">Hero</section>', agent)
     const second = store.getFrame(frame.id)!.html
-    expect(second.split(DOOP_ATTR.tokens)).toHaveLength(2)
+    expect(second.split(DOODLE_ATTR.tokens)).toHaveLength(2)
     expect(second).toContain('--spacing-4:16px')
     actions.appendFrameHtml(frame.id, '</body></html>', agent, { done: true })
-    expect(store.getFrame(frame.id)!.html.split(DOOP_ATTR.tokens)).toHaveLength(2)
+    expect(store.getFrame(frame.id)!.html.split(DOODLE_ATTR.tokens)).toHaveLength(2)
   })
 
   it('waits for a complete head or body tag before writing into a stream', () => {
@@ -220,7 +220,7 @@ describe('design tokens on frame writes', () => {
     expect(store.getFrame(frame.id)!.html).toBe('<!doctype html><ht')
     actions.appendFrameHtml(frame.id, 'ml><head></head><body style="color:var(--color-ink)">', agent)
     expect(store.getFrame(frame.id)!.html).toContain(
-      `<!doctype html><html><head><style ${DOOP_ATTR.tokens}>:root{--color-ink:#111}</style></head>`,
+      `<!doctype html><html><head><style ${DOODLE_ATTR.tokens}>:root{--color-ink:#111}</style></head>`,
     )
   })
 
@@ -232,14 +232,14 @@ describe('design tokens on frame writes', () => {
       start: true,
     })
     const first = store.getFrame(frame.id)!.html
-    expect(first.startsWith(`<style ${DOOP_ATTR.tokens}>:root{--color-ink:#111}</style><style>h1`)).toBe(true)
-    expect(sent.at(-1)?.html).toContain(DOOP_ATTR.tokens)
+    expect(first.startsWith(`<style ${DOODLE_ATTR.tokens}>:root{--color-ink:#111}</style><style>h1`)).toBe(true)
+    expect(sent.at(-1)?.html).toContain(DOODLE_ATTR.tokens)
     actions.appendFrameHtml(frame.id, '<p style="padding:var(--spacing-4)">Body</p>', agent)
     const second = store.getFrame(frame.id)!.html
-    expect(second.split(DOOP_ATTR.tokens)).toHaveLength(2)
+    expect(second.split(DOODLE_ATTR.tokens)).toHaveLength(2)
     expect(second).toContain('--spacing-4:16px')
     actions.appendFrameHtml(frame.id, '</section>', agent, { done: true })
-    expect(store.getFrame(frame.id)!.html.split(DOOP_ATTR.tokens)).toHaveLength(2)
+    expect(store.getFrame(frame.id)!.html.split(DOODLE_ATTR.tokens)).toHaveLength(2)
   })
 
   it('waits while a stream may still turn out to be a document', () => {
@@ -260,7 +260,7 @@ describe('design tokens on frame writes', () => {
       human,
     )
     const { html } = previewDocument(canvasId, def)
-    expect(html).toContain(DOOP_ATTR.tokens)
+    expect(html).toContain(DOODLE_ATTR.tokens)
     expect(html).toContain('--color-primary:var(--color-ink)')
   })
 
@@ -377,7 +377,7 @@ describe('design tokens on frame writes', () => {
     )!
     const results = actions.setTokens(canvasId, [{ name: '--spacing-4', delete: true }], human)!
     expect(results).toEqual([{ name: '--spacing-4', result: 'deleted' }])
-    expect(store.getFrame(frame.id)!.html).not.toContain(DOOP_ATTR.tokens)
+    expect(store.getFrame(frame.id)!.html).not.toContain(DOODLE_ATTR.tokens)
     expect(store.getFrame(frame.id)!.html).toContain('gap:var(--spacing-4)')
   })
 

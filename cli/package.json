@@ -1,5 +1,5 @@
 {
-  "name": "@doop-design/cli",
+  "name": "@bongbetic/doodle-cli",
   "version": "0.16.0",
   "description": "Design on a Doodle canvas from a shell: frames and components as local files, for coding agents and CI.",
   "keywords": [
@@ -10,13 +10,13 @@
     "mcp",
     "ai-agents"
   ],
-  "homepage": "https://doop.design/docs/cli",
+  "homepage": "https://github.com/soubarnak/bong-doodle/blob/main/docs/cli.md",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/doop-design/doop.git"
+    "url": "git+https://github.com/soubarnak/bong-doodle.git"
   },
   "bugs": {
-    "url": "https://github.com/doop-design/doop/issues"
+    "url": "https://github.com/soubarnak/bong-doodle/issues"
   },
   "license": "AGPL-3.0-only",
   "type": "module",

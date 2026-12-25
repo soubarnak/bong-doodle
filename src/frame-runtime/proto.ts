@@ -1,5 +1,5 @@
 import { designRect } from './bleed'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 import { elementIdSelector, isElementId } from '../../shared/elementId'
 import {
   opensOverlay,
@@ -87,7 +87,7 @@ function protoFire(interaction: Interaction, el: Element, press?: boolean): void
   let anchorId: number | undefined
   if (opensOverlay(interaction.action) && interaction.overlay?.position === 'anchor') {
     anchorId = anchors.get(el)?.id ?? ++nextAnchorId
-    const elementId = el.getAttribute(DOOP_ATTR.id)
+    const elementId = el.getAttribute(DOODLE_ATTR.id)
     const selector = isElementId(elementId) ? elementIdSelector(elementId) : el.id ? `#${CSS.escape(el.id)}` : null
     anchors.set(el, { id: anchorId, selector, htmlRevision: protoHtmlRevision })
     lastAnchor = el

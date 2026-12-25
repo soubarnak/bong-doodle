@@ -104,8 +104,8 @@ during a gesture, and the test asserts it stays still.
 
 ## Markup attributes
 
-Every `data-doop-*` attribute name comes from `DOOP_ATTR` in `shared/doopAttrs.ts`, with a line on what each
-means: write `DOOP_ATTR.locked`, `` `[${DOOP_ATTR.drawing}]` ``, a `new RegExp` built from it, never the name in a
+Every `data-doop-*` attribute name comes from `DOODLE_ATTR` in `shared/doodleAttrs.ts`, with a line on what each
+means: write `DOODLE_ATTR.locked`, `` `[${DOODLE_ATTR.drawing}]` ``, a `new RegExp` built from it, never the name in a
 string. A new attribute gets its entry there first. Spelled out on purpose: tests, prose for agents and people,
 `public/doop-sync.js` and functions handed to `page.evaluate`, which cannot import.
 

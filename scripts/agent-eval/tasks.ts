@@ -4,7 +4,7 @@
    the change asked for is there, the copies it touched are still references with their ids (comments and links point
    at them), and nothing else moved (the other screens byte for byte in short form, the other copies' props and
    overrides, the components not asked about). */
-import { DOOP_ATTR } from '../../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs.ts'
 import { attr, copyRoot, elements, textOf, type CanvasState, type FrameState, type Instance } from './canvas.ts'
 import type { Look } from './look.ts'
 
@@ -148,7 +148,7 @@ async function buttonGrid(screen: FrameState, buttonId: string, look: Look) {
 /** Every copy of the component `id` on `screen`, wherever it sits: on the screen itself, in another copy's template
  *  or in its slot. The composed form writes each reference out with the component's id on its root. */
 const copiesOf = (screen: FrameState, id: string) =>
-  elements(screen.composed).filter((el) => attr(el, DOOP_ATTR.instance) === id)
+  elements(screen.composed).filter((el) => attr(el, DOODLE_ATTR.instance) === id)
 
 const ACTIONS = [
   'New',

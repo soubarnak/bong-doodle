@@ -13,7 +13,7 @@
       </div>
       {/* Keep the rounded outline above the photo's bottom edge. When both images load together,
           Chrome can repaint up to that edge and round the clipped corner pixels differently. */}
-      <input type="text" readOnly value="hello@doop.design" style={{ border: 0, outline: '1px solid #DDD', borderRadius: 8, marginBottom: 4, padding: '10px 12px', fontSize: 14, width: 220, zIndex: 1, flex: 1, maxHeight: 40 }} />
+      <input type="text" readOnly value="hello@doodle.bongbetic.com" style={{ border: 0, outline: '1px solid #DDD', borderRadius: 8, marginBottom: 4, padding: '10px 12px', fontSize: 14, width: 220, zIndex: 1, flex: 1, maxHeight: 40 }} />
     </div>
   </div>
 </>

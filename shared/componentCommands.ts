@@ -58,7 +58,7 @@ import { resolveElement } from './elementIds.ts'
 import { InvalidCommandError, isRecord, type FrameFields, type NewFrameFields } from './frameCommands.ts'
 import { blankComponent, bumpRevision, contextFor, withinRevision, type FrameWriteStore } from './framePipeline.ts'
 import type { Frame } from './types.ts'
-import { DOOP_ATTR } from './doopAttrs.ts'
+import { DOODLE_ATTR } from './doodleAttrs.ts'
 import { slotsAsEdited } from './slotKeys.ts'
 
 /**
@@ -98,7 +98,7 @@ export interface ComponentUsage {
 }
 
 /* the leading space: an element's attribute, not a selector in a stylesheet */
-const INSTANCE_MARKER = ` ${DOOP_ATTR.instance}="`
+const INSTANCE_MARKER = ` ${DOODLE_ATTR.instance}="`
 
 /** Instance markers in one document, counted per component id: a string scan, never a parse. */
 export function instanceCounts(html: string): Map<string, number> {
@@ -362,8 +362,8 @@ function instanceTags(text: string): { id: string; part: string | undefined }[] 
   const found: { id: string; part: string | undefined }[] = []
   for (let at = text.indexOf(INSTANCE_MARKER); at !== -1; at = text.indexOf(INSTANCE_MARKER, at + 1)) {
     const attributes = tagAround(text, at)
-    const id = attributes?.get(DOOP_ATTR.instance)
-    if (id !== undefined) found.push({ id, part: attributes?.get(DOOP_ATTR.part) })
+    const id = attributes?.get(DOODLE_ATTR.instance)
+    if (id !== undefined) found.push({ id, part: attributes?.get(DOODLE_ATTR.part) })
   }
   return found
 }
@@ -576,7 +576,7 @@ function findElement(doc: Tree.Document, element: string): Element | undefined {
   const stack: Tree.ChildNode[] = [...doc.childNodes]
   for (let node = stack.pop(); node; node = stack.pop()) {
     if (!isElement(node)) continue
-    if (attrOf(node, DOOP_ATTR.id) === element) return node
+    if (attrOf(node, DOODLE_ATTR.id) === element) return node
     stack.push(...node.childNodes)
   }
   return resolveElement(doc, element)
@@ -588,7 +588,7 @@ function withinInstance(el: Element): boolean {
     node && isElement(node as Element);
     node = (node as Element).parentNode
   ) {
-    if (attrOf(node as Element, DOOP_ATTR.instance) !== undefined) return true
+    if (attrOf(node as Element, DOODLE_ATTR.instance) !== undefined) return true
   }
   return false
 }
@@ -603,8 +603,8 @@ export function createFromElement(store: ComponentCommandStore, input: CreateFro
   if (!located) fail(`no element “${input.element}” in frame ${frame.id} — use a data-doop-id from get_frame`)
   const { el } = located
   if (['html', 'head', 'body'].includes(el.tagName)) fail('pick an element inside the page, not the whole document')
-  if (attrOf(el, DOOP_ATTR.component)) fail('that element is already a component’s main')
-  if (attrOf(el, DOOP_ATTR.instance))
+  if (attrOf(el, DOODLE_ATTR.component)) fail('that element is already a component’s main')
+  if (attrOf(el, DOODLE_ATTR.instance))
     fail('that element is an instance — detach it first to make a new component from it')
   if (withinInstance(el)) fail('that element sits inside an instance — edit its main, or detach the instance first')
 
@@ -618,7 +618,7 @@ export function createFromElement(store: ComponentCommandStore, input: CreateFro
   /* one unit: a write that fails leaves no main-less component holding the name */
   const inferred = store.unit(() => {
     store.saveComponent(def)
-    setAttr(el, DOOP_ATTR.component, def.id)
+    setAttr(el, DOODLE_ATTR.component, def.id)
     stampParts(el)
     const bound = input.autoProps !== false && !hasBindings(el) ? inferBindings(el) : []
     const html = splice(frame.html, [{ start: located.start, end: located.end, text: serializeOuter(el) }])
@@ -634,7 +634,7 @@ const clip = (text: string | undefined) => text?.slice(0, MAX_COMPONENT_DESCRIPT
 function hasBindings(el: Element): boolean {
   /* on a <doop-use> it binds nothing, so it is no sign the author named their props */
   if (el.tagName === USE_TAG) return false
-  if (attrOf(el, DOOP_ATTR.prop) !== undefined) return true
+  if (attrOf(el, DOODLE_ATTR.prop) !== undefined) return true
   return kidsOf(el).some(hasBindings)
 }
 
@@ -653,7 +653,7 @@ function mainFrameDoc(def: ComponentDef, root: string, rawCss: string): string {
 <html>
 <head>
 ${def.head.join('\n')}
-<style ${DOOP_ATTR.componentSource}="${def.id}">
+<style ${DOODLE_ATTR.componentSource}="${def.id}">
 ${rawCss}
 </style>
 </head>
@@ -699,7 +699,7 @@ export function createFromHtml(store: ComponentCommandStore, input: CreateFromHt
   store.saveComponent(def)
   const root = singleRoot(input.html)
   const inferred = input.autoProps !== false && !hasBindings(root) ? inferBindings(root) : []
-  setAttr(root, DOOP_ATTR.component, def.id)
+  setAttr(root, DOODLE_ATTR.component, def.id)
   writeNewMain(store, def, serializeOuter(root), input.css ?? '', input.width, input.height)
   const component = requireComponent(store, def.id)
   /* the component is made: a note that cannot be worked out within budget is left out */
@@ -789,7 +789,7 @@ function reportUnmatchedCss(store: ComponentCommandStore, def: ComponentDef, css
   const main =
     html === undefined
       ? undefined
-      : findMarked(html, DOOP_ATTR.component).find((found) => attrOf(found.el, DOOP_ATTR.component) === def.id)
+      : findMarked(html, DOODLE_ATTR.component).find((found) => attrOf(found.el, DOODLE_ATTR.component) === def.id)
   if (!def.mainFrameId || !main) return
   const unread = unreadCss(css)
   if (unread) {
@@ -897,7 +897,7 @@ function propagationOf(store: ComponentCommandStore, before: ComponentDef, impac
 function alignedRoot(html: string, def: ComponentDef): Element {
   const root = singleRoot(html)
   alignParts(root, parseTemplateRoot(def.template))
-  setAttr(root, DOOP_ATTR.component, def.id)
+  setAttr(root, DOODLE_ATTR.component, def.id)
   return root
 }
 
@@ -1053,7 +1053,7 @@ function writeMain(
   const located =
     frameHtml === undefined
       ? undefined
-      : findMarked(frameHtml, DOOP_ATTR.component).find((found) => attrOf(found.el, DOOP_ATTR.component) === def.id)
+      : findMarked(frameHtml, DOODLE_ATTR.component).find((found) => attrOf(found.el, DOODLE_ATTR.component) === def.id)
   if (frameHtml === undefined || !located || !def.mainFrameId) {
     writeNewMain(store, def, rendered, css ?? def.rawCss)
     return
@@ -1086,8 +1086,8 @@ function withHeadTags(html: string, previous: string[], next: string[]): string 
 }
 
 function withSourceCss(html: string, id: string, css: string): string {
-  const block = `<style ${DOOP_ATTR.componentSource}="${id}">\n${css}\n</style>`
-  const existing = firstBlock(html, 'style', new RegExp(`\\b${DOOP_ATTR.componentSource}="${id}"`, 'i'))
+  const block = `<style ${DOODLE_ATTR.componentSource}="${id}">\n${css}\n</style>`
+  const existing = firstBlock(html, 'style', new RegExp(`\\b${DOODLE_ATTR.componentSource}="${id}"`, 'i'))
   if (existing) return html.slice(0, existing.start) + block + html.slice(existing.end)
   return placeInHead(html, `${block}\n`, 'end')
 }
@@ -1243,7 +1243,7 @@ export function insertInstanceIn(
 }
 
 function instanceIds(html: string): string[] {
-  return findMarked(html, DOOP_ATTR.instance).flatMap((found) => attrOf(found.el, DOOP_ATTR.id) ?? [])
+  return findMarked(html, DOODLE_ATTR.instance).flatMap((found) => attrOf(found.el, DOODLE_ATTR.id) ?? [])
 }
 
 function insertAt(html: string, markup: string, target: string | undefined, position: InstancePosition): string {
@@ -1313,7 +1313,9 @@ export function detachAllOf(html: string, def: ComponentDef): { html: string; co
   let next = html
   let count = 0
   for (;;) {
-    const found = findAllMarked(next, DOOP_ATTR.instance).filter((el) => attrOf(el.el, DOOP_ATTR.instance) === def.id)
+    const found = findAllMarked(next, DOODLE_ATTR.instance).filter(
+      (el) => attrOf(el.el, DOODLE_ATTR.instance) === def.id,
+    )
     if (!found.length) return { html: count ? withDetachedCss(next, def) : next, count }
     const batch = innermost(found)
     count += batch.length
@@ -1354,23 +1356,25 @@ export function changeInstancesIn(
   }
   /* innermost first, a pass at a time: a change inside an instance is read back by the one around it */
   for (;;) {
-    const found = findAllMarked(html, DOOP_ATTR.instance).filter((el) => pending.has(attrOf(el.el, DOOP_ATTR.id) ?? ''))
+    const found = findAllMarked(html, DOODLE_ATTR.instance).filter((el) =>
+      pending.has(attrOf(el.el, DOODLE_ATTR.id) ?? ''),
+    )
     if (!found.length) break
     // A legacy row can contain two distinct instances with the same ID.
     const targets = new Set<string>()
     for (const { el } of found) {
-      const id = attrOf(el, DOOP_ATTR.id)!
+      const id = attrOf(el, DOODLE_ATTR.id)!
       if (targets.has(id)) fail(`Multiple instances have ID “${id}”. Give each one a unique ID before editing.`)
       targets.add(id)
     }
     const edits: { start: number; end: number; text: string }[] = []
     const detached: ComponentDef[] = []
     for (const located of innermost(found)) {
-      const id = attrOf(located.el, DOOP_ATTR.id) ?? ''
+      const id = attrOf(located.el, DOODLE_ATTR.id) ?? ''
       const change = pending.get(id)!
       pending.delete(id)
       seen.add(id)
-      const def = ctx.find(attrOf(located.el, DOOP_ATTR.instance)!)
+      const def = ctx.find(attrOf(located.el, DOODLE_ATTR.instance)!)
       if (change.detach) {
         if (def) detached.push(def)
         edits.push({ start: located.start, end: located.end, text: detachedMarkup(located.el, def) })
@@ -1381,7 +1385,7 @@ export function changeInstancesIn(
         fail(
           `“${def.name}” was deleted, so this instance no longer follows anything and cannot take props or overrides. Restore the component (restore_component), or detach the instance and edit it as plain markup.`,
         )
-      const state = readInstance(located.el, ctx.atRev(def.id, Number(attrOf(located.el, DOOP_ATTR.rev))) ?? def, ctx)
+      const state = readInstance(located.el, ctx.atRev(def.id, Number(attrOf(located.el, DOODLE_ATTR.rev))) ?? def, ctx)
       if (!state) continue
       validateProps(def, change.props)
       const refusal = nestedPartRefusal(def, change.overrides, ctx)
@@ -1389,8 +1393,8 @@ export function changeInstancesIn(
       const rendered = renderInstance(def, def, applyChange(state.overrides, change), id, { ctx, stack: [] })
       if (!rendered) continue
       /* below another instance, this root is that instance's part */
-      const part = attrOf(located.el, DOOP_ATTR.part)
-      if (part) setAttr(rendered, DOOP_ATTR.part, part)
+      const part = attrOf(located.el, DOODLE_ATTR.part)
+      if (part) setAttr(rendered, DOODLE_ATTR.part, part)
       edits.push({ start: located.start, end: located.end, text: serializeOuter(rendered) })
     }
     html = detached.reduce(withDetachedCss, splice(html, edits))

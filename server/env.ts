@@ -129,7 +129,7 @@ const schema = {
   }),
   BETTER_AUTH_URL: origin({
     devDefault: 'http://localhost:4300',
-    desc: 'The public origin, e.g. https://doop.app; must be set in production',
+    desc: 'The public origin, e.g. https://doodle.app; must be set in production',
   }),
   /* unset in production = user credentials stored unencrypted (boot warns) */
   SECRETS_ENCRYPTION_KEYS: secretKeys({ default: [], devDefault: DEV_SECRET_KEYS }),
@@ -389,7 +389,7 @@ const schema = {
   DOOP_APNS_TEAM_ID: str({ default: undefined }),
   DOOP_APNS_KEY_ID: str({ default: undefined }),
   DOOP_APNS_PRIVATE_KEY: str({ default: undefined }),
-  DOOP_APNS_BUNDLE_ID: str({ default: 'design.doop.ios' }),
+  DOOP_APNS_BUNDLE_ID: str({ default: 'com.bongbetic.doodle.ios' }),
 
   ...optionalEnv,
 }

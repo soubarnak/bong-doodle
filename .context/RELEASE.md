@@ -80,7 +80,7 @@ in `.github/actions/setup-desktop`:
 - Self-update (`tauri-plugin-updater`, `desktop/src-tauri/src/updates.rs`): with the
   `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` secrets set, every build also
   emits signed updater packages, and the `release` job writes `latest.json`, attaches it and copies
-  it onto the fixed `desktop-updates` prerelease, which `doop.design/desktop/latest.json`
+  it onto the fixed `desktop-updates` prerelease, which `doodle.bongbetic.com/desktop/latest.json`
   redirects to (served by the hosted deployment). A tag fails without the key. Installed official
   shells check at launch and daily, download in the background and offer a restart: in the
   page's "Update available" card (`src/components/UpdateCard.tsx`, `src/lib/desktopUpdate.ts`;
@@ -127,9 +127,9 @@ in `.github/actions/setup-desktop`:
   self-hosted server. `server_choose` normalizes the address to an origin (https, or http on loopback only),
   checks `/api/locale-config` answers and takes the origin any redirect lands on, confirms natively, writes `server.json` in the app data dir and
   restarts; at launch the chosen origin gets `capabilities/default.json` as a runtime capability
-  and the navigation allowlist. A chosen server that does not answer at launch gets a native Try Again / Use doop.design dialog
-  (`check_on_launch`, every platform); macOS also has "Use doop.design…" in the app menu. Official builds
-  keep updating from the doop.design feed whatever server is chosen. Tests: the Rust unit tests in
+  and the navigation allowlist. A chosen server that does not answer at launch gets a native Try Again / Use doodle.bongbetic.com dialog
+  (`check_on_launch`, every platform); macOS also has "Use doodle.bongbetic.com…" in the app menu. Official builds
+  keep updating from the doodle.bongbetic.com feed whatever server is chosen. Tests: the Rust unit tests in
   `server.rs`, `serverSettings.test.tsx`.
 - The shell tells the page its platform via `window.__DOOP_DESKTOP_PLATFORM__` (read in
   `src/lib/shell.ts`); only macOS gets the overlay title bar / traffic-light inset.
@@ -160,8 +160,8 @@ in `.github/actions/setup-desktop`:
 - The macOS and Linux apps are the Chromium (CEF) build in `desktop/src-tauri-chromium`; Windows
   stays on the system-webview build in `desktop/src-tauri` (Tauri 2: WebView2, itself Chromium), which these
   notes call the WebKit build after its old macOS and Linux engines. On Linux the profile is
-  `$XDG_DATA_HOME/design.doop.desktop/cef` (defaults under `~/.local/share`). Linux users
-  sign in again because the web storage migration only runs on macOS. The app ships as `doop` / `design.doop.desktop` with the executable
+  `$XDG_DATA_HOME/com.bongbetic.doodle.desktop/cef` (defaults under `~/.local/share`). Linux users
+  sign in again because the web storage migration only runs on macOS. The app ships as `doop` / `com.bongbetic.doodle.desktop` with the executable
   `doop-desktop`, exactly as the WebKit app did, so the updater swaps the bundle in place and
   relaunches it by its old path. The Tauri 3 CLI bundles CEF for one architecture at a time
   (its universal target ships one architecture's framework), so `dmg-macos` runs
@@ -172,7 +172,7 @@ in `.github/actions/setup-desktop`:
   (allow-jit, allow-unsigned-executable-memory, disable-library-validation) under the hardened
   runtime, notarized, packed with `create-dmg`, and tarred and signed with `tauri signer` for the
   updater. The outputs keep the WebKit build's names (`doop_<version>_universal.dmg`,
-  `doop.app.tar.gz`), so the release job and the download link are unchanged; the app is about
+  `doodle.app.tar.gz`), so the release job and the download link are unchanged; the app is about
   600 MB, Chromium for both architectures. The first macOS Chromium launch brings the
   WebKit app's cookies and localStorage over (`src/webkit_migration.rs`), so the switch keeps
   people signed in. Each Chromium security release needs a CEF bump (`tauri-runtime-cef`) and a
@@ -218,9 +218,9 @@ ship with the web app, so deploy the server before tagging.
 
 ## doop CLI (npm)
 
-The doop CLI is the npm package `@doop-design/cli` (`bin`: `doop`), published by
-`.github/workflows/publish-cli.yml`. `bun run pack:cli` (`scripts/pack-doop-cli.mjs`) writes the package to
-`cli/dist`: the bundle Doodle serves at `/cli/doop.mjs` (one build, `scripts/doop-cli-bundle.mjs`), its manifest
+The doop CLI is the npm package `@bongbetic/doodle-cli` (`bin`: `doop`), published by
+`.github/workflows/publish-cli.yml`. `bun run pack:cli` (`scripts/pack-doodle-cli.mjs`) writes the package to
+`cli/dist`: the bundle Doodle serves at `/cli/doop.mjs` (one build, `scripts/doodle-cli-bundle.mjs`), its manifest
 `cli/package.json`, `cli/README.md` and the `LICENSE` where the repository has one.
 
 The CLI has its own version, in `cli/package.json`, as the desktop app and the editor extension have theirs: it
@@ -237,10 +237,10 @@ trusted publisher on npmjs.com. The workflow runs on a GitHub-hosted runner with
 and installs the latest npm before publishing. The `repository.url` in `cli/package.json` must match
 the publishing repository. No npm token is needed.
 
-Done by hand, once: the `doop-design` organisation on npmjs.com; the first publish, since a trusted publisher is
+Done by hand, once: the `bong-doodle` organisation on npmjs.com; the first publish, since a trusted publisher is
 set on a package that exists (`bun run pack:cli`, then `npm publish ./cli/dist --access public` signed in as an
 owner of the organisation); and then, under the package's Settings → Trusted publishing, GitHub Actions with the
-organisation `doop-design`, this repository and the workflow file `publish-cli.yml`, allowing `npm publish` (a
+organisation `bong-doodle`, this repository and the workflow file `publish-cli.yml`, allowing `npm publish` (a
 new configuration allows only `npm stage publish`, which waits for a maintainer's approval). A new configuration
 expires unless its first publish succeeds within two days, so set it up just before the first tagged release.
 
@@ -258,13 +258,13 @@ See [`desktop/README.md`](../desktop/README.md#add-to-codex) for release smoke c
 ## Cursor marketplace plugin
 
 `cursor-plugin/` is a standalone Cursor plugin directory; `.cursor-plugin/marketplace.json` at
-repo root indexes it. It contains the hosted MCP connection, the scoped `doop-design` skill,
+repo root indexes it. It contains the hosted MCP connection, the scoped `bong-doodle` skill,
 metadata, logo, and license. It needs no build artifact or release download. The app's
 **Connect AI → Cursor → Add to Cursor** uses Cursor's MCP install link for the current Doodle
 instance and is available independently of marketplace publication.
 
 After local Cursor smoke testing, confirm that `.cursor-plugin/marketplace.json` points to
-`cursor-plugin/` on the published branch. A maintainer submits `https://github.com/doop-design/doop`
+`cursor-plugin/` on the published branch. A maintainer submits `https://github.com/soubarnak/bong-doodle`
 at `https://cursor.com/marketplace/publish`. Cursor must approve the plugin before it appears in
 the public marketplace. No workflow submits or publishes it automatically. Bump the version
 in `cursor-plugin/.cursor-plugin/plugin.json` for plugin updates; full setup and reviewer steps

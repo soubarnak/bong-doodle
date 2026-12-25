@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Actor } from '../shared/types'
-import { DOOP_ATTR } from '../shared/doopAttrs'
+import { DOODLE_ATTR } from '../shared/doodleAttrs'
 
 /* Frame writes mirror into Postgres and broadcast; only the saved and sent
    HTML matter here. The stream idle sweep is a module-level interval, so the
@@ -137,7 +137,7 @@ describe('icons on frame writes', () => {
     store.saveComponent(canvasId, def)
     const main = actions.createFrame(canvasId, { name: 'Main', html: '' }, human)!
     const badge = (icon: string) =>
-      `<html><head></head><body><span class="badge" ${DOOP_ATTR.component}="${def.id}"><img src="https://api.iconify.design/mdi/${icon}.svg">Hi</span></body></html>`
+      `<html><head></head><body><span class="badge" ${DOODLE_ATTR.component}="${def.id}"><img src="https://api.iconify.design/mdi/${icon}.svg">Hi</span></body></html>`
     actions.updateFrame(main.id, { html: badge('star') }, human)
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, human)!
     actions.updateFrame(

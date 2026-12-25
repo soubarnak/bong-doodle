@@ -27,27 +27,27 @@ struct ServerAddressChecks {
         print("All core checks passed.")
     }
     func testNormalizesOriginAndStartsAtAuthentication() {
-        let server = ServerAddress("  https://DOOP.design/ \n")!
-        checkEqual(server.origin.absoluteString, "https://doop.design")
-        checkEqual(server.home.absoluteString, "https://doop.design/auth")
+        let server = ServerAddress("  https://DOODLE.bongbetic.com/ \n")!
+        checkEqual(server.origin.absoluteString, "https://doodle.bongbetic.com")
+        checkEqual(server.home.absoluteString, "https://doodle.bongbetic.com/auth")
     }
 
     func testRejectsUnsafeOrUnsupportedServerAddresses() {
-        for value in ["", "doop.design", "http://doop.design", "javascript:alert(1)",
-                      "https://user:secret@doop.design", "https://doop.design/path",
-                      "https://doop.design?token=secret", "https://doop.design#fragment",
-                      "https://doop.design:0", "https://doop.design:65536"] {
+        for value in ["", "doodle.bongbetic.com", "http://doodle.bongbetic.com", "javascript:alert(1)",
+                      "https://user:secret@doodle.bongbetic.com", "https://doodle.bongbetic.com/path",
+                      "https://doodle.bongbetic.com?token=secret", "https://doodle.bongbetic.com#fragment",
+                      "https://doodle.bongbetic.com:0", "https://doodle.bongbetic.com:65536"] {
             checkNil(ServerAddress(value), value)
         }
     }
 
     func testNavigationUsesExactOrigin() {
         let server = ServerAddress.hosted
-        checkTrue(server.contains(URL(string: "https://doop.design/c/abc?tab=board")!))
-        checkTrue(server.contains(URL(string: "https://doop.design:443/auth")!))
-        for value in ["https://doop.design.evil.test", "https://evil.test/doop.design",
-                      "https://doop.design:444/c/abc", "http://doop.design",
-                      "https://user@doop.design", "file:///tmp/doop.design"] {
+        checkTrue(server.contains(URL(string: "https://doodle.bongbetic.com/c/abc?tab=board")!))
+        checkTrue(server.contains(URL(string: "https://doodle.bongbetic.com:443/auth")!))
+        for value in ["https://doodle.bongbetic.com.evil.test", "https://evil.test/doodle.bongbetic.com",
+                      "https://doodle.bongbetic.com:444/c/abc", "http://doodle.bongbetic.com",
+                      "https://user@doodle.bongbetic.com", "file:///tmp/doodle.bongbetic.com"] {
             checkFalse(server.contains(URL(string: value)!), value)
         }
     }

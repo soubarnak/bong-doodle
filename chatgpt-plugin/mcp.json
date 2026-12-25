@@ -3,7 +3,7 @@
   "mcpServers": {
     "doop": {
       "type": "streamable-http",
-      "url": "https://doop.design/mcp",
+      "url": "https://doodle.bongbetic.com/mcp",
       "extensions": {
         "com.openai": {
           "auth": {

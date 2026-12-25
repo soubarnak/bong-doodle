@@ -8,4 +8,4 @@ Images, CSS backgrounds, videos and fonts may reference their original remote se
 
 Permissions: activeTab provides temporary access to the website where you start a capture; scripting inserts the capture and section-selection interface; clipboardWrite copies your capture when requested.
 
-For extension support or privacy questions, contact support@doop.design.
+For extension support or privacy questions, open an issue at https://github.com/soubarnak/bong-doodle/issues.

@@ -54,7 +54,7 @@ import { referencesComponent } from '../server/components.ts'
 import { type ComponentDef } from '../shared/components.ts'
 import type { Actor, Canvas } from '../shared/types.ts'
 import { stubEnv, unstubAllEnvs } from './envStub.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 const actor = { name: 'Tester', kind: 'user', color: '#000', clientId: 'x' } as unknown as Actor
 
@@ -75,7 +75,7 @@ function library(pages: number) {
     buttonMain.id,
     {
       html: doc(
-        `<button class="btn" ${DOOP_ATTR.component}="${button.id}"><span data-doop-prop="label">Buy</span></button>`,
+        `<button class="btn" ${DOODLE_ATTR.component}="${button.id}"><span data-doop-prop="label">Buy</span></button>`,
         '.btn { padding: 8px }',
       ),
     },
@@ -88,7 +88,7 @@ function library(pages: number) {
     cardMain.id,
     {
       html: doc(
-        `<div class="card" ${DOOP_ATTR.component}="${card.id}"><h2 data-doop-prop="title">Title</h2><doop-use component="Button" label="Inside"></doop-use></div>`,
+        `<div class="card" ${DOODLE_ATTR.component}="${card.id}"><h2 data-doop-prop="title">Title</h2><doop-use component="Button" label="Inside"></doop-use></div>`,
         '.card { border: 1px solid }',
       ),
     },
@@ -267,7 +267,7 @@ describe('the propagation queue', () => {
       store.saveComponent(canvas.id, panel)
       const main = actions.createFrame(canvas.id, { name: 'Panel main', html: '' }, actor)!
       const html = doc(
-        `<section ${DOOP_ATTR.component}="${panel.id}"><header data-doop-slot="top"></header><div data-doop-slot="body"></div></section>`,
+        `<section ${DOODLE_ATTR.component}="${panel.id}"><header data-doop-slot="top"></header><div data-doop-slot="body"></div></section>`,
       )
       actions.updateFrame(main.id, { html }, actor)
       const frame = actions.createFrame(canvas.id, { name: 'Page', html: '' }, actor)!
@@ -305,7 +305,7 @@ describe('the propagation queue', () => {
       const def = blankComponent({ name, by: 'Tester' })
       store.saveComponent(canvas.id, def)
       const main = actions.createFrame(canvas.id, { name, html: '' }, actor)!
-      const root = html.replace(/^<(\w+)/, `<$1 ${DOOP_ATTR.component}="${def.id}"`)
+      const root = html.replace(/^<(\w+)/, `<$1 ${DOODLE_ATTR.component}="${def.id}"`)
       actions.updateFrame(main.id, { html: doc(root) }, actor)
       return def.id
     }
@@ -716,14 +716,14 @@ describe('large frame propagation', () => {
 
   it('uses the live store when a pasted main needs a lookup in another frame', async () => {
     const { canvas, target, button } = await largeFrame()
-    const pasted = `<button ${DOOP_ATTR.component}="${button.id}">Copy</button>`
+    const pasted = `<button ${DOODLE_ATTR.component}="${button.id}">Copy</button>`
     store.updateFrame(target.id, { html: target.html.replace('</body>', pasted + '</body>') }, actor.name)
     const main = current(canvas.id, button.id)
     propagation.enqueue('propagate', canvas.id, [button.id], actor, { onlyFrameIds: [target.id] })
     await propagation.whenIdle()
     expect(current(canvas.id, button.id)).toBe(main)
     expect(target.html).not.toContain(pasted)
-    expect(target.html.split(`${DOOP_ATTR.instance}="${button.id}"`)).toHaveLength(3)
+    expect(target.html.split(`${DOODLE_ATTR.instance}="${button.id}"`)).toHaveLength(3)
   })
 
   it('cancels an outstanding render and processes the next one on a healthy worker', async () => {

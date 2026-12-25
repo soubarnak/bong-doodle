@@ -4,12 +4,11 @@
   "version": "0.1.0",
   "description": "Doodle is a multiplayer design canvas for ChatGPT. Describe a landing page, app screen, slide or social post; ChatGPT designs it on a live canvas, previews it in the chat, and keeps editing as you give feedback.",
   "author": {
-    "name": "M5L Software, Inc.",
-    "email": "hello@doop.design",
-    "url": "https://doop.design"
+    "name": "Bongbetic",
+    "url": "https://doodle.bongbetic.com"
   },
-  "homepage": "https://doop.design/claude-design-for-chatgpt",
-  "repository": "https://github.com/kgoedecke/doop",
+  "homepage": "https://doodle.bongbetic.com",
+  "repository": "https://github.com/soubarnak/bong-doodle",
   "license": "AGPL-3.0",
   "keywords": ["design", "canvas", "mockup", "landing page", "ui", "multiplayer"],
   "extensions": {
@@ -17,14 +16,12 @@
       "interface": {
         "displayName": "Doodle",
         "shortDescription": "Design canvas for ChatGPT",
-        "longDescription": "Doodle gives ChatGPT a real design canvas. Describe what you want — a landing page, an app screen, a pitch slide, a social post, an email — and ChatGPT creates it as a frame on a shareable multiplayer canvas. Each frame is a real HTML artboard: you see a rendered preview right in the conversation, open the canvas to edit it yourself, and keep iterating in the chat.\n\nWhat ChatGPT can do on your canvas:\n• Create frames and stream designs in section by section\n• Review its own work with screenshots and fix layout issues\n• Edit a frame in place from your feedback\n• Search stock photos, 200,000+ icons and company logos\n• Generate images and upload your own assets\n• Import an existing webpage or a Photoshop file to redesign it\n• Read and reply to comments your teammates leave on the canvas\n• Follow your canvas's style guides\n\nEverything happens on a live canvas at doop.design that you can share with teammates. Export frames as PNG, JPG or PSD, or send them to Canva. Doodle is open source (AGPL-3.0) and can be self-hosted.",
-        "developerName": "M5L Software, Inc.",
+        "longDescription": "Doodle gives ChatGPT a real design canvas. Describe what you want — a landing page, an app screen, a pitch slide, a social post, an email — and ChatGPT creates it as a frame on a shareable multiplayer canvas. Each frame is a real HTML artboard: you see a rendered preview right in the conversation, open the canvas to edit it yourself, and keep iterating in the chat.\n\nWhat ChatGPT can do on your canvas:\n• Create frames and stream designs in section by section\n• Review its own work with screenshots and fix layout issues\n• Edit a frame in place from your feedback\n• Search stock photos, 200,000+ icons and company logos\n• Generate images and upload your own assets\n• Import an existing webpage or a Photoshop file to redesign it\n• Read and reply to comments your teammates leave on the canvas\n• Follow your canvas's style guides\n\nEverything happens on a live canvas at doodle.bongbetic.com that you can share with teammates. Export frames as PNG, JPG or PSD, or send them to Canva. Doodle is open source (AGPL-3.0) and can be self-hosted.",
+        "developerName": "Bongbetic",
         "category": "Productivity",
         "capabilities": ["Read", "Write"],
-        "websiteURL": "https://doop.design",
-        "supportURL": "https://github.com/kgoedecke/doop/issues",
-        "privacyPolicyURL": "https://doop.design/privacy",
-        "termsOfServiceURL": "https://doop.design/terms",
+        "websiteURL": "https://doodle.bongbetic.com",
+        "supportURL": "https://github.com/soubarnak/bong-doodle/issues",
         "defaultPrompt": [
           "Design a landing page hero for a coffee subscription on my Doodle canvas. Dark, editorial.",
           "Create a mobile onboarding screen for a budgeting app in Doodle and show me the preview.",

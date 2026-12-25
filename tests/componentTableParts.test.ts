@@ -18,7 +18,7 @@ import { compactFrameHtml, createComponentFromHtml, updateComponent } from '../s
 import { blankComponent } from '../server/components.ts'
 import { store } from '../server/store.ts'
 import type { Actor } from '../shared/types.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /*
  * A component whose root is a table part (a cell, a row) made from markup. Agent report
@@ -57,7 +57,7 @@ describe('a component made from a table part', () => {
       actor,
     )!
     const html = store.getFrame(page.id)!.html
-    expect(html).toMatch(new RegExp(`<tr><td[^>]*${DOOP_ATTR.instance}="${component.id}"[^>]*>`))
+    expect(html).toMatch(new RegExp(`<tr><td[^>]*${DOODLE_ATTR.instance}="${component.id}"[^>]*>`))
     expect(html).toContain('>A<')
     expect(compactFrameHtml(store.getFrame(page.id)!)).toContain('<doop-use component="Cell"')
 

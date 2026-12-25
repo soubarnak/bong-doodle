@@ -10,7 +10,7 @@ import { warmHostedIcons } from '../iconProxy.ts'
 import { libraryTokenInputs, libraryTokensMissing as missingLibraryTokens } from '../../shared/libraryCommands.ts'
 import type { DesignToken } from '../../shared/designTokens.ts'
 import type { Actor } from '../../shared/types.ts'
-import { DOOP_ATTR } from '../../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs.ts'
 import { setKey, dropKey, resolveActor } from './effects.ts'
 import { logComponent, broadcastComponent } from './componentEvents.ts'
 import { createTokens } from './tokens.ts'
@@ -21,7 +21,7 @@ import { createTokens } from './tokens.ts'
 export function releaseMains(canvasId: string, frameId: string, actor: Actor) {
   for (const def of store.getComponents(canvasId)) {
     if (def.mainFrameId !== frameId) continue
-    const marker = `${DOOP_ATTR.component}="${def.id}"`
+    const marker = `${DOODLE_ATTR.component}="${def.id}"`
     const elsewhere = store.getCanvas(canvasId)?.frames.find((frame) => frame.html.includes(marker))
     const released = releasedMain(def, elsewhere?.id ?? null, Date.now(), actor.name)
     store.saveComponent(canvasId, released)

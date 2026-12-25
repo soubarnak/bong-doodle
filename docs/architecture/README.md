@@ -166,7 +166,7 @@ write instead and the server applies each commit to memory and the room the same
 | ----------- | ----------------------------------------------------------------------------------------------------------------- |
 | Development | `bun install`, then `bun run dev`: the server and the web app together, with embedded Postgres and assets on disk |
 | Self-hosted | `docker compose up`: the app image (Chromium included) on port 4400 plus a Postgres container                     |
-| Desktop     | The app loads doop.design or a chosen self-hosted server, so web changes reach it at once                         |
+| Desktop     | The app loads doodle.bongbetic.com or a chosen self-hosted server, so web changes reach it at once                |
 
 ## Terms
 

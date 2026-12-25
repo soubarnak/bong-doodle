@@ -5,7 +5,7 @@
 
 import { elementPath, readDocument } from '../layers'
 import { USE_TAG } from '../../../shared/components'
-import { DOOP_ATTR } from '../../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../../shared/doodleAttrs'
 
 const SKIPPED = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'TITLE', 'TEXTAREA'])
 
@@ -53,7 +53,7 @@ function textNodes(doc: Document): Text[] {
 }
 
 // Linked text is searchable. Only the guarded editor can change its assignments.
-const protectedText = `[${DOOP_ATTR.locked}], [${DOOP_ATTR.instance}], [${DOOP_ATTR.lostUse}], ${USE_TAG}`
+const protectedText = `[${DOODLE_ATTR.locked}], [${DOODLE_ATTR.instance}], [${DOODLE_ATTR.lostUse}], ${USE_TAG}`
 const isLocked = (node: Text) => !!node.parentElement?.closest(protectedText)
 
 const WORD = '[\\p{L}\\p{N}_]'

@@ -18,7 +18,7 @@ import { withDefaultHeaders } from '../server/defaultHeaders.ts'
 import { findBrowserPath } from '../server/screenshot.ts'
 import type { Canvas, Frame, ServerMessage, WireFrame } from '../shared/types.ts'
 import { Client, startServer, type Server } from './harness.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 
 /**
  * Compact frame storage against the real server and its database, under both settings
@@ -217,7 +217,7 @@ describe.each([
     versioned = await create('Versioned', first, 'Versioned')
     const loaded = await json<Canvas>(composing(`/api/canvases/${canvas.id}`))
     badgeId = loaded.components!.find((def) => def.name === 'Badge')!.id
-    main = loaded.frames.find((frame) => frame.html.includes(`${DOOP_ATTR.component}="${badgeId}"`))!
+    main = loaded.frames.find((frame) => frame.html.includes(`${DOODLE_ATTR.component}="${badgeId}"`))!
   }, 120_000)
 
   afterAll(() => server?.stop())
@@ -243,19 +243,19 @@ describe.each([
       : 'stores the instances written out, and answers the same across a restart',
     async () => {
       const before = await framesOf()
-      expect(before.get(open.id)!.html).toContain(`${DOOP_ATTR.instance}="${badgeId}"`)
+      expect(before.get(open.id)!.html).toContain(`${DOODLE_ATTR.instance}="${badgeId}"`)
       expect(before.get(open.id)!.html).toContain('>Open</b>')
       const rows = await restart()
       const row = rows.frames.get(open.id)!.html
       if (compact) {
-        expect(row).not.toContain(DOOP_ATTR.instance)
+        expect(row).not.toContain(DOODLE_ATTR.instance)
         expect(row).toMatch(new RegExp(`<doop-use component="${badgeId}" id="[a-z0-9]{6}" label="Open"></doop-use>`))
         expect(row.length).toBeLessThan(before.get(open.id)!.html.length)
       } else {
         expect(row).toBe(before.get(open.id)!.html)
       }
       /* the main is the component itself: written out either way */
-      expect(rows.frames.get(main.id)!.html).toContain(`${DOOP_ATTR.component}="${badgeId}"`)
+      expect(rows.frames.get(main.id)!.html).toContain(`${DOODLE_ATTR.component}="${badgeId}"`)
       const after = await framesOf()
       for (const [id, frame] of before) {
         expect(after.get(id)!.html, frame.name).toBe(frame.html)
@@ -334,7 +334,7 @@ describe.each([
       expectedUpdatedAt: original.updatedAt,
     })
     const rows = await restart()
-    const marker = compact ? `<doop-use component="${badgeId}"` : `${DOOP_ATTR.instance}="${badgeId}"`
+    const marker = compact ? `<doop-use component="${badgeId}"` : `${DOODLE_ATTR.instance}="${badgeId}"`
     expect(rows.frames.get(original.id)!.html).toContain(marker)
     const version = rows.versions.find((v) => v.frameId === original.id)!
     expect(version.html).toContain(marker)
@@ -356,10 +356,10 @@ describe.each([
     const rows = await restart()
     const row = rows.versions.find((version) => version.frameId === versioned.id)!
     if (compact) expect(row.html).toContain(`<doop-use component="${badgeId}"`)
-    else expect(row.html).toContain(`${DOOP_ATTR.instance}="${badgeId}"`)
+    else expect(row.html).toContain(`${DOODLE_ATTR.instance}="${badgeId}"`)
 
     const preview = await json<{ html: string }>(composing(`/api/frames/${versioned.id}/versions/${versions[0]!.id}`))
-    expect(preview.html).toContain(`${DOOP_ATTR.instance}="${badgeId}"`)
+    expect(preview.html).toContain(`${DOODLE_ATTR.instance}="${badgeId}"`)
     expect(preview.html).toContain('>Versioned</b>')
     expect(preview.html).not.toContain('<doop-use')
 
@@ -469,7 +469,7 @@ describe.each([
     /* a copy is stored as it is in memory, written out, under either setting: a whole canvas
        is never made compact in one turn. Each frame goes compact on its own first write */
     for (const id of [twin.id, pageTwin.id])
-      expect(rows.frames.get(id)!.html).toContain(`${DOOP_ATTR.instance}="${badgeId}"`)
+      expect(rows.frames.get(id)!.html).toContain(`${DOODLE_ATTR.instance}="${badgeId}"`)
     expect((await framesOf(copy.id)).get(twin.id)!.html).toBe(twin.html)
     expect((await framesOf()).get(pageTwin.id)!.html).toContain('>Closed</b>')
   }, 60_000)
@@ -909,7 +909,7 @@ describe('a database holding both forms', () => {
 
     /* written out, as every frame is today: the switch comes on */
     const written = await reboot({})
-    expect(written.get(one.id)).toContain(DOOP_ATTR.instance)
+    expect(written.get(one.id)).toContain(DOODLE_ATTR.instance)
     expect((await framesOf()).get(one.id)!.html).toBe(rendered.get(one.id)!.html)
     /* one frame is written: it goes compact, the other stays as it was */
     const renamed = await composing(`/api/frames/${one.id}`, {
@@ -920,8 +920,8 @@ describe('a database holding both forms', () => {
 
     const mixed = await reboot({ DOOP_COMPACT_FRAME_STORAGE: 'false' })
     expect(mixed.get(one.id)).toContain('<doop-use')
-    expect(mixed.get(one.id)).not.toContain(DOOP_ATTR.instance)
-    expect(mixed.get(two.id)).toContain(DOOP_ATTR.instance)
+    expect(mixed.get(one.id)).not.toContain(DOODLE_ATTR.instance)
+    expect(mixed.get(two.id)).toContain(DOODLE_ATTR.instance)
     /* switched off again (a rollback of the setting): both read the same, and a write stores written out */
     const off = await framesOf()
     expect(off.get(one.id)!.html).toBe(rendered.get(one.id)!.html)

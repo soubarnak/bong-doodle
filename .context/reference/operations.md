@@ -196,7 +196,7 @@ page: [INDEX.md](INDEX.md).
     the tree ends at once, as a server edit under `bun run dev` ends it. On Windows each process runs in a hidden
     console of its own, so an app opens no terminal window and outlives the terminal it was started from (`start`
     in `scripts/local/index.ts`).
-  - Accounts (`--user`, repeatable; default `dev@doop.test`) share the password `password12345`, made over REST
+  - Accounts (`--user`, repeatable; default `dev@doodle.test`) share the password `password12345`, made over REST
     and past the onboarding questionnaire unless `--onboarding`. A seed (`--seed`: `small`, the default, `none`,
     or a file) runs once on a new database with the first account's signed-in API; `scripts/local/seeds/small.ts`
     is the example to copy.

@@ -30,7 +30,7 @@
 # Self-update: with the TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD) secrets set,
 # every build also produces updater packages signed with the key whose public
 # half is in tauri.conf.json, and a tag release writes latest.json and copies
-# it onto the fixed `desktop-updates` release, which doop.design/desktop/
+# it onto the fixed `desktop-updates` release, which doodle.bongbetic.com/desktop/
 # latest.json redirects to (see desktop/README.md). Tags fail without the key
 # so a release never leaves installed apps behind; other builds skip the
 # updater packages.
@@ -276,8 +276,8 @@ jobs:
           # ancestor; lift them up so every installer sits at the top level
           find . -mindepth 2 -type f -exec mv -t . {} +
           # every release has its own asset URLs, so give the macOS package a versioned name
-          mv doop.app.tar.gz "doop_${version}_universal.app.tar.gz"
-          mv doop.app.tar.gz.sig "doop_${version}_universal.app.tar.gz.sig"
+          mv doodle.app.tar.gz "doop_${version}_universal.app.tar.gz"
+          mv doodle.app.tar.gz.sig "doop_${version}_universal.app.tar.gz.sig"
           mac="doop_${version}_universal.app.tar.gz"
           win="doop_${version}_x64-setup.exe"
           appimage="doop_${version}_amd64.AppImage"

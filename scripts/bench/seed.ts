@@ -124,10 +124,10 @@ async function buildModel(dir: string, compileCache: string): Promise<Model> {
       const canvasId = ((await (await user.post('/api/canvases', { name: canvas })).json()) as { id: string }).id
       return { userId, email, agentKey, canvasId }
     }
-    const model = await account('bench@doop.test', 'Bench User', 'Bench model')
+    const model = await account('bench@doodle.test', 'Bench User', 'Bench model')
     await designModel(server, model.agentKey, model.canvasId)
     /* an account of its own, so the bench account's lists (Home, its activity) stay as they were */
-    const components = await account('bench-components@doop.test', 'Bench Components', 'Bench components')
+    const components = await account('bench-components@doodle.test', 'Bench Components', 'Bench components')
     await buildComponentCanvas(server, components.agentKey, components.canvasId)
     await server.settleWrites()
     return { ...model, components }

@@ -136,7 +136,7 @@ see no difference.
 
 ChatGPT directory submissions are a ZIP ("plugin package"): `plugin.json` (Agent Plugins manifest
 with the listing, review test cases and release notes under `extensions.com.openai`), `mcp.json`
-(the one remote server, `https://doop.design/mcp`, OAuth with dynamic client registration) and
+(the one remote server, `https://doodle.bongbetic.com/mcp`, OAuth with dynamic client registration) and
 `assets/logo.png`. `node scripts/build-chatgpt-plugin.mjs` checks the dashboard's field limits
 (30-char name and subtitle, 4000-char description, 3 prompts of 128, five positive and three
 negative test cases) and writes `chatgpt-plugin/dist/doop.zip`. Reviewer credentials never go in

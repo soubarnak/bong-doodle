@@ -6,7 +6,7 @@ Doodle Capture captures page content locally without an extension login. Importi
 2. Click the Doodle Capture toolbar icon, then Select a section.
 3. Move the pointer over page elements; a blue outline indicates the section. Click a section.
 4. In the capture toolbar, click Copy to Doodle. Wait for the Copied confirmation.
-5. Sign in at https://doop.design and open or create an editable canvas.
+5. Sign in at https://doodle.bongbetic.com and open or create an editable canvas.
 6. Click the canvas background, then press Cmd+V on macOS or Ctrl+V elsewhere. Expect a new editable HTML frame.
 7. Undo removes the imported frame.
 8. Repeat using Capture entire page. Only content currently loaded by the website is captured; scrolling first may load additional lazy content.

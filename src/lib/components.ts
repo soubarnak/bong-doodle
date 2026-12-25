@@ -29,7 +29,7 @@ import { queueInstanceEdit } from './instanceEdits'
 import { editorSession } from './editorSession'
 import { savedByOthersSince } from './theirSaves'
 import { clientToWorld, frameAtPoint } from './commentMove'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /**
  * The editor's side of components. The server owns rendering and merging; this
@@ -73,7 +73,7 @@ function parseRecord(value: string | null): Record<string, unknown> {
 /** What the selected element is to the component system, if anything. An instance wins
  *  over the main around it: that is the thing whose edits go where the person expects. */
 export function componentContextOf(html: string, selector: string, defs: WireComponentDef[]): ComponentContext | null {
-  if (!defs.length || (!html.includes(DOOP_ATTR.instance) && !html.includes(DOOP_ATTR.component))) return null
+  if (!defs.length || (!html.includes(DOODLE_ATTR.instance) && !html.includes(DOODLE_ATTR.component))) return null
   let el: Element | null
   try {
     el = readDocument(html).querySelector(selector)
@@ -81,17 +81,17 @@ export function componentContextOf(html: string, selector: string, defs: WireCom
     return null
   }
   if (!el) return null
-  const instance = el.closest(`[${DOOP_ATTR.instance}]`)
+  const instance = el.closest(`[${DOODLE_ATTR.instance}]`)
   if (instance) {
-    const def = defs.find((candidate) => candidate.id === instance.getAttribute(DOOP_ATTR.instance))
+    const def = defs.find((candidate) => candidate.id === instance.getAttribute(DOODLE_ATTR.instance))
     if (!def) return null
     const props: Record<string, string> = {}
-    for (const [name, value] of Object.entries(parseRecord(instance.getAttribute(DOOP_ATTR.props)))) {
+    for (const [name, value] of Object.entries(parseRecord(instance.getAttribute(DOODLE_ATTR.props)))) {
       if (typeof value === 'string') props[name] = value
     }
-    const part = el === instance ? rootPartKey(def) : el.getAttribute(DOOP_ATTR.part)
-    const local = part && parseRecord(instance.getAttribute(DOOP_ATTR.overrides))[part]
-    const name = el.getAttribute(DOOP_ATTR.slot)
+    const part = el === instance ? rootPartKey(def) : el.getAttribute(DOODLE_ATTR.part)
+    const local = part && parseRecord(instance.getAttribute(DOODLE_ATTR.overrides))[part]
+    const name = el.getAttribute(DOODLE_ATTR.slot)
     const value = name ? plainSlotText(el) : undefined
     return {
       kind: 'instance',
@@ -99,15 +99,15 @@ export function componentContextOf(html: string, selector: string, defs: WireCom
       isRoot: instance === el,
       selector,
       rootSelector: elementPath(instance),
-      instanceId: instance.getAttribute(DOOP_ATTR.id) ?? '',
+      instanceId: instance.getAttribute(DOODLE_ATTR.id) ?? '',
       props,
       ...(part ? { part } : {}),
       ...(isStoredPart(local) ? { localPart: local } : {}),
       ...(name ? { slot: { name, value } } : {}),
     }
   }
-  const main = el.closest(`[${DOOP_ATTR.component}]`)
-  const def = main && defs.find((candidate) => candidate.id === main.getAttribute(DOOP_ATTR.component))
+  const main = el.closest(`[${DOODLE_ATTR.component}]`)
+  const def = main && defs.find((candidate) => candidate.id === main.getAttribute(DOODLE_ATTR.component))
   /* the main of a deleted component is ordinary markup: editing it edits this frame only */
   if (!main || !def || isDeleted(def)) return null
   return { kind: 'main', def, isRoot: main === el, selector, rootSelector: elementPath(main) }
@@ -122,9 +122,9 @@ export function isOuterInstance(html: string, def: WireComponentDef, id: string)
   return (
     matches.length === 1 &&
     !!root &&
-    root.getAttribute(DOOP_ATTR.instance) === def.id &&
-    Number(root.getAttribute(DOOP_ATTR.rev)) === renderRevOf(def) &&
-    !root.parentElement?.closest(`[${DOOP_ATTR.instance}],[${DOOP_ATTR.component}]`)
+    root.getAttribute(DOODLE_ATTR.instance) === def.id &&
+    Number(root.getAttribute(DOODLE_ATTR.rev)) === renderRevOf(def) &&
+    !root.parentElement?.closest(`[${DOODLE_ATTR.instance}],[${DOODLE_ATTR.component}]`)
   )
 }
 
@@ -133,10 +133,10 @@ function componentTemplate(def: Pick<WireComponentDef, 'template'>) {
 }
 
 export function slotDefault(def: WireComponentDef, part: string, name: string) {
-  const slots = componentTemplate(def)?.content.querySelectorAll('[' + DOOP_ATTR.slot + ']')
+  const slots = componentTemplate(def)?.content.querySelectorAll('[' + DOODLE_ATTR.slot + ']')
   const slot =
     slots &&
-    [...slots].find((el) => el.getAttribute(DOOP_ATTR.part) === part && el.getAttribute(DOOP_ATTR.slot) === name)
+    [...slots].find((el) => el.getAttribute(DOODLE_ATTR.part) === part && el.getAttribute(DOODLE_ATTR.slot) === name)
   if (slot) return plainSlotText(slot)
 }
 
@@ -168,12 +168,12 @@ export function simplePropertyTarget(
   let resolve = instanceTrees.get(doc)
   if (resolve === undefined) {
     resolve = doc.querySelector(
-      `template,doop-use,[${DOOP_ATTR.overrides}]:not([${DOOP_ATTR.instance}]),[${DOOP_ATTR.lostUse}]`,
+      `template,doop-use,[${DOODLE_ATTR.overrides}]:not([${DOODLE_ATTR.instance}]),[${DOODLE_ATTR.lostUse}]`,
     )
       ? null
       : propertyTree(
-          doc.querySelectorAll(`[${DOOP_ATTR.instance}]`),
-          doc.querySelectorAll(`[${DOOP_ATTR.slot}]`),
+          doc.querySelectorAll(`[${DOODLE_ATTR.instance}]`),
+          doc.querySelectorAll(`[${DOODLE_ATTR.slot}]`),
           (el, key) => el.getAttribute(key),
           (el) => el.parentElement,
         )
@@ -185,7 +185,7 @@ export function simplePropertyTarget(
   const templates = new Map<string, PropertyTemplate>()
   const definition = (id: string) => byId.get(id)
   function templateOf(owner: Element) {
-    const def = definition(owner.getAttribute(DOOP_ATTR.instance)!)
+    const def = definition(owner.getAttribute(DOODLE_ATTR.instance)!)
     if (!def) return
     if (!templates.has(def.id)) templates.set(def.id, browserPropertyTemplate(def, definition))
     return templates.get(def.id)
@@ -204,18 +204,18 @@ export function simplePropertyTarget(
  * placement and any siblings. Slot owners also own arbitrary fill HTML. */
 export function instanceResetTarget(html: string, defs: readonly WireComponentDef[], target: string) {
   if (!isElementId(target)) return
-  const selector = `[${DOOP_ATTR.instance}]`
+  const selector = `[${DOODLE_ATTR.instance}]`
   const root = readDocument(html).querySelector(selector + elementIdSelector(target))
-  if (!root || root.hasAttribute(DOOP_ATTR.slot) || root.querySelector(`[${DOOP_ATTR.slot}]`)) return
+  if (!root || root.hasAttribute(DOODLE_ATTR.slot) || root.querySelector(`[${DOODLE_ATTR.slot}]`)) return
   const inherited = new Map<Element, string[]>()
   const position = simplePropertyTarget(html, defs, target, inherited)
   if (!position) return
   type ChildAssignment = { use: object; inheritProps?: true }
   const children = new Map<Element, Map<string, ChildAssignment>>()
   for (const node of [root, ...root.querySelectorAll(selector)].reverse()) {
-    const props = parseRecord(node.getAttribute(DOOP_ATTR.props))
+    const props = parseRecord(node.getAttribute(DOODLE_ATTR.props))
     for (const key of inherited.get(node) ?? []) delete props[key]
-    const parts = parseRecord(node.getAttribute(DOOP_ATTR.overrides))
+    const parts = parseRecord(node.getAttribute(DOODLE_ATTR.overrides))
     for (const [key, child] of children.get(node) ?? []) {
       const swap = parts[key]
       if (swap || Object.keys(child.use).length) parts[key] = { ...(typeof swap === 'object' ? swap : {}), ...child }
@@ -227,10 +227,10 @@ export function instanceResetTarget(html: string, defs: readonly WireComponentDe
     if (node === root)
       return { ...(position.parent && { parent: position.parent }), expectedInstance: stableJson(assignment) }
     const owner = node.parentElement?.closest(selector)
-    const key = node.getAttribute(DOOP_ATTR.part)
+    const key = node.getAttribute(DOODLE_ATTR.part)
     if (!owner || !key || key in Object.prototype) return
     const uses = children.get(owner) ?? new Map<string, ChildAssignment>()
-    uses.set(key, { use: assignment, ...(node.hasAttribute(DOOP_ATTR.inherited) && { inheritProps: true }) })
+    uses.set(key, { use: assignment, ...(node.hasAttribute(DOODLE_ATTR.inherited) && { inheritProps: true }) })
     children.set(owner, uses)
   }
 }
@@ -240,9 +240,9 @@ export function instanceResetTarget(html: string, defs: readonly WireComponentDe
 export function bindingDefaults(def: Pick<WireComponentDef, 'template' | 'props'>) {
   const defaults = new Map<string, string | null>()
   const root = componentTemplate(def)
-  const elements = root?.content.querySelectorAll(`[${DOOP_ATTR.prop}]`) ?? []
+  const elements = root?.content.querySelectorAll(`[${DOODLE_ATTR.prop}]`) ?? []
   for (const [name, { element, target }] of directBindings(def.props, elements, (el) =>
-    el.getAttribute(DOOP_ATTR.prop),
+    el.getAttribute(DOODLE_ATTR.prop),
   )) {
     if (target !== null) {
       defaults.set(name, element.getAttribute(target))
@@ -260,8 +260,8 @@ export function bindingDefaults(def: Pick<WireComponentDef, 'template' | 'props'
 /** The value a text-like prop shows when an instance has not set it: the template's own. */
 export function templateValue(def: WireComponentDef, prop: string): string {
   const root = componentTemplate(def)
-  for (const el of root?.content.querySelectorAll(`[${DOOP_ATTR.prop}]`) ?? []) {
-    for (const binding of parseBindings(el.getAttribute(DOOP_ATTR.prop) ?? '', el.tagName)) {
+  for (const el of root?.content.querySelectorAll(`[${DOODLE_ATTR.prop}]`) ?? []) {
+    for (const binding of parseBindings(el.getAttribute(DOODLE_ATTR.prop) ?? '', el.tagName)) {
       if (binding.prop !== prop) continue
       if (binding.target === null) return el.textContent?.trim() ?? ''
       if (!binding.target.startsWith('style.') && !binding.target.startsWith('--'))
@@ -592,13 +592,13 @@ export function goToMain(def: WireComponentDef) {
 export function exposeOnMain(
   frame: Frame,
   selector: string,
-  attribute: typeof DOOP_ATTR.prop | typeof DOOP_ATTR.slot,
+  attribute: typeof DOODLE_ATTR.prop | typeof DOODLE_ATTR.slot,
 ): boolean {
   const doc = new DOMParser().parseFromString(frame.html, 'text/html')
   const el = doc.querySelector(selector)
   if (!el) return false
   const base = toPropName(el.getAttribute('data-name') ?? el.getAttribute('class')?.split(/\s+/).at(-1) ?? el.tagName)
-  el.setAttribute(attribute, attribute === DOOP_ATTR.prop ? (el.tagName === 'IMG' ? `src:${base}` : base) : base)
-  trackComponentInteraction(attribute === DOOP_ATTR.prop ? 'expose_property' : 'expose_slot')
+  el.setAttribute(attribute, attribute === DOODLE_ATTR.prop ? (el.tagName === 'IMG' ? `src:${base}` : base) : base)
+  trackComponentInteraction(attribute === DOODLE_ATTR.prop ? 'expose_property' : 'expose_slot')
   return replaceLayerHtml(frame, selector, el.outerHTML)
 }

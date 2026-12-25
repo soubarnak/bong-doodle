@@ -18,7 +18,7 @@ import {
   type PartOverride,
 } from '../shared/components.ts'
 import { tokensCss, tokensUsedBy } from '../shared/designTokens.ts'
-import { DOOP_ATTR } from '../shared/doopAttrs.ts'
+import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 import { withoutImportIdentity } from './communityOrigins.ts'
 import type { Canvas } from '../shared/types.ts'
 import { importedCss, withCarriedFaces } from './componentActions.ts'
@@ -37,12 +37,12 @@ function template(def: ComponentDef, resolve: (ref: string, use?: Tree.Element) 
       if (part.swap) part.swap = resolve(part.swap)
       if (part.use?.parts) overrides(part.use.parts)
       const markup = `${part.html ?? ''}${part.slot ?? ''}`.toLowerCase()
-      if (markup.includes(`<${USE_TAG}`) || markup.includes(DOOP_ATTR.instance)) fail('Unsupported nested override')
+      if (markup.includes(`<${USE_TAG}`) || markup.includes(DOODLE_ATTR.instance)) fail('Unsupported nested override')
     }
   }
   const stack: Tree.Element[] = [root]
   for (let el = stack.pop(); el; el = stack.pop()) {
-    if (attrOf(el, DOOP_ATTR.instance) || (el !== root && attrOf(el, DOOP_ATTR.component)))
+    if (attrOf(el, DOODLE_ATTR.instance) || (el !== root && attrOf(el, DOODLE_ATTR.component)))
       fail('Unsupported nested main')
     if (el.tagName === USE_TAG) {
       setAttr(el, 'component', resolve(attrOf(el, 'component') ?? '', el))

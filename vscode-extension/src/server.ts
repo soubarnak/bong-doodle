@@ -2,13 +2,13 @@ import * as vscode from 'vscode'
 
 /** The Doodle server the extension talks to, as an origin with no trailing slash. */
 export function serverUrl(): string {
-  const raw = vscode.workspace.getConfiguration('doop').get<string>('serverUrl') || 'https://doop.design'
+  const raw = vscode.workspace.getConfiguration('doop').get<string>('serverUrl') || 'https://doodle.bongbetic.com'
   try {
     const url = new URL(raw.trim())
     if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('not http')
     return url.origin
   } catch {
-    return 'https://doop.design'
+    return 'https://doodle.bongbetic.com'
   }
 }
 

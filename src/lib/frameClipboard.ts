@@ -14,7 +14,7 @@ import { stageViewportSize } from './framePlacement'
 import { importSvgInBrowser, looksLikeSvg } from './svgImport'
 import { importPdf, isPdfFile } from './pdfImport'
 import { formats } from '../integrations/formats'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /** One copied frame, positioned relative to the top-left of the copied group
  *  so a multi-frame paste keeps the frames' layout. */
@@ -169,9 +169,9 @@ function imageElementHtml(url: string, name: string): string {
   const doc = new DOMParser().parseFromString('<!doctype html><html><head></head><body></body></html>', 'text/html')
   doc.documentElement.style.cssText = 'width:100%;height:100%;margin:0;'
   doc.body.style.cssText = 'width:100%;height:100%;margin:0;'
-  doc.body.setAttribute(DOOP_ATTR.canvasElement, 'true')
+  doc.body.setAttribute(DOODLE_ATTR.canvasElement, 'true')
   const img = doc.createElement('img')
-  img.setAttribute(DOOP_ATTR.drawing, 'image')
+  img.setAttribute(DOODLE_ATTR.drawing, 'image')
   img.setAttribute('data-name', name)
   img.src = url
   img.alt = name

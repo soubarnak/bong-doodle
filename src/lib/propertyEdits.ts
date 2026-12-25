@@ -12,7 +12,7 @@ import { push } from './history/push'
 import type { Command } from './history/entries'
 import { t } from './i18n'
 import { queueInstanceEdit } from './instanceEdits'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 import { elementPath, readDocument, rootPartKey } from './layers'
 import { isLayerLocked } from './layerTargets'
 import { hasLocalEdit } from './localEdits'
@@ -151,7 +151,7 @@ function editablePartOrInstance(
   const root = readDocument(frame.html).querySelector(elementIdSelector(instanceId))
   if (!root) return false
   if (part === null) {
-    if (root.querySelector(`[${DOOP_ATTR.locked}]`)) return false
+    if (root.querySelector(`[${DOODLE_ATTR.locked}]`)) return false
     // Block existing drafts before submitting. A later queued draft waits
     // on us, so it must not prevent recovery of an already committed receipt.
     if (attempt > 0) return true
@@ -162,12 +162,12 @@ function editablePartOrInstance(
         (command.instanceId === instanceId || root.querySelector(elementIdSelector(command.instanceId))),
     )
   }
-  const def = useStore.getState().canvas?.components?.find((d) => d.id === root.getAttribute(DOOP_ATTR.instance))
-  if (def && rootPartKey(def) === part) return !root.closest('[' + DOOP_ATTR.locked + ']')
-  const matches = [...root.querySelectorAll(`[${DOOP_ATTR.part}]`)].filter(
-    (el) => el.getAttribute(DOOP_ATTR.part) === part && el.closest(`[${DOOP_ATTR.instance}]`) === root,
+  const def = useStore.getState().canvas?.components?.find((d) => d.id === root.getAttribute(DOODLE_ATTR.instance))
+  if (def && rootPartKey(def) === part) return !root.closest('[' + DOODLE_ATTR.locked + ']')
+  const matches = [...root.querySelectorAll(`[${DOODLE_ATTR.part}]`)].filter(
+    (el) => el.getAttribute(DOODLE_ATTR.part) === part && el.closest(`[${DOODLE_ATTR.instance}]`) === root,
   )
-  return matches.length === 1 && !matches[0]!.closest(`[${DOOP_ATTR.locked}]`)
+  return matches.length === 1 && !matches[0]!.closest(`[${DOODLE_ATTR.locked}]`)
 }
 
 /** Layer selectors include the tag name. Keep a single selected root on

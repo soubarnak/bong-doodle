@@ -64,7 +64,7 @@ import {
 } from './styles'
 import { firstTextRun, formatLayers, formatText, runDecoration } from './text'
 import type { Rect } from './types'
-import { DOOP_ATTR } from '../../shared/doopAttrs'
+import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /** the document's look changed outside a render: the editor refreshes what it measured */
 function notifyFrameUpdated(): void {
@@ -142,13 +142,13 @@ function scrollToAnchor(id: string): void {
 function rename(selector: unknown, name: unknown, elementId: unknown): boolean {
   const namedEl = styleTarget(selector)
   if (namedEl) {
-    if (typeof name === 'string') namedEl.setAttribute(DOOP_ATTR.name, name)
-    else if (name === null) namedEl.removeAttribute(DOOP_ATTR.name)
+    if (typeof name === 'string') namedEl.setAttribute(DOODLE_ATTR.name, name)
+    else if (name === null) namedEl.removeAttribute(DOODLE_ATTR.name)
     /* the saved document stamps the element's id with its name; the live
        one follows, and a rolled-back stamp (null) comes off again */
-    if (typeof elementId === 'string' && !namedEl.hasAttribute(DOOP_ATTR.id))
-      namedEl.setAttribute(DOOP_ATTR.id, elementId)
-    else if (elementId === null) namedEl.removeAttribute(DOOP_ATTR.id)
+    if (typeof elementId === 'string' && !namedEl.hasAttribute(DOODLE_ATTR.id))
+      namedEl.setAttribute(DOODLE_ATTR.id, elementId)
+    else if (elementId === null) namedEl.removeAttribute(DOODLE_ATTR.id)
   }
   return !!namedEl
 }
@@ -156,20 +156,20 @@ function rename(selector: unknown, name: unknown, elementId: unknown): boolean {
 // Mirror the Layers eye in the live document, including during text edits.
 function setVisibility(selector: unknown, hidden: unknown): boolean {
   const hideEl = styleTarget(selector)
-  if (hideEl && hideEl.hasAttribute(DOOP_ATTR.hidden) !== !!hidden) {
+  if (hideEl && hideEl.hasAttribute(DOODLE_ATTR.hidden) !== !!hidden) {
     const hideStyle = hideEl.style
     if (hidden) {
       if (hideStyle.display) {
         const priority = hideStyle.getPropertyPriority('display')
-        hideEl.setAttribute(DOOP_ATTR.display, hideStyle.display + (priority ? ' !' + priority : ''))
+        hideEl.setAttribute(DOODLE_ATTR.display, hideStyle.display + (priority ? ' !' + priority : ''))
       }
-      hideEl.setAttribute(DOOP_ATTR.hidden, 'true')
+      hideEl.setAttribute(DOODLE_ATTR.hidden, 'true')
       hideStyle.setProperty('display', 'none', 'important')
       if (activeEl && hideEl.contains(activeEl)) deactivate()
     } else {
-      const prior = hideEl.getAttribute(DOOP_ATTR.display)
-      hideEl.removeAttribute(DOOP_ATTR.hidden)
-      hideEl.removeAttribute(DOOP_ATTR.display)
+      const prior = hideEl.getAttribute(DOODLE_ATTR.display)
+      hideEl.removeAttribute(DOODLE_ATTR.hidden)
+      hideEl.removeAttribute(DOODLE_ATTR.display)
       if (prior) {
         const parts = prior.split(' !')
         hideStyle.setProperty('display', parts[0]!, parts[1] || '')
@@ -188,9 +188,9 @@ function setLock(selector: unknown, locked: unknown): boolean {
   const lockEl = styleTarget(selector)
   if (lockEl) {
     if (locked) {
-      lockEl.setAttribute(DOOP_ATTR.locked, 'true')
+      lockEl.setAttribute(DOODLE_ATTR.locked, 'true')
       if (activeEl && lockEl.contains(activeEl)) deactivate()
-    } else lockEl.removeAttribute(DOOP_ATTR.locked)
+    } else lockEl.removeAttribute(DOODLE_ATTR.locked)
   }
   return !!lockEl
 }
@@ -335,12 +335,12 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
   },
   'doop:style-priority': (d) => {
     const el = styleTarget(d.selector)
-    const owner = el?.closest('[' + DOOP_ATTR.instance + ']')
+    const owner = el?.closest('[' + DOODLE_ATTR.instance + ']')
     const important =
       el &&
       !isLocked(el) &&
-      (el === owner || el.getAttribute(DOOP_ATTR.part) === d.part) &&
-      owner?.getAttribute(DOOP_ATTR.id) === d.instanceId
+      (el === owner || el.getAttribute(DOODLE_ATTR.part) === d.part) &&
+      owner?.getAttribute(DOODLE_ATTR.id) === d.instanceId
         ? sheetOutranksInline(el, d.name, d.value)
         : null
     answer('doop:style-priority-result', d.reqId, { important })

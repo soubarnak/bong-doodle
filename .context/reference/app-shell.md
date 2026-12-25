@@ -20,7 +20,7 @@ page: [INDEX.md](INDEX.md).
   Scripts run in the order a browser runs a page's (`scripts.ts`): an inline script waits for the external ones
   above it, `defer` and modules run after the document, `async` ones when they load, and `DOMContentLoaded` and
   `load` are sent once they have run. A script that does not load or throws is said on the frame
-  (`doodle:script-problem`, `FrameProblems.tsx`), never written into the design (`tests/frameRuntimeScripts.browser.test.ts`). What a script draws survives an edit (`scenes.ts`, `tests/frameRuntimeScenes.browser.test.ts`): a `<canvas>` takes
+  (`doodle:script-problem`, `FrameProblems.tsx`), never written into the design (`tests/frameRuntimeScripts.browser.test.ts`). The same badge says which pictures and fonts never came (`missing.ts`, read once the document has rested; a font stack whose later name or system font is there counts as answered) and that its 3D stands still for the scene budget (`restedFrames.ts`). A press lists them all, each with the layer or frame to select (`tests/frameProblems.test.tsx`, `tests/frameRuntimeMissing.browser.test.ts`). What a script draws survives an edit (`scenes.ts`, `tests/frameRuntimeScenes.browser.test.ts`): a `<canvas>` takes
   only the attributes the design itself changed, one a script made stands aside in the morph, and neither its size and
   style nor a script-made canvas is saved. A script that has run cannot be taken back, so when one changes, or an edit
   removes a canvas it draws on, the runtime leaves its document alone and sends `stale` down its port; `useFrameRuntime`

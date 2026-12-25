@@ -6,6 +6,7 @@
  */
 import type { DropTarget, FlowPlacement } from './layers'
 import type { Interaction } from '../../shared/prototype'
+import { noteRested } from './restedFrames'
 import type { TextFormatCommand } from './richText'
 import type {
   EditorMessage,
@@ -339,6 +340,7 @@ export function unregisterFrameWindow(frameId: string, win: Window) {
   if (windows.get(frameId) !== win) return
   windows.delete(frameId)
   heldWindows.delete(win)
+  noteRested(frameId, false)
   shownDocuments.delete(frameId)
 }
 
@@ -670,6 +672,7 @@ export function restFrameScenes(frameId: string, on: boolean) {
   const known = win && drawing.get(win)
   if (!known || known.rested === on) return
   known.rested = on
+  noteRested(frameId, on)
   postToFrame(win, { type: 'doodle:rest', on })
 }
 

@@ -32,6 +32,7 @@ import type { DropTarget, FlowPlacement } from '../lib/layers'
 import type { TextFormatCommand, TextFormatState } from '../lib/richText'
 import type { DrawingHit, HitInfo, HoverHit } from './hit'
 import type { ImageCropQuery, ImageCropTarget } from './images'
+import type { MissingPart } from './missing'
 import type { PathInfo, PathQuery } from './paths'
 import type { Rect, Size } from './types'
 
@@ -193,6 +194,8 @@ interface FrameEvents {
   'doodle:frame-updated': NoFields
   /** a design script did not load (`detail`: its address, empty for a module's import) or threw (`detail`: the message) */
   'doodle:script-problem': { kind: 'load' | 'error'; detail: string }
+  /** the pictures and fonts the design asks for that never came, all of them each time (missing.ts) */
+  'doodle:missing': { missing: MissingPart[] }
   /** the document animates: a zoom holds it still (hold.ts) */
   'doodle:animates': NoFields
   /** the design draws in a loop or plays a video, with this many live 3D scenes (drawing.ts) */

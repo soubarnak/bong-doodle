@@ -2,6 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useSta
 import { rotateVector } from '../../../shared/frameRotation'
 import type { Frame } from '../../../shared/types'
 import type { FrameProblem } from './FrameProblems'
+import type { MissingPart } from '../../frame-runtime/missing'
 import type { RuntimePortMessage } from '../../frame-runtime/protocol'
 import { frameRemounted, unpark } from '../../hooks/use-parked-frames'
 import { useStore } from '../../lib/store'
@@ -24,6 +25,20 @@ interface RuntimeOptions {
   onReady: () => void
 }
 
+/* a design script can post this too: a handful of short lines, whatever it sends */
+function missingParts(sent: unknown): MissingPart[] {
+  if (!Array.isArray(sent)) return []
+  return (sent as Partial<MissingPart>[])
+    .slice(0, 8)
+    .flatMap((part) =>
+      (part?.kind === 'picture' || part?.kind === 'font') &&
+      typeof part.detail === 'string' &&
+      typeof part.selector === 'string'
+        ? [{ kind: part.kind, detail: part.detail.slice(0, 300), selector: part.selector.slice(0, 1000) }]
+        : [],
+    )
+}
+
 /** The port belongs to the mounted iframe. Document updates reuse the same connection. */
 export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEdit, onReady }: RuntimeOptions) {
   /* the iframe's place in the frame, which it leaves while parked (useParkedFrames) */
@@ -38,6 +53,8 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
   const [bleed, setBleed] = useState(0)
   /* the scripts of this document that did not load or threw */
   const [problems, setProblems] = useState<FrameProblem[]>([])
+  /* the pictures and fonts it asks for that never came */
+  const [missing, setMissing] = useState<MissingPart[]>([])
   /* Private to the bootstrap runtime, established before the first design renders. */
   const runtimePort = useRef<MessagePort | null>(null)
   /* which iframe element the frame is on: a new key gives the design a fresh document */
@@ -49,6 +66,7 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
     runtimePort.current?.close()
     runtimePort.current = null
     setProblems([])
+    setMissing([])
     setRuntimeReady(false)
     setGeneration((n) => n + 1)
   })
@@ -166,6 +184,7 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
            effect below sends it too on the first boot; the second is a no-op) */
         sentCursor.current = null
         setProblems([])
+        setMissing([])
         resetDocument()
         window.requestAnimationFrame(syncCursor)
         /* once per document: the ready signal arrives before the design's
@@ -183,6 +202,7 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
         /* a design script can post this too: a handful of short lines, whatever it sends */
         setProblems((known) => (known.length < 5 ? [...known, { kind, detail: detail.slice(0, 300) }] : known))
       }
+      if (message.type === 'doodle:missing') setMissing(missingParts(message.missing))
       if (message.type === 'doodle:bleed-want') {
         /* the document's own number, kept to what an iframe can grow by */
         const px = Number(message.px)
@@ -207,5 +227,5 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
     return () => unregisterFrameWindow(frame.id, win)
   }, [runtimeReady, frame.id, iframeRef])
 
-  return { homeRef, generation, runtimeReady, bleed, problems, syncCursor }
+  return { homeRef, generation, runtimeReady, bleed, problems, missing, syncCursor }
 }

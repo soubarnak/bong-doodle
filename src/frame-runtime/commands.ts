@@ -62,6 +62,7 @@ import {
   partPreview,
   styleSavePending,
 } from './styles'
+import { lookSoon } from './missing'
 import { firstTextRun, formatLayers, formatText, runDecoration } from './text'
 import type { Rect } from './types'
 import { DOODLE_ATTR } from '../../shared/doodleAttrs'
@@ -384,6 +385,7 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
     }
     const shown = render(d.html)
     notifyFrameUpdated()
+    lookSoon()
     protoHtmlChanged()
     if (d.reqId) answer('doodle:html-result', d.reqId, shown ? {} : { stale: true })
   },

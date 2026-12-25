@@ -197,4 +197,11 @@ export const stage: Catalog['stage'] = {
   interactLeave: 'Sair do design (Esc)',
   frameScriptMissing: 'Um script não carregou: {address}',
   frameModuleMissing: 'Uma importação de script não carregou',
+  frameProblems: 'O que precisa de atenção neste frame',
+  framePictureMissing: 'Uma imagem não carregou: {address}',
+  framePictureFix: 'Selecione-a para escolher outra',
+  frameFontMissing: '{font} não está disponível; outra fonte aparece no lugar',
+  frameFontFix: 'Selecione o texto que a usa',
+  frameSceneRested: 'O 3D deste frame está parado: há muitas cenas à vista',
+  frameSceneWake: 'Selecione o frame para reproduzi-lo',
 }

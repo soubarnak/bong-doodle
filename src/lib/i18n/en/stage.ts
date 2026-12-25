@@ -197,4 +197,11 @@ export const stage = {
   interactLeave: 'Leave the design (Esc)',
   frameScriptMissing: 'A script did not load: {address}',
   frameModuleMissing: 'A script’s import did not load',
+  frameProblems: 'What needs a look in this frame',
+  framePictureMissing: 'A picture did not load: {address}',
+  framePictureFix: 'Select it to choose another',
+  frameFontMissing: '{font} is not available, so another font shows',
+  frameFontFix: 'Select the text that uses it',
+  frameSceneRested: 'This frame’s 3D is standing still: many scenes are in sight',
+  frameSceneWake: 'Select the frame to play it',
 } as const

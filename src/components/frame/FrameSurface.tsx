@@ -60,7 +60,7 @@ export function FrameSurface({
   remoteEditor,
 }: SurfaceProps) {
   const standalone = isCanvasElement(frame.html)
-  const { homeRef, generation, runtimeReady, syncCursor, bleed, problems, shownHtml } = frameDocument
+  const { homeRef, generation, runtimeReady, syncCursor, bleed, problems, missing, shownHtml } = frameDocument
   // Drop excess density before the first document if the camera zoomed out
   // during startup. Zooming in after placement waits for the camera to settle.
   useLayoutEffect(() => {
@@ -260,7 +260,6 @@ export function FrameSurface({
         </div>
         {/* a standalone element is see-through: the paper's grid shows */}
         {!standalone && <PixelGrid />}
-        {!standalone && <FrameProblems problems={problems} />}
         {!frame.html && (
           <div className="absolute inset-0 grid place-items-center bg-[repeating-linear-gradient(45deg,transparent_0_10px,rgba(28,26,21,0.025)_10px_20px)] text-body text-ink-faint">
             empty frame — add HTML
@@ -271,6 +270,14 @@ export function FrameSurface({
             but not under a file drag, whose drop belongs to the canvas */}
         {((!editing && !live) || panMode || fileDragging || (tool !== 'select' && tool !== 'text')) && (
           <div className="absolute inset-0" />
+        )}
+        {!standalone && (
+          <FrameProblems
+            frameId={frame.id}
+            problems={problems}
+            missing={missing}
+            inert={editing || live || panMode || fileDragging || tool !== 'select'}
+          />
         )}
       </div>
     </>

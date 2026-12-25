@@ -194,4 +194,11 @@ export const stage: Catalog['stage'] = {
   interactLeave: '退出设计（Esc）',
   frameScriptMissing: '脚本未能加载：{address}',
   frameModuleMissing: '脚本的导入未能加载',
+  frameProblems: '此画框需要留意的地方',
+  framePictureMissing: '图片未能加载：{address}',
+  framePictureFix: '选中它以更换',
+  frameFontMissing: '{font} 不可用，显示的是其他字体',
+  frameFontFix: '选中使用它的文字',
+  frameSceneRested: '此画框的 3D 已静止：视野中的场景太多',
+  frameSceneWake: '选中画框即可播放',
 }

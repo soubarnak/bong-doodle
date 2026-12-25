@@ -5,6 +5,7 @@ import { installDrawing } from './drawing'
 import { installEdit } from './edit'
 import { installHold } from './hold'
 import { installKeyRelay } from './keyRelay'
+import { installMissing } from './missing'
 import { installWheelRelay } from './wheelRelay'
 import { installProto } from './proto'
 import { installReplay } from './replay'
@@ -30,6 +31,7 @@ installHold()
 installScriptErrors()
 installLoadEvents()
 installImageEvents()
+installMissing()
 installProto()
 installSheets()
 installBleed()

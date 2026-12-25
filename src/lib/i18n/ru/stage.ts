@@ -196,4 +196,11 @@ export const stage: Catalog['stage'] = {
   interactLeave: 'Выйти из дизайна (Esc)',
   frameScriptMissing: 'Скрипт не загрузился: {address}',
   frameModuleMissing: 'Не загрузился импорт скрипта',
+  frameProblems: 'На что обратить внимание в этом фрейме',
+  framePictureMissing: 'Изображение не загрузилось: {address}',
+  framePictureFix: 'Выбрать его, чтобы заменить',
+  frameFontMissing: 'Шрифт {font} недоступен, вместо него показан другой',
+  frameFontFix: 'Выбрать текст с этим шрифтом',
+  frameSceneRested: '3D в этом фрейме остановлено: на виду слишком много сцен',
+  frameSceneWake: 'Выбрать фрейм, чтобы запустить',
 }

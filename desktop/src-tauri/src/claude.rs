@@ -271,12 +271,12 @@ struct ShellView {
     path: Option<OsString>,
 }
 
-const SHELL_BEGIN: &str = "__DOOP_SHELL_BEGIN__";
-const SHELL_PATH: &str = "__DOOP_SHELL_PATH__";
+const SHELL_BEGIN: &str = "__DOODLE_SHELL_BEGIN__";
+const SHELL_PATH: &str = "__DOODLE_SHELL_PATH__";
 /// Start-up files print what they like (a motd, a prompt theme's warning), so
 /// the answer comes after a marker and only that part is read.
 const SHELL_PROBE: &str =
-    "printf '\\n__DOOP_SHELL_BEGIN__\\n'; command -v claude; printf '\\n__DOOP_SHELL_PATH__%s\\n' \"$PATH\"";
+    "printf '\\n__DOODLE_SHELL_BEGIN__\\n'; command -v claude; printf '\\n__DOODLE_SHELL_PATH__%s\\n' \"$PATH\"";
 const SHELL_TIMEOUT: Duration = Duration::from_secs(5);
 
 static SHELL_VIEW: Mutex<Option<ShellView>> = Mutex::new(None);
@@ -336,7 +336,7 @@ fn unique_name(prefix: &str, extension: &str) -> String {
 /// start-up file that leaves a background process holding stdout would
 /// otherwise keep the read open past the timeout.
 fn probe_shell(shell: &Path, timeout: Duration) -> ShellView {
-    let file = std::env::temp_dir().join(unique_name("doop-shell", "txt"));
+    let file = std::env::temp_dir().join(unique_name("doodle-shell", "txt"));
     let Ok(out) = create_private(&file) else {
         return ShellView::default();
     };
@@ -1152,7 +1152,7 @@ fn run_cli(app: &AppHandle, job: &Value, cancel: Arc<AtomicBool>) -> Result<Valu
             options.mode(0o600);
         }
         // Server URL is compiled into the app; a web page cannot choose an arbitrary target.
-        let mcp = json!({"mcpServers":{"doop":{"type":"http", "url":format!("{}/local-agent/mcp/{}", crate::base_url(), id), "headers":{"Authorization":format!("Bearer {}", token)}}}});
+        let mcp = json!({"mcpServers":{"doodle":{"type":"http", "url":format!("{}/local-agent/mcp/{}", crate::base_url(), id), "headers":{"Authorization":format!("Bearer {}", token)}}}});
         options
             .open(&config)
             .map_err(|e| e.to_string())?
@@ -1186,7 +1186,7 @@ fn run_cli(app: &AppHandle, job: &Value, cancel: Arc<AtomicBool>) -> Result<Valu
                 "--tools",
                 "",
                 "--allowedTools",
-                "mcp__doop__*",
+                "mcp__doodle__*",
                 "--permission-mode",
                 "dontAsk",
                 "--disable-slash-commands",
@@ -1316,7 +1316,7 @@ mod tests {
     #[test]
     fn installer_does_not_execute_a_failed_download() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("doop-installer-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("doodle-installer-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let curl = dir.join("curl");
         // Write a partial payload, then simulate a failed download. It must never run.
@@ -1497,7 +1497,7 @@ mod tests {
     #[test]
     fn finds_winget_and_npm_installs_behind_their_shims() {
         let root =
-            std::env::temp_dir().join(format!("doop-windows-installs-{}", std::process::id()));
+            std::env::temp_dir().join(format!("doodle-windows-installs-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let file = |path: &Path, text: &str| {
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -1564,7 +1564,7 @@ mod tests {
 
     #[test]
     fn a_pick_is_saved_whole_and_a_broken_one_is_no_pick() {
-        let dir = std::env::temp_dir().join(format!("doop-chosen-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("doodle-chosen-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("cli.json");
         assert_eq!(read_chosen(&file), None);
@@ -1578,7 +1578,7 @@ mod tests {
 
     #[test]
     fn the_subscription_only_switch_is_off_only_when_saved_off_or_never_needed() {
-        let dir = std::env::temp_dir().join(format!("doop-login-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("doodle-login-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("login.json");
         // a computer that never connected starts on the default
@@ -1625,7 +1625,7 @@ mod tests {
 
     #[test]
     fn settling_the_switch_never_writes_over_a_saved_choice() {
-        let dir = std::env::temp_dir().join(format!("doop-settle-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("doodle-settle-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("login.json");
         settle_login_at(&file, Login::Own).unwrap();
@@ -1639,7 +1639,7 @@ mod tests {
 
     #[test]
     fn a_job_folder_a_crash_left_behind_is_removed_and_nothing_else() {
-        let dir = std::env::temp_dir().join(format!("doop-jobs-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("doodle-jobs-test-{}", std::process::id()));
         let abandoned = dir.join("0123abcd-0000-4000-8000-0123456789ab");
         let with_more = dir.join("4567cdef-0000-4000-8000-0123456789ab");
         let not_a_job = dir.join("not-a-job");
@@ -1680,7 +1680,7 @@ mod tests {
 
     #[test]
     fn a_status_settings_file_left_behind_is_swept_and_a_fresh_one_kept() {
-        let dir = std::env::temp_dir().join(format!("doop-sweep-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("doodle-sweep-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let old = dir.join(unique_name(STATUS_SETTINGS, "json"));
         let fresh = dir.join(unique_name(STATUS_SETTINGS, "json"));
@@ -1731,7 +1731,7 @@ mod tests {
     #[test]
     fn settings_are_written_for_this_user_only_and_never_over_a_file() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("doop-settings-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("doodle-settings-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join(unique_name("status-settings", "json"));
         write_settings(&file, &json!({"env": {"ANTHROPIC_API_KEY": "sk-test"}})).unwrap();
@@ -1745,7 +1745,7 @@ mod tests {
     #[test]
     fn the_probe_file_is_never_one_already_there() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("doop-private-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("doodle-private-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let target = dir.join("victim");
         std::fs::write(&target, "keep").unwrap();
@@ -1776,7 +1776,7 @@ mod tests {
     #[test]
     fn asks_the_login_shell_and_runs_npm_installs_under_its_path() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("doop-shell-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("doodle-shell-test-{}", std::process::id()));
         let bin = dir.join("bin");
         std::fs::create_dir_all(&bin).unwrap();
         let script = |path: &Path, body: &str| {
@@ -1784,8 +1784,8 @@ mod tests {
             std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
         };
         // An npm install: a script whose interpreter only the shell's PATH has.
-        script(&bin.join("doop-test-node"), "#!/bin/sh\necho '2.1.300 (Claude Code)'\n");
-        script(&bin.join("claude"), "#!/usr/bin/env doop-test-node\n");
+        script(&bin.join("doodle-test-node"), "#!/bin/sh\necho '2.1.300 (Claude Code)'\n");
+        script(&bin.join("claude"), "#!/usr/bin/env doodle-test-node\n");
         // A shell whose start-up prints noise and extends PATH, as nvm does; its args are -l -i -c PROBE.
         let shell = dir.join("shell");
         script(&shell, &format!("#!/bin/sh\nprintf 'Last login: today'\nPATH='{}':$PATH\nexport PATH\neval \"$4\"\n", bin.display()));

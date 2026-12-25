@@ -26,6 +26,7 @@ fn main() {
             "cli_agent_stop",
             "codex_add_mcp",
             "vibe_add_mcp",
+            "agent_add_mcp",
             "open_external",
             "fonts_choose_local",
             "fonts_read_local",

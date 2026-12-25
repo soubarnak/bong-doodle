@@ -32,8 +32,8 @@ use std::{
 use tauri::{AppHandle, Emitter, Manager, State};
 
 /// The name Doodle's MCP server has in a session, and so the prefix the agent
-/// gives its tools (`doop_get_canvas`).
-const MCP_NAME: &str = "doop";
+/// gives its tools (`doodle_get_canvas`).
+const MCP_NAME: &str = "doodle";
 const RUN_LIMIT: Duration = Duration::from_secs(30 * 60);
 const IDLE_LIMIT: Duration = Duration::from_secs(5 * 60);
 /// A request the agent retries with a growing wait; this many failures with
@@ -99,7 +99,7 @@ const AGENTS: &[Agent] = &[Agent {
             models_args: &["models", "--standalone"],
             acp_args: &["acp", "--print-logs", "--log-level", "error"],
             prepare: prepare_opencode_v2,
-            required_mode: Some("doop-canvas"),
+            required_mode: Some("doodle-canvas"),
         },
     ],
     // the install script's folder, then where bun and the usual user-local installs link it
@@ -139,21 +139,21 @@ fn opencode_version(line: &str) -> Option<claude::Version> {
 /// OpenCode 1.x configuration for one Doodle task, loaded on top of the person's
 /// own (their providers and logins are what the run is for). The task runs as
 /// an agent of its own whose prompt is Doodle's and whose permissions deny every
-/// tool but the ones of the MCP server named `doop`: OpenCode leaves a denied
+/// tool but the ones of the MCP server named `doodle`: OpenCode leaves a denied
 /// tool out of what it offers the model, so the model is shown Doodle's tools
 /// alone, whatever the person's configuration allows or connects. Checked
 /// against 1.19.6 with a personal configuration that allowed everything and
 /// had an MCP server of its own. The person's own rules file
 /// (`~/.config/opencode/AGENTS.md`) is still read, as part of their setup.
 fn opencode_v1_config(system: &str, model: Option<&str>) -> Value {
-    let permission = json!({"*": "deny", "doop_*": "allow"});
+    let permission = json!({"*": "deny", "doodle_*": "allow"});
     let mut config = json!({
         "$schema": "https://opencode.ai/config.json",
         "share": "disabled",
         "autoupdate": false,
         "permission": permission,
-        "default_agent": "doop-canvas",
-        "agent": {"doop-canvas": {
+        "default_agent": "doodle-canvas",
+        "agent": {"doodle-canvas": {
             "mode": "primary",
             "description": "A Doodle canvas task",
             "prompt": system,
@@ -189,7 +189,7 @@ fn prepare_opencode_v2(cmd: &mut Command, dir: &Path, task: Option<TaskConfig>) 
             {"action": "mcp.use", "resource": "*", "effect": "deny"},
             {"action": "mcp.use", "resource": MCP_NAME, "effect": "allow"},
             {"action": "tool.use", "resource": "*", "effect": "deny"},
-            {"action": "tool.use", "resource": "doop_*:*", "effect": "allow"},
+            {"action": "tool.use", "resource": "doodle_*:*", "effect": "allow"},
         ],
     });
     write_private(&dir.join("opencode.json"), policy.to_string().as_bytes())?;
@@ -207,7 +207,7 @@ fn prepare_opencode_v2(cmd: &mut Command, dir: &Path, task: Option<TaskConfig>) 
 
     let permissions = json!([
         {"action": "*", "resource": "*", "effect": "deny"},
-        {"action": "doop_*", "resource": "*", "effect": "allow"},
+        {"action": "doodle_*", "resource": "*", "effect": "allow"},
     ]);
     let mut config = json!({
         "share": "disabled",
@@ -216,8 +216,8 @@ fn prepare_opencode_v2(cmd: &mut Command, dir: &Path, task: Option<TaskConfig>) 
         // Reserve this name until ACP supplies the server for this run.
         "mcp": {"servers": {MCP_NAME: {"type": "local", "command": [], "disabled": true}}},
         "permissions": permissions,
-        "default_agent": "doop-canvas",
-        "agents": {"doop-canvas": {
+        "default_agent": "doodle-canvas",
+        "agents": {"doodle-canvas": {
             "mode": "primary",
             "description": "A Doodle canvas task",
             "permissions": permissions,
@@ -226,7 +226,7 @@ fn prepare_opencode_v2(cmd: &mut Command, dir: &Path, task: Option<TaskConfig>) 
     if let Some(task) = task {
         // Keep long prompts out of the environment and out of config substitution.
         write_private(&dir.join("system.txt"), task.system.as_bytes())?;
-        config["agents"]["doop-canvas"]["system"] = json!("{file:system.txt}");
+        config["agents"]["doodle-canvas"]["system"] = json!("{file:system.txt}");
         if let Some(model) = task.model {
             config["model"] = json!(model);
         }
@@ -707,7 +707,7 @@ mod tests {
         let v2 = supported_release(agent, parse("opencode v2.5.1")).unwrap();
         assert_eq!(v2.acp_args, ["acp", "--print-logs", "--log-level", "error"]);
         assert_eq!(v2.models_args, ["models", "--standalone"]);
-        assert_eq!(v2.required_mode, Some("doop-canvas"));
+        assert_eq!(v2.required_mode, Some("doodle-canvas"));
         assert!(supported_release(agent, parse("opencode v2.5.0")).is_some());
     }
 
@@ -723,17 +723,17 @@ mod tests {
         let config: Value = serde_json::from_str(env("OPENCODE_CONFIG_CONTENT").to_str().unwrap()).unwrap();
         let rules = json!([
             {"action": "*", "resource": "*", "effect": "deny"},
-            {"action": "doop_*", "resource": "*", "effect": "allow"}
+            {"action": "doodle_*", "resource": "*", "effect": "allow"}
         ]);
         assert_eq!(config["permissions"], rules);
-        assert_eq!(config["default_agent"], "doop-canvas");
-        assert_eq!(config["agents"]["doop-canvas"]["permissions"], rules);
-        assert_eq!(config["agents"]["doop-canvas"]["system"], "{file:system.txt}");
+        assert_eq!(config["default_agent"], "doodle-canvas");
+        assert_eq!(config["agents"]["doodle-canvas"]["permissions"], rules);
+        assert_eq!(config["agents"]["doodle-canvas"]["system"], "{file:system.txt}");
         assert_eq!(std::fs::read_to_string(dir.path().join("system.txt")).unwrap(), system);
         assert_eq!(config["model"], "stub/design");
         assert_eq!(config["share"], "disabled");
         assert_eq!(config["automations"], false);
-        assert_eq!(config["mcp"]["servers"]["doop"]["disabled"], true);
+        assert_eq!(config["mcp"]["servers"]["doodle"]["disabled"], true);
         let early: Value = serde_json::from_slice(&std::fs::read(dir.path().join("opencode.json")).unwrap()).unwrap();
         let policies = early["policies"].as_array().unwrap();
         for action in ["plugin.use", "skill.use", "mcp.use", "tool.use"] {
@@ -743,14 +743,14 @@ mod tests {
     }
 
     #[test]
-    fn the_run_configuration_gives_the_model_doops_tools_and_no_others() {
+    fn the_run_configuration_gives_the_model_doodles_tools_and_no_others() {
         let config = opencode_v1_config("You design on a Doodle canvas.", Some("anthropic/claude-sonnet-5"));
-        let rules = json!({"*": "deny", "doop_*": "allow"});
+        let rules = json!({"*": "deny", "doodle_*": "allow"});
         assert_eq!(config["permission"], rules);
-        assert_eq!(config["default_agent"], "doop-canvas");
-        assert_eq!(config["agent"]["doop-canvas"]["permission"], rules);
-        assert_eq!(config["agent"]["doop-canvas"]["prompt"], "You design on a Doodle canvas.");
-        assert_eq!(config["agent"]["doop-canvas"]["mode"], "primary");
+        assert_eq!(config["default_agent"], "doodle-canvas");
+        assert_eq!(config["agent"]["doodle-canvas"]["permission"], rules);
+        assert_eq!(config["agent"]["doodle-canvas"]["prompt"], "You design on a Doodle canvas.");
+        assert_eq!(config["agent"]["doodle-canvas"]["mode"], "primary");
         assert_eq!(config["model"], "anthropic/claude-sonnet-5");
         assert_eq!(config["share"], "disabled");
         // the CLI's own default model is left to its configuration
@@ -866,39 +866,39 @@ mod tests {
         assert!(attempt(job(&"a".repeat(64), "default")).unwrap_err().starts_with("Could not start OpenCode"));
     }
 
-    /// The real thing: `OPENCODE_BIN=/path/to/opencode DOOP_E2E_MCP=http://127.0.0.1:port/mcp
-    /// DOOP_E2E_TOKEN=<64 hex> cargo test real_opencode -- --ignored --nocapture`, against an MCP
-    /// server that takes that bearer token. Set DOOP_E2E_EXPECT_ERROR for a provider failure.
+    /// The real thing: `OPENCODE_BIN=/path/to/opencode DOODLE_E2E_MCP=http://127.0.0.1:port/mcp
+    /// DOODLE_E2E_TOKEN=<64 hex> cargo test real_opencode -- --ignored --nocapture`, against an MCP
+    /// server that takes that bearer token. Set DOODLE_E2E_EXPECT_ERROR for a provider failure.
     #[test]
     #[ignore]
-    fn real_opencode_runs_a_task_with_only_doops_tools() {
+    fn real_opencode_runs_a_task_with_only_doodles_tools() {
         let path = PathBuf::from(std::env::var("OPENCODE_BIN").expect("OPENCODE_BIN"));
         let version = version_of(opencode(), &path, None);
         let cli = Cli { path, version, env_path: None };
         let release = supported_release(opencode(), version).expect("supported OpenCode CLI");
         let models = models_of(opencode(), &cli, release);
         println!("OpenCode {version:?}, {} models", models.len());
-        if let Ok(model) = std::env::var("DOOP_E2E_MODEL") {
+        if let Ok(model) = std::env::var("DOODLE_E2E_MODEL") {
             assert!(model == "default" || models.contains(&model), "Missing model {model}");
         }
         let dir = tempfile::tempdir().unwrap();
         let job = json!({
             "id": "x", "agent": "opencode",
-            "token": std::env::var("DOOP_E2E_TOKEN").expect("DOOP_E2E_TOKEN"),
-            "model": std::env::var("DOOP_E2E_MODEL").unwrap_or_else(|_| "default".into()),
-            "prompt": std::env::var("DOOP_E2E_PROMPT").unwrap_or_else(|_| "Save a note that says hello.".into()),
-            "system": "You are the Doodle design agent. Use the doop tools.",
+            "token": std::env::var("DOODLE_E2E_TOKEN").expect("DOODLE_E2E_TOKEN"),
+            "model": std::env::var("DOODLE_E2E_MODEL").unwrap_or_else(|_| "default".into()),
+            "prompt": std::env::var("DOODLE_E2E_PROMPT").unwrap_or_else(|_| "Save a note that says hello.".into()),
+            "system": "You are the Doodle design agent. Use the doodle tools.",
         });
-        let server = std::env::var("DOOP_E2E_MCP").expect("DOOP_E2E_MCP");
+        let server = std::env::var("DOODLE_E2E_MCP").expect("DOODLE_E2E_MCP");
         let mut said = String::new();
         let outcome = run(opencode(), &cli, &dir.path().join("job"), &server, &job, &AtomicBool::new(false), |text| said.push_str(text)).unwrap();
         println!("OUTCOME {outcome:?}\nSAID {said}");
-        if let Ok(error) = std::env::var("DOOP_E2E_EXPECT_ERROR") {
+        if let Ok(error) = std::env::var("DOODLE_E2E_EXPECT_ERROR") {
             assert!(!outcome.success);
             assert_eq!(outcome.text, error);
         } else {
             assert!(outcome.success);
-            if let Ok(expected) = std::env::var("DOOP_E2E_EXPECT") {
+            if let Ok(expected) = std::env::var("DOODLE_E2E_EXPECT") {
                 assert_eq!(outcome.text, expected);
             }
         }

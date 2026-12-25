@@ -73,7 +73,7 @@ mod tests {
         assert!(web_link("http://localhost:4300/docs").is_ok());
         for url in [
             "file:///etc/passwd",
-            "doop://auth?token=x",
+            "doodle://auth?token=x",
             "javascript:alert(1)",
             "/relative",
             "smb://host/share",

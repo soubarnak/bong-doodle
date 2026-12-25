@@ -5,14 +5,14 @@
 # and sets `cfg(chromium)` (see the cfg(chromium) blocks in main.rs).
 #
 # On macOS and Linux this is the app that ships: the release workflow builds
-# it as `doop` (com.bongbetic.doodle.desktop), the same bundle the WebKit build was, so
+# it as `doodle` (com.bongbetic.doodle.desktop), the same bundle the WebKit build was, so
 # the WebKit app updates into it in place. Windows stays on the system-webview
 # build. Tauri 3 and its CEF runtime are alphas, pinned exactly. Keep the
 # shared dependencies below in step with ../src-tauri.
 [package]
-name = "doop-desktop-chromium"
+name = "doodle-desktop-chromium"
 version = "0.17.1"
-description = "Desktop shell for doop on Chromium (CEF) — the same thin shell over the hosted app"
+description = "Desktop shell for doodle on Chromium (CEF) — the same thin shell over the hosted app"
 edition = "2021"
 build = "../src-tauri/build.rs"
 autobins = false
@@ -20,7 +20,7 @@ autobins = false
 # the executable keeps the WebKit app's name: the updater relaunches the
 # bundle by its old executable path once it has swapped the bundle
 [[bin]]
-name = "doop-desktop"
+name = "doodle-desktop"
 path = "../src-tauri/src/main.rs"
 
 [build-dependencies]
@@ -29,7 +29,7 @@ tauri-build = { version = "=3.0.0-alpha.5", features = [] }
 [dependencies]
 tauri = { version = "=3.0.0-alpha.7", features = ["dynamic-acl"] }
 tauri-runtime-cef = "=3.0.0-alpha.8"
-# Resolve the CEF profile before Tauri's app path resolver is available.
+# Resolve the data folders before Tauri's app path resolver is available.
 dirs = "7"
 tauri-plugin-opener = "=3.0.0-alpha.3"
 tauri-plugin-deep-link = "=3.0.0-alpha.3"
@@ -37,7 +37,7 @@ tauri-plugin-single-instance = { version = "=3.0.0-alpha.3", features = ["deep-l
 tauri-plugin-updater = "=3.0.0-alpha.3"
 # the page's menu bar arrives typed (src/app_menu.rs)
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
 toml_edit = "0.25"
 tempfile = "3"
 rfd = "0.18"

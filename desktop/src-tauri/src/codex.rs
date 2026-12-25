@@ -1,13 +1,13 @@
 //! Register this Doodle instance in the configuration shared by Codex clients.
 //! This only installs the MCP URL; Codex owns OAuth and its credentials.
-use std::fs;
-use std::io::{ErrorKind, Write};
+use crate::config_file;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
-use tauri::{Manager, Url, WebviewWindow};
+use tauri::{Manager, WebviewWindow};
 use toml_edit::{value, DocumentMut, Item, Table};
 
-static CONFIG_WRITE: Mutex<()> = Mutex::new(());
+/// What older apps named the connection.
+const FORMER_NAME: &str = "doop";
+
 
 fn config_path(home: &Path, override_home: Option<PathBuf>) -> Result<PathBuf, String> {
     let directory = match override_home {
@@ -20,20 +20,6 @@ fn config_path(home: &Path, override_home: Option<PathBuf>) -> Result<PathBuf, S
         _ => home.join(".codex"),
     };
     Ok(directory.join("config.toml"))
-}
-
-fn mcp_url(mut page: Url) -> Result<String, String> {
-    if !matches!(page.scheme(), "http" | "https")
-        || page.host_str().is_none()
-        || !page.username().is_empty()
-        || page.password().is_some()
-    {
-        return Err("Open your Doodle server before connecting Codex.".into());
-    }
-    page.set_path("/mcp");
-    page.set_query(None);
-    page.set_fragment(None);
-    Ok(page.to_string())
 }
 
 fn edit_config(text: &str, url: &str) -> Result<String, String> {
@@ -51,101 +37,59 @@ fn edit_config(text: &str, url: &str) -> Result<String, String> {
     let servers = document["mcp_servers"].as_table_like_mut().ok_or(
         "The mcp_servers setting in your Codex config must be a table. Fix it in Codex settings, then try again.",
     )?;
-    if let Some(existing) = servers.get_mut("doop") {
+    // The entry an older app wrote for this same server takes the present name,
+    // with its credentials and tool policies.
+    if servers
+        .get(FORMER_NAME)
+        .and_then(Item::as_table_like)
+        .is_some_and(|former| former.get("url").and_then(Item::as_str) == Some(url))
+    {
+        let former = servers.remove(FORMER_NAME);
+        if let (Some(former), None) = (former, servers.get("doodle")) {
+            servers.insert("doodle", former);
+        }
+    }
+    if let Some(existing) = servers.get_mut("doodle") {
         let connection = existing.as_table_like_mut().ok_or(
-            "The doop entry in your Codex config is not a server. Rename or remove it in Codex settings, then try again.",
+            "The doodle entry in your Codex config is not a server. Rename or remove it in Codex settings, then try again.",
         )?;
         if connection.get("url").and_then(Item::as_str) != Some(url)
             || connection.contains_key("command")
             || connection.contains_key("args")
         {
-            return Err("Codex already has a different doop connection. Rename or remove it in Codex settings, then try again. Your settings were not changed.".into());
+            return Err("Codex already has a different doodle connection. Rename or remove it in Codex settings, then try again. Your settings were not changed.".into());
         }
         // Keep existing credentials, tool policies and custom timeouts.
         if connection.get("enabled").and_then(Item::as_bool) == Some(false) {
             connection.insert("enabled", value(true));
-        } else {
-            return Ok(text.to_string());
         }
     } else {
         // Inline mcp_servers tables need an inline value; ordinary tables can
-        // have the readable [mcp_servers.doop] child table.
+        // have the readable [mcp_servers.doodle] child table.
         if inline {
             let mut entry = toml_edit::InlineTable::new();
             entry.insert("url", url.into());
-            servers.insert("doop", Item::Value(entry.into()));
+            servers.insert("doodle", Item::Value(entry.into()));
         } else {
             let mut entry = Table::new();
             entry["url"] = value(url);
-            servers.insert("doop", Item::Table(entry));
+            servers.insert("doodle", Item::Table(entry));
         }
     }
     Ok(document.to_string())
 }
 
-fn read_config(path: &Path) -> Result<Option<String>, String> {
-    match fs::read_to_string(path) {
-        Ok(text) => Ok(Some(text)),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
-        Err(_) => Err(
-            "Could not read your Codex config. Check its file permissions and try again.".into(),
-        ),
-    }
-}
-
 fn install_at(path: &Path, url: &str) -> Result<(), String> {
-    let _lock = CONFIG_WRITE
-        .lock()
-        .map_err(|_| "Codex setup is busy. Try again.")?;
-    // Follow an existing dotfile symlink instead of replacing the link itself.
-    // Broken links fail closed so they cannot be replaced accidentally.
-    let path = match fs::symlink_metadata(path) {
-        Ok(_) => fs::canonicalize(path).map_err(|_| "Could not resolve your Codex config file.")?,
-        Err(error) if error.kind() == ErrorKind::NotFound => path.to_path_buf(),
-        Err(_) => return Err("Could not access your Codex config file.".into()),
-    };
-    let before = read_config(&path)?;
-    let edited = edit_config(before.as_deref().unwrap_or(""), url)?;
-    if before.as_deref() == Some(&edited) {
-        return Ok(());
-    }
-    let directory = path
-        .parent()
-        .ok_or("Could not locate your Codex config directory.")?;
-    fs::create_dir_all(directory).map_err(|_| "Could not create your Codex config directory.")?;
-    let mut temporary = tempfile::NamedTempFile::new_in(directory)
-        .map_err(|_| "Could not prepare your Codex config. Check its file permissions.")?;
-    if before.is_some() {
-        let permissions = fs::metadata(&path)
-            .map_err(|_| "Could not read your Codex config permissions.")?
-            .permissions();
-        temporary
-            .as_file()
-            .set_permissions(permissions)
-            .map_err(|_| "Could not preserve your Codex config permissions.")?;
-    }
-    temporary
-        .write_all(edited.as_bytes())
-        .map_err(|_| "Could not write your Codex config.")?;
-    temporary
-        .as_file()
-        .sync_all()
-        .map_err(|_| "Could not save your Codex config.")?;
-    if read_config(&path)? != before {
-        return Err("Your Codex config changed during setup. Please try again.".into());
-    }
-    temporary.persist(&path).map_err(|_| {
-        "Could not replace your Codex config. Check its file permissions and try again."
-    })?;
-    Ok(())
+    config_file::change(path, "Codex", |text| edit_config(text, url))
 }
 
 #[tauri::command]
 pub async fn codex_add_mcp(window: WebviewWindow) -> Result<(), String> {
-    let url = mcp_url(
+    let url = config_file::mcp_url(
         window
             .url()
             .map_err(|_| "Could not read the current Doodle server.")?,
+        "Codex",
     )?;
     let home = window
         .path()
@@ -160,6 +104,7 @@ pub async fn codex_add_mcp(window: WebviewWindow) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     const URL: &str = "https://doodle.bongbetic.com/mcp";
 
@@ -169,24 +114,44 @@ mod tests {
         let after = edit_config(before, URL).unwrap();
         assert!(after.starts_with(before));
         assert_eq!(
-            after.parse::<DocumentMut>().unwrap()["mcp_servers"]["doop"]["url"].as_str(),
+            after.parse::<DocumentMut>().unwrap()["mcp_servers"]["doodle"]["url"].as_str(),
             Some(URL)
         );
         assert_eq!(edit_config(&after, URL).unwrap(), after);
     }
 
     #[test]
+    fn renames_the_former_entry_for_the_same_server() {
+        let former = "[mcp_servers.doop]\nurl = 'https://doodle.bongbetic.com/mcp'\nbearer_token_env_var = 'TOKEN'\n\n[mcp_servers.paper]\ncommand = 'paper'\n";
+        let after = edit_config(former, URL).unwrap();
+        let parsed = after.parse::<DocumentMut>().unwrap();
+        assert!(parsed["mcp_servers"].get("doop").is_none());
+        assert_eq!(parsed["mcp_servers"]["doodle"]["bearer_token_env_var"].as_str(), Some("TOKEN"));
+        assert_eq!(parsed["mcp_servers"]["paper"]["command"].as_str(), Some("paper"));
+
+        // both present: the present one stays as it is
+        let both = format!("{former}\n[mcp_servers.doodle]\nurl = '{URL}'\nstartup_timeout_sec = 9\n");
+        let parsed = edit_config(&both, URL).unwrap().parse::<DocumentMut>().unwrap();
+        assert!(parsed["mcp_servers"].get("doop").is_none());
+        assert_eq!(parsed["mcp_servers"]["doodle"]["startup_timeout_sec"].as_integer(), Some(9));
+
+        // another server's entry is somebody else's connection
+        let other = "[mcp_servers.doop]\nurl = 'https://elsewhere.example/mcp'\n";
+        assert!(edit_config(other, URL).unwrap().starts_with(other));
+    }
+
+    #[test]
     fn keeps_existing_credentials_and_enables_same_server() {
-        let before = "[mcp_servers.doop]\nurl = 'https://doodle.bongbetic.com/mcp'\nenabled = false\nbearer_token_env_var = 'DOOP_TOKEN'\n";
+        let before = "[mcp_servers.doodle]\nurl = 'https://doodle.bongbetic.com/mcp'\nenabled = false\nbearer_token_env_var = 'DOODLE_TOKEN'\n";
         let after = edit_config(before, URL).unwrap();
         let parsed = after.parse::<DocumentMut>().unwrap();
         assert_eq!(
-            parsed["mcp_servers"]["doop"]["enabled"].as_bool(),
+            parsed["mcp_servers"]["doodle"]["enabled"].as_bool(),
             Some(true)
         );
         assert_eq!(
-            parsed["mcp_servers"]["doop"]["bearer_token_env_var"].as_str(),
-            Some("DOOP_TOKEN")
+            parsed["mcp_servers"]["doodle"]["bearer_token_env_var"].as_str(),
+            Some("DOODLE_TOKEN")
         );
     }
 
@@ -195,10 +160,10 @@ mod tests {
         for text in [
             "secret = invalid-secret",
             "mcp_servers = 3",
-            "[mcp_servers]\ndoop = 3",
-            "[mcp_servers.doop]\ncommand = 'something'",
-            "[mcp_servers.doop]\nurl = 'https://other.example/mcp'",
-            "[mcp_servers.doop]\nurl = 'https://doodle.bongbetic.com/mcp'\ncommand = 'something'",
+            "[mcp_servers]\ndoodle = 3",
+            "[mcp_servers.doodle]\ncommand = 'something'",
+            "[mcp_servers.doodle]\nurl = 'https://other.example/mcp'",
+            "[mcp_servers.doodle]\nurl = 'https://doodle.bongbetic.com/mcp'\ncommand = 'something'",
         ] {
             let error = edit_config(text, URL).unwrap_err();
             assert!(!error.contains("invalid-secret"));
@@ -216,30 +181,10 @@ mod tests {
         ] {
             let after = edit_config(text, URL).unwrap();
             assert_eq!(
-                after.parse::<DocumentMut>().unwrap()["mcp_servers"]["doop"]["url"].as_str(),
+                after.parse::<DocumentMut>().unwrap()["mcp_servers"]["doodle"]["url"].as_str(),
                 Some(URL)
             );
             assert_eq!(edit_config(&after, URL).unwrap(), after);
-        }
-    }
-
-    #[test]
-    fn derives_endpoint_from_the_webview_and_drops_page_parameters() {
-        assert_eq!(
-            mcp_url(Url::parse("https://doodle.bongbetic.com/c/123?token=secret#fragment").unwrap())
-                .unwrap(),
-            URL
-        );
-        assert_eq!(
-            mcp_url(Url::parse("http://localhost:4301/auth").unwrap()).unwrap(),
-            "http://localhost:4301/mcp"
-        );
-        for invalid in [
-            "file:///tmp/app",
-            "https://user:pass@doodle.bongbetic.com",
-            "doop://connect/codex",
-        ] {
-            assert!(mcp_url(Url::parse(invalid).unwrap()).is_err());
         }
     }
 

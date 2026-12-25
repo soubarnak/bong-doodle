@@ -480,8 +480,8 @@ mod tests {
     #[test]
     fn restores_entries_then_loads_the_app() {
         let entry = Url::parse("https://doodle.bongbetic.com/auth").unwrap();
-        let script = restore_script(&[("doop-theme".into(), "dark\"</script>".into())], &entry);
-        assert!(script.contains(r#"[["doop-theme","dark\"</script>"]]"#));
+        let script = restore_script(&[("doodle-theme".into(), "dark\"</script>".into())], &entry);
+        assert!(script.contains(r#"[["doodle-theme","dark\"</script>"]]"#));
         assert!(script.ends_with(r#"location.replace("https://doodle.bongbetic.com/auth") })()"#));
     }
 

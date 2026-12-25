@@ -58,8 +58,8 @@ pub struct Session {
     pub prompt: String,
     /// A restricted agent the CLI must confirm before it receives the prompt.
     pub required_mode: Option<&'static str>,
-    /// what the agent prefixes this server's tool names with (`doop_` for a
-    /// server named `doop`); a tool call that completes under any other name
+    /// what the agent prefixes this server's tool names with (`doodle_` for a
+    /// server named `doodle`); a tool call that completes under any other name
     /// ends the run
     pub tool_prefix: String,
     /// the agent's name in what a person reads ("OpenCode")
@@ -120,7 +120,7 @@ impl Conversation {
         request(INITIALIZE, "initialize", json!({
             "protocolVersion": PROTOCOL_VERSION,
             "clientCapabilities": {"fs": {"readTextFile": false, "writeTextFile": false}, "terminal": false},
-            "clientInfo": {"name": "doop", "title": "Doodle", "version": env!("CARGO_PKG_VERSION")},
+            "clientInfo": {"name": "doodle", "title": "Doodle", "version": env!("CARGO_PKG_VERSION")},
         }))
     }
 
@@ -517,10 +517,10 @@ mod tests {
     fn session() -> Session {
         Session {
             cwd: "/tmp/run".into(),
-            mcp: McpServer { name: "doop".into(), url: "https://doodle.test/local-agent/mcp/1".into(), token: "t0ken".into() },
+            mcp: McpServer { name: "doodle".into(), url: "https://doodle.test/local-agent/mcp/1".into(), token: "t0ken".into() },
             prompt: "Draw a pricing page".into(),
             required_mode: None,
-            tool_prefix: "doop_".into(),
+            tool_prefix: "doodle_".into(),
             agent_name: "OpenCode".into(),
         }
     }
@@ -550,7 +550,7 @@ mod tests {
     }
 
     #[test]
-    fn the_handshake_lends_nothing_and_hands_over_doops_server() {
+    fn the_handshake_lends_nothing_and_hands_over_doodles_server() {
         let mut conversation = Conversation::new(session());
         let open = conversation.open();
         assert_eq!(open["method"], "initialize");
@@ -560,7 +560,7 @@ mod tests {
         assert_eq!(sent[0]["method"], "session/new");
         assert_eq!(sent[0]["params"]["cwd"], "/tmp/run");
         assert_eq!(sent[0]["params"]["mcpServers"], json!([{
-            "type": "http", "name": "doop", "url": "https://doodle.test/local-agent/mcp/1",
+            "type": "http", "name": "doodle", "url": "https://doodle.test/local-agent/mcp/1",
             "headers": [{"name": "Authorization", "value": "Bearer t0ken"}],
         }]));
 
@@ -572,15 +572,15 @@ mod tests {
 
     #[test]
     fn a_required_mode_must_be_confirmed_before_the_prompt() {
-        for current in [Value::Null, json!("build"), json!("doop-canvas")] {
-            let mut conversation = Conversation::new(Session { required_mode: Some("doop-canvas"), ..session() });
+        for current in [Value::Null, json!("build"), json!("doodle-canvas")] {
+            let mut conversation = Conversation::new(Session { required_mode: Some("doodle-canvas"), ..session() });
             conversation.receive(&initialized());
             let mut result = json!({"sessionId": "ses_1"});
             if !current.is_null() {
                 result["configOptions"] = json!([{"id": "mode", "currentValue": current}]);
             }
             let (sent, _) = conversation.receive(&json!({"id": 2, "result": result}));
-            if current == "doop-canvas" {
+            if current == "doodle-canvas" {
                 assert_eq!(sent[0]["method"], "session/prompt");
             } else {
                 assert!(sent.is_empty());
@@ -594,7 +594,7 @@ mod tests {
         let mut conversation = prompted();
         conversation.receive(&update(json!({
             "sessionUpdate": "tool_call", "toolCallId": "c1",
-            "name": "shell", "title": "doop_get_canvas", "status": "completed"
+            "name": "shell", "title": "doodle_get_canvas", "status": "completed"
         })));
         assert!(!conversation.outcome().unwrap().success);
     }
@@ -616,7 +616,7 @@ mod tests {
         let mut conversation = prompted();
         let (_, progress) = conversation.receive(&update(json!({"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": "Let me look."}})));
         assert_eq!(progress.as_deref(), Some("Let me look."));
-        conversation.receive(&update(json!({"sessionUpdate": "tool_call", "toolCallId": "c1", "title": "doop_get_canvas", "status": "pending"})));
+        conversation.receive(&update(json!({"sessionUpdate": "tool_call", "toolCallId": "c1", "title": "doodle_get_canvas", "status": "pending"})));
         conversation.receive(&update(json!({"sessionUpdate": "tool_call_update", "toolCallId": "c1", "status": "completed"})));
         conversation.receive(&update(json!({"sessionUpdate": "agent_thought_chunk", "content": {"type": "text", "text": "hmm"}})));
         conversation.receive(&update(json!({"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": "The page "}})));
@@ -669,7 +669,7 @@ mod tests {
     }
 
     #[test]
-    fn a_tool_outside_doop_that_ran_ends_the_run_and_a_refused_one_does_not() {
+    fn a_tool_outside_doodle_that_ran_ends_the_run_and_a_refused_one_does_not() {
         let mut conversation = prompted();
         conversation.receive(&update(json!({"sessionUpdate": "tool_call", "toolCallId": "c1", "title": "bash", "status": "pending"})));
         conversation.receive(&update(json!({"sessionUpdate": "tool_call_update", "toolCallId": "c1", "title": "ls /", "status": "failed"})));
@@ -677,7 +677,7 @@ mod tests {
 
         conversation.receive(&update(json!({"sessionUpdate": "tool_call", "toolCallId": "c2", "title": "bash", "status": "pending"})));
         // The title of a running call becomes its command, so the first name is the one checked.
-        conversation.receive(&update(json!({"sessionUpdate": "tool_call_update", "toolCallId": "c2", "title": "doop_fake", "status": "completed"})));
+        conversation.receive(&update(json!({"sessionUpdate": "tool_call_update", "toolCallId": "c2", "title": "doodle_fake", "status": "completed"})));
         let outcome = conversation.outcome().unwrap();
         assert!(!outcome.success && outcome.text.contains("not one of Doodle's (bash)"));
 

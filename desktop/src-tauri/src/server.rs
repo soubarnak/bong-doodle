@@ -1,5 +1,5 @@
 //! Which Doodle server the shell opens. Official builds open doodle.bongbetic.com (or
-//! the `DOOP_APP_URL` they were built with); the sign-in screen's server
+//! the `DOODLE_APP_URL` they were built with); the sign-in screen's server
 //! settings (src/components/ServerSettings.tsx) let a person point the same
 //! build at a self-hosted instance instead, through `server_choose`.
 //!
@@ -44,9 +44,9 @@ static ACTIVE: OnceLock<String> = OnceLock::new();
 pub fn default_url() -> String {
     let url = if cfg!(debug_assertions) {
         // A second worktree runs its dev pair on other ports (vite.config.ts);
-        // DOOP_DEV_URL points a dev shell at it. Keep tauri.conf.json's devUrl
+        // DOODLE_DEV_URL points a dev shell at it. Keep tauri.conf.json's devUrl
         // in step so IPC keeps treating the pages as local.
-        option_env!("DOOP_DEV_URL").unwrap_or("http://localhost:4300")
+        option_env!("DOODLE_DEV_URL").unwrap_or("http://localhost:4300")
     } else {
         crate::APP_URL
     };
@@ -270,7 +270,7 @@ async fn switch(app: &AppHandle, server: String) -> Result<bool, String> {
         dialog(
             app,
             &format!("Switch back to {}?", display(&server)),
-            "doop will restart and open it.",
+            "doodle will restart and open it.",
         )
         .set_buttons(MessageButtons::OkCancelCustom(SWITCH.into(), CANCEL.into()))
         .show()
@@ -278,9 +278,9 @@ async fn switch(app: &AppHandle, server: String) -> Result<bool, String> {
     } else {
         dialog(
             app,
-            &format!("Connect doop to {}?", display(&server)),
+            &format!("Connect doodle to {}?", display(&server)),
             &format!(
-                "doop will restart and open {server}.\n\nThe server you connect to can use this app's access to your computer: it can run Claude Code here, read fonts you pick and add itself to your Codex and Claude settings. Only connect to a server you trust."
+                "doodle will restart and open {server}.\n\nThe server you connect to can use this app's access to your computer: it can run Claude Code here, read fonts you pick and add itself to your Codex and Claude settings. Only connect to a server you trust."
             ),
         )
         .set_level(MessageLevel::Warning)
@@ -493,17 +493,17 @@ mod tests {
 
     #[test]
     fn saves_the_origin_a_redirect_lands_on() {
-        let doop = serve(json_response(r#"{"defaultLocale":"en"}"#));
+        let doodle = serve(json_response(r#"{"defaultLocale":"en"}"#));
         let redirect = serve(format!(
-            "HTTP/1.1 302 Found\r\nLocation: http://localhost:{doop}/api/locale-config\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            "HTTP/1.1 302 Found\r\nLocation: http://localhost:{doodle}/api/locale-config\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         ));
         let answered =
             tauri::async_runtime::block_on(probe(&format!("http://127.0.0.1:{redirect}")));
-        assert_eq!(answered.unwrap(), format!("http://localhost:{doop}"));
+        assert_eq!(answered.unwrap(), format!("http://localhost:{doodle}"));
     }
 
     #[test]
-    fn refuses_a_server_that_is_not_doop() {
+    fn refuses_a_server_that_is_not_doodle() {
         let other = serve(json_response(r#"{"hello":"world"}"#));
         let answered = tauri::async_runtime::block_on(probe(&format!("http://127.0.0.1:{other}")));
         assert!(answered.unwrap_err().contains("No Doodle server answered"));

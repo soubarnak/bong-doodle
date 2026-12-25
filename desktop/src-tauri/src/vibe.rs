@@ -1,14 +1,14 @@
 //! Register this Doodle instance in the configuration shared by Mistral Vibe
 //! clients (the Vibe CLI and Vibe Desktop both read ~/.vibe/config.toml).
 //! This only installs the MCP URL; Vibe owns OAuth and its credentials.
-use std::fs;
-use std::io::{ErrorKind, Write};
+use crate::config_file;
 use std::path::{Path, PathBuf};
-use std::sync::Mutex;
-use tauri::{Manager, Url, WebviewWindow};
+use tauri::{Manager, WebviewWindow};
 use toml_edit::{value, Array, ArrayOfTables, DocumentMut, Item, Table, TableLike, Value};
 
-static CONFIG_WRITE: Mutex<()> = Mutex::new(());
+/// What older apps named the connection.
+const FORMER_NAME: &str = "doop";
+
 const STATIC_AUTH_KEYS: [&str; 4] = ["headers", "api_key_env", "api_key_header", "api_key_format"];
 
 fn config_path(home: &Path, override_home: Option<PathBuf>) -> Result<PathBuf, String> {
@@ -24,22 +24,8 @@ fn config_path(home: &Path, override_home: Option<PathBuf>) -> Result<PathBuf, S
     Ok(directory.join("config.toml"))
 }
 
-fn mcp_url(mut page: Url) -> Result<String, String> {
-    if !matches!(page.scheme(), "http" | "https")
-        || page.host_str().is_none()
-        || !page.username().is_empty()
-        || page.password().is_some()
-    {
-        return Err("Open your Doodle server before connecting Vibe.".into());
-    }
-    page.set_path("/mcp");
-    page.set_query(None);
-    page.set_fragment(None);
-    Ok(page.to_string())
-}
-
 fn conflict() -> String {
-    "Vibe already has a different doop connection. Rename or remove it in Vibe's MCP settings, then try again. Your settings were not changed.".into()
+    "Vibe already has a different doodle connection. Rename or remove it in Vibe's MCP settings, then try again. Your settings were not changed.".into()
 }
 
 fn oauth_auth() -> Item {
@@ -53,7 +39,7 @@ fn oauth_auth() -> Item {
 /// entries without auth as static and refuses `/mcp login` for them.
 fn server_entry(url: &str) -> Table {
     let mut entry = Table::new();
-    entry["name"] = value("doop");
+    entry["name"] = value("doodle");
     entry["transport"] = value("http");
     entry["url"] = value(url);
     entry["auth"] = oauth_auth();
@@ -97,6 +83,39 @@ fn ensure_oauth(entry: &mut dyn TableLike, url: &str) -> Result<bool, String> {
     Ok(true)
 }
 
+/// The entry an older app wrote for this same server takes the present name,
+/// or goes when the present one is there already.
+fn adopt_former(servers: &mut Item, url: &str) {
+    let named = |entry: &dyn TableLike, name: &str| {
+        entry.get("name").and_then(Item::as_str) == Some(name)
+    };
+    let former = |entry: &dyn TableLike| {
+        named(entry, FORMER_NAME) && entry.get("url").and_then(Item::as_str) == Some(url)
+    };
+    match servers {
+        Item::ArrayOfTables(list) => {
+            if list.iter().any(|entry| named(entry, "doodle")) {
+                list.retain(|entry| !former(entry));
+            } else if let Some(entry) = list.iter_mut().find(|entry| former(*entry)) {
+                entry["name"] = value("doodle");
+            }
+        }
+        Item::Value(Value::Array(list)) => {
+            let table = |entry: &Value, test: &dyn Fn(&dyn TableLike) -> bool| {
+                entry.as_inline_table().is_some_and(|entry| test(entry))
+            };
+            if list.iter().any(|entry| table(entry, &|entry| named(entry, "doodle"))) {
+                list.retain(|entry| !table(entry, &former));
+            } else if let Some(entry) = list.iter_mut().find(|entry| table(entry, &former)) {
+                if let Some(entry) = entry.as_inline_table_mut() {
+                    entry.insert("name", "doodle".into());
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
 fn edit_config(text: &str, url: &str) -> Result<String, String> {
     // Parse errors can quote lines containing credentials. Keep them local,
     // and return only an actionable message to the hosted page.
@@ -106,6 +125,9 @@ fn edit_config(text: &str, url: &str) -> Result<String, String> {
     let invalid_list = || {
         "The mcp_servers setting in your Vibe config must be a list of servers ([[mcp_servers]] or an array of inline tables). Fix it in Vibe's settings, then try again.".to_string()
     };
+    if let Some(servers) = document.get_mut("mcp_servers") {
+        adopt_former(servers, url);
+    }
     match document.get_mut("mcp_servers") {
         None => {
             let mut servers = ArrayOfTables::new();
@@ -115,7 +137,7 @@ fn edit_config(text: &str, url: &str) -> Result<String, String> {
         Some(Item::ArrayOfTables(servers)) => {
             if servers
                 .iter()
-                .filter(|entry| entry.get("name").and_then(Item::as_str) == Some("doop"))
+                .filter(|entry| entry.get("name").and_then(Item::as_str) == Some("doodle"))
                 .count()
                 > 1
             {
@@ -123,11 +145,11 @@ fn edit_config(text: &str, url: &str) -> Result<String, String> {
             }
             let existing = servers
                 .iter()
-                .position(|entry| entry.get("name").and_then(Item::as_str) == Some("doop"));
+                .position(|entry| entry.get("name").and_then(Item::as_str) == Some("doodle"));
             if let Some(index) = existing {
                 let entry = servers.get_mut(index).unwrap();
                 if !ensure_oauth(entry, url)? {
-                    return Ok(text.to_string());
+                    return Ok(document.to_string());
                 }
             } else {
                 servers.push(server_entry(url));
@@ -144,7 +166,7 @@ fn edit_config(text: &str, url: &str) -> Result<String, String> {
                         .as_inline_table()
                         .and_then(|table| table.get("name"))
                         .and_then(Value::as_str)
-                        == Some("doop")
+                        == Some("doodle")
                 })
                 .count()
                 > 1
@@ -156,7 +178,7 @@ fn edit_config(text: &str, url: &str) -> Result<String, String> {
                     .as_inline_table()
                     .and_then(|table| table.get("name"))
                     .and_then(Value::as_str)
-                    == Some("doop")
+                    == Some("doodle")
             });
             if let Some(index) = existing {
                 let entry = servers
@@ -165,7 +187,7 @@ fn edit_config(text: &str, url: &str) -> Result<String, String> {
                     .as_inline_table_mut()
                     .unwrap();
                 if !ensure_oauth(entry, url)? {
-                    return Ok(text.to_string());
+                    return Ok(document.to_string());
                 }
             } else {
                 servers.push(server_entry(url).into_inline_table());
@@ -177,69 +199,17 @@ fn edit_config(text: &str, url: &str) -> Result<String, String> {
     Ok(document.to_string())
 }
 
-fn read_config(path: &Path) -> Result<Option<String>, String> {
-    match fs::read_to_string(path) {
-        Ok(text) => Ok(Some(text)),
-        Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
-        Err(_) => {
-            Err("Could not read your Vibe config. Check its file permissions and try again.".into())
-        }
-    }
-}
-
 fn install_at(path: &Path, url: &str) -> Result<(), String> {
-    let _lock = CONFIG_WRITE
-        .lock()
-        .map_err(|_| "Vibe setup is busy. Try again.")?;
-    // Follow an existing dotfile symlink instead of replacing the link itself.
-    // Broken links fail closed so they cannot be replaced accidentally.
-    let path = match fs::symlink_metadata(path) {
-        Ok(_) => fs::canonicalize(path).map_err(|_| "Could not resolve your Vibe config file.")?,
-        Err(error) if error.kind() == ErrorKind::NotFound => path.to_path_buf(),
-        Err(_) => return Err("Could not access your Vibe config file.".into()),
-    };
-    let before = read_config(&path)?;
-    let edited = edit_config(before.as_deref().unwrap_or(""), url)?;
-    if before.as_deref() == Some(&edited) {
-        return Ok(());
-    }
-    let directory = path
-        .parent()
-        .ok_or("Could not locate your Vibe config directory.")?;
-    fs::create_dir_all(directory).map_err(|_| "Could not create your Vibe config directory.")?;
-    let mut temporary = tempfile::NamedTempFile::new_in(directory)
-        .map_err(|_| "Could not prepare your Vibe config. Check its file permissions.")?;
-    if before.is_some() {
-        let permissions = fs::metadata(&path)
-            .map_err(|_| "Could not read your Vibe config permissions.")?
-            .permissions();
-        temporary
-            .as_file()
-            .set_permissions(permissions)
-            .map_err(|_| "Could not preserve your Vibe config permissions.")?;
-    }
-    temporary
-        .write_all(edited.as_bytes())
-        .map_err(|_| "Could not write your Vibe config.")?;
-    temporary
-        .as_file()
-        .sync_all()
-        .map_err(|_| "Could not save your Vibe config.")?;
-    if read_config(&path)? != before {
-        return Err("Your Vibe config changed during setup. Please try again.".into());
-    }
-    temporary.persist(&path).map_err(|_| {
-        "Could not replace your Vibe config. Check its file permissions and try again."
-    })?;
-    Ok(())
+    config_file::change(path, "Vibe", |text| edit_config(text, url))
 }
 
 #[tauri::command]
 pub async fn vibe_add_mcp(window: WebviewWindow) -> Result<(), String> {
-    let url = mcp_url(
+    let url = config_file::mcp_url(
         window
             .url()
             .map_err(|_| "Could not read the current Doodle server.")?,
+        "Vibe",
     )?;
     let home = window
         .path()
@@ -254,6 +224,7 @@ pub async fn vibe_add_mcp(window: WebviewWindow) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     const URL: &str = "https://doodle.bongbetic.com/mcp";
 
@@ -265,11 +236,33 @@ mod tests {
             let servers = parsed["mcp_servers"].as_array_of_tables().unwrap();
             assert_eq!(servers.len(), 1);
             let entry = servers.iter().next().unwrap();
-            assert_eq!(entry["name"].as_str(), Some("doop"));
+            assert_eq!(entry["name"].as_str(), Some("doodle"));
             assert_eq!(entry["transport"].as_str(), Some("http"));
             assert_eq!(entry["url"].as_str(), Some(URL));
             assert_eq!(entry["auth"]["type"].as_str(), Some("oauth"));
             assert!(entry["auth"]["scopes"].as_array().unwrap().is_empty());
+            assert_eq!(edit_config(&after, URL).unwrap(), after);
+        }
+    }
+
+    #[test]
+    fn renames_the_former_entry_for_the_same_server() {
+        let tables = |name: &str| {
+            format!("[[mcp_servers]]\nname = '{name}'\ntransport = 'http'\nurl = '{URL}'\nauth = {{ type = 'oauth', scopes = ['a'] }}\n")
+        };
+        let inline = |name: &str| {
+            format!("{{ name = '{name}', transport = 'http', url = '{URL}', auth = {{ type = 'oauth', scopes = ['a'] }} }}")
+        };
+        for before in [
+            tables("doop"),
+            tables("doop") + &tables("doodle"),
+            format!("mcp_servers = [{}]\n", inline("doop")),
+            format!("mcp_servers = [{}, {}]\n", inline("doop"), inline("doodle")),
+        ] {
+            let after = edit_config(&before, URL).unwrap();
+            assert!(!after.contains("doop"), "{after}");
+            assert_eq!(after.matches(URL).count(), 1, "{after}");
+            assert!(after.contains("scopes = ['a']"), "{after}");
             assert_eq!(edit_config(&after, URL).unwrap(), after);
         }
     }
@@ -290,7 +283,7 @@ mod tests {
     #[test]
     fn preserves_an_existing_oauth_connection_and_repairs_only_missing_auth() {
         let installed =
-            "[[mcp_servers]]\nname = 'doop'\ntransport = 'http'\nurl = 'https://doodle.bongbetic.com/mcp'\n";
+            "[[mcp_servers]]\nname = 'doodle'\ntransport = 'http'\nurl = 'https://doodle.bongbetic.com/mcp'\n";
         let with_auth = format!("{installed}\n[mcp_servers.auth]\ntype = 'oauth'\nscopes = ['custom-scope']\nclient_id = 'custom-client'\nredirect_port = 49000\n");
         assert_eq!(edit_config(&with_auth, URL).unwrap(), with_auth);
         let repaired = edit_config(installed, URL).unwrap();
@@ -309,9 +302,9 @@ mod tests {
     #[test]
     fn refuses_contradictory_existing_settings_without_exposing_contents() {
         let installed =
-            "[[mcp_servers]]\nname = 'doop'\ntransport = 'http'\nurl = 'https://doodle.bongbetic.com/mcp'\n";
+            "[[mcp_servers]]\nname = 'doodle'\ntransport = 'http'\nurl = 'https://doodle.bongbetic.com/mcp'\n";
         for text in [
-            "[[mcp_servers]]\nname = 'doop'\ntransport = 'http'\nurl = 'https://other.example/mcp'\n".to_string(),
+            "[[mcp_servers]]\nname = 'doodle'\ntransport = 'http'\nurl = 'https://other.example/mcp'\n".to_string(),
             format!("{installed}command = 'secret-command'\n"),
             format!("{installed}args = ['secret-argument']\n"),
             installed.replace("transport = 'http'", "transport = 'stdio'"),
@@ -338,9 +331,9 @@ mod tests {
             let after = edit_config(before, URL).unwrap();
             let parsed = after.parse::<DocumentMut>().unwrap();
             let servers = parsed["mcp_servers"].as_array().unwrap();
-            let doop = servers.iter().filter_map(Value::as_inline_table).find(|entry| entry.get("name").and_then(Value::as_str) == Some("doop")).unwrap();
-            assert_eq!(doop.get("url").and_then(Value::as_str), Some(URL));
-            let auth = doop.get("auth").and_then(Value::as_inline_table).unwrap();
+            let doodle = servers.iter().filter_map(Value::as_inline_table).find(|entry| entry.get("name").and_then(Value::as_str) == Some("doodle")).unwrap();
+            assert_eq!(doodle.get("url").and_then(Value::as_str), Some(URL));
+            let auth = doodle.get("auth").and_then(Value::as_inline_table).unwrap();
             assert_eq!(auth.get("type").and_then(Value::as_str), Some("oauth"));
             assert!(auth.get("scopes").and_then(Value::as_array).unwrap().is_empty());
             assert!(after.contains(before.split('#').nth(1).unwrap().trim()));
@@ -350,7 +343,7 @@ mod tests {
             }
             assert_eq!(edit_config(&after, URL).unwrap(), after);
         }
-        let before = "mcp_servers = [{name = 'doop', transport = 'streamable-http', url = 'https://doodle.bongbetic.com/mcp'}]\n";
+        let before = "mcp_servers = [{name = 'doodle', transport = 'streamable-http', url = 'https://doodle.bongbetic.com/mcp'}]\n";
         let after = edit_config(before, URL).unwrap();
         assert!(after.contains("streamable-http"));
         assert_eq!(edit_config(&after, URL).unwrap(), after);
@@ -377,26 +370,6 @@ mod tests {
     fn rejects_invalid_config_without_exposing_contents() {
         let error = edit_config("secret = invalid-secret", URL).unwrap_err();
         assert!(!error.contains("invalid-secret"));
-    }
-
-    #[test]
-    fn derives_endpoint_from_the_webview_and_drops_page_parameters() {
-        assert_eq!(
-            mcp_url(Url::parse("https://doodle.bongbetic.com/c/123?token=secret#fragment").unwrap())
-                .unwrap(),
-            URL
-        );
-        assert_eq!(
-            mcp_url(Url::parse("http://localhost:4301/auth").unwrap()).unwrap(),
-            "http://localhost:4301/mcp"
-        );
-        for invalid in [
-            "file:///tmp/app",
-            "https://user:pass@doodle.bongbetic.com",
-            "doop://connect/vibe",
-        ] {
-            assert!(mcp_url(Url::parse(invalid).unwrap()).is_err());
-        }
     }
 
     #[test]

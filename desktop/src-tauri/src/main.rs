@@ -1,4 +1,4 @@
-// doop desktop shell: a single webview over the hosted app. The window is
+// doodle desktop shell: a single webview over the hosted app. The window is
 // built in code (not tauri.conf.json) because the navigation handler below
 // needs the app handle. It opens on /auth, not /: someone launching the
 // installed app never wants the marketing landing page — /auth shows the
@@ -27,7 +27,7 @@
 // Sign-in with Google / Microsoft / SSO cannot happen in the webview —
 // identity providers refuse embedded browsers — so the page opens the
 // provider in the system browser and the finished sign-in comes back as a
-// doop://auth?token=… link (src/lib/desktopAuth.ts). The deep-link plugin
+// doodle://auth?token=… link (src/lib/desktopAuth.ts). The deep-link plugin
 // registers the scheme (tauri.conf.json) and forwards each URL to the page
 // as a `deep-link://new-url` event; the shell only brings its window to the
 // front so the person sees the result of the click.
@@ -61,9 +61,12 @@ mod claude;
 mod claude_extension;
 mod cli_agents;
 mod codex;
+mod config_file;
 mod external;
 mod fonts;
+mod former_home;
 mod host_env;
+mod json_agents;
 mod server;
 mod updates;
 mod view_menu;
@@ -86,7 +89,7 @@ type ShellRuntime = tauri::Wry;
 #[cfg(chromium)]
 type ShellRuntime = tauri::DynRuntime;
 
-/// Bring the (only) window forward: after a doop:// link, or when a second
+/// Bring the (only) window forward: after a doodle:// link, or when a second
 /// instance was launched to deliver one.
 fn focus_main_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
@@ -98,10 +101,10 @@ fn focus_main_window(app: &AppHandle) {
 /// The hosted app this shell wraps unless the person picks another server
 /// (src/server.rs). Self-hosters can also build a shell that opens their own
 /// instance by default:
-///   DOOP_APP_URL=https://doodle.example.com npm run build
+///   DOODLE_APP_URL=https://doodle.example.com npm run build
 /// (When overriding, also put the origin in capabilities/default.json or the
 /// page cannot reach the shell's IPC — external links then open in-window.)
-const APP_URL: &str = match option_env!("DOOP_APP_URL") {
+const APP_URL: &str = match option_env!("DOODLE_APP_URL") {
     Some(url) => url,
     None => "https://doodle.bongbetic.com",
 };
@@ -275,7 +278,7 @@ impl MenuEntries {
 /// under Caches, which cache cleaners and low-disk purges empty; debug builds
 /// keep their own, since they encrypt cookies with a mock keychain a release
 /// build cannot read (and the reverse). A debug build opens Chrome's remote
-/// debugging on the port named by DOOP_CEF_DEBUG_PORT (chrome://inspect, or a
+/// debugging on the port named by DOODLE_CEF_DEBUG_PORT (chrome://inspect, or a
 /// CDP client), which is how the frames' renderer processes are inspected;
 /// release builds never listen.
 ///
@@ -288,15 +291,19 @@ fn chromium_runtime() -> tauri_runtime_cef::Cef {
     let mut cef = tauri_runtime_cef::Cef::default().persist_session_cookies(true);
     #[cfg(target_os = "macos")]
     {
-        cef = cef.with_settings(|settings| {
-            settings.keychain_service_name = "doop Safe Storage".into();
-            settings.keychain_account_name = "doop".into();
+        let app_data = dirs::data_dir()
+            .unwrap_or_default()
+            .join(former_home::IDENTIFIER);
+        let (service, account) = former_home::keychain_names(&app_data);
+        cef = cef.with_settings(move |settings| {
+            settings.keychain_service_name = service.into();
+            settings.keychain_account_name = account.into();
         });
     }
     if let Some(profile) = chromium_profile_dir() {
         cef = cef.root_cache_path(profile);
     }
-    let port = std::env::var("DOOP_CEF_DEBUG_PORT")
+    let port = std::env::var("DOODLE_CEF_DEBUG_PORT")
         .ok()
         .and_then(|port| port.parse().ok())
         .filter(|_| cfg!(debug_assertions));
@@ -314,19 +321,19 @@ fn chromium_runtime() -> tauri_runtime_cef::Cef {
 /// identifier in step with both tauri.conf.json files.
 #[cfg(chromium)]
 fn chromium_profile_dir() -> Option<PathBuf> {
-    const IDENTIFIER: &str = "com.bongbetic.doodle.desktop";
     let profile = if cfg!(debug_assertions) {
         "cef-dev"
     } else {
         "cef"
     };
-    Some(dirs::data_dir()?.join(IDENTIFIER).join(profile))
+    Some(dirs::data_dir()?.join(former_home::IDENTIFIER).join(profile))
 }
 
 // CEF starts its renderer, GPU and utility processes from this same binary;
 // the entry point hands those to Chromium before any of main() runs.
 #[cfg_attr(chromium, tauri_runtime_cef::cef_entry_point)]
 fn main() {
+    former_home::adopt();
     let builder = tauri::Builder::default();
     #[cfg(chromium)]
     let builder = builder.runtime(chromium_runtime());
@@ -355,6 +362,7 @@ fn main() {
             cli_agents::cli_agent_stop,
             codex::codex_add_mcp,
             vibe::vibe_add_mcp,
+            json_agents::agent_add_mcp,
             external::open_external,
             fonts::fonts_choose_local,
             fonts::fonts_read_local,
@@ -403,7 +411,7 @@ fn main() {
             let _ = (window, event);
         })
         .setup(|app| {
-            // macOS registers doop:// from the bundle's Info.plist, so it
+            // macOS registers doodle:// from the bundle's Info.plist, so it
             // only works installed; Windows and Linux can register at
             // runtime, which also makes `tauri dev` receive links. On Linux
             // the plugin runs the host's xdg-mime and update-desktop-database,
@@ -414,7 +422,7 @@ fn main() {
             app.deep_link().register_all()?;
             #[cfg(target_os = "linux")]
             if let Err(error) = app.deep_link().register_all() {
-                eprintln!("Registering doop:// links failed: {error}");
+                eprintln!("Registering doodle:// links failed: {error}");
             }
             #[cfg(target_os = "linux")]
             appimage::integrate(app.handle());
@@ -459,10 +467,14 @@ fn main() {
             // (traffic-light inset arrived with the overlay title bar, 0.1.2)
             // and the platform tells it which window framing it lives under.
             let desktop_marker = format!(
-                "window.__DOOP_DESKTOP__ = '{}'; window.__DOOP_DESKTOP_PLATFORM__ = '{}'; window.__DOOP_CLAUDE_CLI__ = true; window.__DOOP_CLAUDE_INSTALL__ = true; window.__DOOP_CLAUDE_CHOOSE__ = true; window.__DOOP_CLAUDE_LOGIN__ = true; window.__DOOP_CLAUDE_EXTENSION__ = {}; window.__DOOP_CODEX_SETUP__ = true; window.__DOOP_VIBE_SETUP__ = true; window.__DOOP_VIEW_MENU__ = true; window.__DOOP_APP_MENU__ = {}; window.__DOOP_MENU_KEYS__ = {}; window.__DOOP_LOCAL_FONTS__ = true; window.__DOOP_UPDATE_CARD__ = true; window.__DOOP_SERVER_CHOOSE__ = true; window.__DOOP_OPEN_EXTERNAL__ = true; window.__DOOP_CLI_AGENTS__ = {};",
+                "window.__DOODLE_DESKTOP__ = '{}'; window.__DOODLE_DESKTOP_PLATFORM__ = '{}'; window.__DOODLE_CLAUDE_CLI__ = true; window.__DOODLE_CLAUDE_INSTALL__ = true; window.__DOODLE_CLAUDE_CHOOSE__ = true; window.__DOODLE_CLAUDE_LOGIN__ = true; window.__DOODLE_CLAUDE_EXTENSION__ = {}; window.__DOODLE_CODEX_SETUP__ = true; window.__DOODLE_VIBE_SETUP__ = true; window.__DOODLE_AGENT_SETUP__ = {}; window.__DOODLE_VIEW_MENU__ = true; window.__DOODLE_APP_MENU__ = {}; window.__DOODLE_MENU_KEYS__ = {}; window.__DOODLE_LOCAL_FONTS__ = true; window.__DOODLE_UPDATE_CARD__ = true; window.__DOODLE_SERVER_CHOOSE__ = true; window.__DOODLE_OPEN_EXTERNAL__ = true; window.__DOODLE_CLI_AGENTS__ = {};",
                 app.package_info().version,
                 std::env::consts::OS,
                 cfg!(any(target_os = "macos", target_os = "windows")),
+                // the agents json_agents.rs can set up, and which of them are here
+                app.path()
+                    .home_dir()
+                    .map_or_else(|_| "{}".into(), |home| json_agents::offered(&home)),
                 // only macOS has a menu bar for the page to build (app_menu.rs)
                 cfg!(target_os = "macos"),
                 // a menu pick says reliably that a key fired it (app_menu::hear_keys)
@@ -560,7 +572,7 @@ fn main() {
                             }
                         }
                     })
-                    .title("doop")
+                    .title("doodle")
                     .visible(!migrating)
                     .inner_size(1440.0, 900.0)
                     .min_inner_size(900.0, 600.0)
@@ -605,7 +617,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("failed to start doop")
+        .expect("failed to start doodle")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::ExitRequested { .. }) {
                 claude::shutdown(&app.state::<claude::ClaudeState>());

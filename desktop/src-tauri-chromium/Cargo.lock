@@ -1052,7 +1052,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "doop-desktop-chromium"
+name = "doodle-desktop-chromium"
 version = "0.17.1"
 dependencies = [
  "block2",

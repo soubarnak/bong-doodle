@@ -1,0 +1,47 @@
+{
+  "antigravity": {
+    "name": "Antigravity",
+    "file": ".gemini/config/mcp_config.json",
+    "installed": [".gemini/antigravity", ".gemini/antigravity-cli", ".gemini/config", ".antigravity"],
+    "section": ["mcpServers"],
+    "address": "serverUrl"
+  },
+  "gemini": {
+    "name": "Gemini CLI",
+    "file": ".gemini/settings.json",
+    "installed": [".gemini/settings.json"],
+    "section": ["mcpServers"],
+    "address": "httpUrl"
+  },
+  "cursor": {
+    "name": "Cursor",
+    "file": ".cursor/mcp.json",
+    "installed": [".cursor"],
+    "section": ["mcpServers"],
+    "address": "url"
+  },
+  "windsurf": {
+    "name": "Windsurf",
+    "file": ".codeium/windsurf/mcp_config.json",
+    "installed": [".codeium/windsurf"],
+    "section": ["mcpServers"],
+    "address": "serverUrl"
+  },
+  "kiro": {
+    "name": "Kiro",
+    "file": ".kiro/settings/mcp.json",
+    "installed": [".kiro"],
+    "section": ["mcpServers"],
+    "address": "url"
+  },
+  "opencode": {
+    "name": "OpenCode",
+    "file": ".config/opencode/opencode.json",
+    "installed": [".config/opencode"],
+    "section": ["mcp"],
+    "nested": "servers",
+    "address": "url",
+    "fields": { "type": "remote" },
+    "withKey": { "oauth": false }
+  }
+}

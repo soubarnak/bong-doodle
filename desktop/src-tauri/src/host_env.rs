@@ -1,5 +1,5 @@
 //! Programs the shell starts on the person's system: the browser behind
-//! `xdg-open`, the `xdg-mime` that registers doop:// links, Claude Code and its
+//! `xdg-open`, the `xdg-mime` that registers doodle:// links, Claude Code and its
 //! login shell. Outside a Linux AppImage they start like any other process.
 //!
 //! An AppImage starts the shell through linuxdeploy's AppRun, which puts the
@@ -208,11 +208,11 @@ mod tests {
     #[test]
     fn takes_the_bundle_out_of_the_search_paths_and_keeps_the_hosts() {
         let vars = env(&[
-            ("APPDIR", "/tmp/.mount_doopAb12"),
-            ("PATH", "/tmp/.mount_doopAb12/usr/bin/:/tmp/.mount_doopAb12/usr/sbin/:/usr/local/bin:/usr/bin"),
-            ("LD_LIBRARY_PATH", "/tmp/.mount_doopAb12/usr/lib/:/tmp/.mount_doopAb12//usr/lib/x86_64-linux-gnu/:/opt/cuda/lib"),
-            ("XDG_DATA_DIRS", "/tmp/.mount_doopAb12/usr/share:/usr/share:/usr/local/share"),
-            ("GST_PLUGIN_SYSTEM_PATH", "/tmp/.mount_doopAb12/usr/lib/gstreamer:"),
+            ("APPDIR", "/tmp/.mount_doodleAb12"),
+            ("PATH", "/tmp/.mount_doodleAb12/usr/bin/:/tmp/.mount_doodleAb12/usr/sbin/:/usr/local/bin:/usr/bin"),
+            ("LD_LIBRARY_PATH", "/tmp/.mount_doodleAb12/usr/lib/:/tmp/.mount_doodleAb12//usr/lib/x86_64-linux-gnu/:/opt/cuda/lib"),
+            ("XDG_DATA_DIRS", "/tmp/.mount_doodleAb12/usr/share:/usr/share:/usr/local/share"),
+            ("GST_PLUGIN_SYSTEM_PATH", "/tmp/.mount_doodleAb12/usr/lib/gstreamer:"),
         ]);
         let changes = changes(vars);
         assert_eq!(
@@ -291,12 +291,12 @@ mod tests {
     #[test]
     fn a_host_path_that_only_shares_a_prefix_with_the_bundle_stays() {
         let vars = env(&[
-            ("APPDIR", "/opt/doop"),
-            ("PATH", "/opt/doop/usr/bin:/opt/doop-tools/bin:/usr/bin"),
+            ("APPDIR", "/opt/doodle"),
+            ("PATH", "/opt/doodle/usr/bin:/opt/doodle-tools/bin:/usr/bin"),
         ]);
         assert_eq!(
             changed(&changes(vars), "PATH"),
-            Some(Some("/opt/doop-tools/bin:/usr/bin".into()))
+            Some(Some("/opt/doodle-tools/bin:/usr/bin".into()))
         );
     }
 
@@ -310,7 +310,7 @@ mod tests {
     fn drops_what_the_gtk_hook_and_runtime_set() {
         let vars = env(&[
             ("APPDIR", "/tmp/.mount_x"),
-            ("APPIMAGE", "/home/me/doop.AppImage"),
+            ("APPIMAGE", "/home/me/doodle.AppImage"),
             ("GTK_THEME", "Adwaita:dark"),
             ("GDK_BACKEND", "x11"),
             ("GIO_MODULE_DIR", "/tmp/.mount_x//usr/lib/gio/modules"),

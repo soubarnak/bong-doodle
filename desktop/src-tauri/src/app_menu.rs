@@ -18,7 +18,7 @@
 //! key typed, a key-up): asked then, a typed N read as a click, and flew to
 //! the next frame. So the shell hears every key press itself (`hear_keys`), and
 //! a pick that follows one closely is that key. The page reads
-//! `__DOOP_MENU_KEYS__` to give such a shell the key equivalents that type
+//! `__DOODLE_MENU_KEYS__` to give such a shell the key equivalents that type
 //! text (N, ⇧N, [), which an older shell's menu could only fire mid-typing.
 //!
 //! The webview sees a key before the menu does: the menu only gets the key

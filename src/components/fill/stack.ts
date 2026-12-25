@@ -7,7 +7,7 @@ export type Background = Pick<
   ElementInfo,
   'backgroundColor' | 'backgroundImage' | 'backgroundLayers' | 'inline' | 'image'
 >
-const defaults = {
+export const defaults = {
   'background-size': 'auto',
   'background-position': '0% 0%',
   'background-repeat': 'repeat',

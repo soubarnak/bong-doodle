@@ -173,6 +173,14 @@ export interface ElementInfo {
   direction: string
   lineHeight?: string
   letterSpacing?: string
+  fontVariation?: string
+  fontFeatures?: string
+  /** `grid-template-columns` and `-rows` as written, `none` off a grid */
+  gridColumns?: string
+  gridRows?: string
+  /** start and end lines of a grid item */
+  gridColumn?: [string, string]
+  gridRow?: [string, string]
 }
 
 /** Inline style changes: a null or empty value removes the property. */

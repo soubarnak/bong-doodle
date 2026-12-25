@@ -476,6 +476,56 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
     await expect.poll(() => saved.html).toMatch(/(?:background-size: |\/ )contain/)
   })
 
+  it('edits a grid, its items, the type details and a look', async () => {
+    const field = (label: string) => `[aria-label="${label}"]`
+    const styleOf = (id: string) => new RegExp(`id="${id}"[^>]*style="([^"]*)"`).exec(saved.html)?.[1] ?? ''
+    const set = async (label: string, value: string) => {
+      await page.click(field(label), { count: 3 })
+      await page.keyboard.type(value)
+      await page.keyboard.press('Enter')
+    }
+    const frame = await seedPanel(
+      `<body><style>#box{display:grid;width:120px;grid-template-columns:repeat(2,1fr)}</style>
+        <div id="box"><p id="one">One 123</p><p id="two">Two</p></div></body>`,
+      '#box',
+    )
+    /* two shares from the stylesheet, not the px they came to */
+    await page.waitForSelector(field('Column 2'))
+    expect(await page.$eval(field('Column 2'), (el) => (el as HTMLInputElement).value)).toBe('1')
+    await page.click(field('Add a column'))
+    await expect.poll(() => styleOf('box')).toContain('repeat(3, minmax(0')
+    await set('Column 1', '2')
+    await expect
+      .poll(() => frame.$eval('#box', (el) => getComputedStyle(el).gridTemplateColumns))
+      .toBe('60px 30px 30px')
+
+    await page.evaluate((s) => document.querySelector(s)?.scrollIntoView(), field('Look'))
+    if (!(await page.$(`select${field('Look')}`)))
+      await page.evaluate(() => {
+        const title = [...document.querySelectorAll('section')].find((s) => s.textContent?.startsWith('Effects'))!
+        title.querySelector<HTMLElement>('[aria-label="Expand section"]')!.click()
+      })
+    await page.waitForSelector(`select${field('Look')}`)
+    await page.select(`select${field('Look')}`, 'grain')
+    await expect.poll(() => frame.$eval('#box', (el) => getComputedStyle(el).backgroundImage)).toContain('look-grain')
+    await page.waitForSelector(field('Strength'))
+    await page.select(`select${field('Look')}`, 'none')
+    await expect.poll(() => frame.$eval('#box', (el) => getComputedStyle(el).backgroundImage)).toBe('none')
+
+    await selectLayer('#one')
+    await page.waitForSelector(field('Columns it takes'))
+    await set('Columns it takes', '2')
+    await expect.poll(() => styleOf('one')).toContain('span 2')
+    await page.evaluate(() => {
+      const title = [...document.querySelectorAll('section')].find((s) => s.textContent?.startsWith('Type details'))!
+      title.querySelector<HTMLElement>('[aria-label="Expand section"]')!.click()
+    })
+    await page.evaluate(() =>
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Even figures')!.click(),
+    )
+    await expect.poll(() => frame.$eval('#one', (el) => getComputedStyle(el).fontFeatureSettings)).toBe('"tnum"')
+  })
+
   it.each(['', '#photo { width: 50%; height: auto; }'])('preserves image sizing without Typed OM (%s)', async (css) => {
     const frame = await seedPanel(
       `<body><style>${css}</style><div id="parent" style="width:240px"><img id="photo" src="${originalUrl}"></div></body>`,

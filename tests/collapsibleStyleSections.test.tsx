@@ -253,7 +253,7 @@ describe('collapsible style sections (AC-6)', () => {
   })
 
   it('test_ac6_unused_effects_section_collapses_and_expands_on_plus_click', () => {
-    const apply = vi.fn<(styles: StylePatch) => void>()
+    const apply = vi.fn<(styles: StylePatch | ((el: ElementInfo) => StylePatch)) => void>()
     act(() => {
       root.render(
         <EffectsControls

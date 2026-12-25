@@ -147,6 +147,13 @@ page: [INDEX.md](INDEX.md).
   panel, which could leave gaps under graphics memory pressure. Tests: `frameHover.browser.test.ts`,
   `canvasRenders.browser.test.ts`, `viewFit.fast.test.ts`,
   `fitSelection.browser.test.ts`.
+- Grids, type details and looks in the Design panel: `GridLayoutControls.tsx` edits `grid-template-columns`/`-rows`
+  track by track (`src/lib/gridTracks.ts`). The runtime reports the tracks as written, inline or through Typed OM, since
+  the computed value is the px they came to. A value the editor can't take apart (`auto-fit`, named lines) stays a text
+  field. `TypeDetailControls.tsx` writes a variable font's axes and a font's OpenType features and can't tell which the
+  font has. `src/lib/looks.ts` makes glass, grain, halftone and color mesh out of ordinary fills: a texture is a small
+  URL-encoded SVG named `look-…`, which is how the panel knows it again; a mesh is radial fills the Fill section edits.
+  Tests: `gridTracks.fast.test.ts`, `looks.test.ts`, `elementPanel.browser.test.ts`.
 - Animations while zooming (`src/hooks/use-hold-animations.ts`, called by `Stage`; the frame runtime's `hold.ts`):
   while the camera's zoom changes, every frame's animations hold still, and they go on from where they stopped 500 ms
   after the last zoom step, past the settle's relayout. A running animation draws its frame again on every zoom step,

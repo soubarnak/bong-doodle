@@ -23,6 +23,22 @@ function dimensionValue(el: Element, axis: 'width' | 'height', cs: CSSStyleDecla
   return (el as HTMLElement).style.getPropertyValue(axis) || cs[axis]
 }
 
+/* A grid's columns or rows as the design wrote them: the computed value is the px they came to, which
+   would turn every shared column into a fixed one when written back. */
+function trackValue(el: HTMLElement, axis: 'columns' | 'rows', cs: CSSStyleDeclaration): string {
+  const property = `grid-template-${axis}`
+  if (!/grid/.test(cs.display)) return 'none'
+  const inline = el.style.getPropertyValue(property)
+  if (inline) return inline
+  try {
+    if (el.computedStyleMap) return String(el.computedStyleMap().get(property))
+  } catch {
+    /* an engine without Typed OM for this property */
+  }
+  /* rows made by the content also compute to a px list */
+  return axis === 'rows' ? 'none' : cs.getPropertyValue(property)
+}
+
 /* Chrome 158 computes flex-start and flex-end as flow-start and flow-end; the
    panel, and the CSS it writes, keep the names every engine reads */
 function flexAlignment(value: string): string {
@@ -196,6 +212,12 @@ export function inspect(selector: unknown): ElementInfo | null {
     direction: cs.direction,
     lineHeight: cs.lineHeight,
     letterSpacing: cs.letterSpacing,
+    fontVariation: cs.fontVariationSettings,
+    fontFeatures: cs.fontFeatureSettings,
+    gridColumns: trackValue(el, 'columns', cs),
+    gridRows: trackValue(el, 'rows', cs),
+    gridColumn: [cs.gridColumnStart, cs.gridColumnEnd],
+    gridRow: [cs.gridRowStart, cs.gridRowEnd],
   }
 }
 

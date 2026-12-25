@@ -97,8 +97,6 @@ import {
   RotationIcon,
   TextSizeIcon,
   StrokeWidthIcon,
-  ColumnGapIcon,
-  RowGapIcon,
   DropletIcon,
   RadiusIcon,
   EyeIcon,
@@ -125,6 +123,8 @@ import { paint as stopPaint, type Stop } from './fill/gradient'
 import { ShadowControls } from './ShadowControls'
 import { EffectsControls } from './EffectsControls'
 import { TypographySpacingControls } from './TypographySpacingControls'
+import { TypeDetailControls } from './TypeDetailControls'
+import { GridLayoutControls, GridSpanControls } from './GridLayoutControls'
 import { SelectionColorsSection } from './SelectionColorsSection'
 import { extractSelectionColors, replaceSelectionColor } from '../lib/selectionColors'
 
@@ -1408,6 +1408,7 @@ function DesignTab({
   const sizeLiteral = (el: ElementInfo) => (el.fontSize === null ? null : `${el.fontSize}px`)
   const minWidth = common((el) => el.inline['min-width'] ?? (el.minWidth === '0px' ? '' : el.minWidth))
   const isFlex = selection.every((el) => el.display === 'flex' || el.display === 'inline-flex')
+  const isGrid = selection.every((el) => el.display.includes('grid'))
   const border = borderSummary(info.borderWidths)
   const textAlign =
     common((el) =>
@@ -1591,33 +1592,13 @@ function DesignTab({
             onChange={(value) => apply({ display: value })}
           />
         </PropertyRow>
-        {!isFlex && (
-          <>
-            {selection.every((el) => el.display.includes('grid')) && (
-              <PropertyRow label={t('inspector.rowGap')}>
-                <NumberField
-                  label={t('inspector.rowGapLabel')}
-                  prefix={<RowGapIcon size="rail" />}
-                  value={common((el) => el.rowGap ?? 0)}
-                  placeholder={placeholder}
-                  unit="px"
-                  onCommit={(v) => apply({ 'row-gap': `${Math.max(0, v)}px` })}
-                />
-                <NumberField
-                  label={t('inspector.columnGap')}
-                  prefix={<ColumnGapIcon size="rail" />}
-                  value={common((el) => el.columnGap ?? 0)}
-                  placeholder={placeholder}
-                  unit="px"
-                  onCommit={(v) => apply({ 'column-gap': `${Math.max(0, v)}px` })}
-                />
-              </PropertyRow>
-            )}
-            <PaddingControls selection={selection} apply={apply} />
-          </>
+        {!isFlex && <PaddingControls selection={selection} apply={apply} />}
+        {selection.every((el) => el.layoutParent?.display.includes('grid')) && (
+          <GridSpanControls selection={selection} apply={apply} />
         )}
       </PropertySection>
       {isFlex && <FlexLayoutControls selection={selection} apply={apply} />}
+      {isGrid && <GridLayoutControls selection={selection} apply={apply} />}
       <PropertySection
         title={t('inspector.sectionAppearance')}
         action={
@@ -1815,6 +1796,7 @@ function DesignTab({
           </PropertyRow>
         </PropertySection>
       )}
+      {selection.every((el) => el.hasText) && <TypeDetailControls selection={selection} apply={apply} />}
       <SelectionColorsSection colors={selectionColors} onReplace={replaceColor} disabled={colorsDisabled} />
     </>
   )

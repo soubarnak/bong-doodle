@@ -324,6 +324,7 @@ export const inspector: Catalog['inspector'] = {
   blue: 'Синий',
   hue: 'Цветовой тон',
   saturation: 'Насыщенность',
+  chroma: 'Цветность',
   lightness: 'Светлота',
   sectionEffects: 'Эффекты',
   addEffect: 'Добавить эффект',

@@ -233,7 +233,7 @@ page: [INDEX.md](INDEX.md).
   Plus adds white to an empty stack or a translucent black overlay to a painted one and opens the new fill's
   picker to choose its type. Minus removes one row.
   Solid fills and gradient stops use the same `ColorPicker` as the other inspector swatches and token editor.
-  Switching between Hex, RGB and HSL changes the readout only. A color edit keeps the fill or stop opacity.
+  Switching between Hex, RGB, HSL and OKLCH changes the readout only, and the design keeps a hex color. An OKLCH color outside what a screen can show gives up chroma and keeps its lightness and hue. A color edit keeps the fill or stop opacity.
   Drag a grip to the nearest gap (the line switches at row centres) or focus it and use the up and down arrows.
   Solid colours and each fill's opacity edit inline. Image and gradient opacity below 100% uses
   `-webkit-cross-fade` against a transparent gradient where supported, keeping source sizing and stop alphas.

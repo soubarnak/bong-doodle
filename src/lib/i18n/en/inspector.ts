@@ -339,6 +339,7 @@ export const inspector = {
   blue: 'Blue',
   hue: 'Hue',
   saturation: 'Saturation',
+  chroma: 'Chroma',
   lightness: 'Lightness',
 
   // Phase 3 style controls

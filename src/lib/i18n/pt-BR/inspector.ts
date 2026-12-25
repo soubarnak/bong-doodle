@@ -339,6 +339,7 @@ export const inspector: Catalog['inspector'] = {
   blue: 'Azul',
   hue: 'Matiz',
   saturation: 'Saturação',
+  chroma: 'Croma',
   lightness: 'Luminosidade',
 
   // Phase 3 style controls

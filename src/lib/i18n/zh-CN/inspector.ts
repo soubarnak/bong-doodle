@@ -329,6 +329,7 @@ export const inspector: Catalog['inspector'] = {
   blue: '蓝色',
   hue: '色相',
   saturation: '饱和度',
+  chroma: '色度',
   lightness: '亮度',
   frameSize: '画框模板',
   frameSizePhone: '手机',

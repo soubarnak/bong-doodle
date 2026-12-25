@@ -12,7 +12,7 @@ import {
 
 import { HexColorPicker } from 'react-colorful'
 import { hexToRgb, rgbToHex } from '../../../shared/cmyk'
-import { hslToRgb, rgbToHsl } from '@/lib/colorChannels'
+import { hslToRgb, oklchToRgb, rgbToHsl, rgbToOklch } from '@/lib/colorChannels'
 import { rgbToHex as cssHex } from '@/lib/cssValues'
 import { Button } from './button'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
@@ -882,18 +882,31 @@ export function ColorPicker({
   const shown = preview ?? color
   const rgb = hexToRgb(shown) ?? [255, 255, 255]
   // Gray has no hue, and black and white have no saturation. Keep the
-  // user's values so they can enter H, S, L in any order even from white.
-  const [edited, setEdited] = useState<{ hex: string; hsl: [number, number, number] } | null>(null)
-  const isHsl = format === 'HSL'
-  const channels = isHsl ? (edited?.hex === shown ? edited.hsl : rgbToHsl(rgb)) : rgb
-  const labels = isHsl
-    ? [t('inspector.hue'), t('inspector.saturation'), t('inspector.lightness')]
-    : [t('inspector.red'), t('inspector.green'), t('inspector.blue')]
+  // user's values so they can enter H, S, L (or L, C, H) in any order even from white.
+  const [edited, setEdited] = useState<{ hex: string; format: string; values: [number, number, number] } | null>(null)
+  const space =
+    format === 'HSL'
+      ? {
+          read: rgbToHsl,
+          write: hslToRgb,
+          labels: [t('inspector.hue'), t('inspector.saturation'), t('inspector.lightness')],
+          units: ['°', '%', '%'],
+        }
+      : format === 'OKLCH'
+        ? {
+            read: rgbToOklch,
+            write: oklchToRgb,
+            labels: [t('inspector.lightness'), t('inspector.chroma'), t('inspector.hue')],
+            units: ['%', '%', '°'],
+          }
+        : null
+  const channels = space ? (edited?.hex === shown && edited.format === format ? edited.values : space.read(rgb)) : rgb
+  const labels = space?.labels ?? [t('inspector.red'), t('inspector.green'), t('inspector.blue')]
   function changeChannel(index: number, value: number) {
     const next: [number, number, number] = [...channels]
     next[index] = Math.round(value)
-    const hex = rgbToHex(isHsl ? hslToRgb(next) : next)
-    setEdited(isHsl ? { hex, hsl: next } : null)
+    const hex = rgbToHex(space ? space.write(next) : next)
+    setEdited(space ? { hex, format, values: next } : null)
     if (hex !== shown) onChange(hex)
   }
   return (
@@ -928,13 +941,13 @@ export function ColorPicker({
         <Select value={format} onValueChange={setFormat}>
           <SelectTrigger
             size="field"
-            className="w-[60px] shrink-0 shadow-none! hover:shadow-none!"
+            className="w-[68px] shrink-0 shadow-none! hover:shadow-none!"
             aria-label={t('inspector.colorFormat')}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent onEscapeKeyDown={(e) => e.stopPropagation()}>
-            {['Hex', 'RGB', 'HSL'].map((name) => (
+            {['Hex', 'RGB', 'HSL', 'OKLCH'].map((name) => (
               <SelectItem key={name} value={name}>
                 {name}
               </SelectItem>
@@ -964,9 +977,9 @@ export function ColorPicker({
                   key={format + i}
                   label={labels[i]}
                   className="gap-0.5 px-1!"
-                  unit={isHsl ? (i === 0 ? '°' : '%') : format[i]!}
+                  unit={space?.units[i] ?? format[i]!}
                   value={Math.round(value)}
-                  max={isHsl ? (i === 0 ? 360 : 100) : 255}
+                  max={space ? (space.units[i] === '°' ? 360 : 100) : 255}
                   onCommit={(n) => changeChannel(i, n)}
                 />
               ))}

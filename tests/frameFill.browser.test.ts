@@ -5,6 +5,7 @@ import { findBrowserPath } from '../server/screenshot'
 import { fixtureUrl, pagePerTest } from './browser'
 import type { Frame } from '../shared/types'
 import type { DesignToken } from '../shared/designTokens'
+import { oklchToRgb } from '../src/lib/colorChannels'
 
 /** The fixture's harness, as this file uses it (other files declare their own view of it). */
 interface FillHarness {
@@ -71,7 +72,7 @@ describe.skipIf(!findBrowserPath())('frame fill', () => {
     await page.waitForFunction(() => 'elementPanelHarness' in window)
   }, 60_000)
 
-  async function format(name: 'Hex' | 'RGB' | 'HSL') {
+  async function format(name: 'Hex' | 'RGB' | 'HSL' | 'OKLCH') {
     await page.click('[aria-label="Color format"]')
     const option = await page.waitForSelector(`[role="option"] ::-p-text(${name})`)
     await option!.click()
@@ -123,6 +124,22 @@ describe.skipIf(!findBrowserPath())('frame fill', () => {
     await channel('Saturation', '100')
     await channel('Lightness', '50')
     await frame.waitForFunction(() => getComputedStyle(document.body).backgroundColor === 'rgba(0, 0, 255, 0.5)')
+  })
+
+  it('takes OKLCH channels in any order from white', async () => {
+    const frame = await open('<body style="background:rgba(255,255,255,.5)"><div id="content"></div></body>')
+    await page.click('[aria-label="Edit fill"]')
+    await page.waitForSelector('.react-colorful')
+    await format('OKLCH')
+    await channel('Hue', '250')
+    await channel('Chroma', '30')
+    await channel('Lightness', '60')
+    const [r, g, b] = oklchToRgb([60, 30, 250])
+    await frame.waitForFunction(
+      (want) => getComputedStyle(document.body).backgroundColor === want,
+      {},
+      `rgba(${r}, ${g}, ${b}, 0.5)`,
+    )
   })
 
   it('paints an unfilled frame on its body and saves it, undoably', async () => {

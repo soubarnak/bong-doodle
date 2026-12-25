@@ -2,9 +2,12 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { en } from '../src/lib/i18n/en'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
-const BONG_DESIGN_ASSETS = '/home/dev/workspace/bong-design/assets'
+/* the icons as they stand in the bong-design repository's assets folder */
+const BRAND_FAVICON_ICO_SHA256 = '88bdd7ec960966b0b75aab8af3c2f3e1bf60e7b154028c8c6264d6329c920f85'
+const BRAND_APPLE_TOUCH_ICON_SHA256 = 'bb0e58b6b915d471204c352c521b94c420f1c6181b010ea69bc00afe2dc16503'
 
 function readRepoFile(relPath: string): string {
   const fullPath = path.join(ROOT, relPath)
@@ -35,10 +38,11 @@ describe('rebrand assets and metadata', () => {
   })
 
   it('test_ac11_brand_source_link_notice_and_shell_usage (AC-11)', () => {
-    const brandSourceLink = readRepoFile('src/components/BrandSourceLink.tsx')
-    expect(brandSourceLink).toContain('Doodle')
-    expect(brandSourceLink.toLowerCase()).toContain('modified from doop')
-    expect(brandSourceLink).toContain('https://github.com/soubarnak/bong-doodle/tree/deploy/doodle-branding')
+    /* the words are in the catalogs, the address in shared/links.ts (tests/outsideLinks.test.ts) */
+    expect(en.shell.sourceNotice).toBe('Modified AGPL-3.0 software · Source code')
+    expect(readRepoFile('src/components/BrandSourceLink.tsx')).toContain('SOURCE_URL')
+    /* the licence keeps the original's name in one place */
+    expect(readRepoFile('NOTICE')).toContain('modified version of Doop')
 
     const appRail = readRepoFile('src/components/AppRail.tsx')
     expect(appRail).toContain('BrandSourceLink')
@@ -52,14 +56,10 @@ describe('rebrand assets and metadata', () => {
     expect(githubStar).not.toContain('kgoedecke/doop')
     expect(githubStar).not.toContain('doop.design')
 
-    const siteLinks = readRepoFile('src/lib/siteLinks.ts')
-    expect(siteLinks).not.toContain('doop.design')
-    expect(siteLinks).not.toContain('kgoedecke/doop')
-
     const faviconIco = path.join(ROOT, 'public/favicon.ico')
     const appleTouchIcon = path.join(ROOT, 'public/apple-touch-icon.png')
-    expect(sha256(faviconIco)).toBe(sha256(path.join(BONG_DESIGN_ASSETS, 'favicon.ico')))
-    expect(sha256(appleTouchIcon)).toBe(sha256(path.join(BONG_DESIGN_ASSETS, 'apple-touch-icon.png')))
+    expect(sha256(faviconIco)).toBe(BRAND_FAVICON_ICO_SHA256)
+    expect(sha256(appleTouchIcon)).toBe(BRAND_APPLE_TOUCH_ICON_SHA256)
 
     const faviconPng = path.join(ROOT, 'public/favicon.png')
     const logoPng = path.join(ROOT, 'public/logo.png')

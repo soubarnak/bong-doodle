@@ -5,7 +5,7 @@ export interface AgentRole {
   id: string
   /** the identity this agent works under — presence, tasks, @mentions */
   name: string
-  /** the crew color from doop.design's team section — tints the role's mark */
+  /** the crew color — tints the role's mark */
   color: string
   /** one line for the picker */
   blurb: string

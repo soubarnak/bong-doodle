@@ -54,12 +54,6 @@ export const PRO_UPLOAD_BYTES = 100 * 1024 * 1024
 /** Font families a library holds on Free; Pro has no limit. */
 export const FREE_FONT_FAMILIES = 2
 
-/** Where paying customers write for priority support. */
-export const PRIORITY_SUPPORT = 'mailto:hello@doop.design?subject=Doop%20Pro%20support'
-
-/** Enterprise and "Talk to us": a 15-minute call on Kevin's calendar, as on doop.design/pricing. */
-export const ENTERPRISE_CONTACT = 'https://cal.com/kevin-goedecke-claogi/15min'
-
 /** A workspace whose members may grow it: create canvases in it, invite
  *  people, move canvases in. past_due counts — Stripe is retrying the card,
  *  and locking a team out over a failed charge is the wrong first move. */

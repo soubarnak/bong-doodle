@@ -27,6 +27,7 @@ vi.mock('../src/lib/cliAgents', () => ({
   disconnectCliAgent: vi.fn(),
 }))
 import { CliAgentRow } from '../src/components/CliAgentRow'
+import { DOWNLOAD_URL } from '../shared/links'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 let root: Root
@@ -52,7 +53,7 @@ it('points a browser at the desktop app while the agent is off', async () => {
   await mount()
   expect(container.textContent).toContain('OpenCode')
   expect(container.textContent).toContain('Desktop app only')
-  expect(container.querySelector('a')?.getAttribute('href')).toBe('https://doop.design/download')
+  expect(container.querySelector('a')?.getAttribute('href')).toBe(DOWNLOAD_URL)
   expect(button('Connect')).toBeUndefined()
 })
 
@@ -87,7 +88,7 @@ it('refuses to connect an agent that is not installed, or too old to be locked d
     opencode: { installed: true, enabled: false, outdated: true, cliVersion: '1.2.0', minVersion: '1.19.6' },
   }
   await mount()
-  expect(container.textContent).toContain('OpenCode 1.2.0 is older than the 1.19.6 Doop needs')
+  expect(container.textContent).toContain('OpenCode 1.2.0 is older than the 1.19.6 Doodle needs')
   await act(async () => button('Connect')!.click())
   expect(state.connect).not.toHaveBeenCalled()
 })
@@ -100,7 +101,7 @@ it('never asks for an OpenCode upgrade when the desktop could not identify the v
   await mount()
   await act(async () => button('Connect')!.click())
   expect(state.connect).not.toHaveBeenCalled()
-  expect(container.textContent).toContain('Doop found OpenCode but could not read its version')
+  expect(container.textContent).toContain('Doodle found OpenCode but could not read its version')
   expect(container.textContent).not.toContain('older than')
   expect(container.textContent).not.toContain('Update OpenCode')
 

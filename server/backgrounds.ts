@@ -22,7 +22,7 @@ import * as storage from './storage.ts'
  * retag / delete functions below are what an admin surface would call when
  * one is added. A fresh instance seeds
  * itself from server/backgrounds.json when its table is empty — the rows
- * for the images doop.design hosts, so BACKGROUNDS_ORIGIN can borrow them.
+ * for the images another instance hosts, so BACKGROUNDS_ORIGIN can borrow them.
  *
  * Search is a plain in-memory scorer over a cached copy of the table: a few
  * hundred entries do not need an index, and the cache is refreshed on every

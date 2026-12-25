@@ -1,11 +1,5 @@
-import {
-  ENTERPRISE_CONTACT,
-  formatUsd,
-  seatPerMonth,
-  type BillingInterval,
-  type Plan,
-  type PlanId,
-} from '../../shared/billing'
+import { formatUsd, seatPerMonth, type BillingInterval, type Plan, type PlanId } from '../../shared/billing'
+import { ENTERPRISE_CONTACT } from '../../shared/links'
 import { COMPARISON, HIGHLIGHTS, formatMegabytes, type Cell, type Highlight } from '../lib/planFeatures'
 import { useT, type PlainMessageKey } from '../lib/i18n'
 import { cn } from '@/lib/utils'
@@ -76,7 +70,7 @@ export function PlanCard({ plan, interval, current }: { plan: Plan; interval: Bi
           </li>
         ))}
       </ul>
-      {plan.id === 'enterprise' && (
+      {plan.id === 'enterprise' && ENTERPRISE_CONTACT && (
         <a
           className="mt-auto flex items-center gap-1 pt-4 text-body font-medium text-ink underline underline-offset-2"
           href={ENTERPRISE_CONTACT}

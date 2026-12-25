@@ -19,6 +19,7 @@ export const shell: Catalog['shell'] = {
   feedbackDone: '完成',
   desktopApp: '获取桌面端应用',
   website: 'Doodle 官网',
+  sourceNotice: '经修改的 AGPL-3.0 软件 · 源代码',
   appearance: '外观',
   logOut: '退出登录',
   windowMinimize: '最小化',

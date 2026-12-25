@@ -9,6 +9,7 @@ vi.mock('../src/lib/auth', () => ({
 vi.mock('../src/lib/me', () => ({ useMe: () => null, offersUpgrade: () => false }))
 vi.mock('../src/lib/shell', () => ({ isDesktopShell: () => shell.desktop }))
 import { AccountMenu } from '../src/components/DashShell'
+import { DOWNLOAD_URL, WEBSITE_URL } from '../shared/links'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 let root: Root
@@ -38,15 +39,15 @@ async function openMenu(): Promise<Map<string, string | null>> {
 
 it('links the desktop download and the website from the account menu', async () => {
   const links = await openMenu()
-  expect(links.get('Get desktop app')).toBe('https://doop.design/download')
-  expect(links.get('Doop website')).toBe('https://doop.design/?site')
+  expect(links.get('Get desktop app')).toBe(DOWNLOAD_URL)
+  expect(links.get('Doodle website')).toBe(WEBSITE_URL)
 })
 
 it('offers no download inside the desktop app', async () => {
   shell.desktop = true
   const links = await openMenu()
   expect(links.has('Get desktop app')).toBe(false)
-  expect(links.get('Doop website')).toBe('https://doop.design/?site')
+  expect(links.get('Doodle website')).toBe(WEBSITE_URL)
 })
 
 it('opens from anywhere on the named rail row, name included', async () => {

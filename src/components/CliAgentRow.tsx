@@ -19,7 +19,7 @@ import { Disclosure } from './ui/collapsible'
 import { AppIcon, type AppIconBrand } from './ui/brand-mark'
 import { DownloadIcon } from './ui/icons'
 import { cn } from '@/lib/utils'
-import { DOWNLOAD_URL } from '../lib/siteLinks'
+import { DOWNLOAD_URL } from '../../shared/links'
 
 const AGENT_MARK: Record<CliAgentId, AppIconBrand> = { opencode: 'opencode' }
 
@@ -98,15 +98,17 @@ export function CliAgentRow({
         name={name}
         sub={t('models.desktopOnly')}
         action={
-          <a
-            className="inline-flex items-center gap-[6px] py-1 text-body font-medium text-brand hover:underline"
-            href={DOWNLOAD_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <DownloadIcon width={14} height={14} strokeWidth={1.8} aria-hidden />
-            {t('models.downloadShort')}
-          </a>
+          DOWNLOAD_URL && (
+            <a
+              className="inline-flex items-center gap-[6px] py-1 text-body font-medium text-brand hover:underline"
+              href={DOWNLOAD_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <DownloadIcon width={14} height={14} strokeWidth={1.8} aria-hidden />
+              {t('models.downloadShort')}
+            </a>
+          )
         }
       />
     )

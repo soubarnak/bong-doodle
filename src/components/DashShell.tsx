@@ -39,8 +39,7 @@ import {
 } from './ui/icons'
 import { openUpgrade } from '../lib/upgrade'
 import { offersFeedback, openFeedback } from '../lib/feedback'
-import { PRIORITY_SUPPORT } from '../../shared/billing'
-import { DOWNLOAD_URL, WEBSITE_URL } from '../lib/siteLinks'
+import { DOWNLOAD_URL, PRIORITY_SUPPORT, WEBSITE_URL } from '../../shared/links'
 
 /** The account menu the signed-in shell repeats on every page: in the rail
  *  and in the settings header. It lives here so they cannot drift apart. */
@@ -159,7 +158,7 @@ export function AccountMenu({
             <ShieldIcon size="rail" /> {t('shell.admin')}
           </DropdownMenuItem>
         )}
-        {me?.billing && me.plan === 'team' && (
+        {me?.billing && me.plan === 'team' && PRIORITY_SUPPORT && (
           <DropdownMenuItem asChild>
             <a href={PRIORITY_SUPPORT}>
               <MailIcon size="rail" /> {t('plans.prioritySupport')}
@@ -178,7 +177,7 @@ export function AccountMenu({
         )}
         {/* new tabs, which the desktop shell hands to the system browser
             (initDesktopShell); the desktop app has nothing to download */}
-        {!isDesktopShell() && (
+        {!isDesktopShell() && DOWNLOAD_URL && (
           <DropdownMenuItem asChild>
             <a href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer">
               <DesktopIcon size="rail" /> {t('shell.desktopApp')}

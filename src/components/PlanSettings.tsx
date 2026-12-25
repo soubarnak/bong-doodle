@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { FREE_FONT_FAMILIES, FREE_UPLOAD_BYTES, PRIORITY_SUPPORT, PRO_UPLOAD_BYTES } from '../../shared/billing'
+import { FREE_FONT_FAMILIES, FREE_UPLOAD_BYTES, PRO_UPLOAD_BYTES } from '../../shared/billing'
+import { PRIORITY_SUPPORT } from '../../shared/links'
 import type { WorkspaceSummary } from '../../shared/types'
 import { api } from '../lib/api'
 import { authClient } from '../lib/auth'
@@ -83,7 +84,7 @@ export function PlanSettings() {
         </CardRow>
       </SettingsCard>
 
-      {pro && me.billing && (
+      {pro && me.billing && PRIORITY_SUPPORT && (
         <SettingsCard>
           <CardHeader>
             <CardTitle>{t('plans.prioritySupport')}</CardTitle>

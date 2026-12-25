@@ -19,6 +19,7 @@ export const shell: Catalog['shell'] = {
   feedbackDone: 'Concluir',
   desktopApp: 'Baixar o app para desktop',
   website: 'Site do Doodle',
+  sourceNotice: 'Software AGPL-3.0 modificado · Código-fonte',
   appearance: 'Aparência',
   logOut: 'Sair',
   windowMinimize: 'Minimizar',

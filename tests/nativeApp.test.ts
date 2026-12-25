@@ -1,19 +1,24 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  APP_STORE_URL,
   IOS_PROMPT_SNOOZE_MS,
   desktopCardDismissed,
   dismissNativeApp,
   iosPromptSnoozed,
   nativeAppPlatform,
   nativeAppUrl,
+  offeredNativeApp,
 } from '../src/lib/nativeApp'
 
+vi.mock('../shared/links', () => ({
+  IOS_APP_ID: '42',
+  INSTALLER_URLS: { macos: 'https://example.com/doodle.dmg', windows: null, linux: null },
+}))
+
 /**
- * The browser suggests Doop's native app for the device it runs on: the
+ * The browser suggests Doodle's native app for the device it runs on: the
  * desktop app on a computer, the App Store listing on an iPhone or iPad,
- * nothing where no app exists or inside the desktop app itself.
+ * nothing where no app exists, where its address is not set, or inside the desktop app itself.
  */
 
 const UA = {
@@ -52,11 +57,13 @@ describe('nativeAppPlatform', () => {
     expect(nativeAppPlatform({ userAgent: UA.mac })).toBeNull()
   })
 
-  it('links each platform to its download', () => {
-    expect(nativeAppUrl('ios')).toBe(APP_STORE_URL)
-    expect(nativeAppUrl('macos')).toBe('https://doop.design/download/mac')
-    expect(nativeAppUrl('windows')).toBe('https://doop.design/download/windows')
-    expect(nativeAppUrl('linux')).toBe('https://doop.design/download/linux')
+  it('links each platform to its download, and suggests only an app that has one', () => {
+    expect(nativeAppUrl('ios')).toBe('https://apps.apple.com/app/id42')
+    expect(nativeAppUrl('macos')).toBe('https://example.com/doodle.dmg')
+    expect(nativeAppUrl('windows')).toBeNull()
+    expect(offeredNativeApp({ userAgent: UA.iphone, maxTouchPoints: 5 })).toBe('ios')
+    expect(offeredNativeApp({ userAgent: UA.mac, maxTouchPoints: 0 })).toBe('macos')
+    expect(offeredNativeApp({ userAgent: UA.windows })).toBeNull()
   })
 })
 

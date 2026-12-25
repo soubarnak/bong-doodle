@@ -15,6 +15,7 @@ vi.mock('../src/lib/localAgent', () => ({
   invokeClaude: vi.fn(),
 }))
 import { LocalClaudeRow } from '../src/components/LocalClaude'
+import { DOWNLOAD_URL } from '../shared/links'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 let root: Root
 let container: HTMLDivElement
@@ -33,5 +34,5 @@ it('points a browser at the desktop app instead of offering controls it cannot r
   expect(container.querySelectorAll('button')).toHaveLength(0)
   const link = container.querySelector('a')
   expect(link?.textContent).toBe('Get the app')
-  expect(link?.getAttribute('href')).toBe('https://doop.design/download')
+  expect(link?.getAttribute('href')).toBe(DOWNLOAD_URL)
 })

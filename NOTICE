@@ -1,0 +1,14 @@
+Bong Doodle
+
+Copyright (C) 2026 the Bong Doodle authors.
+Copyright (C) the authors of the original work, for the parts that come from it.
+
+Bong Doodle is a modified version of Doop (https://github.com/kgoedecke/doop),
+which its authors publish under the GNU Affero General Public License, version 3.
+It was first modified in December 2026 and has been changed since; the commit
+history lists every change with its date. "Doop" and its logo belong to their
+owners and are not used for this version.
+
+Bong Doodle is free software under the same licence, version 3: see LICENSE. It
+comes without any warranty. The complete source of this version is at
+https://github.com/soubarnak/bong-doodle

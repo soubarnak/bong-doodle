@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { IconButton } from '@/components/ui/icon-button'
 import { StarIcon, XIcon } from '@/components/ui/icons'
-import { GITHUB_REPO_URL, finishStarPrompt, noteActiveDay, snoozeStarPrompt, starPromptDue } from '@/lib/githubStar'
-import { desktopCardDismissed, nativeAppPlatform } from '@/lib/nativeApp'
+import { SOURCE_URL } from '../../shared/links'
+import { finishStarPrompt, noteActiveDay, snoozeStarPrompt, starPromptDue } from '@/lib/githubStar'
+import { desktopCardDismissed, offeredNativeApp } from '@/lib/nativeApp'
 import { posthog } from '@/lib/posthog'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -17,7 +18,7 @@ type Outcome = 'starred' | 'later' | 'dismissed'
 /** One ask at a time: while the rail's desktop-app card (NativeAppPromo.tsx)
  *  is up, the star waits for a later visit. */
 function desktopCardShowing(): boolean {
-  const platform = nativeAppPlatform()
+  const platform = offeredNativeApp()
   return !!platform && platform !== 'ios' && !desktopCardDismissed()
 }
 
@@ -91,7 +92,7 @@ export function StarCardView({ onStar, onLater, onDismiss, className }: StarCard
       </p>
       <div className="flex gap-2">
         <Button asChild variant="primary" size="md" className="flex-1 justify-center">
-          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" onClick={onStar}>
+          <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" onClick={onStar}>
             <StarIcon size="rail" aria-hidden />
             {t('shell.starAction')}
           </a>

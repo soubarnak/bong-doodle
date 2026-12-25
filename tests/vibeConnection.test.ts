@@ -15,7 +15,7 @@ it.each(['https://doop.design', 'https://design.example.com:8443', 'http://local
 )
 
 it('accepts the production www alias and strips unsupported handoff parameters', () => {
-  const target = vibeSetupTarget(`${vibeDesktopLink('https://www.doop.design')}&command=evil&canvas=../auth`)!
+  const target = vibeSetupTarget(`${vibeDesktopLink('https://doop.design')}&command=evil&canvas=../auth`)!
   expect(target).not.toContain('command')
   expect(target).not.toContain('canvas')
   expect(parseVibeSetup(new URL(target, 'https://doop.design').search, 'https://doop.design')).toEqual({

@@ -34,9 +34,8 @@ export function mountStaticRoutes(app: express.Express): void {
     app.get('/c/:canvasId', (req, res) => {
       canvasIndex ??= readFileSync(path.join(dist, 'index.html'), 'utf8')
       const content = canvasAppBanner(req.params.canvasId, new URL(env.BETTER_AUTH_URL).origin)
-      res
-        .type('html')
-        .send(canvasIndex.replace('</head>', `<meta name="apple-itunes-app" content="${content}"></head>`))
+      const banner = content ? `<meta name="apple-itunes-app" content="${content}">` : ''
+      res.type('html').send(canvasIndex.replace('</head>', `${banner}</head>`))
     })
     /* `root`: Express 5 refuses a file under a dot folder, and only the part below the root is checked */
     app.get('/{*splat}', (_req, res) => res.sendFile('index.html', { root: dist }))

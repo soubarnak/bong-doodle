@@ -288,7 +288,7 @@ page: [INDEX.md](INDEX.md).
   `FREE_FONT_FAMILIES` (2; a new family over it is a 402 `{ upgrade: 'fonts' }`, more faces of a family
   already there always pass). Billing off, nothing is limited. `/api/me` carries `billing`; with it on
   and the account on Free, the rail shows "Upgrade to Pro", the account menu an Upgrade item (Pro
-  gets Priority support, `PRIORITY_SUPPORT`), Settings → Plan the current plan and the full
+  gets Priority support once `PRIORITY_SUPPORT` in `shared/links.ts` holds an address), Settings → Plan the current plan and the full
   comparison, the canvas Help menu and ⌘K an `upgrade` action, and `?upgrade` on any URL opens it.
   All of them call `openUpgrade({ source })` (`upgrade_opened` in PostHog), which the one
   `UpgradeHost` in `App` shows as `UpgradeModal` with no workspace: it pays for the person's unpaid

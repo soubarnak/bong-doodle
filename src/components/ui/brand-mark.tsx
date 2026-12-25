@@ -281,7 +281,7 @@ function Microsoft({ size, className }: GlyphProps) {
   )
 }
 
-/** Gemini's star in its gradient, blue through violet to rose, as doop.design
+/** Gemini's star in its gradient, blue through violet to rose, as the website
  *  draws it. The gradient needs an id of its own, so two marks on one page do
  *  not share one. */
 function Gemini({ size, className }: GlyphProps) {
@@ -442,7 +442,7 @@ function maskedMark(src: string, fill: string) {
   }
 }
 
-/** Each tile's fill and the glyph it carries, after doop.design's "Works with" row. */
+/** Each tile's fill and the glyph it carries, after the website's "Works with" row. */
 const APP_TILES: Record<AppIconBrand, AppTile> = {
   claude: { tile: CLAUDE_COLOR, glyph: () => <path fill="#fff" d={CLAUDE_PATH} /> },
   'claude-code': { tile: '#262624', glyph: () => <path fill={CLAUDE_COLOR} d={CLAUDE_PATH} /> },
@@ -547,7 +547,7 @@ const APP_TILES: Record<AppIconBrand, AppTile> = {
 export const APP_ICON_BRANDS = Object.keys(APP_TILES) as AppIconBrand[]
 
 /**
- * A provider, source or format as an app icon, the way doop.design shows the
+ * A provider, source or format as an app icon, the way the website shows the
  * agents it works with: the brand's tile (corners at 23% of the side) with its
  * glyph at 56%. 32px in a list row, 40px beside a modal title.
  */

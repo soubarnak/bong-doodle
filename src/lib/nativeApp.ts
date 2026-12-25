@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { IOS_APP_ID, canvasAppBanner } from '../../shared/iosApp'
+import { canvasAppBanner } from '../../shared/iosApp'
+import { INSTALLER_URLS, IOS_APP_ID } from '../../shared/links'
 import { isDesktopShell } from './shell'
 
 /* Which of Doop's native apps suits the browser this page runs in, and
@@ -9,20 +10,11 @@ import { isDesktopShell } from './shell'
 /** The platforms a native Doop app exists for. Android has none yet. */
 export type NativeAppPlatform = 'macos' | 'windows' | 'linux' | 'ios'
 
-/* absolute, like DOWNLOAD_URL in siteLinks.ts: the installers and the listing are the same
-   whichever server the page came from. The /download/* routes on doop.design
-   resolve the newest desktop release at request time. */
-export const APP_STORE_URL = `https://apps.apple.com/us/app/doop-design/id${IOS_APP_ID}`
-const INSTALLERS: Record<Exclude<NativeAppPlatform, 'ios'>, string> = {
-  macos: 'https://doop.design/download/mac',
-  windows: 'https://doop.design/download/windows',
-  /* the AppImage, which runs on any distribution; the .deb and .rpm are on
-     the download page */
-  linux: 'https://doop.design/download/linux',
-}
-
-export function nativeAppUrl(platform: NativeAppPlatform): string {
-  return platform === 'ios' ? APP_STORE_URL : INSTALLERS[platform]
+/** Where a platform's app comes from, the same whichever server the page came from; null while there is
+ *  no app to get (shared/links.ts). */
+export function nativeAppUrl(platform: NativeAppPlatform): string | null {
+  if (platform !== 'ios') return INSTALLER_URLS[platform]
+  return IOS_APP_ID && `https://apps.apple.com/app/id${IOS_APP_ID}`
 }
 
 type NavigatorLike = { userAgent: string; platform?: string; maxTouchPoints?: number }
@@ -40,6 +32,12 @@ export function nativeAppPlatform(nav: NavigatorLike = navigator): NativeAppPlat
   if (/CrOS/.test(ua)) return null
   if (/Linux/.test(ua)) return 'linux'
   return null
+}
+
+/** The app to suggest in this browser: its platform's, when there is one to get. */
+export function offeredNativeApp(nav?: NavigatorLike): NativeAppPlatform | null {
+  const platform = nativeAppPlatform(nav)
+  return platform && nativeAppUrl(platform) ? platform : null
 }
 
 /* dismissals per browser, by surface: "Not now" on the sheet asks again
@@ -79,11 +77,12 @@ export function iosPromptSnoozed(now = Date.now()): boolean {
  * when the SPA opens another canvas or leaves the editor. */
 export function useCanvasAppBanner(canvasId: string) {
   useEffect(() => {
-    if (nativeAppPlatform() !== 'ios') return
+    const content = nativeAppPlatform() === 'ios' && canvasAppBanner(canvasId, location.origin)
+    if (!content) return
     const existing = document.head.querySelector<HTMLMetaElement>('meta[name="apple-itunes-app"]')
     const meta = existing ?? document.createElement('meta')
     meta.name = 'apple-itunes-app'
-    meta.content = canvasAppBanner(canvasId, location.origin)
+    meta.content = content
     if (!existing) document.head.append(meta)
     return () => meta.remove()
   }, [canvasId])

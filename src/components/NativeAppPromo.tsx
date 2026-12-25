@@ -9,8 +9,8 @@ import {
   desktopCardDismissed,
   dismissNativeApp,
   iosPromptSnoozed,
-  nativeAppPlatform,
   nativeAppUrl,
+  offeredNativeApp,
 } from '@/lib/nativeApp'
 import { posthog } from '@/lib/posthog'
 import { useT } from '@/lib/i18n'
@@ -20,7 +20,8 @@ import { DoopMark } from './Logo'
 /* The suggestion to use a native app instead of the browser: a card at the
    foot of the rail on a computer (the desktop app), and a sheet from the
    bottom on an iPhone or iPad (the App Store). Neither shows inside the
-   desktop app, nor where no app exists (Android, ChromeOS). */
+   desktop app, nor where no app exists: on Android and ChromeOS, and
+   wherever shared/links.ts holds no address. */
 
 type DesktopPlatform = Exclude<NativeAppPlatform, 'ios'>
 
@@ -86,7 +87,7 @@ const PLATFORM_NAMES: Record<DesktopPlatform, string> = { macos: 'macOS', window
 /** The rail's desktop-app card, for a computer's browser. */
 export function NativeAppCard({ className }: { className?: string }) {
   const [platform] = useState(() => {
-    const found = nativeAppPlatform()
+    const found = offeredNativeApp()
     return found && found !== 'ios' && !desktopCardDismissed() ? found : null
   })
   const [open, setOpen] = useState(true)
@@ -137,7 +138,7 @@ export function NativeAppCardView({ platform, onDownload, onDismiss, className }
         </h2>
         <p className="text-pretty text-caption text-ink-soft">{t('shell.appPromoDesktopBody')}</p>
         <Button asChild variant="primary" size="sm" block className="mt-2 justify-center">
-          <a href={nativeAppUrl(platform)} target="_blank" rel="noopener noreferrer" onClick={onDownload}>
+          <a href={nativeAppUrl(platform) ?? undefined} target="_blank" rel="noopener noreferrer" onClick={onDownload}>
             <DownloadIcon size="rail" aria-hidden />
             {t('shell.appPromoDownloadFor', { platform: PLATFORM_NAMES[platform] })}
           </a>
@@ -158,7 +159,7 @@ export function IosAppPrompt({ held = false }: { held?: boolean }) {
   const [due, setDue] = useState(false)
   const [closed, setClosed] = useState(false)
   useEffect(() => {
-    if (nativeAppPlatform() !== 'ios' || iosPromptSnoozed()) return
+    if (offeredNativeApp() !== 'ios' || iosPromptSnoozed()) return
     const timer = window.setTimeout(() => setDue(true), PROMPT_DELAY_MS)
     return () => window.clearTimeout(timer)
   }, [])
@@ -201,7 +202,7 @@ export function IosAppSheet({ open, onOpenChange, onGet }: IosAppSheetProps) {
           </SheetDescription>
           <div className="mt-4 flex w-full max-w-sm flex-col gap-2">
             <Button asChild variant="primary" size="lg" block>
-              <a href={nativeAppUrl('ios')} target="_blank" rel="noopener noreferrer" onClick={onGet}>
+              <a href={nativeAppUrl('ios') ?? undefined} target="_blank" rel="noopener noreferrer" onClick={onGet}>
                 <BrandMark brand="apple" size={18} className="shrink-0" />
                 {t('shell.appPromoIosGet')}
               </a>

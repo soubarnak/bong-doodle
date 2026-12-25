@@ -239,7 +239,7 @@ const schema = {
   CHATGPT_OAUTH_CLIENT_ID: str({ default: 'app_EMoamEEZ73f0CkXaXp7hrann' }),
   CHATGPT_OAUTH_REDIRECT_URI: str({ default: 'http://localhost:1455/auth/callback' }),
   CHATGPT_OAUTH_CALLBACK_PORT: port({ default: 1455 }),
-  CHATGPT_AUTH_USER_AGENT: str({ default: 'doop/0.1 (+https://doop.design)' }),
+  CHATGPT_AUTH_USER_AGENT: str({ default: 'bong-doodle/0.20 (+https://github.com/soubarnak/bong-doodle)' }),
   CHATGPT_DEVICE_URL: str({ default: undefined }),
   /* Le Chat subscriptions (kind 'mistral-sub'): OIDC against Mistral's Hydra
      issuer, with the Mistral Vibe CLI's public client by default until

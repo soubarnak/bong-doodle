@@ -18,6 +18,7 @@ export const shell = {
   feedbackDone: 'Done',
   desktopApp: 'Get desktop app',
   website: 'Doodle website',
+  sourceNotice: 'Modified AGPL-3.0 software · Source code',
   appearance: 'Appearance',
   logOut: 'Log out',
   windowMinimize: 'Minimize',

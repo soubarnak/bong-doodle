@@ -19,6 +19,7 @@ export const shell: Catalog['shell'] = {
   feedbackDone: 'Готово',
   desktopApp: 'Скачать приложение',
   website: 'Сайт Doodle',
+  sourceNotice: 'Изменённая программа AGPL-3.0 · Исходный код',
   appearance: 'Оформление',
   logOut: 'Выйти',
   windowMinimize: 'Свернуть',

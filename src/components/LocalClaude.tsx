@@ -34,7 +34,7 @@ import { Disclosure } from './ui/collapsible'
 import { AppIcon } from './ui/brand-mark'
 import { DownloadIcon } from './ui/icons'
 import { cn } from '@/lib/utils'
-import { DOWNLOAD_URL } from '../lib/siteLinks'
+import { DOWNLOAD_URL } from '../../shared/links'
 
 /* a path or command inside the panel's prose */
 const codeChip =
@@ -118,15 +118,17 @@ function DesktopOnlyClaudeRow({ active }: { active: boolean }) {
       name={t('models.claudePlan')}
       sub={active ? t('models.waitingDesktop') : t('models.desktopOnly')}
       action={
-        <a
-          className="inline-flex items-center gap-[6px] py-1 text-body font-medium text-brand hover:underline"
-          href={DOWNLOAD_URL}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <DownloadIcon width={14} height={14} strokeWidth={1.8} aria-hidden />
-          {t('models.downloadShort')}
-        </a>
+        DOWNLOAD_URL && (
+          <a
+            className="inline-flex items-center gap-[6px] py-1 text-body font-medium text-brand hover:underline"
+            href={DOWNLOAD_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <DownloadIcon width={14} height={14} strokeWidth={1.8} aria-hidden />
+            {t('models.downloadShort')}
+          </a>
+        )
       }
     />
   )

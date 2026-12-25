@@ -9,9 +9,11 @@ import { ErrorBoundary } from './components/ui/error-boundary'
 import { UpdateCard } from './components/UpdateCard'
 import { initTheme } from './lib/theme'
 import { initLocale } from './lib/i18n'
+import { reloadOnStaleBuild } from './lib/staleBuild'
 import { installTranslateGuard } from './lib/translateGuard'
 import './styles.css'
 
+reloadOnStaleBuild()
 installTranslateGuard()
 initDesktopShell()
 initTheme()

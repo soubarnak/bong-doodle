@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import type { Canvas, Frame } from '../shared/types'
 import type { ElementInfo } from '../src/lib/frameBridge'
 import { TooltipProvider } from '../src/components/ui/tooltip'
@@ -36,6 +36,7 @@ vi.mock('../src/lib/frameBridge', async () => {
 
 import { ElementPanel } from '../src/components/ElementPanel'
 import { LOCALES, setLocale, translateIn } from '../src/lib/i18n'
+import { loadCatalog } from '../src/lib/i18n/catalogs'
 import { useStore } from '../src/lib/store'
 
 function makeElementInfo(overrides: Partial<ElementInfo> = {}): ElementInfo {
@@ -43,7 +44,14 @@ function makeElementInfo(overrides: Partial<ElementInfo> = {}): ElementInfo {
     tag: 'div',
     id: 'card',
     classes: [],
-    parent: { tag: 'body', id: '', className: '', display: 'block', flexDirection: 'row', writingMode: 'horizontal-tb' },
+    parent: {
+      tag: 'body',
+      id: '',
+      className: '',
+      display: 'block',
+      flexDirection: 'row',
+      writingMode: 'horizontal-tb',
+    },
     index: 1,
     count: 1,
     inline: {
@@ -143,6 +151,8 @@ let container: HTMLDivElement
 let root: Root
 const initialState = useStore.getState()
 
+beforeAll(() => Promise.all(LOCALES.map(loadCatalog)))
+
 beforeEach(() => {
   localStorage.clear()
   commitFrameEditMock.mockReset()
@@ -206,10 +216,7 @@ it('test_ac13_renders_shadow_effects_typography_and_selection_colors', async () 
     container.querySelector('input[aria-label="Background blur"]'),
     'Background blur input should render',
   ).not.toBeNull()
-  expect(
-    container.querySelector('[aria-label="Blend mode"]'),
-    'Blend mode select control should render',
-  ).not.toBeNull()
+  expect(container.querySelector('[aria-label="Blend mode"]'), 'Blend mode select control should render').not.toBeNull()
 
   expect(container.querySelector('input[aria-label="Line height"]'), 'Line height input should render').not.toBeNull()
   expect(

@@ -1,31 +1,11 @@
 import { startLocalAgent } from './lib/localAgent'
-import { useEffect, useRef, useState } from 'react'
-import { Home } from './pages/Home'
-import { Community } from './pages/Community'
-import { Settings } from './pages/Settings'
-import { CanvasPage } from './pages/CanvasPage'
-import { PrototypePage } from './pages/PrototypePage'
-import { AuthPage } from './pages/AuthPage'
-import { DesktopHandoff } from './pages/DesktopHandoff'
-import { EditorConnect } from './pages/EditorConnect'
+import { startTransition, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { EDITOR_CONNECT_PATH } from '../shared/editorConnect'
-import { CliConnect } from './pages/CliConnect'
-import { CliDevice } from './pages/CliDevice'
 import { CLI_CONNECT_PATH, CLI_DEVICE_PATH } from '../shared/cliConnect'
-import { DesktopSignIn } from './pages/DesktopSignIn'
-import { DesktopConnect } from './pages/DesktopConnect'
 import { DESKTOP_CONNECT_PATH } from '../shared/desktopConnect'
-import { DesktopCodexSetup } from './pages/DesktopCodexSetup'
 import { CODEX_SETUP_PATH } from './lib/codexConnection'
-import { DesktopVibeSetup } from './pages/DesktopVibeSetup'
 import { VIBE_SETUP_PATH } from './lib/vibeConnection'
-import { OAuthConsent } from './pages/OAuthConsent'
 import { DESKTOP_HANDOFF_PATH, DESKTOP_SIGNIN_PATH } from './lib/desktopAuth'
-import { Admin } from './pages/Admin'
-import { Automations } from './pages/Automations'
-import { AutomationEditor } from './pages/AutomationEditor'
-import { Integrations } from './pages/Integrations'
-import { Workspace } from './pages/Workspace'
 import { UpgradeHost } from './components/UpgradeHost'
 import { FeedbackHost } from './components/FeedbackModal'
 import { authClient } from './lib/auth'
@@ -44,6 +24,38 @@ import { setTabsUser } from './lib/desktop'
 import { isDesktopShell } from './lib/shell'
 import { SIGNUP_PARAM, parseSignupMethod } from '../shared/firstCanvas'
 import { useT } from './lib/i18n'
+import { lazyPart } from './lib/lazyPart'
+
+/* Each page is a file of its own, fetched when it is first shown, so opening one does not download the rest. */
+const Home = lazyPart(() => import('./pages/Home'), 'Home')
+const Community = lazyPart(() => import('./pages/Community'), 'Community')
+const Settings = lazyPart(() => import('./pages/Settings'), 'Settings')
+const CanvasPage = lazyPart(() => import('./pages/CanvasPage'), 'CanvasPage')
+const PrototypePage = lazyPart(() => import('./pages/PrototypePage'), 'PrototypePage')
+const AuthPage = lazyPart(() => import('./pages/AuthPage'), 'AuthPage')
+const DesktopHandoff = lazyPart(() => import('./pages/DesktopHandoff'), 'DesktopHandoff')
+const EditorConnect = lazyPart(() => import('./pages/EditorConnect'), 'EditorConnect')
+const CliConnect = lazyPart(() => import('./pages/CliConnect'), 'CliConnect')
+const CliDevice = lazyPart(() => import('./pages/CliDevice'), 'CliDevice')
+const DesktopSignIn = lazyPart(() => import('./pages/DesktopSignIn'), 'DesktopSignIn')
+const DesktopConnect = lazyPart(() => import('./pages/DesktopConnect'), 'DesktopConnect')
+const DesktopCodexSetup = lazyPart(() => import('./pages/DesktopCodexSetup'), 'DesktopCodexSetup')
+const DesktopVibeSetup = lazyPart(() => import('./pages/DesktopVibeSetup'), 'DesktopVibeSetup')
+const OAuthConsent = lazyPart(() => import('./pages/OAuthConsent'), 'OAuthConsent')
+const Admin = lazyPart(() => import('./pages/Admin'), 'Admin')
+const Automations = lazyPart(() => import('./pages/Automations'), 'Automations')
+const AutomationEditor = lazyPart(() => import('./pages/AutomationEditor'), 'AutomationEditor')
+const Integrations = lazyPart(() => import('./pages/Integrations'), 'Integrations')
+const Workspace = lazyPart(() => import('./pages/Workspace'), 'Workspace')
+
+/* Fetched along with the app, without waiting to hear who is signed in: the page this address most likely opens. */
+if (location.pathname.startsWith('/c/')) (location.pathname.endsWith('/proto') ? PrototypePage : CanvasPage).preload()
+else if (location.pathname === '/') Home.preload()
+
+/* The page area is blank, on the page's own ground, for the moment a page's file is on its way. */
+function PageArea({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<div className="min-h-dvh bg-paper" aria-busy="true" />}>{children}</Suspense>
+}
 
 /* A provider sign-in that created the account lands here carrying
    ?signup=<method> (shared/firstCanvas.ts); the email form reports its own
@@ -73,7 +85,8 @@ export function App() {
   const identifiedUserId = useRef<string | null>(null)
 
   useEffect(() => {
-    const onPop = () => setRoute(location.pathname + location.search)
+    /* the page being left stays until the next one is ready to show */
+    const onPop = () => startTransition(() => setRoute(location.pathname + location.search))
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -129,6 +142,14 @@ export function App() {
     reportProviderSignup()
   }, [session?.user, me])
 
+  /* the editor is where the next click most likely goes, so its file is fetched once this page has settled */
+  const readyForCanvas = !!session && !canvasId
+  useEffect(() => {
+    if (!readyForCanvas) return
+    const timer = setTimeout(() => CanvasPage.preload(), 2000)
+    return () => clearTimeout(timer)
+  }, [readyForCanvas])
+
   /* the account name is the identity shown on cursors and in the feed */
   useEffect(() => {
     if (session?.user?.name) setName(session.user.name)
@@ -159,7 +180,9 @@ export function App() {
     return (
       <>
         <ShellDragBar />
-        <DesktopSignIn signedIn={!!session} />
+        <PageArea>
+          <DesktopSignIn signedIn={!!session} />
+        </PageArea>
       </>
     )
 
@@ -170,7 +193,9 @@ export function App() {
     return (
       <>
         <ShellDragBar />
-        <DesktopConnect />
+        <PageArea>
+          <DesktopConnect />
+        </PageArea>
       </>
     )
 
@@ -181,17 +206,19 @@ export function App() {
   if (!session && canvasId && !signInRequired && !guestAuth)
     return (
       <ShellDragBar>
-        {prototypeOf ? (
-          <PrototypePage canvasId={prototypeOf} key={prototypeOf} guest />
-        ) : (
-          <CanvasPage
-            canvasId={canvasId}
-            key={canvasId}
-            guest
-            onSignUp={() => setGuestAuth('signup')}
-            onSignIn={() => setGuestAuth('signin')}
-          />
-        )}
+        <PageArea>
+          {prototypeOf ? (
+            <PrototypePage canvasId={prototypeOf} key={prototypeOf} guest />
+          ) : (
+            <CanvasPage
+              canvasId={canvasId}
+              key={canvasId}
+              guest
+              onSignUp={() => setGuestAuth('signup')}
+              onSignIn={() => setGuestAuth('signin')}
+            />
+          )}
+        </PageArea>
       </ShellDragBar>
     )
 
@@ -203,7 +230,9 @@ export function App() {
     return (
       <>
         <ShellDragBar />
-        <AuthPage initialMode={guestAuth ?? undefined} />
+        <PageArea>
+          <AuthPage initialMode={guestAuth ?? undefined} />
+        </PageArea>
       </>
     )
 
@@ -250,7 +279,7 @@ export function App() {
   )
   const page = (
     <>
-      {screen}
+      <PageArea>{screen}</PageArea>
       <UpgradeHost />
       <FeedbackHost />
     </>

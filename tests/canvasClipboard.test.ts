@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { isCanvasClipboard, writeCanvasClipboard } from '../src/lib/canvasClipboard'
 import { useStore } from '../src/lib/store'
-import { setLocale } from '../src/lib/i18n'
+import { LOCALES, setLocale } from '../src/lib/i18n'
+import { loadCatalog } from '../src/lib/i18n/catalogs'
+
+beforeAll(() => Promise.all(LOCALES.map(loadCatalog)))
 
 beforeEach(() => {
   localStorage.clear()

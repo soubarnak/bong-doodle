@@ -2,7 +2,16 @@ import { useCanvasKeyboard } from '../hooks/use-canvas-keyboard'
 import { useCanvasClipboard } from '../hooks/use-canvas-clipboard'
 import { useCanvasDrop } from '../hooks/use-canvas-drop'
 import { clearCaptureStyles } from '../lib/captureStyleAssets'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { canEditOpenCanvas, roleOf, useStore } from '../lib/store'
 import { followPageInUrl } from '../lib/pageUrl'
 import { useCanvasDocumentTitle } from '../lib/canvasDocumentTitle'
@@ -43,11 +52,9 @@ import { ErrorBoundary } from '../components/ui/error-boundary'
 import { useOnboardingAsk } from '../hooks/use-onboarding'
 import { AccessBanner } from '../components/AccessBanner'
 import { ShareModal } from '../components/ShareModal'
-import { ExportModal } from '../components/ExportModal'
 import { CardFailureNotices } from '../components/CardFailureNotices'
 import type { Frame } from '../../shared/types'
 import { pageFrames } from '../../shared/pages'
-import { PresentMode } from '../components/PresentMode'
 import { CommandPalette } from '../components/CommandPalette'
 import { MainMenu } from '../components/MainMenu'
 import { ShortcutsSheet } from '../components/ShortcutsSheet'
@@ -97,7 +104,12 @@ import { loadCanvasFonts } from '../lib/customFonts'
 import { t as translate, useT } from '../lib/i18n'
 import { NO_INSETS, type StageInsets } from '../lib/viewFit'
 import { usePanelLayout } from '../lib/panelLayout'
-import { ImportModal } from '../components/import/ImportModal'
+import { lazyPart } from '../lib/lazyPart'
+
+/* tools that are opened now and then, fetched when they are */
+const PresentMode = lazyPart(() => import('../components/PresentMode'), 'PresentMode')
+const ExportModal = lazyPart(() => import('../components/ExportModal'), 'ExportModal')
+const ImportModal = lazyPart(() => import('../components/import/ImportModal'), 'ImportModal')
 
 /* The floating chrome's geometry, in px from the canvas area's edges. The
    panels sit 14px in from the edge; on the right the resizable Agents panel
@@ -1098,7 +1110,11 @@ export function CanvasPage({
       {renaming && <RenameSelfModal current={me.name} onClose={() => setRenaming(false)} />}
       {/* ?connect=1 and ?import=1 can ask for these on any link; only an editor gets them */}
       {showConnect && editorReady && <ConnectModal canvasId={canvasId} onClose={() => setShowConnect(false)} />}
-      {presenting && <PresentMode frameId={presenting} onClose={() => setPresenting(null)} />}
+      {presenting && (
+        <Suspense fallback={null}>
+          <PresentMode frameId={presenting} onClose={() => setPresenting(null)} />
+        </Suspense>
+      )}
       {paletteOpen && (
         <CommandPalette
           onClose={() => setPaletteOpen(false)}
@@ -1155,47 +1171,51 @@ export function CanvasPage({
         />
       )}
       {exporting && (
-        <ExportModal
-          readOnly={readOnly}
-          frames={exporting.frames}
-          initialSelection={exporting.selected}
-          onClose={() => setExporting(null)}
-        />
+        <Suspense fallback={null}>
+          <ExportModal
+            readOnly={readOnly}
+            frames={exporting.frames}
+            initialSelection={exporting.selected}
+            onClose={() => setExporting(null)}
+          />
+        </Suspense>
       )}
       {showImport && editorReady && (
-        <ImportModal
-          canvasId={canvasId}
-          installPass={ghInstallPass}
-          installError={ghInstallError}
-          initialSource={importRequested && importRequested !== '1' ? importRequested : null}
-          onClose={() => {
-            setShowImport(false)
-            setGhInstallPass(null)
-          }}
-          onDone={(frameIds, failedCount) => {
-            setShowImport(false)
-            select(frameIds[0] ?? null)
-            const imported = t('canvas.itemsImported', { count: frameIds.length })
-            showToast(failedCount ? t('canvas.importedWithFailures', { imported, failed: failedCount }) : imported)
-          }}
-          onImporting={(frameCount) => {
-            setShowImport(false)
-            showToast(t('canvas.framesImporting', { count: frameCount }))
-          }}
-          onQueued={(cardCount, runner) => {
-            setShowImport(false)
-            setGhInstallPass(null)
-            showToast(
-              runner.kind === 'plan'
-                ? t(runner.online ? 'canvas.cardsQueuedPlan' : 'canvas.cardsQueuedPlanOffline', { count: cardCount })
-                : t('canvas.cardsQueued', { count: cardCount }),
-            )
-          }}
-          onConnectAgent={() => {
-            posthog.capture('agent_connection_opened')
-            setShowConnect(true)
-          }}
-        />
+        <Suspense fallback={null}>
+          <ImportModal
+            canvasId={canvasId}
+            installPass={ghInstallPass}
+            installError={ghInstallError}
+            initialSource={importRequested && importRequested !== '1' ? importRequested : null}
+            onClose={() => {
+              setShowImport(false)
+              setGhInstallPass(null)
+            }}
+            onDone={(frameIds, failedCount) => {
+              setShowImport(false)
+              select(frameIds[0] ?? null)
+              const imported = t('canvas.itemsImported', { count: frameIds.length })
+              showToast(failedCount ? t('canvas.importedWithFailures', { imported, failed: failedCount }) : imported)
+            }}
+            onImporting={(frameCount) => {
+              setShowImport(false)
+              showToast(t('canvas.framesImporting', { count: frameCount }))
+            }}
+            onQueued={(cardCount, runner) => {
+              setShowImport(false)
+              setGhInstallPass(null)
+              showToast(
+                runner.kind === 'plan'
+                  ? t(runner.online ? 'canvas.cardsQueuedPlan' : 'canvas.cardsQueuedPlanOffline', { count: cardCount })
+                  : t('canvas.cardsQueued', { count: cardCount }),
+              )
+            }}
+            onConnectAgent={() => {
+              posthog.capture('agent_connection_opened')
+              setShowConnect(true)
+            }}
+          />
+        </Suspense>
       )}
       {updateReady ? (
         <Toast>

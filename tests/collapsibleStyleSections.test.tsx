@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Canvas, Frame } from '../shared/types'
 import type { ElementInfo, StylePatch } from '../src/lib/frameBridge'
 import { TooltipProvider } from '../src/components/ui/tooltip'
@@ -36,7 +36,8 @@ import { EffectsControls } from '../src/components/EffectsControls'
 import { ElementPanel } from '../src/components/ElementPanel'
 import { SelectionColorsSection } from '../src/components/SelectionColorsSection'
 import { ShadowControls } from '../src/components/ShadowControls'
-import { setLocale, translateIn } from '../src/lib/i18n'
+import { LOCALES, setLocale, translateIn } from '../src/lib/i18n'
+import { loadCatalog } from '../src/lib/i18n/catalogs'
 import { useStore } from '../src/lib/store'
 
 function makeElementInfo(overrides: Partial<ElementInfo> = {}): ElementInfo {
@@ -44,7 +45,14 @@ function makeElementInfo(overrides: Partial<ElementInfo> = {}): ElementInfo {
     tag: 'div',
     id: 'card',
     classes: [],
-    parent: { tag: 'body', id: '', className: '', display: 'block', flexDirection: 'row', writingMode: 'horizontal-tb' },
+    parent: {
+      tag: 'body',
+      id: '',
+      className: '',
+      display: 'block',
+      flexDirection: 'row',
+      writingMode: 'horizontal-tb',
+    },
     index: 1,
     count: 1,
     inline: {},
@@ -142,6 +150,8 @@ const SAMPLE_HTML = `<!doctype html>
 let container: HTMLDivElement
 let root: Root
 const initialState = useStore.getState()
+
+beforeAll(() => Promise.all(LOCALES.map(loadCatalog)))
 
 beforeEach(() => {
   localStorage.clear()

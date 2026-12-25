@@ -50,6 +50,17 @@ page: [INDEX.md](INDEX.md).
   In browsers and shells without that grant the player requests full screen on the document
   so portalled menus stay visible. The player tracks the system menu and browser exits through
   window resize and `fullscreenchange`. See `fullScreen.test.ts` and `prototype.browser.test.ts`.
+- First load: each page is a file of its own (`lazyPart` in `src/lib/lazyPart.ts`, used by `src/App.tsx`; the editor's
+  prototype player, export and import windows too), so a visitor downloads the app's shell and the page they open.
+  `App.tsx` starts fetching the page the address most likely opens before it hears who is signed in, and the editor two
+  seconds after any other page, so a canvas opens without a wait. Leaving for a page not yet here keeps the old one on
+  screen (`startTransition`). Only the language in use is loaded (`src/lib/i18n/catalogs.ts`; English always is), and
+  PostHog's SDK (`src/lib/posthogClient.ts`) only in a build with a key, after the page has started: `src/lib/posthog.ts`
+  keeps what is reported meanwhile. A file that fails while offline is asked for again when the connection is back; one
+  the server no longer has, because it was updated under an open tab, loads the page again
+  (`src/lib/staleBuild.ts`, at most once a minute). `scripts/check-first-load.mjs` weighs each page's first
+  load after a build and fails CI over its limit. Responses are sent compressed
+  (`server/middleware/compressResponses.ts`), except event streams.
 - Interface language (`src/lib/i18n/`, no library): English (`en/`, the source catalog, one
   `as const` namespace per area), Brazilian Portuguese (`pt-BR/`), Simplified Chinese (`zh-CN/`)
   and Russian (`ru/`). Translations use `Catalog`, so a missing key fails typecheck.

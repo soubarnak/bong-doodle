@@ -97,8 +97,9 @@ export default defineConfig({
   },
   /* Error tracking resolves minified stack frames through the .map next to
      each bundle. The source is public (AGPL), so the maps are too; browsers
-     only fetch them when devtools open. Gzipping every chunk only to print its size is skipped. */
-  build: { sourcemap: true, reportCompressedSize: false },
+     only fetch them when devtools open. Gzipping every chunk only to print its size is skipped;
+     the manifest is what scripts/check-first-load.mjs reads to weigh what each page downloads. */
+  build: { sourcemap: true, reportCompressedSize: false, manifest: true },
   /* mupdf finds its .wasm next to its own module through `import.meta.url`;
      pre-bundling would move the module and lose the file */
   optimizeDeps: { exclude: ['mupdf'] },

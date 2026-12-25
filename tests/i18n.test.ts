@@ -16,6 +16,7 @@ const storage = {
 /* the module caches the language, so every test gets a fresh copy */
 type I18nModule = typeof import('../src/lib/i18n')
 let i18n: I18nModule
+let catalogs: typeof import('../src/lib/i18n/catalogs')
 
 function serverSays(body: unknown, ok = true) {
   vi.stubGlobal(
@@ -30,6 +31,7 @@ beforeEach(async () => {
   document.documentElement.lang = ''
   vi.resetModules()
   i18n = await import('../src/lib/i18n')
+  catalogs = await import('../src/lib/i18n/catalogs')
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -82,6 +84,8 @@ describe('catalogs', () => {
 })
 
 describe('translateIn', () => {
+  beforeEach(() => Promise.all(i18n.LOCALES.map(catalogs.loadCatalog)))
+
   it('fills placeholders and picks the plural form for the count', () => {
     expect(i18n.translateIn('en', 'settings.meterLeft', { left: 2, count: 5 })).toBe('2 of 5 free tasks left.')
     expect(i18n.translateIn('en', 'settings.meterLeft', { left: 1, count: 1 })).toBe('1 of 1 free task left.')
@@ -162,6 +166,26 @@ describe('locale', () => {
       vi.fn(async () => Promise.reject(new Error('offline'))),
     )
     await i18n.initLocale()
+    expect(i18n.getLocale()).toBe('en')
+  })
+
+  it('changes to a language once its texts have arrived, never half way', async () => {
+    serverSays({ defaultLocale: 'en' })
+    await i18n.initLocale()
+    i18n.setLocale('ru')
+    expect(store.get('doodle-locale')).toBe('ru')
+    expect(i18n.getLocale()).toBe('en')
+    await vi.waitFor(() => expect(i18n.getLocale()).toBe('ru'))
+    expect(i18n.t('shell.logOut')).toBe('Выйти')
+  })
+
+  it('keeps the last pick when a language asked for before it arrives late', async () => {
+    serverSays({ defaultLocale: 'en' })
+    await i18n.initLocale()
+    i18n.setLocale('ru')
+    i18n.setLocale('en')
+    await catalogs.loadCatalog('ru')
+    await Promise.resolve()
     expect(i18n.getLocale()).toBe('en')
   })
 })

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { FALLBACK_LOCALE, isLocale, type Locale, type LocaleConfig } from '../../../shared/locales'
+import { catalogOf, loadCatalog } from './catalogs'
 
 export { LOCALES, LOCALE_NAMES, isLocale, type Locale } from '../../../shared/locales'
 
@@ -62,14 +63,35 @@ export function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
+/* the language asked for last: a slow one that arrives after another was picked is not applied */
+let asked: Locale | null = null
+
+/* The page changes over once the language's texts are here, so it never shows half of one. If they cannot be fetched
+   it stays as it is; the pick is kept, and the next load tries again. */
+function change(locale: Locale, apply: () => void): void {
+  asked = locale
+  if (catalogOf(locale)) {
+    apply()
+    return
+  }
+  loadCatalog(locale).then(
+    () => {
+      if (asked === locale) apply()
+    },
+    (error: unknown) => console.error(`[i18n] could not load ${locale}`, error),
+  )
+}
+
 export function setLocale(locale: Locale): void {
-  picked = locale
   try {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale)
   } catch {
     /* nowhere to keep it — the choice still holds until the tab closes */
   }
-  notify()
+  change(locale, () => {
+    picked = locale
+    notify()
+  })
 }
 
 async function fetchServerDefault(): Promise<Locale | null> {
@@ -89,10 +111,15 @@ async function fetchServerDefault(): Promise<Locale | null> {
 export async function initLocale(): Promise<void> {
   window.addEventListener('storage', (event) => {
     if (event.key !== null && event.key !== LOCALE_STORAGE_KEY) return
-    picked = undefined
-    notify()
+    const next = readStored()
+    change(next ?? serverDefault, () => {
+      picked = next
+      notify()
+    })
   })
   if (!getPicked()) serverDefault = (await fetchServerDefault()) ?? FALLBACK_LOCALE
+  /* the texts, before the first paint; without them the page opens in English */
+  await loadCatalog(getLocale()).catch((error: unknown) => console.error(`[i18n] could not load ${getLocale()}`, error))
   snapshot = null
   mark()
 }

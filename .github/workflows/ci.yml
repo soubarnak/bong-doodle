@@ -57,6 +57,8 @@ jobs:
       - uses: ./.github/actions/setup
       # The Docker build stage uses Bun even for commands named `node`.
       - run: bun run --bun build
+      # what each page downloads before it can be used, held to a limit
+      - run: node scripts/check-first-load.mjs
       - run: bun run check:name dist
 
   # Booting a server per integration file is CPU-bound, so spread the work across runners.

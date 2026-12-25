@@ -1,4 +1,5 @@
 import { localAgentRouter } from './localAgent.ts'
+import { SERVER_ID } from './serverId.ts'
 import express from 'express'
 import { compressResponses } from './middleware/compressResponses.ts'
 import { acceptFormerHeaders, acceptFormerMarkup, emptyBodyByDefault, routeErrorAnswer } from './http.ts'
@@ -61,7 +62,7 @@ export function createApp(trackRequests: express.RequestHandler): express.Expres
   app.use(acceptFormerHeaders)
   app.use(trackRequests)
   app.use(securityHeaders)
-  app.get('/healthz', (_req, res) => res.json({ ok: true }))
+  app.get('/healthz', (_req, res) => res.json({ ok: true, server: SERVER_ID }))
 
   app.use(compressResponses)
   app.use(requestOperation)

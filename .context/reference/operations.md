@@ -105,6 +105,10 @@ page: [INDEX.md](INDEX.md).
   `page:load` are named in both too (`room join`, with the frame count when the whole canvas is sent), though their
   parsing stays unscoped work. Tests:
   `stallWatchdog.test.ts`.
+- Self-check (`server/selfCheck.ts`, Admin → Self-check, `POST /api/admin/self-check`): the server calls its own public
+  address, live connection and `/mcp` sign-in from the outside, and tries its database, storage, preview browser and mail
+  sign-in. Every failure has a reason (`shared/selfCheck.ts`) with a sentence saying what to do. `/healthz` names the
+  process (`server`), so a check can tell another server answered. Test: `selfCheck.server.test.ts`.
 - Timings (`server/timings.ts`): every request, agent call and frame render is timed in memory, by route pattern and
   tool name, never by canvas or person. Admin → Speed (`TimingsTable.tsx`, `GET /api/admin/timings`) shows how often each
   ran since the process started, and the median, the 95th percentile and the slowest of its latest 400. Test:

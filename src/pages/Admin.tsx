@@ -20,8 +20,10 @@ import {
   LockIcon,
   MessageSquareIcon,
   PulseIcon,
+  ShieldIcon,
   UsersIcon,
 } from '../components/ui/icons'
+import { SelfCheck } from '../components/SelfCheck'
 import { TimingsTable } from '../components/TimingsTable'
 import { SignInSettings } from '../components/SignInSettings'
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
@@ -67,9 +69,9 @@ const LINK_TITLE = {
   edit: 'admin.linkAccessEdit',
 } as const satisfies Record<SharedAccess, PlainMessageKey>
 
-type Tab = 'canvases' | 'users' | 'feedback' | 'speed' | 'signin'
+type Tab = 'canvases' | 'users' | 'feedback' | 'speed' | 'check' | 'signin'
 function isTab(value: string | null): value is Tab {
-  return value === 'canvases' || value === 'users' || value === 'feedback' || value === 'speed' || value === 'signin'
+  return ['canvases', 'users', 'feedback', 'speed', 'check', 'signin'].includes(value ?? '')
 }
 
 /* the header's search, for the tabs that are lists */
@@ -209,6 +211,14 @@ export function Admin() {
           </DashNavItem>
           <DashNavItem
             density="rail"
+            icon={<ShieldIcon size="rail" />}
+            active={tab === 'check'}
+            onClick={() => setTab('check')}
+          >
+            {t('admin.checkTab')}
+          </DashNavItem>
+          <DashNavItem
+            density="rail"
             icon={<LockIcon size="rail" />}
             active={tab === 'signin'}
             onClick={() => setTab('signin')}
@@ -275,6 +285,9 @@ export function Admin() {
               <TabsTrigger value="speed">
                 <PulseIcon size="rail" /> {t('admin.speedTab')}
               </TabsTrigger>
+              <TabsTrigger value="check">
+                <ShieldIcon size="rail" /> {t('admin.checkTab')}
+              </TabsTrigger>
               <TabsTrigger value="signin">
                 <LockIcon size="rail" /> {t('admin.signInTab')}
               </TabsTrigger>
@@ -330,6 +343,8 @@ export function Admin() {
             <AgentFeedbackList q={q} />
           ) : tab === 'speed' ? (
             <TimingsTable />
+          ) : tab === 'check' ? (
+            <SelfCheck />
           ) : tab === 'signin' ? (
             <SignInSettings />
           ) : (

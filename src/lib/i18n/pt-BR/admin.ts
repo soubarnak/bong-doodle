@@ -125,4 +125,45 @@ export const admin: Catalog['admin'] = {
   speedMedian: 'Típico',
   speedP95: '1 em 20 passa de',
   speedSlowest: 'Mais lento',
+  checkTab: 'Autoteste',
+  checkLede:
+    'Testa cada parte deste servidor do jeito que pessoas e agentes chegam a ela. Nenhum e-mail é enviado e nada muda nos canvases.',
+  checkRun: 'Testar agora',
+  checkRunning: 'Testando…',
+  checkFailed: 'Não foi possível fazer o teste. Tente de novo.',
+  checkAllGood: 'Tudo funciona.',
+  checkNeedsLook: { one: '{count} item precisa de atenção.', other: '{count} itens precisam de atenção.' },
+  checkOk: 'Funciona',
+  checkWarn: 'Vale conferir',
+  checkFail: 'Não funciona',
+  checkAddress: 'Endereço público',
+  checkLive: 'Atualizações ao vivo',
+  checkAgents: 'Conexão de agentes',
+  checkDatabase: 'Banco de dados',
+  checkStorage: 'Armazenamento de imagens e envios',
+  checkPictures: 'Navegador das prévias',
+  checkEmail: 'E-mail',
+  checkSignups: 'Contas novas',
+  whyAddressUnreachable:
+    'O servidor não alcança o próprio endereço público. Confira BETTER_AUTH_URL, o túnel ou proxy e se o nome resolve a partir do servidor.',
+  whyAddressOther:
+    'Outro servidor, ou uma cópia antiga deste, responde no endereço público. Confira para onde o proxy ou túnel aponta.',
+  whyAddressInsecure:
+    'O endereço público usa http simples. Navegadores e a maioria dos apps de agentes exigem https para entrar.',
+  whyLiveBlocked:
+    'O proxy não deixa passar conexões ao vivo, então as pessoas não veem as mudanças umas das outras. Permita upgrades de WebSocket em /ws.',
+  whyAgentsUnreachable:
+    'Um app de agente que chama /mcp não recebe onde entrar. Confira se o proxy repassa /mcp e /.well-known sem alterar.',
+  whyAgentsAddress:
+    'Os agentes são enviados a outro endereço para entrar. Faça o proxy repassar o host original e X-Forwarded-Proto.',
+  whyDatabaseFailed: 'O banco de dados não responde. Confira se ele está rodando e o DATABASE_URL.',
+  whyStorageFailed:
+    'Não foi possível gravar e reler um pequeno arquivo de teste. Confira o espaço livre e as permissões da pasta de dados, ou o bucket.',
+  whyPicturesMissing:
+    'Nenhum Chrome ou Chromium foi encontrado, então prévias, exportações e verificações de agentes estão desligadas. Defina CHROME_PATH ou REMOTE_BROWSER_URL.',
+  whyPicturesFailed: 'O navegador das prévias abre, mas não conseguiu fazer uma imagem.',
+  whyEmailOff:
+    'Nenhum servidor de e-mail está definido, então convites e redefinições de senha só vão para o log. Defina SMTP_HOST para enviá-los.',
+  whyEmailFailed: 'O servidor de e-mail recusou o acesso. Confira as configurações de SMTP.',
+  whySignupsOpen: 'Qualquer pessoa que achar este endereço pode criar uma conta. Você pode fechar isso em Entrada.',
 }

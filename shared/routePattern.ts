@@ -33,6 +33,7 @@ const ROUTES = [
   '/api/admin/canvases',
   '/api/admin/instance-settings',
   '/api/admin/stats',
+  '/api/admin/self-check',
   '/api/admin/timings',
   '/api/admin/users',
   '/api/admin/workspaces',

@@ -10,6 +10,7 @@ import * as workspaces from './workspaces.ts'
 import { loadOidcConfig, loginProvidersConfig } from './auth.ts'
 import { getInstanceSettings, ssoAdminSignedIn, updateInstanceSettings } from './instanceSettings.ts'
 import { isInstanceSettingsPatch } from '../shared/instanceSettings.ts'
+import { selfCheck } from './selfCheck.ts'
 import { timingReport } from './timings.ts'
 import { countCanvasesAndFrames, countCanvasesByOwner, readAllCanvases } from './canvasRows.ts'
 
@@ -77,6 +78,11 @@ adminRouter.get('/stats', async (req, res) => {
 /** How long pictures, agents' calls, saves and reads have taken since the server started. */
 adminRouter.get('/timings', (_req, res) => {
   res.json(timingReport())
+})
+
+/** Try the server's address, live updates, agents' sign-in, database, storage, pictures and mail, now. */
+adminRouter.post('/self-check', async (_req, res) => {
+  res.json({ checks: await selfCheck() })
 })
 
 /** Accounts, for the "view as" picker and (later) ban/role management. */

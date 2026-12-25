@@ -23,6 +23,11 @@ if (mailerConfigured) {
   })
 }
 
+/** Whether the mail server takes this server's sign-in; nothing is sent. */
+export async function verifyMailer(): Promise<void> {
+  await transport?.verify()
+}
+
 interface Mail {
   to: string
   subject: string

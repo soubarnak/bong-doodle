@@ -124,4 +124,44 @@ export const admin = {
   speedMedian: 'Typical',
   speedP95: '1 in 20 is slower than',
   speedSlowest: 'Slowest',
+  checkTab: 'Self-check',
+  checkLede:
+    'Tries each part of this server the way people and agents reach it. No mail is sent, and nothing on a canvas changes.',
+  checkRun: 'Check now',
+  checkRunning: 'Checking…',
+  checkFailed: 'Could not run the check. Try again.',
+  checkAllGood: 'Everything works.',
+  checkNeedsLook: { one: '{count} thing needs a look.', other: '{count} things need a look.' },
+  checkOk: 'Works',
+  checkWarn: 'Worth a look',
+  checkFail: 'Does not work',
+  checkAddress: 'Public address',
+  checkLive: 'Live updates',
+  checkAgents: 'Agent connection',
+  checkDatabase: 'Database',
+  checkStorage: 'Pictures and uploads storage',
+  checkPictures: 'Preview browser',
+  checkEmail: 'Email',
+  checkSignups: 'New accounts',
+  whyAddressUnreachable:
+    'The server cannot reach its own public address. Check BETTER_AUTH_URL, the tunnel or proxy, and that the name resolves from the server.',
+  whyAddressOther:
+    'Another server, or an older copy of this one, answers at the public address. Check where the proxy or tunnel sends it.',
+  whyAddressInsecure: 'The public address is plain http. Browsers and most agent apps want https to sign in.',
+  whyLiveBlocked:
+    'The proxy does not let live connections through, so people do not see each other’s changes. Allow WebSocket upgrades for /ws.',
+  whyAgentsUnreachable:
+    'An agent app that calls /mcp is not told where to sign in. Check that the proxy passes /mcp and /.well-known on unchanged.',
+  whyAgentsAddress:
+    'Agents are sent to a different address to sign in. Have the proxy pass on the original host and X-Forwarded-Proto.',
+  whyDatabaseFailed: 'The database does not answer. Check that it runs, and DATABASE_URL.',
+  whyStorageFailed:
+    'A small test file could not be saved and read back. Check the free space and rights on the data folder, or the bucket settings.',
+  whyPicturesMissing:
+    'No Chrome or Chromium was found, so previews, exports and agents’ checks are off. Set CHROME_PATH or REMOTE_BROWSER_URL.',
+  whyPicturesFailed: 'The preview browser starts but could not take a picture.',
+  whyEmailOff:
+    'No mail server is set, so invites and password resets are only written to the server log. Set SMTP_HOST to send them.',
+  whyEmailFailed: 'The mail server refused the sign-in. Check the SMTP settings.',
+  whySignupsOpen: 'Anyone who finds this address can make an account. You can close this under Sign-in.',
 } as const

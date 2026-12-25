@@ -23,7 +23,7 @@ export const canvas = {
   guestBanner: 'Sign up to comment, edit and more.',
   dismissBanner: 'Dismiss',
   canvasIdTitle: 'Canvas id — agents use this with the MCP tools',
-  canvasIdMenu: 'Canvas id',
+  canvasIdMenu: 'Copy canvas id or link',
   copyId: 'Copy ID',
   idCopied: 'Canvas id copied',
   copyFailed: 'Could not copy',
@@ -200,7 +200,8 @@ export const canvas = {
   repoGuideAgentTitle: 'Use your own agent',
   repoGuideAgentDescription: 'Claude Code, Codex, Cursor or Claude: you prompt it, and it builds the screens here.',
   repoForAgentTitle: 'Queued for {agent}',
-  repoForAgentLede: '{agent} builds these cards: it reads the repo through Doodle and lands each screen on this canvas.',
+  repoForAgentLede:
+    '{agent} builds these cards: it reads the repo through Doodle and lands each screen on this canvas.',
   repoForAgentStepOpenLink: 'Open {agent} with the prompt filled in, and send it.',
   repoForAgentStepPaste: 'Paste this into the agent you connected to Doodle.',
   repoForAgentStepRun: 'Run this in a terminal to start {agent} on the cards.',

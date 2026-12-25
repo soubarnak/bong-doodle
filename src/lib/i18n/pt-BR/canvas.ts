@@ -22,7 +22,7 @@ export const canvas: Catalog['canvas'] = {
   guestBanner: 'Cadastre-se para comentar, editar e muito mais.',
   dismissBanner: 'Dispensar',
   canvasIdTitle: 'Id do canvas — os agentes usam isto com as ferramentas MCP',
-  canvasIdMenu: 'Id do canvas',
+  canvasIdMenu: 'Copiar id ou link do canvas',
   copyId: 'Copiar ID',
   idCopied: 'Id do canvas copiado',
   copyFailed: 'Não foi possível copiar',

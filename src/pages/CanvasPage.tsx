@@ -1282,7 +1282,7 @@ function CanvasIdMenu({ canvasId, onCopied }: { canvasId: string; onCopied: (msg
         <Button
           variant="bare"
           size="icon-sm"
-          aria-label={t('canvas.canvasActions')}
+          aria-label={t('canvas.canvasIdMenu')}
           title={t('canvas.canvasIdTitle')}
           className={cn(barPillIconBtn, 'max-md:hidden data-[state=open]:bg-current/10')}
         >

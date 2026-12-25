@@ -24,7 +24,7 @@ export const canvas: Catalog['canvas'] = {
   guestBanner: '注册账号即可评论、编辑并使用更多功能。',
   dismissBanner: '关闭',
   canvasIdTitle: '画布 ID——Agent 通过 MCP 工具操作时使用',
-  canvasIdMenu: '画布 ID',
+  canvasIdMenu: '复制画布 ID 或链接',
   copyId: '复制 ID',
   idCopied: '画布 ID 已复制',
   copyFailed: '复制失败',

@@ -21,7 +21,7 @@ export const canvas: Catalog['canvas'] = {
   guestBanner: 'Зарегистрируйтесь, чтобы комментировать, редактировать и не только.',
   dismissBanner: 'Закрыть',
   canvasIdTitle: 'ID холста для инструментов MCP агентов',
-  canvasIdMenu: 'ID холста',
+  canvasIdMenu: 'Копировать ID или ссылку холста',
   copyId: 'Копировать ID',
   idCopied: 'ID холста скопирован',
   copyFailed: 'Не удалось скопировать',

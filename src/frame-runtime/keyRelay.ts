@@ -17,6 +17,7 @@ import {
 } from './channel'
 import { editing } from './textSelection'
 import { dropPendingTextSave, editTimer, endEditFromFrame } from './edit'
+import { interacting } from './interact'
 import { protoOn } from './proto'
 import { setTimeout } from './timers'
 import { serialize } from './serialize'
@@ -42,7 +43,7 @@ type PressedKey = Record<KeyField, unknown> & {
 }
 
 function relayKey(ev: KeyboardEvent): void {
-  if (!runtimePort) return
+  if (!runtimePort || interacting) return
   if (!isTrusted(ev)) return
   const read = {} as Record<KeyField, unknown>
   /* indexed, not for…of: the array iterator is the design's to patch */
@@ -118,8 +119,8 @@ export function installKeyRelay(): void {
   document.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return
     if (editing) return endEditFromFrame()
-    if (!protoOn) return postToEditor({ type: 'doop:esc' })
-    /* a playing prototype gives the design's own scripts the key first, as
+    if (!protoOn && !interacting) return postToEditor({ type: 'doop:esc' })
+    /* a playing prototype, or a design being worked, gives the design's own scripts the key first, as
        an in-frame dropdown closing on Escape: they register after this
        listener, on document and window too, so the relay waits until the
        whole dispatch is over. One that called preventDefault() keeps it;

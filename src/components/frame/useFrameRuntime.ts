@@ -3,7 +3,7 @@ import { rotateVector } from '../../../shared/frameRotation'
 import type { Frame } from '../../../shared/types'
 import type { FrameProblem } from './FrameProblems'
 import type { RuntimePortMessage } from '../../frame-runtime/protocol'
-import { unpark } from '../../hooks/use-parked-frames'
+import { frameRemounted, unpark } from '../../hooks/use-parked-frames'
 import { useStore } from '../../lib/store'
 import { useCamera } from '../../lib/camera'
 import {
@@ -52,6 +52,10 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
     setRuntimeReady(false)
     setGeneration((n) => n + 1)
   })
+
+  useLayoutEffect(() => {
+    if (generation > 0) frameRemounted()
+  }, [generation])
 
   const saveEdit = useEffectEvent(onEdit)
   const resetDocument = useEffectEvent(onReady)

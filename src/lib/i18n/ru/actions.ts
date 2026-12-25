@@ -49,6 +49,7 @@ export const actions: Catalog['actions'] = {
   pixelGrid: 'Пиксельная сетка',
   comments: 'Комментарии',
   outlines: 'Контуры',
+  interact: 'Опробовать дизайн',
   showUi: 'Показать/скрыть интерфейс',
   cursors: 'Курсоры участников',
   layersPanel: 'Панель слоёв',

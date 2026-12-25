@@ -45,6 +45,7 @@ export const FrameView = memo(function FrameView({
      the Stage and pans instead of vanishing into the editable iframe */
   const panMode = useStore((s) => s.panMode)
   const fileDragging = useStore((s) => s.fileDragging)
+  const live = useStore((s) => s.liveFrameId === frame.id)
   /* the canvas tool: Hand lets presses fall through to the Stage, Comment
      turns a click on the surface into a comment on the element under it */
   const tool = useStore((s) => s.tool)
@@ -126,6 +127,7 @@ export const FrameView = memo(function FrameView({
     blocked:
       (tool === 'text' && !edit.canEdit) ||
       editing ||
+      live ||
       !!pathEdit ||
       !!cropEdit ||
       dragging ||
@@ -200,7 +202,7 @@ export const FrameView = memo(function FrameView({
     onFollowLink,
     hover,
     answeredAt,
-    enabled: tool === 'select' && !editing && !panMode && !pathEdit && !cropEdit,
+    enabled: tool === 'select' && !editing && !live && !panMode && !pathEdit && !cropEdit,
     moving: dragging || elementMove.moving || resizing,
   })
 
@@ -270,6 +272,7 @@ export const FrameView = memo(function FrameView({
         enterElementEdit={edit.enterElementEdit}
         panMode={panMode}
         fileDragging={fileDragging}
+        live={live}
         moving={elementMove.moving}
         remoteEditor={!!remoteEditor}
       />

@@ -1,6 +1,7 @@
 import { installBleed } from './bleed'
 import { postToEditor } from './channel'
 import { installCommands, installFrameUpdates } from './commands'
+import { installDrawing } from './drawing'
 import { installEdit } from './edit'
 import { installHold } from './hold'
 import { installKeyRelay } from './keyRelay'
@@ -24,6 +25,7 @@ import { installText } from './text'
    of any design script. */
 
 installReplay()
+installDrawing()
 installHold()
 installScriptErrors()
 installLoadEvents()

@@ -168,6 +168,24 @@ page: [INDEX.md](INDEX.md).
   gain, and panning is how people look around), nor
   does prototype mode, whose designs are being played. Nothing is saved: an export or snapshot taken meanwhile is
   unchanged. Test: `holdAnimations.browser.test.ts`.
+- Playing with a design (`src/components/InteractBar.tsx`, `liveFrameId` in the store, the frame runtime's
+  `interact.ts`): "Play with the design" in the View menu, a frame's right-click menu and a layer's takes the
+  shield off one frame, so its scripts get the pointer, the wheel and the keys: a 3D scene can be orbited, a form
+  filled in. Offered where `isPlayable` (`src/lib/liveDesign.ts`) finds something that answers. The design has every
+  event first; what it leaves (a wheel or a pinch it did not cancel, an Escape) goes to the canvas as before. The bar
+  on top names the frame; Done, Escape, another tool or another selection ends it. Nobody else sees it and nothing
+  the design does to itself meanwhile is saved. Test: `drawnFrames.browser.test.ts`.
+- Drawn scenes (`<canvas>`, the runtime's `drawing.ts`, `src/lib/liveScenes.ts`): the runtime reports how many
+  WebGL or WebGPU canvases a document draws (`doop:draws`). Off the stage, the document's `requestAnimationFrame`
+  runs once a second and the next look starts it at full speed; its clock is untouched, so a scene that reads the
+  time goes on where it should. Browsers drop the oldest of about 16 live WebGL scenes, so once the camera rests at
+  most 12 frames keep theirs (5 on a touch device): the selected, edited and visible ones first, nearest the middle
+  of the stage. The rest show a still picture of their last draw, and get a fresh document when it is their turn.
+  WebGL contexts keep their drawing buffer, so an export, a snapshot and the zoom picture hold the scene and not an
+  empty rectangle. Tests: `liveScenes.test.ts`, `drawnFrames.browser.test.ts`.
+- The moment of a preview ("Preview picture" in the frame's right-click menu, `shared/previewTiming.ts`): writes
+  `data-preview-at` or `data-preview-ready` on the design's `<html>`; how the server waits is in
+  [operations.md](operations.md).
 - Frames off screen (`src/hooks/use-parked-frames.ts`, called by `Stage`) keep their documents. Once a
   frame leaves the stage, including its turned bounds and any stroke bleed, `Element.moveBefore` moves
   its iframe into a stationary, inert, transparent container clipped to one pixel inside the viewport.

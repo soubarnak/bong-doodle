@@ -58,6 +58,7 @@ export const actions: Catalog['actions'] = {
   pixelGrid: '像素网格',
   comments: '评论',
   outlines: '轮廓',
+  interact: '体验设计',
   showUi: '显示/隐藏界面',
   cursors: '多人光标',
   layersPanel: '图层面板',

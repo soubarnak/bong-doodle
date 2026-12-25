@@ -10,6 +10,8 @@ import { deleteFramesTracked } from '../lib/history'
 import { cutFrames, setFramesHidden, setFramesLocked } from '../lib/layerEdits'
 import { canApproveOpenCanvas, canEditOpenCanvas, useStore } from '../lib/store'
 import { setFramesStatus, useFrameStatuses } from '../lib/frameApproval'
+import { commitFrameEdit } from '../lib/frameMutations'
+import { MAX_PREVIEW_AT_S, previewMoment, withPreviewMoment } from '../../shared/previewTiming'
 import { frameStatusOf, isSignOff, type FrameStatus } from '../../shared/frameStatuses'
 import { StatusDot } from './FrameApproval'
 
@@ -26,11 +28,12 @@ import {
 } from './ui/context-menu'
 import { CheckIcon } from './ui/icons'
 import { MenuHint } from './ui/menu'
-import { ActionHint, MoveToPageMenu } from './ActionMenuItem'
+import { ActionHint, ActionMenuItem, MoveToPageMenu } from './ActionMenuItem'
 import { FrameExportModal } from './FrameExportModal'
 import { clientIntegrations } from '../integrations'
 import { FrameHistoryModal } from './FrameHistoryModal'
 import { trackPngCopy } from '../lib/exportEvents'
+import { isMoving, isPlayable } from '../lib/liveDesign'
 import { copyElementLink, type LinkTarget } from '../lib/elementLink'
 
 async function copyImageUrl(frame: Frame) {
@@ -213,6 +216,7 @@ function FrameMenuItems({
         </>
       )}
       <ContextMenuSeparator />
+      {groupSize === 1 && isPlayable(frame.html) && <ActionMenuItem id="interact" />}
       <ContextMenuItem
         onSelect={() =>
           navigator.clipboard
@@ -247,6 +251,7 @@ function FrameMenuItems({
           {isThumbnail ? t('stage.removeThumbnail') : t('stage.setAsThumbnail')}
         </ContextMenuItem>
       )}
+      {!readOnly && groupSize === 1 && isMoving(frame.html) && <PreviewMoment frame={frame} />}
       {!readOnly && (
         <>
           <ContextMenuSeparator />
@@ -285,5 +290,32 @@ function FrameMenuItems({
         </>
       )}
     </>
+  )
+}
+
+const MOMENTS = [0, 1, 2, 3, 5, MAX_PREVIEW_AT_S]
+
+/** Which moment of a moving design its thumbnail, link preview and pictures for agents show. */
+function PreviewMoment({ frame }: { frame: Frame }) {
+  const t = useT()
+  const at = previewMoment(frame.html)
+  const pick = (seconds: number | null) =>
+    commitFrameEdit(frame.id, { html: frame.html }, { html: withPreviewMoment(frame.html, seconds) }, true)
+  return (
+    <ContextMenuSub>
+      <ContextMenuSubTrigger disabled={frame.locked}>{t('stage.previewMoment')}</ContextMenuSubTrigger>
+      <ContextMenuSubContent>
+        <ContextMenuItem onSelect={() => pick(null)}>
+          {t('stage.previewAuto')}
+          {at === undefined && <CheckIcon width={14} height={14} className="ml-auto" aria-hidden />}
+        </ContextMenuItem>
+        {MOMENTS.map((seconds) => (
+          <ContextMenuItem key={seconds} onSelect={() => pick(seconds)}>
+            {seconds === 0 ? t('stage.previewAtOnce') : t('stage.previewAfter', { count: seconds })}
+            {at === seconds * 1000 && <CheckIcon width={14} height={14} className="ml-auto" aria-hidden />}
+          </ContextMenuItem>
+        ))}
+      </ContextMenuSubContent>
+    </ContextMenuSub>
   )
 }

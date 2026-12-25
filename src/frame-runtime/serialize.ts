@@ -1,9 +1,10 @@
 import { bleedSheet } from './bleed'
 import { restoreCropBgInClone } from './cropVisibility'
 import { isScriptMadeStyle } from './designHead'
+import { isRestSheet, pictureOf } from './drawing'
 import { replayScript } from './replay'
 import { dropSceneState } from './scenes'
-import { clearTimeout, setTimeout } from './timers'
+import { clearTimeout, requestAnimationFrame, setTimeout } from './timers'
 import { stillSheet, vCursorSheet, vOutlineSheet, vSheet } from './sheets'
 import { serializeText } from './paragraphs'
 
@@ -24,6 +25,7 @@ function cleanClone(root: HTMLElement): HTMLElement {
   const es = root.querySelector('style[data-v-edit]')
   if (es && es.parentNode) es.parentNode.removeChild(es)
   for (const ran of root.querySelectorAll('[data-v-ran]')) ran.removeAttribute('data-v-ran')
+  for (const rested of root.querySelectorAll('[data-v-rested]')) rested.removeAttribute('data-v-rested')
   for (const marked of root.querySelectorAll('[data-v-active],[data-v-hover]')) {
     marked.removeAttribute('contenteditable')
     marked.removeAttribute('data-v-active')
@@ -85,7 +87,8 @@ function isOwnSheet(sheet: CSSStyleSheet): boolean {
     sheet === vOutlineSheet ||
     sheet === vCursorSheet ||
     sheet === bleedSheet ||
-    sheet === stillSheet
+    sheet === stillSheet ||
+    isRestSheet(sheet)
   )
 }
 
@@ -100,7 +103,20 @@ function isOwnSheet(sheet: CSSStyleSheet): boolean {
    lets the server render instead. Live and clone are walked by the same
    selectors, so they pair by index. */
 export function exportSnapshot(): Promise<string | null> {
-  return imagesSettled().then(snapshotNow)
+  return imagesSettled().then(afterDrawing).then(snapshotNow)
+}
+
+/* A canvas drawn through WebGPU can be read only in the frame it was drawn in: wait for the design's next one,
+   whose callbacks were asked for before this and run first. A page out of sight gets no frames. */
+function afterDrawing(): Promise<void> {
+  if (!('gpu' in navigator) || !document.querySelector('canvas')) return Promise.resolve()
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, 200)
+    requestAnimationFrame(() => {
+      clearTimeout(timer)
+      resolve()
+    })
+  })
 }
 
 /* For each image, the source its last load or error event was dispatched
@@ -201,7 +217,7 @@ function snapshotNow(): Promise<string | null> {
   for (let c = 0; c < canvases.length; c++) {
     const painted = document.createElement('img')
     try {
-      painted.setAttribute('src', canvases[c]!.toDataURL())
+      painted.setAttribute('src', pictureOf(canvases[c]!))
     } catch {
       return Promise.resolve(null)
     }

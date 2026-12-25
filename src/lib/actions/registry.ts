@@ -11,6 +11,7 @@ import { offersFeedback, openFeedback } from '../feedback'
 import { currentPageCanvas } from '../pages'
 import { readingOrder } from '../../../shared/frameOrder'
 import { redo, undo } from '../history'
+import { isPlayable } from '../liveDesign'
 import { runViewCommand } from '../viewMenu'
 import { downloadFramesPdf } from '../frameExport'
 import { duplicateFrames, hasFrameClip, pasteFramesOver, replaceFramesWithClip } from '../frameClipboard'
@@ -543,6 +544,15 @@ export const ACTIONS: readonly CanvasAction[] = [
     keys: [mod('y', { macOnly: true })],
     checked: () => store().outlines,
     run: () => store().toggleOutlines(),
+  },
+  {
+    id: 'interact',
+    label: 'actions.interact',
+    menu: 'view',
+    section: 0,
+    enabled: () => selectedFrames().length === 1 && isPlayable(selectedFrames()[0]!.html),
+    checked: () => !!store().liveFrameId,
+    run: () => store().setLiveFrame(store().liveFrameId ? null : selectedFrames()[0]!.id),
   },
   {
     id: 'ui',

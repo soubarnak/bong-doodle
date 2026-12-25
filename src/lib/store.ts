@@ -112,6 +112,8 @@ export interface State {
   tool: Tool
   /** space bar held: the stage pans on drag instead of drawing a marquee */
   panMode: boolean
+  /** the frame whose design has the pointer, wheel and keys (InteractBar), rather than the canvas */
+  liveFrameId: string | null
   /** a file is being dragged over the page: every frame keeps its shield up,
    *  so a drop over a frame being edited still reaches the canvas */
   fileDragging: boolean
@@ -365,6 +367,8 @@ export interface State {
    *  caller's role now, and whether they may approve frames */
   setRole(role: CanvasRole, approver: boolean): void
   setPanMode(v: boolean): void
+  /** hand a frame's design the pointer and the keys, or (null) take them back */
+  setLiveFrame(id: string | null): void
   setFileDragging(v: boolean): void
   setInspectorOpen(v: boolean): void
   /** a click on a frame's name: the Inspector opens unless the person closed
@@ -534,6 +538,7 @@ export const useStore = create<State>((set, get) => ({
   selectedId: null,
   tool: 'select',
   panMode: false,
+  liveFrameId: null,
   fileDragging: false,
   inspectorOpen: false,
   pagePanelOpen: false,
@@ -1062,6 +1067,14 @@ export const useStore = create<State>((set, get) => ({
       }
     }),
   setPanMode: (panMode) => set({ panMode }),
+  setLiveFrame: (id) => {
+    if (id) {
+      get().setTool('select')
+      get().select(id)
+      get().pickElement(null)
+    }
+    set({ liveFrameId: id })
+  },
   setFileDragging: (fileDragging) => set({ fileDragging }),
   setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
   showInspector: () => set((s) => (s.propertiesClosed ? s : { ...roomForPanel(), inspectorOpen: true })),

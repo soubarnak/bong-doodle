@@ -12,6 +12,7 @@
       import { Stage } from '/src/components/Stage.tsx'
       import { useStore } from '/src/lib/store.ts'
       import { useCamera } from '/src/lib/camera.ts'
+      import { frameScenes, requestFrame } from '/src/lib/frameBridge.ts'
       import { clearHistory, undo, redo } from '/src/lib/history.ts'
       import { TooltipProvider } from '/src/components/ui/tooltip.tsx'
       import { Modal, ModalTitle, ModalLede } from '/src/components/ui/modal.tsx'
@@ -48,6 +49,9 @@
           viewport: useCamera.getState().viewport,
           snapGuides: useStore.getState().snapGuides,
         }),
+        interact: (frameId) => useStore.getState().setLiveFrame(frameId),
+        scenes: () => frameScenes(),
+        snapshot: async (frameId) => (await requestFrame(frameId, 'doop:snapshot'))?.html ?? null,
         undo,
         redo,
       }

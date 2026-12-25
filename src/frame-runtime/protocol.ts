@@ -161,6 +161,12 @@ interface FrameCommands {
   'doop:outlines': { on: boolean }
   /** the canvas zooms: hold the design's animations still (hold.ts) */
   'doop:hold': { on: boolean }
+  /** nobody can see the frame: its loops, videos and drawing scripts stand by (hold.ts) */
+  'doop:unseen': { on: boolean }
+  /** swap the frame's 3D scenes for their last picture, or start them again in a fresh document (drawing.ts) */
+  'doop:rest': { on: boolean }
+  /** the pointer, wheel and keys are the design's (interact.ts) */
+  'doop:interact': { on: boolean }
   /** the margin the iframe grew by, which the body is inset by */
   'doop:bleed': { px: number }
   /** the canvas tool's cursor, worn over the document */
@@ -186,6 +192,8 @@ interface FrameEvents {
   'doop:script-problem': { kind: 'load' | 'error'; detail: string }
   /** the document animates: a zoom holds it still (hold.ts) */
   'doop:animates': NoFields
+  /** the design draws in a loop or plays a video, with this many live 3D scenes (drawing.ts) */
+  'doop:draws': { scenes: number }
   /** the selected run inside an edited element changed */
   'doop:text-selection': NoFields
   /** which formats the edited text's selection wears */

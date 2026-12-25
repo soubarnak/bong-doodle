@@ -216,6 +216,11 @@ const windows = new Map<string, Window>()
 /* the frames whose document animates (doop:animates): the only ones a zoom
    holds. Heard whether or not the frame has registered yet. */
 const animating = new WeakSet<MessageEventSource>()
+/* the live 3D scenes of each frame whose scripts draw (doop:draws), and whether they were told to rest */
+const drawing = new WeakMap<MessageEventSource, { scenes: number; rested: boolean }>()
+/* the frames out of sight (setFrameSeen): what draws there stands by */
+const unseen = new WeakSet<MessageEventSource>()
+let onScenes = () => {}
 /* ⌘Y outline mode, which a frame mounted later picks up when it registers */
 let outlines = false
 const changeListeners = new Map<string, Set<() => void>>()
@@ -255,7 +260,12 @@ function listen() {
     const message = frameMessage(ev.data)
     if (!message) return
     if (message.type === 'doop:animates') {
-      if (ev.source) animating.add(ev.source)
+      if (ev.source) {
+        animating.add(ev.source)
+        standBy(ev.source)
+      }
+    } else if (message.type === 'doop:draws') {
+      if (ev.source) noteScenes(ev.source, message.scenes)
     } else if (message.type === 'doop:frame-updated' || message.type === 'doop:text-selection') {
       const listeners = message.type === 'doop:frame-updated' ? changeListeners : selectionListeners
       for (const [frameId, win] of windows) {
@@ -621,4 +631,57 @@ export function setFramesHeld(on: boolean) {
   }
   for (const win of heldWindows) postToFrame(win, { type: 'doop:hold', on: false })
   heldWindows.clear()
+}
+
+function noteScenes(source: MessageEventSource, count: unknown) {
+  const known = drawing.get(source)
+  /* a rested frame says it has none left: how many it needs again is what it had */
+  if (!known?.rested) drawing.set(source, { scenes: Number.isInteger(count) ? Number(count) : 0, rested: false })
+  if (!known) standBy(source)
+  onScenes()
+}
+
+function standBy(source: MessageEventSource) {
+  if (unseen.has(source)) postToFrame(source as Window, { type: 'doop:unseen', on: true })
+}
+
+/** Whether anyone can see a frame, told on every camera step: only a frame that draws or animates hears of it,
+ *  and only when it changes, since a message wakes its process. */
+export function setFrameSeen(win: Window | null | undefined, seen: boolean) {
+  if (!win || seen === !unseen.has(win)) return
+  if (seen) unseen.delete(win)
+  else unseen.add(win)
+  if (animating.has(win) || drawing.has(win)) postToFrame(win, { type: 'doop:unseen', on: !seen })
+}
+
+/** What each mounted frame with 3D scenes holds (liveScenes.ts). */
+export function frameScenes(): { frameId: string; scenes: number; rested: boolean }[] {
+  const found = []
+  for (const [frameId, win] of windows) {
+    const known = drawing.get(win)
+    if (known?.scenes) found.push({ frameId, ...known })
+  }
+  return found
+}
+
+/** Give a frame's 3D scenes up for their last picture, or start them again in a fresh document. */
+export function restFrameScenes(frameId: string, on: boolean) {
+  const win = windows.get(frameId)
+  const known = win && drawing.get(win)
+  if (!known || known.rested === on) return
+  known.rested = on
+  postToFrame(win, { type: 'doop:rest', on })
+}
+
+/** Hear when a frame's 3D scenes come or go; the last listener is the one heard. */
+export function onSceneChange(listener: () => void): () => void {
+  onScenes = listener
+  return () => {
+    if (onScenes === listener) onScenes = () => {}
+  }
+}
+
+/** Give the design the pointer, wheel and keys, or take them back. */
+export function setFrameInteracting(frameId: string, on: boolean) {
+  postToFrame(windows.get(frameId), { type: 'doop:interact', on })
 }

@@ -7,6 +7,9 @@ import type { Canvas, CanvasGuide, ElementComment, Frame } from '../shared/types
 declare global {
   interface Window {
     rulersHarness: {
+      interact: (frameId: string | null) => void
+      scenes: () => { frameId: string; scenes: number; rested: boolean }[]
+      snapshot: (frameId: string) => Promise<string | null>
       showLimitWall(): void
       seed: (canvas: Canvas) => void
       viewport: (viewport: { x: number; y: number; zoom: number }) => void

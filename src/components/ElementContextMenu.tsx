@@ -1,3 +1,4 @@
+import { isPlayable } from '../lib/liveDesign'
 import { useState } from 'react'
 import type { Frame } from '../../shared/types'
 import { copyElementLink } from '../lib/elementLink'
@@ -312,6 +313,12 @@ function ElementMenuItems({ frame: shown, selector, hit, onExport }: ElementItem
               )}
             </>
           )}
+        </>
+      )}
+      {isPlayable(frame.html) && !standaloneSelector(frame) && (
+        <>
+          <ContextMenuSeparator />
+          <ActionMenuItem id="interact" />
         </>
       )}
       {selector && exists && (

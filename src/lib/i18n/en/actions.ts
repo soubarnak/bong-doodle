@@ -58,6 +58,7 @@ export const actions = {
   pixelGrid: 'Pixel grid',
   comments: 'Comments',
   outlines: 'Outlines',
+  interact: 'Play with the design',
   showUi: 'Show/Hide UI',
   cursors: 'Multiplayer cursors',
   layersPanel: 'Layers panel',

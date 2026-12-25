@@ -1,6 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { Frame } from '../../shared/types'
 import { iframeBleed } from '../lib/frameBleed'
+import { frameScenes, onSceneChange, restFrameScenes, setFrameSeen } from '../lib/frameBridge'
+import { LIVE_SCENES, LIVE_SCENES_TOUCH, planScenes } from '../lib/liveScenes'
 import { useCamera } from '../lib/camera'
 import { FRAME_DOCUMENTS_TAKE_ZOOM_AS_DENSITY, layoutZoomFor, MAX_ZOOM } from '../lib/layoutZoom'
 import { useStore } from '../lib/store'
@@ -102,6 +104,12 @@ export function unpark(home: HTMLElement | null): void {
   holder?.remove()
 }
 
+/** A frame got a new iframe (a fresh document): it takes the old one's place, parked where that one was. */
+let onFreshFrame = () => {}
+export function frameRemounted(): void {
+  onFreshFrame()
+}
+
 /**
  * Whether `frame` lies more than `reach` stages away from the stage (0: off it), at camera `vp` on a stage of
  * `stage` px. `bleed`: how far past its box the frame paints, in design px (a standalone shape's strokes).
@@ -176,9 +184,11 @@ export function useParkedFrames(
         const box = away?.box ?? home.closest<HTMLElement>('[data-frame-box]')
         const culled = !isFrameVisible(frame, vp, size, { bleed, pins })
         setBoxCulling(box, frame, culled)
+        const offStage = farOffscreen(frame, vp, size, bleed, 0)
+        setFrameSeen(iframe.contentWindow, !offStage)
         if (!CAN_PARK && !first) continue
         const far = farOffscreen(frame, vp, size, bleed)
-        if (far || farOffscreen(frame, vp, size, bleed, 0)) {
+        if (far || offStage) {
           if (!CAN_PARK) continue
           const entry = away ?? parkFrame(home, iframe, park)
           const display = far ? 'none' : ''
@@ -192,8 +202,35 @@ export function useParkedFrames(
       }
     }
     update.current()
+    onFreshFrame = () => update.current()
+    /* the 3D scenes past what the browser can keep live (liveScenes.ts), once the camera rests */
+    const budget = window.matchMedia('(pointer: coarse)').matches ? LIVE_SCENES_TOUCH : LIVE_SCENES
+    const balanceScenes = () => {
+      const { viewport: vp } = useCamera.getState()
+      const { selectedIds } = useStore.getState()
+      const plan = planScenes(
+        frameScenes().flatMap((scene) => {
+          const frame = byId.get(scene.frameId)
+          if (!frame) return []
+          const dx = vp.x + (frame.x + frame.width / 2) * vp.zoom - size.width / 2
+          const dy = vp.y + (frame.y + frame.height / 2) * vp.zoom - size.height / 2
+          const seen = !farOffscreen(frame, vp, size, 0, 0)
+          return [{ ...scene, selected: selectedIds.includes(frame.id), seen, distance: Math.hypot(dx, dy) }]
+        }),
+        budget,
+      )
+      for (const id of plan.rest) restFrameScenes(id, true)
+      for (const id of plan.wake) restFrameScenes(id, false)
+    }
+    let balance = 0
+    const balanceSoon = () => {
+      window.clearTimeout(balance)
+      balance = window.setTimeout(balanceScenes, 300)
+    }
+    const unsubScenes = onSceneChange(balanceSoon)
     const unsub = useCamera.subscribe(({ viewport }, prev) => {
       update.current()
+      balanceSoon()
       if (CAN_PARK) return
       // Older Chromium can still drop the high density on a deep zoom out.
       if (viewport.zoom >= prev.viewport.zoom) return
@@ -209,6 +246,7 @@ export function useParkedFrames(
       ) {
         update.current()
       }
+      if (state.selectedIds !== prev.selectedIds) balanceSoon()
     })
     const resize = new ResizeObserver(() => {
       size = { width: stage.clientWidth, height: stage.clientHeight }
@@ -218,8 +256,11 @@ export function useParkedFrames(
     return () => {
       unsub()
       unsubStore()
+      unsubScenes()
+      window.clearTimeout(balance)
       resize.disconnect()
       update.current = () => {}
+      onFreshFrame = () => {}
     }
   }, [stageRef, worldRef, parkRef])
   return useCallback(

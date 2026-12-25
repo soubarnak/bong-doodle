@@ -128,7 +128,8 @@ function morphChildren(from: Node, to: Node): void {
    told so with each answer until it starts one. */
 let stale = false
 
-function goStale(): void {
+/** The design as it is needs a new document: the editor is told to start one. */
+export function goStale(): void {
   stale = true
   /* what waits to be saved was made on a design that has been replaced */
   stopSaves()

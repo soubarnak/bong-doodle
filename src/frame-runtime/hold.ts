@@ -19,6 +19,7 @@
    animations are a script's Web Animations goes unheld. */
 
 import { postToEditor } from './channel'
+import { setSlow } from './drawing'
 
 interface Held {
   animations: { animation: Animation; rate: number }[]
@@ -27,6 +28,9 @@ interface Held {
 
 let held: Held | null = null
 let told = false
+/* why the animations are held: either is enough */
+let zooming = false
+let unseen = false
 
 function tellAnimates(): void {
   if (told) return
@@ -40,12 +44,29 @@ export function installHold(): void {
   window.addEventListener('beginEvent', tellAnimates, true)
 }
 
+/** the canvas zooms */
 export function setHeld(on: boolean): void {
-  if (on === (held !== null)) return
-  if (on) {
+  if (on === zooming) return
+  zooming = on
+  hold()
+}
+
+/** The frame went out of sight, or came back: its loops stop and its scripts draw slowly (drawing.ts). An
+ *  animation that ends is left to end, or a picture of the frame would show it half way. */
+export function setUnseen(on: boolean): void {
+  if (on === unseen) return
+  unseen = on
+  setSlow(on)
+  hold()
+}
+
+function hold(): void {
+  release()
+  if (zooming || unseen) {
     const animations = document
       .getAnimations()
       .filter((animation) => animation.playState === 'running' && animation.playbackRate !== 0)
+      .filter((animation) => zooming || animation.effect?.getComputedTiming().endTime === Infinity)
       .map((animation) => ({ animation, rate: animation.playbackRate }))
     for (const { animation } of animations) animation.playbackRate = 0
     /* an SVG's animations run on its outermost <svg>'s clock */
@@ -54,9 +75,12 @@ export function setHeld(on: boolean): void {
     )
     for (const svg of svgs) svg.pauseAnimations()
     held = { animations, svgs }
-    return
   }
-  const { animations, svgs } = held!
+}
+
+function release(): void {
+  if (!held) return
+  const { animations, svgs } = held
   held = null
   /* a speed the design set meanwhile is its own */
   for (const { animation, rate } of animations) if (animation.playbackRate === 0) animation.playbackRate = rate

@@ -1,6 +1,7 @@
 import { bleed } from './bleed'
 import { apply, getter, isTrusted, postToEditor, readNodeType, runtimePort, sendToEditor } from './channel'
 import { editing } from './textSelection'
+import { interacting } from './interact'
 import { protoOn } from './proto'
 
 /* ⌘/Ctrl+wheel (a trackpad pinch, or a held modifier and a mouse wheel)
@@ -16,6 +17,7 @@ import { protoOn } from './proto'
    alone when a design script claimed it (a carousel) or a box under the
    pointer can still scroll that way. Fields are read through getters
    pinned before any design script runs (channel.ts).
+   While the design is being worked (interact.ts) its scripts have both first.
    A playing prototype hands the player the same leftover: a screen taller
    than the player sits in the player's own scroller, and a wheel gesture
    that began on a box of the design (a document a little longer than its
@@ -37,7 +39,7 @@ const preventDefault = Event.prototype.preventDefault
 const readComputedStyle = window.getComputedStyle
 
 function wheelListening(ev: WheelEvent): boolean {
-  return !!runtimePort && editing && !protoOn && isTrusted(ev)
+  return !!runtimePort && (editing || interacting) && !protoOn && isTrusted(ev)
 }
 
 /* the canvas counts in px; a line or page wheel (Firefox's mouse) does not */
@@ -111,40 +113,51 @@ function playing(ev: WheelEvent): boolean {
   return protoOn && !editing && isTrusted(ev)
 }
 
+const listen = window.addEventListener.bind(window)
+const unlisten = window.removeEventListener.bind(window)
+
 export function installWheelRelay(): void {
   window.addEventListener(
     'wheel',
     (ev) => {
       if (!wheelListening(ev)) return
+      if (interacting) {
+        /* behind the listeners the design's own scripts put on the window */
+        unlisten('wheel', leftover)
+        listen('wheel', leftover, { passive: false })
+        return
+      }
       const ctrlKey = apply(readCtrlKey, ev, []) as boolean
       const metaKey = apply(readMetaKey, ev, []) as boolean
       if (ctrlKey || metaKey) sendWheel(ev, ctrlKey, metaKey)
     },
     { capture: true, passive: false },
   )
-  window.addEventListener(
-    'wheel',
-    (ev) => {
-      const played = playing(ev)
-      if ((!played && !wheelListening(ev)) || apply(readDefaultPrevented, ev, [])) return
-      if (apply(readCtrlKey, ev, []) || apply(readMetaKey, ev, [])) return
-      let dx = apply(readDeltaX, ev, []) as number
-      let dy = apply(readDeltaY, ev, []) as number
-      /* Shift turns a vertical wheel sideways */
-      if (apply(readShiftKey, ev, []) && !dx) {
-        dx = dy
-        dy = 0
-      }
-      if ((dy && wheelScrolls(ev, 0, dy, played)) || (dx && wheelScrolls(ev, dx, 0, played))) return
-      if (!played) return sendWheel(ev, false, false)
-      apply(preventDefault, ev, [])
-      const mode = apply(readDeltaMode, ev, []) as number
-      postToEditor({
-        type: 'doop:proto-wheel',
-        deltaX: wheelPx(dx, mode, innerWidth),
-        deltaY: wheelPx(dy, mode, innerHeight),
-      })
-    },
-    { passive: false },
-  )
+  listen('wheel', leftover, { passive: false })
+}
+
+/* what the design left */
+function leftover(ev: WheelEvent): void {
+  const played = playing(ev)
+  if ((!played && !wheelListening(ev)) || apply(readDefaultPrevented, ev, [])) return
+  const ctrlKey = apply(readCtrlKey, ev, []) as boolean
+  const metaKey = apply(readMetaKey, ev, []) as boolean
+  /* a zoom the design being worked did not take; any other was sent before the design heard it */
+  if (ctrlKey || metaKey) return interacting ? sendWheel(ev, ctrlKey, metaKey) : undefined
+  let dx = apply(readDeltaX, ev, []) as number
+  let dy = apply(readDeltaY, ev, []) as number
+  /* Shift turns a vertical wheel sideways */
+  if (apply(readShiftKey, ev, []) && !dx) {
+    dx = dy
+    dy = 0
+  }
+  if ((dy && wheelScrolls(ev, 0, dy, played)) || (dx && wheelScrolls(ev, dx, 0, played))) return
+  if (!played) return sendWheel(ev, false, false)
+  apply(preventDefault, ev, [])
+  const mode = apply(readDeltaMode, ev, []) as number
+  postToEditor({
+    type: 'doop:proto-wheel',
+    deltaX: wheelPx(dx, mode, innerWidth),
+    deltaY: wheelPx(dy, mode, innerHeight),
+  })
 }

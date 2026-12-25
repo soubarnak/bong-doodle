@@ -58,6 +58,7 @@ export const actions: Catalog['actions'] = {
   pixelGrid: 'Grade de pixels',
   comments: 'Comentários',
   outlines: 'Contornos',
+  interact: 'Interagir com o design',
   showUi: 'Mostrar/ocultar interface',
   cursors: 'Cursores dos participantes',
   layersPanel: 'Painel de camadas',

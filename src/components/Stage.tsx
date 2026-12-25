@@ -28,6 +28,7 @@ import { GhostFrames } from './GhostFrames'
 import { DoopMark } from './Logo'
 import { Cursors } from './Cursors'
 import { FollowFrame } from './FollowFrame'
+import { InteractBar } from './InteractBar'
 import {
   agentFollowFrame,
   agentFollowInputsChanged,
@@ -1160,6 +1161,7 @@ export function Stage({
         </div>
       </ContextMenuArea>
       <FollowFrame />
+      <InteractBar />
 
       {pageLoading && <StageLoading opening={!canvasId} area={bounds ?? insets} />}
       {/* the tool rail: a vertical island to the right of the Layers panel on desktop

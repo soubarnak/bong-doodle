@@ -26,7 +26,9 @@ import {
   setEdit,
 } from './edit'
 import { elementGeometry, ownRotation, renderedBox, sizable } from './geometry'
-import { setHeld } from './hold'
+import { restScenes } from './drawing'
+import { setHeld, setUnseen } from './hold'
+import { setInteracting } from './interact'
 import {
   contextHit,
   describe,
@@ -43,7 +45,7 @@ import {
 import { setCropEditing } from './cropVisibility'
 import { imageCropTarget, replaceImage } from './images'
 import { inspect, rootFill } from './inspect'
-import { render } from './morph'
+import { goStale, render } from './morph'
 import { editGeometry } from './move'
 import { pathInfo, setMovingDrawing, setPathEditing } from './paths'
 import { protoHtmlChanged, type ProtoMessageType } from './proto'
@@ -280,6 +282,14 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
   'doop:root-fill': (d) => answer('doop:root-fill-result', d.reqId, { fill: rootFill() }),
   'doop:outlines': (d) => setOutlines(d.on === true),
   'doop:hold': (d) => setHeld(d.on === true),
+  'doop:unseen': (d) => setUnseen(d.on === true),
+  'doop:rest': (d) => {
+    if (d.on) return restScenes()
+    /* what the person changed meanwhile is saved from this document before the next one starts */
+    flushStyleSave()
+    goStale()
+  },
+  'doop:interact': (d) => setInteracting(d.on === true),
   'doop:bleed': (d) => {
     if (typeof d.px === 'number') setBleed(d.px)
   },

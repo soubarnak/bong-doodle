@@ -30,6 +30,8 @@ interface SurfaceProps extends FrameLayerProps {
   enterElementEdit: ReturnType<typeof useFrameEditing>['enterElementEdit']
   panMode: boolean
   fileDragging: boolean
+  /** the design itself has the pointer (InteractBar) */
+  live: boolean
   moving: boolean
   remoteEditor: boolean
 }
@@ -52,6 +54,7 @@ export function FrameSurface({
   selected,
   panMode,
   fileDragging,
+  live,
   moving,
   streaming,
   remoteEditor,
@@ -241,7 +244,7 @@ export function FrameSurface({
               height: frame.height + 2 * bleed,
               ...(imageShown ? { opacity: 0 } : null),
               /* while editing, the document takes the pointer back */
-              ...(bleed ? { pointerEvents: editing ? 'auto' : 'none' } : null),
+              ...(bleed ? { pointerEvents: editing || live ? 'auto' : 'none' } : null),
               ...(FRAME_DOCUMENTS_TAKE_ZOOM_AS_DENSITY
                 ? null
                 : { zoom: counterZoom(layoutZoom), transform: `scale(${layoutZoom})` }),
@@ -264,9 +267,9 @@ export function FrameSurface({
           </div>
         )}
         {/* shield keeps pointer events on the canvas, not the iframe;
-            lifted while editing so clicks land in the editable document,
+            lifted while editing or playing with the design, so clicks land in its document,
             but not under a file drag, whose drop belongs to the canvas */}
-        {(!editing || panMode || fileDragging || (tool !== 'select' && tool !== 'text')) && (
+        {((!editing && !live) || panMode || fileDragging || (tool !== 'select' && tool !== 'text')) && (
           <div className="absolute inset-0" />
         )}
       </div>

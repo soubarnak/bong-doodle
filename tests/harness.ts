@@ -461,7 +461,12 @@ export class Client {
       `INSERT INTO "account" (id, account_id, provider_id, user_id, password) VALUES ('${esc(accountId)}', '${esc(userId)}', 'credential', '${esc(userId)}', '${esc(passwordHash)}')`,
     )
     if (opts.signIn === false) return this
-    const res = await this.post('/api/auth/sign-in/email', { email, password })
+    /* with an Origin, as a browser sends it: the benches run outside vitest, where better-auth checks it */
+    const res = await this.req('/api/auth/sign-in/email', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+      headers: { Origin: this.server.base },
+    })
     if (res.status !== 200) throw new Error(`seedUser sign-in failed: ${res.status} ${await res.text()}`)
     return this
   }

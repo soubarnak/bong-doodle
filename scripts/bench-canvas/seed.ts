@@ -16,7 +16,7 @@ import {
 } from 'node:fs'
 import { createServer, type Server as HttpServer } from 'node:http'
 import path from 'node:path'
-import { boot, freePort, type Client, type Server } from '../../tests/harness.ts'
+import { boot, freePort, openSignUps, type Client, type Server } from '../../tests/harness.ts'
 import { ICON_FRAME, buildComponentCanvas, screenName } from '../bench/componentCanvas.ts'
 import { mcpCall, signedIn } from '../bench/server.ts'
 import { canvasPages } from '../../shared/pages.ts'
@@ -84,6 +84,7 @@ export async function ensureSeed(): Promise<Seed> {
   console.log('[bench] seeding the canvases, kept for later runs')
   const server = await boot({ PORT: String(await freePort()), DURABLE_ACTORS_CONTROL_PLANE_URL: '' }, building)
   try {
+    await openSignUps(server)
     const user = await signedIn(server, 'sign-up', { email: EMAIL, password: PASSWORD, name: 'Bench User' })
     /* Skip the questionnaire on versions that offer it. */
     const skipped = await user.put('/api/me/onboarding', { role: null, intent: null })

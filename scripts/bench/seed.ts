@@ -14,7 +14,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { boot, type Server } from '../../tests/harness.ts'
+import { boot, openSignUps, type Server } from '../../tests/harness.ts'
 import { buildComponentCanvas } from './componentCanvas.ts'
 import { benchEnv, mcpCall, signedIn } from './server.ts'
 
@@ -116,6 +116,7 @@ interface Account {
 async function buildModel(dir: string, compileCache: string): Promise<Model> {
   const server = await boot(await benchEnv(), dir, undefined, compileCache)
   try {
+    await openSignUps(server)
     const account = async (email: string, name: string, canvas: string) => {
       const user = await signedIn(server, 'sign-up', { email, password: BENCH_PASSWORD, name })
       const userId = ((await (await user.get('/api/me')).json()) as { id: string }).id

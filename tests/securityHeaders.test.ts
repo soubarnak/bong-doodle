@@ -44,6 +44,52 @@ describe('security headers middleware', () => {
   })
 })
 
+describe('showing a canvas inside a code editor', () => {
+  const editorOnly = 'frame-ancestors vscode-webview: vscode-file:'
+
+  it('lets an editor panel frame the embed sign-in and the canvas it opens, and nothing else frame them', async () => {
+    await withApp(async (baseUrl) => {
+      for (const route of ['/editor/embed?ticket=x&to=/c/abc123', '/c/abc123', '/c/abc-123_X/', '/c/abc123?frame=f1']) {
+        const res = await fetch(`${baseUrl}${route}`, { redirect: 'manual' })
+        const csp = res.headers.get('content-security-policy') ?? ''
+        const directive = csp.split(';').find((part) => part.trim().startsWith('frame-ancestors'))
+        expect(directive?.trim(), `${route} Content-Security-Policy`).toBe(editorOnly)
+        /* X-Frame-Options has no way to name an editor: with DENY the panel stays blank */
+        expect(res.headers.get('x-frame-options'), `${route} X-Frame-Options`).toBeNull()
+      }
+    })
+  })
+
+  it('keeps every other page out of a frame', async () => {
+    await withApp(async (baseUrl) => {
+      const blocked = [
+        '/',
+        '/login',
+        '/signup',
+        '/settings',
+        '/oauth/consent',
+        '/editor/connect',
+        '/editor/connect/c/abc123',
+        '/cli/connect',
+        '/c',
+        '/c/',
+        '/c/abc123/anything',
+        '/c/%2e%2e%2fsettings',
+        '/C-other/abc123',
+        '/community',
+        '/api/canvases/c/abc123',
+      ]
+      for (const route of blocked) {
+        const res = await fetch(`${baseUrl}${route}`, { redirect: 'manual' })
+        expect(res.headers.get('x-frame-options'), `${route} X-Frame-Options`).toBe('DENY')
+        expect(res.headers.get('content-security-policy'), `${route} Content-Security-Policy`).toContain(
+          "frame-ancestors 'none'",
+        )
+      }
+    })
+  })
+})
+
 describe('bong-verify readiness reporter', () => {
   const scriptPath = path.join(process.cwd(), 'scripts', 'bong-verify.py')
   const suiteCases: Record<string, string[]> = {

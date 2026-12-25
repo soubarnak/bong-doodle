@@ -285,10 +285,13 @@ page: [INDEX.md](INDEX.md).
   iframe (`Sec-Fetch-Dest`) sets the session cookie as `SameSite=None; Secure; Partitioned`, since a webview's iframe
   is third party and the usual Lax cookie is never sent. Every view of one key shares one session, marked by its
   `userAgent` (`agentKeys.embedSessionAgent`), which `deleteAgentKey` deletes with the key. The cookie is Secure, so a
-  self-hosted server on plain http (not localhost) cannot sign the view in; the tab says so. Codes and tickets are in
-  memory (one process). Built by `scripts/build-vscode-extension.mjs` (`--vsix` packs it), published on a `vscode-v*`
+  self-hosted server on plain http (not localhost) cannot sign the view in; the tab says so. Every page forbids being
+  framed except `/c/<id>` and `/editor/embed`, which only an editor's own windows may frame (`vscode-webview:`,
+  `vscode-file:`; `server/middleware/securityHeaders.ts`). A blocked page tells the extension nothing, so the tab asks
+  for the canvas page itself and, when it cannot show, says why and offers the browser
+  (`vscode-extension/src/blockedView.ts`). Codes and tickets are in memory (one process). Built by `scripts/build-vscode-extension.mjs` (`--vsix` packs it), published on a `vscode-v*`
   tag by `.github/workflows/vscode-extension.yml`. Tests: `editorConnect.test.ts`, `editorConnect.server.test.ts`,
-  `vscodeToml.fast.test.ts`.
+  `vscodeToml.fast.test.ts`, `vscodeBlockedView.fast.test.ts`, `securityHeaders.test.ts`.
 
 - Agent API (`server/agentApi.ts`, mounted at `/api/v1` ahead of the session gate): frames as files over
   HTTP for a process holding an agent key, which is the only credential it takes (a browser session gets 401).

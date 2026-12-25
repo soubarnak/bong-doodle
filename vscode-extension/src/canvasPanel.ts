@@ -2,7 +2,8 @@ import { randomBytes } from 'node:crypto'
 import * as vscode from 'vscode'
 import { EDITOR_EMBED_PATH } from '../../shared/editorConnect.ts'
 import type { Auth, EmbedTicket } from './auth.ts'
-import { serverUrl } from './server.ts'
+import { blockedReason } from './blockedView.ts'
+import { canvasUrl, serverUrl } from './server.ts'
 
 /* A canvas, live, in an editor tab: the Doop app itself in an iframe inside a
    webview, so it is the same multiplayer canvas as in the browser (cursors,
@@ -41,6 +42,7 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
   constructor(
     private readonly context: vscode.ExtensionContext,
     private readonly auth: Auth,
+    private readonly log: vscode.LogOutputChannel,
   ) {}
 
   /** The canvas in the focused Doop tab, if one is focused. */
@@ -103,13 +105,18 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
     panel.webview.onDidReceiveMessage((message: { type?: string; title?: string }) => {
       if (message.type === 'signIn') void vscode.commands.executeCommand('doop.signIn')
       if (message.type === 'retry') void this.render(panel, canvas)
+      if (message.type === 'openInBrowser') void vscode.env.openExternal(vscode.Uri.parse(canvasUrl(canvas.id)))
     })
     await this.render(panel, canvas)
   }
 
   private async render(panel: vscode.WebviewPanel, canvas: CanvasRef): Promise<void> {
     const origin = serverUrl()
-    const answer: EmbedTicket = await this.auth.embedTicket()
+    const [answer, blocked]: [EmbedTicket, string | null] = await Promise.all([
+      this.auth.embedTicket(),
+      blockedReason(canvasUrl(canvas.id)),
+    ])
+    if (blocked) this.log.warn(`Cannot show ${canvasUrl(canvas.id)}: ${blocked}`)
     const ticket = 'ticket' in answer ? answer.ticket : null
     const target = `/c/${encodeURIComponent(canvas.id)}`
     const src = ticket
@@ -133,15 +140,27 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
   .bar.show { display: flex; }
   .bar button { margin-left: auto; font: inherit; color: var(--vscode-button-foreground); background: var(--vscode-button-background);
     border: 0; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  .blocked { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; font: 13px var(--vscode-font-family); color: var(--vscode-foreground); }
+  .blocked h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .blocked p { margin: 12px 0 0; max-width: 420px; }
+  .blocked button { font: inherit; color: var(--vscode-button-foreground); background: var(--vscode-button-background);
+    border: 0; border-radius: 4px; padding: 6px 14px; cursor: pointer; }
+  .blocked button.second { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
 </style>
 </head>
 <body>
-<iframe src="${escape(src)}" title="${escape(canvas.name)}" allow="clipboard-read; clipboard-write; fullscreen; web-share"></iframe>
-${bar(answer, origin)}
+${
+  blocked
+    ? `<div class="blocked"><h1>This canvas cannot show here</h1><p>${escape(blocked)}</p><p><button id="browser">Open in browser</button> <button id="retry" class="second">Try again</button></p></div>`
+    : `<iframe src="${escape(src)}" title="${escape(canvas.name)}" allow="clipboard-read; clipboard-write; fullscreen; web-share"></iframe>`
+}
+${blocked ? '' : bar(answer, origin)}
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi();
   vscode.setState(${JSON.stringify({ id: canvas.id, name: canvas.name, server: origin }).replace(/</g, '\\u003c')});
   document.getElementById('signin')?.addEventListener('click', () => vscode.postMessage({ type: 'signIn' }));
+  document.getElementById('browser')?.addEventListener('click', () => vscode.postMessage({ type: 'openInBrowser' }));
   document.getElementById('retry')?.addEventListener('click', () => vscode.postMessage({ type: 'retry' }));
 </script>
 </body>

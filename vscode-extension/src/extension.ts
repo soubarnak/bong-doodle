@@ -15,7 +15,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const log = vscode.window.createOutputChannel('Doop', { log: true })
   const auth = new Auth(context, log)
   const tree = new CanvasTree(auth)
-  const panels = new CanvasPanels(context, auth)
+  const panels = new CanvasPanels(context, auth, log)
   const mcp = new DoopMcpProvider(auth)
 
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 90)

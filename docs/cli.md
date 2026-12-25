@@ -227,6 +227,7 @@ does not exist), `notes`, and the `feedback` people left for the agent.
 | 403    | `forbidden`    | The account may read the canvas but not change it                 |
 | 404    | `not_found`    | No such frame or canvas for this account                          |
 | 409    | `conflict`     | The frame moved past `If-Match`; `error.frame` is the frame now   |
+| 409    | `paused`       | Someone on the canvas paused this agent                           |
 | 413    | `too_large`    | More than 10 MB of HTML                                           |
 | 422    | `refused`      | The HTML embeds base64 data; upload the file as an asset instead  |
 

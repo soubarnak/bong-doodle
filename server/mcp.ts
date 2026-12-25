@@ -65,7 +65,7 @@ export function buildMcpServer(
       instructions: INSTRUCTIONS,
     },
   )
-  loadToolTargets(server)
+  loadToolTargets(server, (name) => ctx.actorFrom(name).agentKey)
   if (toolSets) onlyToolSets(server, toolSets)
   // Install the wrapper after loadToolTargets so it can read the canvas for each call.
   if (signalsEnabled()) {

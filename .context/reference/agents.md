@@ -167,6 +167,11 @@ page: [INDEX.md](INDEX.md).
   review or pause, a non-reviewer can call `finish_without_changes` with its reply after reads, status updates or
   reports to Doodle. An attempted edit rules this out, even if it failed. Typing “stop” queues a
   prompt like any other. The Stop button stops the actual card. Tests: `residentChecks.test.ts`, `stopCard.test.ts`.
+- Pausing an outside agent: its running task in the Activity panel has Pause and Resume (editors only,
+  `/api/canvases/:id/cards/:id/pause`). While paused, `loadToolTargets` and the agent API's writes refuse its changes
+  on that canvas and say why (`PAUSED` in `server/toolLoads.ts`); it can still read, set its status and answer
+  comments. The pause lives on the agent's presence, in memory: it lapses a day after its last call, or on a restart.
+  Tests: `agentPause.server.test.ts`, `pauseAgent.test.tsx`.
 - Shared tool shapes (`server/agentToolShapes.ts`): every tool both MCP agents and the resident call takes its
   parameters from one zod shape, there or beside its handler (`COMPONENT_TOOLS`). `server/mcp/tools/` registers it with
   its call context (`canvas_id`, `agent_name`); the resident keeps each one in `SHARED_PARAMETERS` (`server/resident/toolSchemas.ts`, typed so a
@@ -317,7 +322,7 @@ page: [INDEX.md](INDEX.md).
   An answer to a write is sent after its operation has committed. A write answers the frame, `html_changed` (the canvas stored the markup differently), `warnings` (what
   could not be done with components), `notes` (reuse advice) and the human `feedback` it claimed. Errors are
   `{ error: { code, message } }`: 401 `unauthorized`, 403 `forbidden`, 404 `not_found`, 409 `conflict` (with the
-  frame as it is now), 422 `refused` (inline data), 400 `invalid` (a body that is not HTML, a bad `If-Match`),
+  frame as it is now) or `paused`, 422 `refused` (inline data), 400 `invalid` (a body that is not HTML, a bad `If-Match`),
   413 `too_large`. The agent is its account plus the `Doodle-Agent` header, the identity an MCP agent of that
   name has. Tested in `tests/agentApi.server.test.ts`.
 - Doodle CLI (`cli/doodle.ts`, `cli/doodle/`, built to `public/cli/doodle.mjs` by `bun run build:cli` and served at

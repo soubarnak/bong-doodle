@@ -65,6 +65,7 @@ const ROUTES = [
   '/api/canvases/:id/cards',
   '/api/canvases/:id/cards/:id/done',
   '/api/canvases/:id/cards/:id/retry',
+  '/api/canvases/:id/cards/:id/pause',
   '/api/canvases/:id/cards/:id/stop',
   '/api/canvases/:id/claim',
   '/api/canvases/:id/comments',

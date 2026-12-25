@@ -4,6 +4,7 @@ import * as persist from '../db/persist.ts'
 import * as allowance from '../allowance.ts'
 import { exceedsCardTargetLimit, MAX_CARD_TARGETS } from '../../shared/cardScope.ts'
 import { requireCanvas } from '../middleware/canvasAccess.ts'
+import { pauseAgent } from '../realtime/presence.ts'
 import { loadCanvas } from '../middleware/canvasLoading.ts'
 
 /** A new press gets a new id. Keep just the card ids for recent HTTP replays, including
@@ -96,6 +97,17 @@ export function mountCardRoutes(app: express.Express): void {
     const card = await actions.stopCard(req.params.canvasId, req.params.id, req.user!.name)
     if (!card) return res.status(404).json({ error: 'card not found' })
     res.json(card)
+  })
+
+  /* an outside agent has no card to stop: its changes are held back until someone lets it go on */
+  app.post('/api/canvases/:canvasId/cards/:id/pause', loadCanvas, async (req, res) => {
+    if (!(await requireCanvas(req, res, req.params.canvasId, 'edit'))) return
+    if (typeof req.body?.paused !== 'boolean') return res.status(400).json({ error: 'say whether it is paused' })
+    const task = await actions.task(req.params.canvasId, req.params.id)
+    if (!task?.agentKey) return res.status(404).json({ error: 'no agent to pause' })
+    const { agentName: name, owner, agentKey } = task
+    pauseAgent(req.params.canvasId, { name, owner, agentKey }, req.body.paused)
+    res.json({ ok: true })
   })
 
   app.post('/api/tasks/:id/feedback', async (req, res) => {

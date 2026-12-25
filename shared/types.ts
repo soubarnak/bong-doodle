@@ -457,6 +457,8 @@ export interface Presence {
   brand?: AgentBrand
   /** for agents: who this agent is (shared/agentIdentity.ts); unset, its name */
   agentKey?: string
+  /** for agents: a person on the canvas paused it, and its changes are refused until it is resumed */
+  paused?: boolean
 }
 
 /** A unit of work an agent announced via set_status. A new status completes the previous task.

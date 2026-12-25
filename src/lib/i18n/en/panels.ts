@@ -158,6 +158,11 @@ export const panels = {
   activityFor: 'for {name}',
   activityStopTitle: 'Stop this task',
   activityStop: 'Stop',
+  activityPauseTitle: 'Hold back this agent’s changes until you resume it',
+  activityPause: 'Pause',
+  activityResumeTitle: 'Let this agent change the canvas again',
+  activityResume: 'Resume',
+  activityPauseFailed: 'Couldn’t change that. Try again.',
   activityRetry: 'Retry',
   activityEmpty: 'No activity yet. Add a frame, or connect an agent.',
 

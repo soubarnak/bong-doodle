@@ -157,6 +157,11 @@ export const panels: Catalog['panels'] = {
   activityFor: '来自 {name}',
   activityStopTitle: '停止此任务',
   activityStop: '停止',
+  activityPauseTitle: '暂停接受此智能体的更改，直到你恢复它',
+  activityPause: '暂停',
+  activityResumeTitle: '允许此智能体再次更改画布',
+  activityResume: '恢复',
+  activityPauseFailed: '无法更改，请重试。',
   activityRetry: '重试',
   activityEmpty: '暂无动态。添加一个画框，或连接一个 Agent。',
 

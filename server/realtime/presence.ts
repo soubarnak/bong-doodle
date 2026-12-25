@@ -21,6 +21,9 @@ interface AgentPresence extends Presence {
 }
 const agentPresences = new Map<string, Map<string, AgentPresence>>() // canvasId -> agent identity -> presence
 
+/** a paused agent stays in the room, so it can be let go on, until this long after its last call */
+const PAUSE_LAPSES_MS = 24 * 60 * 60_000
+
 export function agentTouch(
   canvasId: string,
   agent: Pick<Actor, 'name' | 'owner' | 'brand' | 'agentKey'>,
@@ -76,6 +79,21 @@ export function agentTouch(
   }
 }
 
+/** Hold back, or let go on, one agent's changes to a canvas (server/toolLoads.ts refuses them).
+ *  In memory only: a restart lets every agent go on. */
+export function pauseAgent(canvasId: string, agent: Pick<Actor, 'name' | 'owner' | 'agentKey'>, paused: boolean) {
+  agentTouch(canvasId, agent)
+  const p = agentPresences.get(canvasId)?.get(agentKeyOf(agent))
+  if (!p || !!p.paused === paused) return
+  if (paused) p.paused = true
+  else delete p.paused
+  broadcast(canvasId, { type: 'presence:join', presence: p })
+}
+
+export function agentPaused(canvasId: string, agentKey: string): boolean {
+  return agentPresences.get(canvasId)?.get(agentKey)?.paused === true
+}
+
 export function agentsInRoom(canvasId: string): AgentPresence[] {
   return [...(agentPresences.get(canvasId)?.values() ?? [])]
 }
@@ -91,7 +109,8 @@ export function startPresenceExpiry(): void {
       for (const [key, p] of byKey) {
         /* an agent with a posted status is likely thinking between tool calls —
            keep it (and its status) on screen longer before expiring */
-        if (now - p.lastSeen > (p.status ? 60_000 : 20_000)) {
+        const stays = p.paused ? PAUSE_LAPSES_MS : p.status ? 60_000 : 20_000
+        if (now - p.lastSeen > stays) {
           byKey.delete(key)
           broadcast(canvasId, { type: 'presence:leave', clientId: p.clientId })
           void actions.endAgentTasks(canvasId, p, p.lastSeen)

@@ -15,7 +15,7 @@ import { componentWriteNotes } from './componentTools.ts'
 import { composedHtml } from './frameCompose.ts'
 import { describeFeedback, mcpAgentKey } from './mcp.ts'
 import { store } from './store.ts'
-import { withArgsCanvases } from './toolLoads.ts'
+import { PAUSED, pausedCall, withArgsCanvases } from './toolLoads.ts'
 
 /**
  * The agent API (`/api/v1`): frames as files over plain HTTP, for a process that holds an agent
@@ -40,7 +40,15 @@ const AGENT_HEADER = 'doodle-agent'
 /** what the CLI is to presence and analytics: the client name an MCP client states in `initialize` */
 const CLIENT_NAME = 'doodle-cli'
 
-type ErrorCode = 'unauthorized' | 'forbidden' | 'not_found' | 'conflict' | 'refused' | 'invalid' | 'too_large'
+type ErrorCode =
+  | 'unauthorized'
+  | 'forbidden'
+  | 'not_found'
+  | 'conflict'
+  | 'refused'
+  | 'invalid'
+  | 'too_large'
+  | 'paused'
 
 function fail(
   res: express.Response,
@@ -54,7 +62,7 @@ function fail(
 
 interface Agent {
   userId: string
-  actor: Actor
+  actor: Actor & { agentKey: string }
 }
 
 /** The frame's version: what `ETag` carries and `If-Match` is held against. */
@@ -200,7 +208,15 @@ export function mountAgentApi(app: express.Express): void {
       handler: (req: IdRequest, res: express.Response) => unknown,
     ): express.RequestHandler<{ id: string }> =>
     (req, res, next) => {
-      withArgsCanvases(target(req), () => handler(req, res), name)
+      withArgsCanvases(
+        target(req),
+        () => {
+          if (req.method !== 'GET' && pausedCall(target(req), agentOf(res).actor.agentKey))
+            return fail(res, 409, 'paused', PAUSED)
+          return handler(req, res)
+        },
+        name,
+      )
         .then((reply) => {
           if (typeof reply === 'function') (reply as Reply)()
         })

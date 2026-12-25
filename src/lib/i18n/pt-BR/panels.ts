@@ -158,6 +158,11 @@ export const panels: Catalog['panels'] = {
   activityFor: 'para {name}',
   activityStopTitle: 'Parar esta tarefa',
   activityStop: 'Parar',
+  activityPauseTitle: 'Segurar as alterações deste agente até você retomar',
+  activityPause: 'Pausar',
+  activityResumeTitle: 'Permitir que este agente altere o canvas de novo',
+  activityResume: 'Retomar',
+  activityPauseFailed: 'Não foi possível alterar isso. Tente de novo.',
   activityRetry: 'Tentar de novo',
   activityEmpty: 'Nenhuma atividade ainda. Adicione um frame ou conecte um agente.',
 

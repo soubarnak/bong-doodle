@@ -367,7 +367,7 @@ function jobPercent(task: AgentTask): number {
 /** One task: who, for whom, one time figure; then its mark and what it is doing.
  *  Clicking it selects the frame where the agent is (or was) working and flies
  *  the camera there, so the click shows even when the frame is already in view. */
-function RecentTaskRow({ task }: { task: AgentTask }) {
+export function RecentTaskRow({ task }: { task: AgentTask }) {
   const canvasId = useStore((s) => s.canvas?.id)
   const canEdit = useStore(canEditOpenCanvas)
   const frameId = useStore((s) => taskFrameId(task, s))
@@ -380,6 +380,7 @@ function RecentTaskRow({ task }: { task: AgentTask }) {
   }
   const t = useT()
   const running = !task.endedAt && !task.failedAt
+  const paused = useStore((s) => !!task.agentKey && !!s.presences[`agent:${task.agentKey}`]?.paused)
   const waiting = isWaitingRepoCard(task)
   const userId = authClient.useSession().data?.user.id
   /* a waiting card has no agent yet: name who it waits for, whose it is */
@@ -445,6 +446,20 @@ function RecentTaskRow({ task }: { task: AgentTask }) {
             }}
           >
             {t('panels.activityStop')}
+          </Button>
+        )}
+        {running && !task.queuedBy && task.agentKey && canvasId && canEdit && (
+          <Button
+            variant="ghost"
+            size="pill"
+            className="ml-auto flex-none"
+            title={paused ? t('panels.activityResumeTitle') : t('panels.activityPauseTitle')}
+            onClick={(e) => {
+              e.stopPropagation()
+              api.pauseAgent(canvasId, task.id, !paused).catch(noticeFailure(t('panels.activityPauseFailed')))
+            }}
+          >
+            {paused ? t('panels.activityResume') : t('panels.activityPause')}
           </Button>
         )}
       </span>

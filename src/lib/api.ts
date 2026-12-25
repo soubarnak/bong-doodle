@@ -1229,6 +1229,8 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ requestId: nanoid() }),
     }),
+  pauseAgent: (canvasId: string, taskId: string, paused: boolean) =>
+    req(`/api/canvases/${canvasId}/cards/${taskId}/pause`, { method: 'POST', body: JSON.stringify({ paused }) }),
   stopCard: (canvasId: string, cardId: string) =>
     req(`/api/canvases/${canvasId}/cards/${cardId}/stop`, { method: 'POST' }),
   /** x/y: where the comment was left, in frame design px */

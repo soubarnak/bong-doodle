@@ -4,6 +4,7 @@ import { isCompactCanvasView } from './canvasOverview.ts'
 import type { PageScope } from './canvasLifecycle.ts'
 import { loadOutlines } from './frameOutlines.ts'
 import { settleForRead } from './propagation.ts'
+import { agentPaused } from './realtime/presence.ts'
 import { store } from './store.ts'
 import { detached } from './journal.ts'
 import { runOperation } from './workBudget.ts'
@@ -106,16 +107,34 @@ export async function withArgsCanvases<T>(args: unknown, run: () => T | Promise<
   }
 }
 
+/** What a paused agent may still do besides reading: say how it stands, and answer people. */
+const WHILE_PAUSED = new Set(['set_status', 'reply_to_comment', 'report_issue', 'share_feedback'])
+
+export const PAUSED =
+  'someone on this canvas paused you. Nothing was changed. Stop here and tell your person; go on only once they have pressed Resume in the Activity panel.'
+
+/** Whether a person paused the agent `key` on a canvas this call names (its frames' canvases are in memory by now). */
+export function pausedCall(args: unknown, key: string): boolean {
+  return [...argsCanvases(args).canvasIds].some((id) => agentPaused(id, key))
+}
+
 /** Every tool registered on `server` from here on loads and holds its
- *  canvases. A tool with an input schema is called with (args, extra), one
+ *  canvases, and is refused a change while its agent (`keyOf` its name) is paused. A tool with an input schema is called with (args, extra), one
  *  without with (extra) alone. */
-export function loadToolTargets(server: McpServer): void {
+export function loadToolTargets(server: McpServer, keyOf: (agentName: string) => string): void {
   type Register = typeof server.registerTool
   type Callback = Parameters<Register>[2]
   const register: Register = server.registerTool.bind(server)
   server.registerTool = ((name: string, config: Parameters<Register>[1], callback: Callback) =>
     register(name, config, (async (...params: unknown[]) => {
-      const forward = () => (callback as (...forwarded: unknown[]) => unknown)(...params)
+      const { annotations } = config as { annotations?: { readOnlyHint?: boolean } }
+      const refusable = !annotations?.readOnlyHint && !WHILE_PAUSED.has(name)
+      const named = (params[0] as { agent_name?: unknown } | undefined)?.agent_name
+      const forward = () => {
+        if (refusable && typeof named === 'string' && pausedCall(params[0], keyOf(named)))
+          return { content: [{ type: 'text' as const, text: `Error: ${PAUSED}` }], isError: true }
+        return (callback as (...forwarded: unknown[]) => unknown)(...params)
+      }
       try {
         return await (params.length > 1 ? withArgsCanvases(params[0], forward, name) : forward())
       } catch (error) {

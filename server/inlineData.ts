@@ -38,7 +38,9 @@ function advice(kind: Kind, surface: Surface): string {
         ? 'a picture: upload it with upload_asset and use the URL it returns, or find one with search_images, search_icons or generate_image.'
         : 'a picture: find one with search_images, search_icons or generate_image and use the URL it returns, or draw it as inline SVG/CSS.'
     case 'media':
-      return 'video or audio: frames are designs, so show a poster image (search_images, generate_image) or link a hosted file by URL.'
+      return surface === 'mcp'
+        ? 'video or audio: upload an mp4 or webm with upload_asset and use the URL it returns, or show a poster image (search_images, generate_image).'
+        : 'video or audio: show a poster image (search_images, generate_image) or link a hosted file by URL.'
     case 'embedded':
       return 'a block of base64 text (a packed script bundle, a compressed data file, a file as a string): a library loads from a CDN with <script src> or <link>; data in a design is a few representative rows written out, not the dataset; a picture goes in by the URL upload_asset, search_images or generate_image returns, and a font with upload_font. A frame is one screen of a design: an application with its code and all its pages packed inside does not belong in one. Put each screen in a frame of its own and wire them as a prototype.'
     case 'other':

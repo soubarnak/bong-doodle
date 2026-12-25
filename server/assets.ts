@@ -39,6 +39,49 @@ export function imageType(buf: Buffer) {
   return mime && { mime, ext: MIME_EXT[mime] }
 }
 
+/** Files a design plays or loads as data: video, and what a 3D scene is made of. */
+const MEDIA_EXT = {
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'model/gltf-binary': 'glb',
+  'model/gltf+json': 'gltf',
+  'image/vnd.radiance': 'hdr',
+  'image/x-exr': 'exr',
+  'image/ktx2': 'ktx2',
+} as const
+type MediaMime = keyof typeof MEDIA_EXT
+
+/** What an upload may be, as people and agents read it. */
+export const UPLOAD_TYPES = 'png, jpg, webp, avif, gif, svg, mp4, webm, glb, gltf, hdr, exr, ktx2'
+
+const starts = (buf: Buffer, bytes: readonly number[]) => bytes.every((byte, i) => buf[i] === byte)
+const MP4_BRANDS = /^(?:iso[2-9m]|mp4[12]|avc1|hvc1|av01|dash|M4V |MSNV|cmfc)$/
+
+function sniffMedia(buf: Buffer): MediaMime | undefined {
+  const text = (from: number, to: number) => buf.toString('latin1', from, to)
+  if (text(0, 4) === 'glTF') return 'model/gltf-binary'
+  if (/^#\?(?:RADIANCE|RGBE)\s/.test(text(0, 12))) return 'image/vnd.radiance'
+  if (starts(buf, [0x76, 0x2f, 0x31, 0x01])) return 'image/x-exr'
+  if (starts(buf, [0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/ktx2'
+  /* an EBML file that names its kind in the header: .mkv is EBML too, and no browser plays it */
+  if (starts(buf, [0x1a, 0x45, 0xdf, 0xa3]) && text(0, 64).includes('webm')) return 'video/webm'
+  if (text(4, 8) === 'ftyp') {
+    const end = Math.min(buf.readUInt32BE(0), buf.length, 256)
+    for (let i = 8; i + 4 <= end; i += i === 8 ? 8 : 4) if (MP4_BRANDS.test(text(i, i + 4))) return 'video/mp4'
+  }
+  return isGltf(buf) ? 'model/gltf+json' : undefined
+}
+
+function isGltf(buf: Buffer): boolean {
+  if (!/^(?:\u{feff})?\s*\{/u.test(buf.toString('utf8', 0, 64))) return false
+  try {
+    const model: unknown = JSON.parse(buf.toString('utf8').replace(/^\u{feff}/u, ''))
+    return typeof (model as { asset?: { version?: unknown } }).asset?.version === 'string'
+  } catch {
+    return false
+  }
+}
+
 /** The description worker sends a JPEG preview of these raster formats to the model. */
 export const DESCRIBABLE_IMAGE_MIMES: readonly string[] = [
   'image/png',
@@ -159,6 +202,29 @@ export async function createAsset(
   return storeAsset(buf, type, meta)
 }
 
+/** Store what a person or an agent uploads to a canvas: a picture, or a file its designs play or load. */
+export async function createUpload(
+  buf: Buffer,
+  meta: Upload,
+  limit: { bytes: number; message: (bytes: number) => string },
+): Promise<AssetMeta> {
+  const media = buf.length <= limit.bytes && !imageType(buf) ? sniffMedia(buf) : undefined
+  if (media) return storeAsset(buf, { mime: media, ext: MEDIA_EXT[media] }, meta)
+  if (buf.length && buf.length <= limit.bytes && !imageType(buf))
+    throw new Error(`unsupported file type — accepted: ${UPLOAD_TYPES}`)
+  return createAsset(buf, meta, limit)
+}
+
+/** How a design uses the file it just got the address of. */
+export function uploadUsage(mime: string, url: string): string {
+  if (mime.startsWith('video/')) return `<video src="${url}" autoplay muted loop playsinline></video>`
+  if (mime.startsWith('model/')) return `new GLTFLoader().loadAsync('${url}')`
+  if (mime === 'image/vnd.radiance') return `new HDRLoader().loadAsync('${url}')`
+  if (mime === 'image/x-exr') return `new EXRLoader().loadAsync('${url}')`
+  if (mime === 'image/ktx2') return `new KTX2Loader().loadAsync('${url}')`
+  return `<img src="${url}" alt="">`
+}
+
 type Upload = { canvasId?: string; ownerId?: string; uploadedBy: string }
 
 /** Store bytes whose type the caller has already established (images via
@@ -270,6 +336,12 @@ export async function getAsset(id: string, signal?: AbortSignal): Promise<{ meta
   const buf = await storage.getObject(`${row.id}.${row.ext}`, signal)
   if (!buf) return null
   return { meta: { id: row.id, mime: row.mime, ext: row.ext, size: row.size }, buf }
+}
+
+/** An asset's row, without its bytes. */
+export async function getAssetMeta(id: string): Promise<AssetMeta | null> {
+  const [row] = await db.select().from(t.assets).where(eq(t.assets.id, id))
+  return row ? { id: row.id, mime: row.mime, ext: row.ext, size: row.size } : null
 }
 
 /** Fetch a remote image through the SSRF guard, validating every redirect

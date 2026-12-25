@@ -1,18 +1,18 @@
 import type { Viewport } from './camera'
 
-export interface FrameRect {
+interface FrameRect {
   x: number
   y: number
   width: number
   height: number
 }
 
-export interface ViewportSize {
+interface ViewportSize {
   width: number
   height: number
 }
 
-export interface FrameLoadTask {
+interface FrameLoadTask {
   id: string
   rect: FrameRect
   getViewport: () => { viewport: Viewport; size: ViewportSize }

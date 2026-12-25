@@ -107,6 +107,7 @@
         "storybook": "11.0.7",
         "tailwindcss": "^4.3.5",
         "terse-cli": "0.29.3",
+        "three": "0.188.0",
         "tw-animate-css": "^1.5.0",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
         "vite": "^8.4.4",
@@ -1932,6 +1933,8 @@
     "terse-sdk": ["terse-sdk@0.29.3", "", { "dependencies": { "durable-actors": "0.26.2", "terse-types": "0.29.3", "zod": "^4.3.6" }, "peerDependencies": { "drizzle-orm": ">=0.40.0" }, "optionalPeers": ["drizzle-orm"] }, "sha512-CA1WzgEyXPih/K+LpLXCqLMVhKLD9cB8bXxA/ul2kYhcx87HPlnPfkf5r90W1ZTbWMpxs8YlhBAoZyWgVS4uBQ=="],
 
     "terse-types": ["terse-types@0.29.3", "", { "dependencies": { "@slack/web-api": "^7.15.0" }, "peerDependencies": { "zod": "^4.2.0" } }, "sha512-S1J1avXvrf/TDBzYboX5d62UAV5EJMReLFODCckQfQ1ewvd1jm/1cZXgDndg6J18ZVrMNYtT0+UcLmhyZNxHPg=="],
+
+    "three": ["three@0.188.0", "", {}, "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg=="],
 
     "tiny-invariant": ["tiny-invariant@1.3.3", "", {}, "sha512-+FbBPE1o9QAYvviau/qC5SE3caw21q3xkvWKBtja5vgqOWIHHJ3ioaq1VPfn/Szqctz2bU/oYeKd9/z5BL+PVg=="],
 

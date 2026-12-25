@@ -5,8 +5,7 @@ import { TOOL_SHAPES } from '../../agentToolShapes.ts'
 import { MAX_FONT_BYTES } from '../../../shared/fonts.ts'
 import { addCanvasFont, uploadedFontResult } from '../../canvasFontUpload.ts'
 import * as assets from '../../assets.ts'
-import { uploadCap } from '../../entitlements.ts'
-import { IMAGE_UPLOAD_LIMITS } from '../../guide.ts'
+import { uploadCap, uploadLimits } from '../../entitlements.ts'
 import { text, err } from '../responses.ts'
 import { takeUploadSlot, UPLOADS_PER_MIN } from '../rateLimits.ts'
 import { agentName, type ToolContext } from '../context.ts'
@@ -18,7 +17,7 @@ export function registerAssetTools(server: McpServer, ctx: ToolContext): void {
     'upload_asset',
     {
       title: 'Upload an image asset',
-      description: `Upload an image (png/jpg/webp/avif/gif/svg, ${IMAGE_UPLOAD_LIMITS}) and get back a permanent public URL to reference in frame HTML (<img src>, CSS background) — use this instead of inlining data: URIs. Pick ONE input by where the file lives: (1) remote — pass source_url and the server fetches it; (2) LOCAL FILE — pass local_file=true to receive a one-time upload URL and a ready-to-run curl command, run it in your shell, and the curl response JSON contains the permanent url. (3) data — base64, LAST RESORT for tiny files (under ~100 KB) when you cannot run shell commands; larger base64 payloads are slow and corrupt easily. At most ${UPLOADS_PER_MIN} uploads a minute per account, so upload one after another rather than in a parallel burst. Icons from search_icons and photos from search_images are already hosted and need no upload.`,
+      description: `Upload a picture (png/jpg/webp/avif/gif/svg), a video (mp4/webm) or a 3D file (glb/gltf/hdr/exr/ktx2), ${uploadLimits()}, and get back a permanent public URL to reference in frame HTML (<img src>, CSS background, <video src>, a three.js loader) — use this instead of inlining data: URIs. Pick ONE input by where the file lives: (1) remote — pass source_url and the server fetches it; (2) LOCAL FILE — pass local_file=true to receive a one-time upload URL and a ready-to-run curl command, run it in your shell, and the curl response JSON contains the permanent url. (3) data — base64, LAST RESORT for tiny files (under ~100 KB) when you cannot run shell commands; larger base64 payloads are slow and corrupt easily. At most ${UPLOADS_PER_MIN} uploads a minute per account, so upload one after another rather than in a parallel burst. Icons from search_icons and photos from search_images are already hosted and need no upload.`,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
       inputSchema: {
         source_url: z.string().optional().describe('Public http(s) URL to fetch the file from (remote files)'),
@@ -67,14 +66,14 @@ export function registerAssetTools(server: McpServer, ctx: ToolContext): void {
         const buf = data
           ? Buffer.from(data.replace(/^data:[^,]*;base64,/, ''), 'base64')
           : await assets.fetchRemote(source_url!, cap.bytes)
-        const asset = await assets.createAsset(buf, { canvasId: canvas_id, ownerId, uploadedBy: agent_name }, cap)
+        const asset = await assets.createUpload(buf, { canvasId: canvas_id, ownerId, uploadedBy: agent_name }, cap)
         const url = `${env.BETTER_AUTH_URL}/a/${asset.id}.${asset.ext}`
         const result = text({
           ok: true,
           url,
           mime: asset.mime,
           size_bytes: asset.size,
-          usage: `<img src="${url}" alt="">`,
+          usage: assets.uploadUsage(asset.mime, url),
           note: 'Permanent public URL — safe to reference in any frame on any canvas.',
         })
         return await withFeedback(result, canvas_id, actorFrom(agent_name))

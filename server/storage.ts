@@ -140,6 +140,32 @@ export async function deleteObject(key: string): Promise<void> {
   await fs.rm(path.join(DISK_DIR, key), { force: true })
 }
 
+/** The bytes from `start` to `end`, both included, as a video or a large model is asked for piece by piece. */
+export async function getObjectRange(key: string, start: number, end: number): Promise<Buffer | null> {
+  assertKey(key)
+  try {
+    if (BUCKET) {
+      const { GetObjectCommand } = await import('@aws-sdk/client-s3')
+      const out = await (
+        await client()
+      ).send(new GetObjectCommand({ Bucket: BUCKET, Key: key, Range: `bytes=${start}-${end}` }))
+      return out.Body ? Buffer.from(await out.Body.transformToByteArray()) : null
+    }
+    const file = await fs.open(path.join(DISK_DIR, key))
+    try {
+      const buf = Buffer.alloc(end - start + 1)
+      const { bytesRead } = await file.read(buf, 0, buf.length, start)
+      return buf.subarray(0, bytesRead)
+    } finally {
+      await file.close()
+    }
+  } catch (error) {
+    const missing = error as { name?: string; code?: string }
+    if (missing.name === 'NoSuchKey' || missing.code === 'ENOENT') return null
+    throw error
+  }
+}
+
 export async function getObject(key: string, signal?: AbortSignal): Promise<Buffer | null> {
   assertKey(key)
   if (BUCKET) {

@@ -1,9 +1,9 @@
 export type PaddingSide = 'top' | 'right' | 'bottom' | 'left'
 export type SpacingProperty = 'row-gap' | 'column-gap' | `padding-${PaddingSide}`
 
-export const SPACING_SNAP_STEP = 8
+const SPACING_SNAP_STEP = 8
 
-export interface SpacingValueInput {
+interface SpacingValueInput {
   initial: number
   delta: number
   shiftKey?: boolean
@@ -15,7 +15,12 @@ export interface SpacingPatchInput extends SpacingValueInput {
   altKey?: boolean
 }
 
-export function computeSpacingValue({ initial, delta, shiftKey = false, cancelled = false }: SpacingValueInput): number {
+export function computeSpacingValue({
+  initial,
+  delta,
+  shiftKey = false,
+  cancelled = false,
+}: SpacingValueInput): number {
   if (cancelled) return Math.max(0, Math.round(initial))
   const raw = Math.max(0, initial + delta)
   if (shiftKey) return Math.max(0, Math.round(raw / SPACING_SNAP_STEP) * SPACING_SNAP_STEP)

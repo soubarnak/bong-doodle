@@ -57,7 +57,11 @@ page: [INDEX.md](INDEX.md).
   instead of fetching its own public address, which a server behind a tunnel or a home router often
   cannot reach; a file it does not hold falls through to that address. Whatever did not load and whatever
   a script threw is collected while the page loads (`server/renderProblems.ts`, at most 12, addresses
-  without their query) and told to the agent beside the screenshot and in `inspect_frame`. Thirty seconds
+  without their query) and told to the agent beside the screenshot and in `inspect_frame`. One file a
+  render loads may be `RENDER_MAX_FILE_MB` (default 50) and one page `RENDER_MAX_PAGE_MB` (default 200).
+  A design's Web Worker may start from a `blob:` address, which 3D loaders do; `RENDERED_PAGE_POLICY` keeps
+  sockets shut in the page and its workers, since those are the requests interception does not see
+  (`previewWorkers.chrome.test.ts`). Thirty seconds
   after a start `server/previewCheck.ts` renders the newest uploaded picture and logs
   `⟡ previews check failed` when it does not show. Tests: `storedFiles.chrome.test.ts`,
   `previewCheck.chrome.test.ts`.

@@ -7,7 +7,7 @@
  *  - `data-preview-ready`: a script sets it on `<html>` once the scene is worth a picture.
  */
 
-export const PREVIEW_AT_ATTRIBUTE = 'data-preview-at'
+const PREVIEW_AT_ATTRIBUTE = 'data-preview-at'
 export const PREVIEW_READY_ATTRIBUTE = 'data-preview-ready'
 
 /** As late as a chosen moment may be, in seconds. */

@@ -81,7 +81,7 @@ export interface ConvertOptions {
   }
 }
 
-export function cssPropertyToCamel(prop: string): string {
+function cssPropertyToCamel(prop: string): string {
   const trimmed = prop.trim()
   if (trimmed.startsWith('--')) return trimmed
   if (trimmed.startsWith('-ms-')) {
@@ -163,7 +163,7 @@ function escapeJsxText(text: string): string {
   return text.replace(/[{}]/g, (ch) => (ch === '{' ? "{'{'}" : "{'}'}"))
 }
 
-export function formatStyleObject(entries: Array<[string, string]>): string {
+function formatStyleObject(entries: Array<[string, string]>): string {
   const fields = entries.map(([prop, value]) => {
     const key = prop.startsWith('--') ? `'${escapeJsString(prop)}'` : cssPropertyToCamel(prop)
     return `${key}: '${escapeJsString(value)}'`

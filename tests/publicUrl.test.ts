@@ -131,7 +131,7 @@ describe('public Chromium request guard', () => {
     expect(response.headers).not.toHaveProperty('content-encoding')
     expect(response.headers).not.toHaveProperty('content-length')
     expect(response.headers['set-cookie']).toEqual(['first=1; Path=/', 'second=2; Path=/'])
-    expect(response.headers['content-security-policy']).toContain("worker-src 'none'")
+    expect(response.headers['content-security-policy']).toContain('worker-src blob:')
     expect(Buffer.from(response.body).toString()).toBe('<html>safe</html>')
   })
 

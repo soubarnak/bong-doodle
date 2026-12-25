@@ -1,6 +1,7 @@
-import { FREE_UPLOAD_BYTES, PRO_UPLOAD_BYTES } from '../shared/billing.ts'
+import { FREE_UPLOAD_BYTES } from '../shared/billing.ts'
 import type { FontScope } from '../shared/fonts.ts'
 import { billingEnabled } from './billing.ts'
+import { env } from './env.ts'
 import { store } from './store.ts'
 import { getWorkspace, isActive, planFor } from './workspaces.ts'
 
@@ -24,11 +25,16 @@ function isProWorkspace(workspaceId: string | null | undefined): boolean {
   return !!workspace && isActive(workspace)
 }
 
-/** The largest image a person may upload to a canvas. */
+const MB = 1024 * 1024
+
+/** The largest file this server takes (UPLOAD_MAX_MB): everyone's cap, or Pro's where there are plans. */
+export const maxUploadBytes = () => env.UPLOAD_MAX_MB * MB
+
+/** The largest file a person may upload to a canvas. */
 function uploadLimit(input: { canvasId?: string; userId?: string }): number {
-  if (isProUser(input.userId)) return PRO_UPLOAD_BYTES
+  if (isProUser(input.userId)) return maxUploadBytes()
   const canvas = input.canvasId ? store.getCanvas(input.canvasId) : undefined
-  return isProWorkspace(canvas?.workspaceId) ? PRO_UPLOAD_BYTES : FREE_UPLOAD_BYTES
+  return isProWorkspace(canvas?.workspaceId) ? maxUploadBytes() : FREE_UPLOAD_BYTES
 }
 
 /** Whether a font library may grow past the Free plan's families. */
@@ -37,11 +43,9 @@ export function unlimitedFonts(scope: FontScope, userId: string): boolean {
   return 'workspaceId' in scope ? isProWorkspace(scope.workspaceId) : isProUser(userId)
 }
 
-const MB = 1024 * 1024
-
 /** What follows a Free limit in a refusal: what Pro allows. */
 function proNote(limit: number): string {
-  return limit < PRO_UPLOAD_BYTES ? ` on the Free plan; Pro uploads up to ${PRO_UPLOAD_BYTES / MB} MB` : ''
+  return limit < maxUploadBytes() ? ` on the Free plan; Pro uploads up to ${env.UPLOAD_MAX_MB} MB` : ''
 }
 
 /** The cap createAsset applies to one person's upload, and its refusals:
@@ -53,4 +57,10 @@ export function uploadCap(input: { canvasId?: string; userId?: string }) {
     message: (size: number) => `file is ${(size / MB).toFixed(1)} MB — the limit is ${bytes / MB} MB${proNote(bytes)}`,
     exceeded: `file exceeds the ${bytes / MB} MB limit${proNote(bytes)}`,
   }
+}
+
+/** The upload limits as an agent reads them in the guide and the tools. */
+export function uploadLimits(): string {
+  const most = `${env.UPLOAD_MAX_MB} MB`
+  return billingEnabled() ? `max ${FREE_UPLOAD_BYTES / MB} MB on Free, ${most} on Pro` : `max ${most}`
 }

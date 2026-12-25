@@ -7,14 +7,13 @@
  */
 
 import { AGENT_ROLES } from '../shared/agents.ts'
-import { FREE_UPLOAD_BYTES, PRO_UPLOAD_BYTES } from '../shared/billing.ts'
 import { MAX_DECISION_CHARS } from '../shared/designDecisions.ts'
-
-export const IMAGE_UPLOAD_LIMITS = `max ${FREE_UPLOAD_BYTES / 1024 / 1024} MB on Free, ${PRO_UPLOAD_BYTES / 1024 / 1024} MB on Pro`
+import { SCENE_GUIDE } from './guideScene.ts'
 
 export const GUIDE_TOPICS = [
   'doop-instructions',
   'images',
+  '3d',
   'components',
   'prototypes',
   'redesigns',
@@ -30,6 +29,7 @@ export type GuideTopic = (typeof GUIDE_TOPICS)[number]
 export const GUIDE_TOPIC_SUMMARIES: Record<GuideTopic, string> = {
   'doop-instructions': 'the main guide: load it first, before any other Doodle tool',
   images: 'photos, backgrounds, icons, logos, generated images and uploads in full',
+  '3d': 'three.js, WebGL and canvas scenes: a tested starter, models, light, textures and previews',
   components: 'nesting, variants, overrides, deleting, other canvases and workspace libraries',
   prototypes: 'wiring screens into a clickable flow',
   redesigns: 'redesigning an existing site or page: import, audit, two directions',
@@ -238,7 +238,8 @@ export const LEAN_FRAMES = `- Frames carry markup, never files. A frame is sent 
   - Large vector art (a traced illustration, a map, a detailed logo, anything over ~20 KB of
     path data): upload the .svg and use it as <img>. Keep inline <svg> for icons and shapes
     someone may want to edit.
-  - Video and audio: frames are designs, so show a poster image instead of embedding a clip.
+  - Video: upload an mp4 or webm with upload_asset and play it from its URL, muted, looping and with a
+    poster image, only where the design needs movement. No audio.
   - Libraries and frameworks (charting, 3D, animation, a CSS framework): load them from a CDN with
     <script src> or <link>, never pasted in. Better still, write only the CSS the design uses.
   - Data: a chart or table needs a few representative rows, not the dataset. Keep inline JSON to a
@@ -686,6 +687,7 @@ ${GUIDE_TOPICS.filter((topic) => topic !== 'doop-instructions')
 
 /** The topics past the main guide, each loaded on its own when a task needs it. */
 const TOPIC_TEXT: Record<Exclude<GuideTopic, 'doop-instructions'>, string> = {
+  '3d': SCENE_GUIDE,
   images: `# Images — search first, then upload
 
 Real imagery is what separates an appealing design from a wireframe. Frames can load
@@ -749,8 +751,8 @@ any public image URL. Source images in this order:
     center" for a product screenshot on top. Then treat it like a library background:
     object-fit: cover, a legibility scrim over the copy zone, and the headline in the
     space you asked for. Monochrome or duotone scenes read as brand rather than stock.
-- **Your own file — upload_asset** (png/jpg/webp/avif/gif/svg, ${IMAGE_UPLOAD_LIMITS}), with the
-  canvas_id it belongs to and ONE input, chosen by where the file lives:
+- **Your own file — upload_asset** (png/jpg/webp/avif/gif/svg, a video as mp4/webm, or
+  a 3D file: get_guide({ topic: "3d" }); the tool names the largest size), with the canvas_id it belongs to and ONE input, chosen by where the file lives:
   - Remote (it has a public URL): pass source_url — the server fetches it directly.
   - Local (a file on your machine): pass local_file=true. You get a one-time upload URL
     and a ready curl command; run it in your shell, and the curl response JSON contains

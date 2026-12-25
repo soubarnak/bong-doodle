@@ -1,7 +1,6 @@
 import { extensions } from '../extensions.ts'
 import { rateLimiter } from '../rateLimit.ts'
 import { env } from '../env.ts'
-import { PRO_UPLOAD_BYTES } from '../../shared/billing.ts'
 import express from 'express'
 import { fromNodeHeaders } from 'better-auth/node'
 import { NO_PAGES, store } from '../store.ts'
@@ -10,9 +9,17 @@ import { LayerNotFoundError, layerRefFromQuery, layerSelector } from '../layerEx
 import { addCanvasFont, uploadedFontResult } from '../canvasFontUpload.ts'
 import { MAX_FONT_BYTES } from '../../shared/fonts.ts'
 import { auth } from '../auth.ts'
-import { uploadCap } from '../entitlements.ts'
+import { maxUploadBytes, uploadCap } from '../entitlements.ts'
 import { reportError } from '../errorReports.ts'
-import { getAsset, beginTicketUpload, endTicketUpload, createAsset, storeAsset } from '../assets.ts'
+import {
+  beginTicketUpload,
+  createUpload,
+  endTicketUpload,
+  getAsset,
+  getAssetMeta,
+  storeAsset,
+  uploadUsage,
+} from '../assets.ts'
 import * as backgrounds from '../backgrounds.ts'
 import { serveIcon } from '../iconProxy.ts'
 import { servePhoto } from '../photoProxy.ts'
@@ -21,6 +28,9 @@ import { exportScaleSuffix, fitExportScale, fullFrameRenderScale, parseExportSca
 import { holdForResponse, loadCanvas } from '../middleware/canvasLoading.ts'
 import { requireCanvas } from '../middleware/canvasAccess.ts'
 import { sendRenderFailure } from '../middleware/errors.ts'
+
+/* a video plays from pieces of this size; a browser asks for the next when it needs it */
+const MAX_PIECE_BYTES = 8 * 1024 * 1024
 
 export function mountFrameImageRoutes(app: express.Express): void {
   /* ------------------------------------------------------------------ */
@@ -170,12 +180,44 @@ export function mountPublicAssetRoutes(app: express.Express): void {
     return true
   }
 
+  /* A browser asks for a video in pieces, and Safari plays none from a server that only sends the whole. True once
+     answered; a range this does not read (several at once) gets the whole file, as the standard allows. */
+  async function sendPiece(req: express.Request, res: express.Response, id: string, ext: string): Promise<boolean> {
+    const meta = await getAssetMeta(id)
+    if (!meta || meta.ext !== ext || ext === 'svg' || ext === 'css') return false
+    const ranges = req.range(meta.size)
+    if (ranges === -1) {
+      res.status(416).set('Content-Range', `bytes */${meta.size}`).end()
+      return true
+    }
+    if (!Array.isArray(ranges) || ranges.type !== 'bytes' || ranges.length !== 1) return false
+    const start = ranges[0]!.start
+    const buf = await storage.getObjectRange(
+      `${id}.${ext}`,
+      start,
+      Math.min(ranges[0]!.end, start + MAX_PIECE_BYTES - 1),
+    )
+    if (!buf?.length) return false
+    res.status(206).set({
+      'Content-Type': meta.mime,
+      'Content-Range': `bytes ${start}-${start + buf.length - 1}/${meta.size}`,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+      'Access-Control-Allow-Origin': '*',
+    })
+    res.end(buf)
+    return true
+  }
+
   app.get('/a/:id.:ext', async (req, res) => {
     const { id, ext } = req.params as { id: string; ext: string }
     try {
       if (await redirectToBucket(req, res, id, ext)) return
+      if (req.headers.range && (await sendPiece(req, res, id, ext))) return
       const found = await getAsset(id)
       if (!found || found.meta.ext !== ext) return res.status(404).end()
+      res.set('Accept-Ranges', 'bytes')
       res.set('Content-Type', found.meta.mime)
       res.set('Cache-Control', 'public, max-age=31536000, immutable')
       res.set('X-Content-Type-Options', 'nosniff')
@@ -207,6 +249,8 @@ export function mountPublicAssetRoutes(app: express.Express): void {
       if (!buf) return res.status(404).end()
       res.set('Content-Type', 'image/webp')
       res.set('Cache-Control', 'public, max-age=31536000, immutable')
+      /* a 3D scene takes one as a texture, which a frame's opaque origin may only do with this header */
+      res.set('Access-Control-Allow-Origin', '*')
       res.set('X-Content-Type-Options', 'nosniff')
       res.send(buf)
     } catch (e) {
@@ -275,7 +319,7 @@ export function mountPublicAssetRoutes(app: express.Express): void {
         success = true
         return res.json(uploadedFontResult(added))
       }
-      const asset = await createAsset(
+      const asset = await createUpload(
         Buffer.concat(chunks),
         { canvasId: ticket.canvasId, ownerId: ticket.ownerId, uploadedBy: ticket.uploadedBy },
         imageCap,
@@ -287,7 +331,7 @@ export function mountPublicAssetRoutes(app: express.Express): void {
         url,
         mime: asset.mime,
         size_bytes: asset.size,
-        usage: `<img src="${url}" alt="">`,
+        usage: uploadUsage(asset.mime, url),
         note: 'Permanent public URL — reference it in frame HTML.',
       })
     } catch (e) {
@@ -304,7 +348,7 @@ export function mountCanvasAssetRoutes(app: express.Express): void {
   app.post(
     '/api/canvases/:id/assets',
     loadCanvas,
-    express.raw({ type: () => true, limit: PRO_UPLOAD_BYTES + 1024 }),
+    express.raw({ type: () => true, limit: maxUploadBytes() + 1024 }),
     async (req, res) => {
       const c = await requireCanvas(req, res, req.params.id, 'edit')
       if (!c) return
@@ -317,7 +361,7 @@ export function mountCanvasAssetRoutes(app: express.Express): void {
           return res.status(400).json({ error: 'Capture stylesheet must be between 1 byte and 5 MB' })
         const asset = stylesheet
           ? await storeAsset(bytes, { mime: 'text/css', ext: 'css' }, meta)
-          : await createAsset(bytes, meta, limit)
+          : await createUpload(bytes, meta, limit)
         /* absolute like the MCP flow: frame HTML renders inside sandboxed
            srcdoc iframes where root-relative URLs don't resolve */
         res.json({ url: `${env.BETTER_AUTH_URL}/a/${asset.id}.${asset.ext}`, mime: asset.mime, size: asset.size })

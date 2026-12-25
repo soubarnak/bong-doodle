@@ -70,6 +70,15 @@ page: [INDEX.md](INDEX.md).
   Doop stores AVIF unchanged and serves it as `image/avif`. As with other raster images, the description
   worker sends the model a JPEG preview and agents get the original image URL.
 
+- Uploads also take 3D files and video (`createUpload`): glb, gltf, hdr, exr, ktx2, mp4 and webm, told
+  apart by their bytes and never by their name. They keep their bytes, get no description, and the
+  upload's answer says how to use the file. A gltf must carry its own buffers, since a file beside it has
+  no address here. The cap is `UPLOAD_MAX_MB` (default 100); a plan's image cap still holds for images.
+  Imports take pictures only (`createAsset`). `/a/` answers a `Range` request with one piece of at most
+  8 MB (206, or 416 outside the file), which Safari needs before it plays a video. `/bg/` sends the same
+  open CORS header as `/a/`, so a scene in a sandboxed frame can use a background as a texture. Tests:
+  `mediaUploads.test.ts`.
+
 - Uploaded assets from the bucket (`GET /a/<id>.<ext>` in `server/routes/assets.ts`, `signedGetUrl` in
   `server/storage.ts`): the URL in frame HTML is always `/a/<id>.<ext>` on Doop's origin. By default the
   server reads the asset's row, downloads the object and sends it (immutable, nosniff, open CORS). With

@@ -168,8 +168,13 @@ export async function fetchPinnedPublicUrl(
   return fetchResolvedPublicUrl(await resolvePublicNetworkUrl(raw), { ...init, redirect: init.redirect ?? 'manual' })
 }
 
-const MAX_BROWSER_RESOURCE_BYTES = 10_000_000
-const MAX_BROWSER_PAGE_BYTES = 50_000_000
+/**
+ * What a page this server renders may open itself. The browser answers its requests through interception, workers'
+ * included, and these are the ways out that interception does not see: a socket (a worker's own is past the page's
+ * block list), a frame, and a worker script from an address. A worker the page makes from its own bytes is allowed:
+ * 3D models and textures are unpacked in one.
+ */
+export const RENDERED_PAGE_POLICY = 'connect-src http: https: data: blob:; worker-src blob:'
 
 export async function readBodyBounded(
   response: Response,
@@ -225,7 +230,7 @@ function browserResponseHeaders(response: Response, document: boolean): Record<s
   if (document && /html|xhtml/i.test(response.headers.get('content-type') ?? '')) {
     /* HTTP fetch/XHR stays usable and is pinned by interception. Transports
        that cannot be fulfilled through request.respond remain disabled. */
-    const networkPolicy = "frame-src 'none'; object-src 'none'; worker-src 'none'"
+    const networkPolicy = `frame-src 'none'; object-src 'none'; ${RENDERED_PAGE_POLICY}`
     const originalPolicy = headers['content-security-policy']
     headers['content-security-policy'] = originalPolicy ? [String(originalPolicy), networkPolicy] : networkPolicy
   }
@@ -310,10 +315,10 @@ export async function guardPublicPageRequests(
         const body =
           method === 'HEAD' || response.status === 204 || response.status === 304
             ? Buffer.alloc(0)
-            : await readBodyBounded(response, MAX_BROWSER_RESOURCE_BYTES, (bytes) => {
+            : await readBodyBounded(response, env.RENDER_MAX_FILE_MB * 1_000_000, (bytes) => {
                 /* Async handlers resume one at a time, so charging each chunk
                    before buffering it keeps the aggregate limit race-free. */
-                if (pageBytes + bytes > MAX_BROWSER_PAGE_BYTES) {
+                if (pageBytes + bytes > env.RENDER_MAX_PAGE_MB * 1_000_000) {
                   throw new Error('website resource budget exceeded')
                 }
                 pageBytes += bytes

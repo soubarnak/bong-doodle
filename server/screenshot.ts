@@ -6,7 +6,7 @@ import type { Frame } from '../shared/types.ts'
 import { placeInHead } from '../shared/htmlSlots.ts'
 import { previewMoment, signalsReady } from '../shared/previewTiming.ts'
 import { composedHtml, isWholeDocument } from './frameCompose.ts'
-import { guardPublicPageRequests } from './publicUrl.ts'
+import { guardPublicPageRequests, RENDERED_PAGE_POLICY } from './publicUrl.ts'
 import { isSignedLinkUrl } from './storage.ts'
 import { withHostedIcons } from './iconProxy.ts'
 import { withHostedPhotos } from './photoProxy.ts'
@@ -267,9 +267,10 @@ function frameDocument(frame: Frame): string {
   /* the editor morphs every design into a standards-mode document (FRAME_BOOTSTRAP in
      src/lib/frameRuntime.ts), so a design without a doctype renders the same way here */
   if (!/^\s*<!doctype/i.test(html)) html = `<!doctype html>${html}`
-  if (/<base\s/i.test(html)) return html
+  const policy = `<meta http-equiv="Content-Security-Policy" content="${RENDERED_PAGE_POLICY}">`
   const assetOrigin = new URL(env.BETTER_AUTH_URL).origin
-  return placeInHead(html, `<base href="${assetOrigin.replace(/"/g, '&quot;')}/">`)
+  const base = /<base\s/i.test(html) ? '' : `<base href="${assetOrigin.replace(/"/g, '&quot;')}/">`
+  return placeInHead(html, policy + base)
 }
 
 /** A viewport of the frame's design px, whole and at least 1 each way. */

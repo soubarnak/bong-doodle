@@ -110,6 +110,7 @@ const schema = {
   GC_PAUSE_LOG_MS: nonNegativeInt({ default: 1000 }),
   HEAP_JUMP_LOG_MB: nonNegativeInt({ default: 1024, devDefault: 0 }),
   ASSET_REDIRECTS: bool({ default: false }),
+  UPLOAD_MAX_MB: positiveInt({ default: 100 }),
   GHOSTSCRIPT_PATH: str({ default: 'gs' }),
   PRINT_CMYK_PROFILE: str({ default: undefined }),
   PRINT_CMYK_PROFILE_NAME: str({ default: undefined }),
@@ -117,6 +118,8 @@ const schema = {
   RENDER_MAX_BROWSERS: nonNegativeInt({ default: 0 }),
   RENDER_PAGES_PER_BROWSER: nonNegativeInt({ default: 0 }),
   RENDER_QUICK_SCREENSHOTS: bool({ default: false }),
+  RENDER_MAX_FILE_MB: positiveInt({ default: 50 }),
+  RENDER_MAX_PAGE_MB: positiveInt({ default: 200 }),
   DATABASE_URL: str({ default: undefined }),
 
   /* ---------------------------------------------------------- auth */

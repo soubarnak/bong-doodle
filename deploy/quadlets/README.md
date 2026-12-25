@@ -4,13 +4,13 @@ These Quadlet unit templates deploy `bong-doodle` on Fatboy with rootless Podman
 
 ## Files
 
-| Unit | Purpose |
-| --- | --- |
-| `bong-doodle.network` | Private bridge network connecting app and database (`bong-doodle`) |
-| `bong-doodle-pg.volume` | Persistent PostgreSQL 16 data volume (`/var/lib/postgresql/data`) |
-| `bong-doodle-data.volume` | Persistent application uploads and fonts volume (`/app/data`) |
-| `bong-doodle.build` | Builds `localhost/bong-doodle:latest` from the repository `Dockerfile` |
-| `bong-doodle-db.container` | PostgreSQL 16 database service (`bong-doodle-db`) |
+| Unit                        | Purpose                                                                |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `bong-doodle.network`       | Private bridge network connecting app and database (`bong-doodle`)     |
+| `bong-doodle-pg.volume`     | Persistent PostgreSQL 16 data volume (`/var/lib/postgresql/data`)      |
+| `bong-doodle-data.volume`   | Persistent application uploads and fonts volume (`/app/data`)          |
+| `bong-doodle.build`         | Builds `localhost/bong-doodle:latest` from the repository `Dockerfile` |
+| `bong-doodle-db.container`  | PostgreSQL 16 database service (`bong-doodle-db`)                      |
 | `bong-doodle-app.container` | `bong-doodle` server bound to `127.0.0.1:4400:4400` (`StopTimeout=20`) |
 
 ## Prerequisites
@@ -94,7 +94,19 @@ systemctl --user status bong-doodle-db bong-doodle-app
 
 Run strictly a **single-instance** (single-replica) `bong-doodle-app` container against `bong-doodle-db` and `bong-doodle-data.volume`. In-memory canvas state and WebSocket room coordination assume one app process owns the database and `/app/data` volume.
 
-## 5. Pre-Upgrade Backup (`scripts/backup-bong-doodle.sh`)
+## 5. Upgrade (`scripts/upgrade-bong-doodle.sh`)
+
+As the user the units belong to, inside the checkout:
+
+```bash
+scripts/upgrade-bong-doodle.sh --dry-run   # says what it would do
+scripts/upgrade-bong-doodle.sh             # moves to the newest origin/main
+scripts/upgrade-bong-doodle.sh --back      # returns to the version that ran before
+```
+
+It builds the new image while the old one keeps running, restarts the app and waits for `/healthz`. If the new version does not answer, it puts the old one back. It does not take a backup: do that first with the next section. The script itself first arrived in this version, so [docs/deploy-2026-12.md](../../docs/deploy-2026-12.md) says how to run it from an older checkout.
+
+## 6. Pre-Upgrade Backup (`scripts/backup-bong-doodle.sh`)
 
 Always take a verified backup before upgrading the image, rotating secrets, or applying database migrations:
 

@@ -21,7 +21,11 @@ browser sessions written under it keep working as they are:
 ### Podman (Quadlet units)
 
 The units, volumes and secrets in `deploy/quadlets` kept their names. Follow
-[deploy/quadlets/README.md](../deploy/quadlets/README.md); there is nothing more to do.
+[deploy/quadlets/README.md](../deploy/quadlets/README.md), whose upgrade script builds the new version, restarts the app
+and puts the old version back if the new one doesn't answer.
+
+The steps for the first move to this version, with what to check afterwards, are in
+[deploy-2026-12.md](deploy-2026-12.md).
 
 ### Docker Compose
 

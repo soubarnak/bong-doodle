@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import type { AgentLogEntry } from '../shared/agentLog.ts'
-import { Client, sharedServer, type Server } from './harness.ts'
+import { Client, startServer, type Server } from './harness.ts'
 
 /* Deletes, sign-offs and the rest that an agent makes stay readable by its owner, and by nobody else. */
 
@@ -30,7 +30,7 @@ async function newFrame(name: string): Promise<string> {
 }
 
 beforeAll(async () => {
-  server = await sharedServer()
+  server = await startServer()
   owner = await new Client(server).signUp('agent-log@test.dev', 'Owner')
   secret = ((await (await owner.post('/api/agent-keys', { name: 'k' })).json()) as { secret: string }).secret
   canvasId = ((await (await owner.post('/api/canvases', { name: 'Shop' })).json()) as { id: string }).id
@@ -60,3 +60,23 @@ it('keeps what an agent did after the canvas it did it on is gone', async () => 
   expect(await log(await new Client(server).signUp('agent-log-other@test.dev', 'Other'))).toEqual([])
   expect((await fetch(`${server.base}/api/agent-log`)).status).toBe(401)
 })
+
+it('names what an agent deletes when the server has not read the canvas in yet', async () => {
+  canvasId = ((await (await owner.post('/api/canvases', { name: 'Archive' })).json()) as { id: string }).id
+  const old = await newFrame('Old page')
+  await server.settleWrites()
+  await server.stop({ keepData: true })
+  server = await startServer({}, server.dataDir)
+
+  expect(await call('delete_frame', { frame_id: old, agent_name: 'Claude' })).not.toContain('isError')
+  await server.stop({ keepData: true })
+  server = await startServer({}, server.dataDir)
+  expect(await call('delete_canvas', { canvas_id: canvasId, name: 'Archive' })).not.toContain('isError')
+
+  expect(
+    (await log(owner)).slice(0, 2).map(({ tool, subject, canvasName }) => ({ tool, subject, canvasName })),
+  ).toEqual([
+    { tool: 'delete_canvas', subject: 'Archive', canvasName: 'Archive' },
+    { tool: 'delete_frame', subject: 'Old page', canvasName: 'Archive' },
+  ])
+}, 60_000)

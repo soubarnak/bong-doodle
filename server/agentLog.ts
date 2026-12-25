@@ -3,7 +3,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { and, desc, eq, lt } from 'drizzle-orm'
 import { isLoggedTool, type AgentLogEntry, type LoggedTool } from '../shared/agentLog.ts'
 import { db } from './db/index.ts'
-import { agentLog } from './db/schema.ts'
+import { agentLog, canvases, frames } from './db/schema.ts'
 import { store } from './store.ts'
 
 /* What agents deleted, restored, signed off and shared, kept per person (Settings → Agent keys). A canvas's own
@@ -22,13 +22,28 @@ type Noted = Pick<AgentLogEntry, 'canvasId' | 'canvasName' | 'subject' | 'detail
 
 const named = (value: unknown) => (typeof value === 'string' && value ? value.slice(0, NAME_MAX) : null)
 
+/* From memory when the canvas is open, else from its row: the call that follows opens what it needs. */
+async function frameNamed(id: string): Promise<{ canvasId: string; name: string } | undefined> {
+  const open = store.getFrame(id)
+  if (open) return open
+  const [row] = await db.select({ canvasId: frames.canvasId, name: frames.name }).from(frames).where(eq(frames.id, id))
+  return row
+}
+
+async function canvasName(id: string): Promise<string | undefined> {
+  const open = store.canvasIfLoaded(id)
+  if (open) return open.name
+  const [row] = await db.select({ name: canvases.name }).from(canvases).where(eq(canvases.id, id))
+  return row?.name
+}
+
 /** What a call is about, read before it runs: afterwards the frame may be gone. */
-function noted(args: Record<string, unknown>): Noted {
-  const frame = typeof args.frame_id === 'string' ? store.getFrame(args.frame_id) : undefined
+async function noted(args: Record<string, unknown>): Promise<Noted> {
+  const frame = typeof args.frame_id === 'string' ? await frameNamed(args.frame_id) : undefined
   const canvasId = frame?.canvasId ?? named(args.canvas_id)
   return {
     canvasId,
-    canvasName: named(store.getCanvas(canvasId ?? '')?.name),
+    canvasName: canvasId ? named(await canvasName(canvasId)) : null,
     subject: named(frame?.name ?? args.component),
     detail: named(args.status),
   }
@@ -58,13 +73,20 @@ export function logAgentActions(server: McpServer, userId: string, clientName?: 
     if (!isLoggedTool(name)) return register(name, config, callback)
     return register(name, config, async (...params: unknown[]) => {
       const args = (params[0] ?? {}) as Record<string, unknown>
-      const about = noted(args)
+      /* a name that cannot be read costs the line its name, never the agent its call */
+      const about = await noted(args).catch(() => null)
       const result = await callback(...params)
       if (result.isError) return result
       const agent = named(args.agent_name) ?? named(clientName) ?? 'Agent'
-      about.subject ??= answeredName(result)
+      const line = about ?? {
+        canvasId: named(args.canvas_id),
+        canvasName: null,
+        subject: null,
+        detail: named(args.status),
+      }
+      line.subject ??= answeredName(result)
       /* the call is done, whatever becomes of its line */
-      await record(userId, name, agent, about).catch((error: unknown) => console.error('agent log', error))
+      await record(userId, name, agent, line).catch((error: unknown) => console.error('agent log', error))
       return result
     })
   }) as unknown as McpServer['registerTool']

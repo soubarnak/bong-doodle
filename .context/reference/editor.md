@@ -230,7 +230,8 @@ page: [INDEX.md](INDEX.md).
   full-window stage. On desktop the Layers, Components and Tokens shortcuts sit above the
   drawing tools in one column. Opening a panel moves the shortcuts into its header and the
   tools to its right. The collapse button or Escape in the header restores the two islands
-  (`canvasToolRail.browser.test.ts`). Getting started aligns under the tools when it fits.
+  (`canvasToolRail.browser.test.ts`). Getting started aligns under the tools when it fits; its three steps
+  (connect an agent, open a sample or import a site, give the agent a task) tick themselves off from the canvas.
   On the right, the Inspector shortcut sits in its own island above the Agents tabs.
   Each island hides while its panel is open. `docked` makes Layers, the tool rail, the icon islands, the Inspector /
   element panel and Agents flush columns (`Panel surface="docked"`), the bar a solid strip

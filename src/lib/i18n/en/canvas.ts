@@ -131,9 +131,14 @@ export const canvas = {
 
   /* onboarding */
   gettingStarted: 'Getting started',
-  gettingStartedDescription: 'Two steps to bring your own agent onto the canvas.',
+  gettingStartedDescription: 'Three steps to bring your own agent onto the canvas.',
   stepConnect: 'Connect your own agent',
   stepConnectHint: 'Claude Code, Codex, Cursor or any MCP client can design on this canvas as you.',
+  stepDesign: 'Put a design on the canvas',
+  openSample: 'Open a sample',
+  importSite: 'Import a site',
+  sampleName: 'Sample dashboard',
+  sampleFailed: 'Couldn’t open the sample',
   stepTask: 'Give it a task',
   copiedLower: 'copied',
   copyStarterPrompt: 'copy a starter prompt',

@@ -132,9 +132,14 @@ export const canvas: Catalog['canvas'] = {
 
   /* onboarding */
   gettingStarted: '快速上手',
-  gettingStartedDescription: '只需两步，把你的 Agent 带到画布上。',
+  gettingStartedDescription: '只需三步，把你的 Agent 带到画布上。',
   stepConnect: '连接你自己的 Agent',
   stepConnectHint: 'Claude Code、Codex、Cursor 或任意 MCP 客户端都可以以你的身份在此画布上设计。',
+  stepDesign: '在画布上放一个设计',
+  openSample: '打开示例',
+  importSite: '导入网站',
+  sampleName: '示例仪表盘',
+  sampleFailed: '无法打开示例',
   stepTask: '派发一个任务',
   copiedLower: '已复制',
   copyStarterPrompt: '复制入门提示词',

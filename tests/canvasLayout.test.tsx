@@ -217,4 +217,15 @@ describe('canvas controls in narrow desktop vs phone', () => {
     expect(host.querySelector('aside[aria-label="Getting started"]')).toBeNull()
     expect(host.querySelector('button')?.textContent).toContain('Getting started')
   })
+
+  it('ticks the design step once the canvas has a frame, and offers a sample until then', async () => {
+    useStore.setState({ canvas: { id: 'c1', name: 'C', frames: [] } as never })
+    await act(async () => root.render(<Onboarding canvasId="c1" />))
+    const card = () => host.querySelector('aside[aria-label="Getting started"]')!.textContent
+    expect(card()).toContain('0/3')
+    expect(card()).toContain('Open a sample')
+    await act(async () => useStore.setState({ canvas: { id: 'c1', name: 'C', frames: [{ id: 'f1' }] } as never }))
+    expect(card()).toContain('1/3')
+    expect(card()).not.toContain('Open a sample')
+  })
 })

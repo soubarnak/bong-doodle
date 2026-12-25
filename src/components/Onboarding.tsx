@@ -9,6 +9,8 @@ import { Button } from './ui/button'
 import { IconButton } from './ui/icon-button'
 import { CheckIcon, CircleIcon, SparkIcon, XIcon } from './ui/icons'
 import { ConnectModal } from './ConnectModal'
+import { errorMessage } from '../lib/api'
+import { actionById, runAction } from '../lib/actions/registry'
 import { useT } from '../lib/i18n'
 
 const obHint = 'text-body text-ink-soft'
@@ -19,16 +21,18 @@ const obCopy =
 /**
  * Getting-started checklist, whose whole point is getting an agent of their
  * own onto the canvas over MCP. No "next" buttons: each step checks itself
- * off from live canvas state (a real agent joining presence, its first task
- * appearing). Progress persists in localStorage so completed steps stay
+ * off from live canvas state (a real agent joining presence, something on the
+ * canvas to work on, the agent's first task appearing). Progress persists in localStorage so completed steps stay
  * checked across canvases and sessions.
  */
 
 const LS_KEY = 'doodle:onboarding'
+const STEPS = 3
 
 interface Progress {
   dismissed?: boolean
   connected?: boolean
+  drawn?: boolean
   tasked?: boolean
 }
 
@@ -66,7 +70,9 @@ export function Onboarding({ canvasId }: { canvasId: string }) {
   const isPhone = useCanvasLayout() === 'phone'
   const tasks = useStore((s) => s.tasks)
   const presences = useStore((s) => s.presences)
+  const drawn = useStore((s) => !!s.canvas?.frames.length)
   const [progress, setProgress] = useState<Progress>(load)
+  const [opening, setOpening] = useState(false)
   const [copied, setCopied] = useState(false)
   const [showConnect, setShowConnect] = useState(false)
 
@@ -87,19 +93,33 @@ export function Onboarding({ canvasId }: { canvasId: string }) {
   const next: Progress = {
     ...progress,
     connected: progress.connected || live.connected,
+    drawn: progress.drawn || drawn,
     tasked: progress.tasked || live.tasked,
   }
-  if (next.connected !== progress.connected || next.tasked !== progress.tasked) {
+  if (next.connected !== progress.connected || next.drawn !== progress.drawn || next.tasked !== progress.tasked) {
     setProgress(next)
   }
 
   useEffect(() => save(progress), [progress])
 
   if (progress.dismissed) return null
-  const allDone = progress.connected && progress.tasked
+  const done = [progress.connected, progress.drawn, progress.tasked].filter(Boolean).length
+  const allDone = done === STEPS
 
   function dismiss() {
     setProgress({ ...progress, dismissed: true })
+  }
+
+  async function sample() {
+    setOpening(true)
+    try {
+      const { openSample } = await import('../lib/sampleFrame')
+      await openSample(canvasId, t('canvas.sampleName'))
+    } catch (err) {
+      useStore.getState().pushNotice(errorMessage(err, t('canvas.sampleFailed')))
+    } finally {
+      setOpening(false)
+    }
   }
 
   function copy(text: string) {
@@ -114,6 +134,7 @@ export function Onboarding({ canvasId }: { canvasId: string }) {
      the canvas */
   const prompt = `Work on Doodle canvas ${canvasId}. Start with get_guide({ topic: "doodle-instructions" }) and follow it.`
 
+  const progressText = `${done}/${STEPS}`
   const checklist = (
     <>
       <Step done={!!progress.connected} label={t('canvas.stepConnect')}>
@@ -124,6 +145,19 @@ export function Onboarding({ canvasId }: { canvasId: string }) {
               {t('canvas.connectAi')}
             </Button>
           </>
+        )}
+      </Step>
+
+      <Step done={!!progress.drawn} label={t('canvas.stepDesign')}>
+        {!progress.drawn && (
+          <div className="mt-0.75 flex flex-wrap gap-2">
+            <Button size="sm" disabled={opening} onClick={() => void sample()}>
+              {t('canvas.openSample')}
+            </Button>
+            <Button size="sm" onClick={() => runAction(actionById('import'))}>
+              {t('canvas.importSite')}
+            </Button>
+          </div>
         )}
       </Step>
 
@@ -159,7 +193,6 @@ export function Onboarding({ canvasId }: { canvasId: string }) {
   const connect = showConnect && <ConnectModal canvasId={canvasId} onClose={() => setShowConnect(false)} />
 
   if (isPhone) {
-    const done = [progress.connected, progress.tasked].filter(Boolean).length
     return (
       <>
         {connect}
@@ -172,7 +205,7 @@ export function Onboarding({ canvasId }: { canvasId: string }) {
               className="pointer-events-auto absolute top-3 left-3 z-30 h-9 gap-2 rounded-pill bg-surface px-3 text-label font-medium text-ink shadow-ring hover:bg-surface"
             >
               <SparkIcon size={14} className="text-brand" /> {t('canvas.gettingStarted')}
-              <span className="text-caption text-ink-faint tabular-nums">{done}/2</span>
+              <span className="text-caption text-ink-faint tabular-nums">{progressText}</span>
             </Button>
           </SheetTrigger>
           <SheetContent
@@ -207,7 +240,10 @@ export function Onboarding({ canvasId }: { canvasId: string }) {
       className="pointer-events-auto absolute bottom-3.5 left-[var(--chrome-left,14px)] z-40 flex w-[min(340px,calc(100%-28px))] flex-col gap-3 rounded-panel bg-surface px-5 pt-4 pb-5 shadow-pop"
     >
       <header className="flex items-center justify-between">
-        <span className="text-lead font-semibold">{t('canvas.gettingStarted')}</span>
+        <span className="flex items-baseline gap-2 text-lead font-semibold">
+          {t('canvas.gettingStarted')}
+          <span className="text-caption font-normal text-ink-faint tabular-nums">{progressText}</span>
+        </span>
         <IconButton size="sm" className="-mr-1" aria-label={t('canvas.dismiss')} onClick={dismiss}>
           <XIcon size="rail" />
         </IconButton>

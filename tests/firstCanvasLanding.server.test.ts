@@ -1,12 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Client, sharedServer, type Server } from './harness.ts'
+import { Client, openSignUps, startServer, type Server } from './harness.ts'
 import { SIGN_IN_PATH } from '../shared/signInPath.ts'
 import { FIRST_CANVAS_PATH, firstCanvasPathAfterSignup } from '../shared/firstCanvas.ts'
 
 let server: Server
 
 beforeAll(async () => {
-  server = await sharedServer()
+  server = await startServer()
+  await openSignUps(server)
 }, 70_000)
 
 afterAll(() => server?.stop())

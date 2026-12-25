@@ -144,7 +144,7 @@ describe('sign-up form error handling', () => {
       request_id: 'Ks3Nn1gLSsmRxT8ZTqA3dQ',
     })
     noCrash()
-    expect(errorText()).toContain('doop could not be reached')
+    expect(errorText()).toContain('Doodle could not be reached')
     /* the form is usable again, not stuck mid-submit */
     expect(document.querySelector('button[type="submit"]')?.textContent).toBe('Sign up')
   })

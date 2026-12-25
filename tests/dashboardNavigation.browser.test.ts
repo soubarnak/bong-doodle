@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Page } from 'puppeteer-core'
 import { findBrowserPath } from '../server/screenshot'
 import { pagePerTest, serveBuilt, type BuiltServer } from './browser'
-import { Client, startServer, type Server } from './harness'
+import { Client, openSignUps, startServer, type Server } from './harness'
 
 describe.skipIf(!findBrowserPath())('dashboard navigation', () => {
   const pages = pagePerTest()
@@ -17,6 +17,7 @@ describe.skipIf(!findBrowserPath())('dashboard navigation', () => {
   beforeAll(async () => {
     const email = 'navigation@test.dev'
     server = await startServer({ ADMIN_EMAILS: email })
+    await openSignUps(server)
     web = await serveBuilt({
       '/api': { target: server.base },
       '/ws': { target: `ws://localhost:${server.port}`, ws: true },

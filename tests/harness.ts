@@ -327,6 +327,26 @@ export async function newestMail(server: Server, address: string): Promise<SentM
   return { ...mail, link: pathname + search }
 }
 
+/** Turns email and password sign-up on, as an admin would under Admin → Sign-in: it is off until
+ *  someone does, and `Client.signUp` then seeds the account without the steps a sign-up runs (the first
+ *  canvas, a waiting invite, the domain rule). The admin it borrows is gone again afterwards. */
+export async function openSignUps(server: Server): Promise<void> {
+  const email = 'sign-ups@harness.test'
+  const admin = await new Client(server).seedUser(email, 'Sign-ups', { role: 'admin', emailVerified: true })
+  const res = await admin.patch('/api/admin/instance-settings', { emailPasswordSignup: true })
+  if (!res.ok) throw new Error(`sign-up could not be opened: ${res.status} ${await res.text()}`)
+  await server.sql(`DELETE FROM "user" WHERE email = '${email}'`)
+}
+
+/** A production server with sign-up open. It has no `sql`, so the switch is set by a test server that runs
+ *  on the same data first. */
+export async function startOpenProductionServer(env: Record<string, string>): Promise<Server> {
+  const first = await startServer()
+  await openSignUps(first)
+  await first.stop({ keepData: true })
+  return startServer({ ...env, NODE_ENV: 'production' }, first.dataDir)
+}
+
 /** Minimal cookie-jar client: better-auth drives everything through cookies. */
 export class Client {
   cookies = new Map<string, string>()

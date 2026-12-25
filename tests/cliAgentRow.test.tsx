@@ -111,7 +111,7 @@ it('never asks for an OpenCode upgrade when the desktop could not identify the v
   await mount()
   await act(async () => button('Connect')!.click())
   expect(state.connect).not.toHaveBeenCalled()
-  expect(container.textContent).toContain('Update the Doop desktop app')
+  expect(container.textContent).toContain('Update the Doodle desktop app')
   expect(container.textContent).not.toContain('Update OpenCode')
 })
 

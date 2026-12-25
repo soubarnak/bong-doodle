@@ -1,7 +1,7 @@
 import { symlinkSync } from 'node:fs'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Client, startServer, type Server } from './harness'
+import { Client, startOpenProductionServer, type Server } from './harness'
 import { findBrowserPath } from '../server/screenshot'
 import { browserRig, pagePerTest } from './browser'
 import { canvasFrame, openCanvasPage } from './canvasPageFixture'
@@ -45,8 +45,7 @@ describe.skipIf(!findBrowserPath())('shared canvas guest authentication', () => 
   let privateUrl: string
 
   beforeAll(async () => {
-    server = await startServer({
-      NODE_ENV: 'production',
+    server = await startOpenProductionServer({
       BETTER_AUTH_SECRET: 'only-used-for-this-isolated-browser-test',
     })
     symlinkSync(browserRig().builtDir, path.join(server.dataDir, 'dist'), 'junction')
@@ -62,13 +61,11 @@ describe.skipIf(!findBrowserPath())('shared canvas guest authentication', () => 
   }, 60_000)
   afterAll(() => server?.stop())
 
-  it('serves the native handoff in the initial HTML even for a desktop-mode iPad', async () => {
+  it('names no App Store app in the initial HTML while this project has none', async () => {
     const response = await fetch(url, {
       headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) Safari/605.1.15' },
     })
-    expect(await response.text()).toContain(
-      `app-argument=doop://canvas/${url.split('/').pop()}?server=${encodeURIComponent(server.base)}`,
-    )
+    expect(await response.text()).not.toContain('apple-itunes-app')
   })
 
   it("plays the prototype link signed out, and asks a private canvas's visitor to sign in", async () => {

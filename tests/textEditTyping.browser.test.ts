@@ -27,7 +27,8 @@ describe.skipIf(!findBrowserPath())('typing into text opened by a double-click',
   beforeEach(async () => {
     page = await pages.open()
     page.setDefaultTimeout(10_000)
-    await page.setViewport({ width: 1400, height: 900 })
+    /* wide enough that the inspector, opening on the first press, stays clear of the second */
+    await page.setViewport({ width: 2000, height: 900 })
     await page.evaluateOnNewDocument(() => {
       if (window !== window.top) return
       window.MessageChannel = class extends MessageChannel {

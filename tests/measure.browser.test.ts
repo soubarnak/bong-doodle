@@ -21,7 +21,8 @@ describe.skipIf(!findBrowserPath())('⌥ distances', () => {
   beforeEach(async () => {
     page = await pages.open()
     page.setDefaultTimeout(10_000)
-    await page.setViewport({ width: 1600, height: 1000 })
+    /* wide enough that both frames stay clear of the inspector and Agents */
+    await page.setViewport({ width: 2200, height: 1000 })
     await openCanvasPage(page, [LEFT, RIGHT])
     await waitForFrameZoom(page, 2)
   })

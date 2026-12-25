@@ -626,9 +626,14 @@ describe.skipIf(!findBrowserPath())('pages in the URL', { timeout: 30_000 }, () 
       pageId,
     )
     await page.locator('[title="Follow Ada around the canvas"]').click()
-    await page.waitForFunction(() =>
-      document.querySelector<HTMLElement>('.world')!.style.transform.endsWith('scale(0.5)'),
-    )
+    /* Ada's 1200 × 800 view, fitted into the stage the panels leave */
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('.stage')!.getBoundingClientRect()
+      const scale = Number(
+        document.querySelector<HTMLElement>('.world')!.style.transform.match(/scale\(([\d.]+)\)/)?.[1],
+      )
+      return Math.abs(scale - 0.5 * Math.min(1, stage.width / 1200, stage.height / 800)) < 0.001
+    })
     expect(await activePage()).toBe(pageId)
     const stop = '[aria-label="Stop following Ada"]'
     await page.waitForSelector(stop)

@@ -7,7 +7,7 @@ import type { HTTPRequest, Page } from 'puppeteer-core'
 import { findBrowserPath } from '../server/screenshot'
 import { openBrowser, serveBuilt, type BuiltServer, type TestBrowser } from './browser'
 import { until as poll } from './support/until'
-import { Client, freePort, startServer, type Server } from './harness'
+import { Client, freePort, openSignUps, startServer, type Server } from './harness'
 
 /* The whole loop in the real editor, over the real server: make a component
    from the Layers menu, place it from the panel, change an instance from the
@@ -90,6 +90,7 @@ describe.skipIf(!findBrowserPath())('components in the editor', { timeout: 60_00
     })
     const origin = web.origin
     server = await startServer({ PORT: String(port), BETTER_AUTH_URL: origin })
+    await openSignUps(server)
     browser = await openBrowser()
     page = await browser.newPage()
     page.setDefaultTimeout(10_000)

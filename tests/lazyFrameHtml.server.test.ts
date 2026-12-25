@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { Client as McpClient } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import type { Canvas, Frame } from '../shared/types.ts'
-import { Client, startServer, type Server } from './harness.ts'
+import { Client, openSignUps, startServer, type Server } from './harness.ts'
 
 /* After a restart no canvas has its frame HTML in memory: every way in
    (REST, the room, MCP) loads it first, and a canvas that goes idle gives
@@ -18,6 +18,7 @@ const env = { CANVAS_IDLE_MS: '1500' }
 
 beforeAll(async () => {
   const first = await startServer(env)
+  await openSignUps(first)
   owner = await new Client(first).signUp('lazy@test.dev', 'Lazy Owner')
   canvas = await (await owner.post('/api/canvases', { name: 'Lazy' })).json()
   frame = await (

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import WebSocket from 'ws'
-import { Client, startServer, type Server } from './harness.ts'
+import { Client, openSignUps, startServer, type Server } from './harness.ts'
 
 /**
  * Shared workspaces on a self-hosted instance (no Stripe): every workspace
@@ -13,6 +13,7 @@ let server: Server
 
 beforeAll(async () => {
   server = await startServer()
+  await openSignUps(server)
 }, 70_000)
 
 afterAll(() => server?.stop())

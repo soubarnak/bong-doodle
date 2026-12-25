@@ -123,7 +123,8 @@ describe.skipIf(!findBrowserPath())('the canvas layout by width and pointer', ()
 
   it('draws the phone strip as the desktop rail on its side', async () => {
     const page = await pages.open()
-    /* the rail's thickness, and where each part starts and ends along it */
+    /* the rail's thickness, and where each part starts and ends along it. Its own length differs: the
+       desktop rail runs down the whole stage, and its edge line takes half a pixel of the inset */
     const measure = async (width: number) => {
       await resize(page, width, 'touch')
       await page.waitForSelector(
@@ -136,12 +137,21 @@ describe.skipIf(!findBrowserPath())('the canvas layout by width and pointer', ()
         const parts = [...tools.querySelectorAll('[data-slot="toolbar-button"], [data-slot="toolbar-divider"]')]
         return {
           thickness: across ? bar.height : bar.width,
-          length: across ? bar.width : bar.height,
           parts: parts.map((part) => {
             const box = part.getBoundingClientRect()
             return across
-              ? { start: box.left - bar.left, length: box.width, inset: box.top - bar.top, thickness: box.height }
-              : { start: box.top - bar.top, length: box.height, inset: box.left - bar.left, thickness: box.width }
+              ? {
+                  start: box.left - bar.left,
+                  length: box.width,
+                  inset: Math.round(box.top - bar.top),
+                  thickness: box.height,
+                }
+              : {
+                  start: box.top - bar.top,
+                  length: box.height,
+                  inset: Math.round(box.left - bar.left),
+                  thickness: box.width,
+                }
           }),
         }
       })
@@ -197,7 +207,7 @@ describe.skipIf(!findBrowserPath())('the canvas layout by width and pointer', ()
 
     const [exportAction] = await page.$$(`${items}::-p-text(Export)`)
     await exportAction!.click()
-    await page.waitForSelector('[role="dialog"] ::-p-text(Export from Doop)')
+    await page.waitForSelector('[role="dialog"] ::-p-text(Export from Doodle)')
   })
 
   it.each(layouts)('leaves Import out for a viewer at $width px with a $pointer', async ({ width, pointer, items }) => {

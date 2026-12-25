@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { Page } from 'puppeteer-core'
 import { findBrowserPath } from '../server/screenshot'
 import { pagePerTest, serveBuilt, type BuiltServer, screenshotPath } from './browser'
-import { freePort, startServer, type Server } from './harness'
+import { freePort, openSignUps, startServer, type Server } from './harness'
 
 describe.skipIf(!findBrowserPath())('page list controls and keyboard history', () => {
   let web: BuiltServer
@@ -22,6 +22,7 @@ describe.skipIf(!findBrowserPath())('page list controls and keyboard history', (
     })
     origin = web.origin
     server = await startServer({ PORT: String(port), BETTER_AUTH_URL: origin })
+    await openSignUps(server)
   }, 60_000)
   beforeEach(async () => {
     page = await pages.open()

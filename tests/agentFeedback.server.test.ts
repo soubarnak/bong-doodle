@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { Client as McpClient } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import type { AdminAgentFeedbackPage } from '../src/lib/api'
-import { Client, startServer, type Server } from './harness.ts'
+import { Client, openSignUps, startServer, type Server } from './harness.ts'
 
 /* /mcp is stateless: initialize and every tool call are separate requests,
    each served by a fresh MCP server. The client's name has to survive that. */
@@ -14,6 +14,7 @@ let agent: McpClient
 
 beforeAll(async () => {
   server = await startServer({ ADMIN_EMAILS: 'feedback-admin@test.dev' })
+  await openSignUps(server)
   admin = await new Client(server).signUp('feedback-admin@test.dev', 'Feedback Admin')
   member = await new Client(server).signUp('feedback-member@test.dev', 'Feedback Member')
   const { secret } = await (await member.post('/api/agent-keys', { name: 'Feedback agent' })).json()

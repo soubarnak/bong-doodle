@@ -1,6 +1,6 @@
 import { SignJWT } from 'jose'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Client, mailTo, newestMail, startServer, type Server } from './harness.ts'
+import { Client, mailTo, newestMail, openSignUps, startServer, type Server } from './harness.ts'
 
 /* Changing the sign-in email (server/emailChange.ts) against better-auth's
    real endpoints. No SMTP, so every mail is read back from the test outbox
@@ -15,6 +15,7 @@ const DONE = '/settings?pane=account&email-change=done'
 let server: Server
 beforeAll(async () => {
   server = await startServer({ BETTER_AUTH_SECRET: SECRET, ADMIN_EMAILS: 'boss@admin.test' })
+  await openSignUps(server)
 }, 70_000)
 afterAll(() => server?.stop())
 
@@ -73,7 +74,7 @@ describe('changing the sign-in email', () => {
 
     /* the current address is asked first; the new one hears nothing yet */
     const confirmation = await newestMail(server, 'ada@old.test')
-    expect(confirmation.subject).toBe('Confirm your new doop sign-in email')
+    expect(confirmation.subject).toBe('Confirm your new Doodle sign-in email')
     expect(confirmation.text).toContain('ada@new.test')
     expect(await mailTo(server, 'ada@new.test')).toEqual([])
 
@@ -87,7 +88,7 @@ describe('changing the sign-in email', () => {
     expect(approved.headers.get('location')).toBe(CONFIRMED)
     expect((await sessionUser(ada))?.email).toBe('ada@old.test')
     const verification = await newestMail(server, 'ada@new.test')
-    expect(verification.subject).toBe('Verify your new doop sign-in email')
+    expect(verification.subject).toBe('Verify your new Doodle sign-in email')
     expect(verification.text).toContain('ada@old.test')
 
     /* opened signed out, the link waits for a sign-in and changes nothing */
@@ -107,7 +108,7 @@ describe('changing the sign-in email', () => {
 
     /* the old address is told, and no longer signs in */
     const notice = (await mailTo(server, 'ada@old.test')).at(-1)
-    expect(notice?.subject).toBe('Your doop sign-in email changed')
+    expect(notice?.subject).toBe('Your Doodle sign-in email changed')
     expect(notice?.text).toContain('ada@new.test')
     expect((await signIn(new Client(server), 'ada@new.test')).status).toBe(200)
     expect((await signIn(new Client(server), 'ada@old.test')).status).toBe(401)

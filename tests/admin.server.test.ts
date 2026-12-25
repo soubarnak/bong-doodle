@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Client, startServer, type Server } from './harness.ts'
+import { Client, openSignUps, startOpenProductionServer, startServer, type Server } from './harness.ts'
 
 /**
  * The admin surface, against the real server. Two things are being pinned
@@ -20,6 +20,7 @@ let canvasId: string
 
 beforeAll(async () => {
   server = await startServer({ ADMIN_EMAILS: 'boss@test.dev' })
+  await openSignUps(server)
   boss = new Client(server)
   alice = new Client(server)
   mallory = new Client(server)
@@ -130,9 +131,8 @@ describe('admin surface', () => {
     /* No SMTP means signup is open and nothing can ever be verified, so
        whoever types the admin's address first would otherwise BE the admin.
        Production must refuse; development keeps working for convenience. */
-    const prod = await startServer({
+    const prod = await startOpenProductionServer({
       ADMIN_EMAILS: 'boss@test.dev',
-      NODE_ENV: 'production',
       BETTER_AUTH_SECRET: 'test-secret-not-for-real-use',
     })
     try {
@@ -198,11 +198,10 @@ describe('admin surface', () => {
     /* REQUIRE_EMAIL_VERIFICATION=false trades proof-of-address for signup
        conversion. The admin role must not be part of that trade: signing in
        is opened up, promotion still demands a verified address. */
-    const open = await startServer({
+    const open = await startOpenProductionServer({
       ADMIN_EMAILS: 'boss@test.dev',
       REQUIRE_EMAIL_VERIFICATION: 'false',
       SMTP_HOST: 'smtp.invalid.test', // mailer "configured", so verification is possible
-      NODE_ENV: 'production',
       BETTER_AUTH_SECRET: 'test-secret-not-for-real-use',
     })
     try {

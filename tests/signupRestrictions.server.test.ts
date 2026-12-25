@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { Client, startServer, type Server } from './harness.ts'
+import { Client, openSignUps, startServer, type Server } from './harness.ts'
 
 let server: Server
 let client: Client
@@ -14,6 +14,7 @@ function signUp(email: string, name: string) {
 
 beforeAll(async () => {
   server = await startServer({ SIGNUP_EMAIL_DOMAINS: 'jointhetroops.com, partner.test' })
+  await openSignUps(server)
   client = new Client(server)
 }, 70_000)
 

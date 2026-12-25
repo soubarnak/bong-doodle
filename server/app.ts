@@ -1,5 +1,6 @@
 import { localAgentRouter } from './localAgent.ts'
 import express from 'express'
+import { compressResponses } from './middleware/compressResponses.ts'
 import { acceptFormerHeaders, acceptFormerMarkup, emptyBodyByDefault, routeErrorAnswer } from './http.ts'
 import { liveActivitiesRouter, logLiveActivityRequests } from './liveActivities.ts'
 import * as imageDescriptions from './imageDescriptions.ts'
@@ -62,6 +63,7 @@ export function createApp(trackRequests: express.RequestHandler): express.Expres
   app.use(securityHeaders)
   app.get('/healthz', (_req, res) => res.json({ ok: true }))
 
+  app.use(compressResponses)
   app.use(requestOperation)
   mountHealthRoutes(app)
 

@@ -1,3 +1,4 @@
+import { drawsItself } from './liveDesign'
 import { create } from 'zustand'
 import { noteLocalHtml } from './localEdits'
 import type { FrameStatus } from '../../shared/frameStatuses'
@@ -162,6 +163,8 @@ export interface State {
    *  A plain overlay flag: the panels' own open/closed state is untouched
    *  underneath, so toggling back shows exactly what was open before */
   uiHidden: boolean
+  /** the panels went away by themselves, for a 3D design being played with: they return when it is left */
+  uiHiddenForLive: boolean
   /** Prototype mode: the element panel shows its Interactions tab and the
    *  stage draws each interaction's connector to its target frame */
   prototypeMode: boolean
@@ -553,6 +556,7 @@ export const useStore = create<State>((set, get) => ({
   agentsOpen: false,
   layersTab: 'layers',
   uiHidden: false,
+  uiHiddenForLive: false,
   prototypeMode: false,
   snapGuides: [],
   rulers: readFlag(RULERS_KEY, false),
@@ -613,6 +617,7 @@ export const useStore = create<State>((set, get) => ({
          hide-UI, so the next canvas never opens with its chrome gone; a
          re-join of the same canvas keeps it */
         uiHidden: canvas ? s.uiHidden : false,
+        uiHiddenForLive: canvas ? s.uiHiddenForLive : false,
         /* an agent follow outlives the agent's presence, not the canvas */
         ...(s.following && canvas?.id !== s.canvas?.id ? UNFOLLOW : {}),
         activePageId: canvas
@@ -1073,7 +1078,15 @@ export const useStore = create<State>((set, get) => ({
       get().select(id)
       get().pickElement(null)
     }
-    set({ liveFrameId: id })
+    set((s) => {
+      const html = s.canvas?.frames.find((frame) => frame.id === id)?.html
+      const hide = !s.uiHidden && html !== undefined && drawsItself(html)
+      return {
+        liveFrameId: id,
+        ...(hide ? { uiHidden: true, uiHiddenForLive: true, selectedGuideId: null } : {}),
+        ...(!id && s.uiHiddenForLive ? { uiHidden: false, uiHiddenForLive: false } : {}),
+      }
+    })
   },
   setFileDragging: (fileDragging) => set({ fileDragging }),
   setInspectorOpen: (inspectorOpen) => set({ inspectorOpen }),
@@ -1177,7 +1190,8 @@ export const useStore = create<State>((set, get) => ({
   /* Find steps from the Layers tab, so another tab gives way to it */
   requestFindStep: (dir) => set({ findStep: dir, layersTab: 'layers' }),
   /* hidden guides cannot stay selected: Delete would remove one unseen */
-  toggleUiHidden: () => set((s) => ({ uiHidden: !s.uiHidden, ...(s.uiHidden ? {} : { selectedGuideId: null }) })),
+  toggleUiHidden: () =>
+    set((s) => ({ uiHidden: !s.uiHidden, uiHiddenForLive: false, ...(s.uiHidden ? {} : { selectedGuideId: null }) })),
   setPrototypeMode: (prototypeMode) => set({ prototypeMode }),
   /* every ordinary camera move (pan, zoom, fit, fly-to) is ours, so it ends a follow */
   setViewport: (viewport) => {

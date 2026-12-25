@@ -198,9 +198,33 @@ function setInputValue(input: HTMLInputElement, value: string) {
 
 function sectionHeadings(el: HTMLElement): string[] {
   return [...el.querySelectorAll('h2, h3, [data-slot="section-title"], span, div')]
-    .filter((node) => node.children.length === 0 && node.textContent?.trim())
+    .filter((node) => (node.tagName === 'H3' || node.children.length === 0) && node.textContent?.trim())
     .map((node) => node.textContent!.trim())
 }
+
+it('puts the type controls of a plain text layer before its box, and remembers a folded section', async () => {
+  const titles = () => [...container.querySelectorAll('h3')].map((h) => h.textContent)
+  const frame = makeFrame(SAMPLE_HTML)
+  await renderPanel(frame)
+  expect(titles().indexOf('Text')).toBeGreaterThan(0)
+  expect(titles().indexOf('Text')).toBeLessThan(titles().indexOf('Layout'))
+
+  const toggle = () => [...container.querySelectorAll('h3 button')].find((b) => b.textContent === 'Text') as HTMLElement
+  expect(container.querySelector('[aria-label="Font size"]')).not.toBeNull()
+  act(() => toggle().click())
+  expect(toggle().getAttribute('aria-expanded')).toBe('false')
+  expect(container.querySelector('[aria-label="Font size"]')).toBeNull()
+  expect(localStorage.getItem('doodle-rail-sections')).toContain('panel:Text')
+  act(() => toggle().click())
+  expect(container.querySelector('[aria-label="Font size"]')).not.toBeNull()
+
+  /* a box laid out as a row is about its layout first */
+  inspectElementMock.mockResolvedValue(makeElementInfo({ display: 'flex' }))
+  act(() => root.unmount())
+  root = createRoot(container)
+  await renderPanel(frame)
+  expect(titles().indexOf('Text')).toBeGreaterThan(titles().indexOf('Layout'))
+})
 
 it('test_ac13_renders_shadow_effects_typography_and_selection_colors', async () => {
   const frame = makeFrame(SAMPLE_HTML)

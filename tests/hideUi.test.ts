@@ -45,6 +45,31 @@ describe('⌘. hide UI', () => {
     expect(useStore.getState().uiHidden).toBe(false)
   })
 
+  it('gives a 3D design the whole screen while it is played with, unless the panels are asked for', () => {
+    const frame = (id: string, html: string) => ({ id, name: id, html, x: 0, y: 0, width: 10, height: 10 })
+    const canvas = {
+      id: 'c2',
+      name: 'Canvas',
+      frames: [frame('scene', '<canvas id="gl"></canvas>'), frame('page', '<h1>Hi</h1>')],
+    } as unknown as Canvas
+    useStore.getState().setCanvas(canvas)
+    const { setLiveFrame, toggleUiHidden } = useStore.getState()
+    setLiveFrame('page')
+    expect(useStore.getState().uiHidden).toBe(false)
+    setLiveFrame('scene')
+    expect(useStore.getState().uiHidden).toBe(true)
+    setLiveFrame(null)
+    expect(useStore.getState().uiHidden).toBe(false)
+    /* a person's own choice stands when the scene is left */
+    setLiveFrame('scene')
+    toggleUiHidden()
+    expect(useStore.getState().uiHidden).toBe(false)
+    toggleUiHidden()
+    setLiveFrame(null)
+    expect(useStore.getState().uiHidden).toBe(true)
+    useStore.getState().setCanvas(null)
+  })
+
   it('acts only over the canvas view, outside PresentMode', () => {
     expect(canHideUi({ view: 'canvas', presenting: false })).toBe(true)
     /* the board has no canvas chrome; PresentMode keeps its own controls */

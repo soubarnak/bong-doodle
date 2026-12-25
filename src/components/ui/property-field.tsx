@@ -17,6 +17,8 @@ import { rgbToHex as cssHex } from '@/lib/cssValues'
 import { Button } from './button'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select'
+import { useRailSections } from '@/lib/railSections'
+import { Pressable } from './pressable'
 import { cn } from '@/lib/utils'
 import { useT } from '@/lib/i18n'
 import { useValueScrub } from '@/hooks/use-value-scrub'
@@ -111,6 +113,10 @@ export function PropertySection({
   children: ReactNode
 }) {
   const t = useT()
+  /* remembered by its title: in another language the sections start open again */
+  const fold = `panel:${title}`
+  const folded = useRailSections((s) => !collapsed && s.folded.includes(fold))
+  const toggle = useRailSections((s) => s.toggle)
   const label = expandLabel ?? t('inspector.expandSection')
   const headerAction =
     collapsed && onExpand && !action ? (
@@ -132,14 +138,37 @@ export function PropertySection({
     <section
       className={cn(
         'border-b border-line-soft px-3 last:border-b-0',
-        collapsed ? 'py-[7px]' : 'pt-[7px] pb-2.5',
+        collapsed || folded ? 'py-[7px]' : 'pt-[7px] pb-2.5',
       )}
     >
-      <div className={cn('flex min-h-5 items-center justify-between', !collapsed && 'mb-[5px]')}>
-        <h3 className="text-[12px] font-normal text-ink-soft">{title}</h3>
-        {headerAction}
+      <div className={cn('flex min-h-5 items-center justify-between', !collapsed && !folded && 'mb-[5px]')}>
+        <h3 className="text-[12px] font-normal text-ink-soft">
+          {collapsed ? (
+            title
+          ) : (
+            <Pressable
+              layout="inline"
+              focus="ring"
+              aria-expanded={!folded}
+              className="group/fold gap-1 rounded-tag hover:text-ink"
+              onClick={() => toggle(fold)}
+            >
+              {title}
+              <ChevronDownIcon
+                width={10}
+                height={10}
+                aria-hidden
+                className={cn(
+                  'text-ink-ghost transition-transform duration-fast motion-reduce:transition-none',
+                  folded ? '-rotate-90' : 'opacity-0 group-hover/fold:opacity-100 group-focus-visible/fold:opacity-100',
+                )}
+              />
+            </Pressable>
+          )}
+        </h3>
+        {!folded && headerAction}
       </div>
-      {!collapsed && children}
+      {!collapsed && !folded && children}
     </section>
   )
 }

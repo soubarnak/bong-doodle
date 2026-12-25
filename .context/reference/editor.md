@@ -181,7 +181,12 @@ page: [INDEX.md](INDEX.md).
   filled in. Offered where `isPlayable` (`src/lib/liveDesign.ts`) finds something that answers. The design has every
   event first; what it leaves (a wheel or a pinch it did not cancel, an Escape) goes to the canvas as before. The bar
   on top names the frame; Done, Escape, another tool or another selection ends it. Nobody else sees it and nothing
-  the design does to itself meanwhile is saved. Test: `drawnFrames.browser.test.ts`.
+  the design does to itself meanwhile is saved. A scene drawn by a script (`drawsItself`) is played with the panels
+  away; they return when it is left, unless a person toggled them meanwhile (`uiHiddenForLive`). Tests:
+  `drawnFrames.browser.test.ts`, `hideUi.test.ts`.
+- Design panel order: a plain text layer shows Text and its details before the box's sections; a flex or grid layer
+  after them. A section folds under its title, remembered per browser with the rail's groups (`src/lib/railSections.ts`).
+  Test: `phase3ElementPanel.test.tsx`.
 - Drawn scenes (`<canvas>`, the runtime's `drawing.ts`, `src/lib/liveScenes.ts`): the runtime reports how many
   WebGL or WebGPU canvases a document draws (`doodle:draws`). Off the stage, the document's `requestAnimationFrame`
   runs once a second and the next look starts it at full speed; its clock is untouched, so a scene that reads the

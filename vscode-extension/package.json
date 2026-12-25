@@ -131,6 +131,23 @@
         "icon": "$(copilot)"
       },
       {
+        "command": "doodle.sendSelection",
+        "title": "Send Selection to Agent",
+        "category": "Doodle",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "doodle.openMatchingCode",
+        "title": "Open the Matching Code",
+        "category": "Doodle",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "doodle.openFrame",
+        "title": "Open This Frame",
+        "category": "Doodle"
+      },
+      {
         "command": "doodle.reloadCanvas",
         "title": "Reload Canvas",
         "category": "Doodle",
@@ -210,22 +227,40 @@
       ],
       "editor/title": [
         {
-          "command": "doodle.copyAgentPrompt",
+          "command": "doodle.sendSelection",
           "when": "activeWebviewPanelId == doodle.canvas",
           "group": "navigation@1"
         },
         {
-          "command": "doodle.reloadCanvas",
+          "command": "doodle.openMatchingCode",
           "when": "activeWebviewPanelId == doodle.canvas",
           "group": "navigation@2"
         },
         {
-          "command": "doodle.openInBrowser",
+          "command": "doodle.copyAgentPrompt",
           "when": "activeWebviewPanelId == doodle.canvas",
           "group": "navigation@3"
+        },
+        {
+          "command": "doodle.reloadCanvas",
+          "when": "activeWebviewPanelId == doodle.canvas",
+          "group": "navigation@4"
+        },
+        {
+          "command": "doodle.openInBrowser",
+          "when": "activeWebviewPanelId == doodle.canvas",
+          "group": "navigation@5"
         }
       ],
       "commandPalette": [
+        {
+          "command": "doodle.sendSelection",
+          "when": "activeWebviewPanelId == doodle.canvas"
+        },
+        {
+          "command": "doodle.openMatchingCode",
+          "when": "activeWebviewPanelId == doodle.canvas"
+        },
         {
           "command": "doodle.reloadCanvas",
           "when": "activeWebviewPanelId == doodle.canvas"

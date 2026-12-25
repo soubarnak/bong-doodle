@@ -958,8 +958,8 @@ tools; `tests/agentToolParity.test.ts` lists the MCP tools it does not have yet.
 
 The tools below are built in ([`server/mcp.ts`](server/mcp.ts)); extensions such as Linear
 ([`server/linear/extension.ts`](server/linear/extension.ts)) add theirs. Every tool carries
-read-only / destructive / idempotent annotations. The server also offers four ready-made prompts:
-`design_from_repo`, `build_frame`, `fix_comments` and `review_screen`.
+read-only / destructive / idempotent annotations. The server also offers five ready-made prompts:
+`design_from_repo`, `build_frame`, `update_design`, `fix_comments` and `review_screen`.
 
 An agent that does better with fewer tools can connect to part of them: `/mcp?tools=design,review`. The
 sets are `design`, `components`, `review`, `code` and `3d`; without `tools` it gets all of them.

@@ -3,7 +3,7 @@ import * as vscode from 'vscode'
 import { EDITOR_EMBED_PATH } from '../../shared/editorConnect.ts'
 import type { Auth, EmbedTicket } from './auth.ts'
 import { blockedReason } from './blockedView.ts'
-import { canvasUrl, serverUrl } from './server.ts'
+import { canvasPath, canvasUrl, serverUrl } from './server.ts'
 
 /* A canvas, live, in an editor tab: the Doodle app itself in an iframe inside a
    webview, so it is the same multiplayer canvas as in the browser (cursors,
@@ -50,14 +50,19 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
     return this.active
   }
 
-  async show(canvas: CanvasRef, column: vscode.ViewColumn = vscode.ViewColumn.Active): Promise<void> {
+  /** Open a canvas in a tab, at `frameId` when one is given. */
+  async show(
+    canvas: CanvasRef,
+    { frameId, column = vscode.ViewColumn.Active }: { frameId?: string; column?: vscode.ViewColumn } = {},
+  ): Promise<void> {
     const existing = this.open.get(canvas.id)
     if (existing) {
       existing.panel.reveal()
+      if (frameId) await this.render(existing.panel, existing.canvas, frameId)
       return
     }
     const panel = vscode.window.createWebviewPanel(VIEW_TYPE, canvas.name, column, this.options())
-    await this.attach(panel, canvas)
+    await this.attach(panel, canvas, frameId)
   }
 
   /** VS Code restoring a Doodle tab after a reload: a fresh ticket, the same canvas. */
@@ -89,7 +94,7 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
     return { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [] }
   }
 
-  private async attach(panel: vscode.WebviewPanel, canvas: CanvasRef): Promise<void> {
+  private async attach(panel: vscode.WebviewPanel, canvas: CanvasRef, frameId?: string): Promise<void> {
     this.open.set(canvas.id, { panel, canvas })
     panel.iconPath = vscode.Uri.joinPath(this.context.extensionUri, 'media', 'doodle.svg')
     panel.title = canvas.name
@@ -107,10 +112,10 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
       if (message.type === 'retry') void this.render(panel, canvas)
       if (message.type === 'openInBrowser') void vscode.env.openExternal(vscode.Uri.parse(canvasUrl(canvas.id)))
     })
-    await this.render(panel, canvas)
+    await this.render(panel, canvas, frameId)
   }
 
-  private async render(panel: vscode.WebviewPanel, canvas: CanvasRef): Promise<void> {
+  private async render(panel: vscode.WebviewPanel, canvas: CanvasRef, frameId?: string): Promise<void> {
     const origin = serverUrl()
     const [answer, blocked]: [EmbedTicket, string | null] = await Promise.all([
       this.auth.embedTicket(),
@@ -118,7 +123,7 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
     ])
     if (blocked) this.log.warn(`Cannot show ${canvasUrl(canvas.id)}: ${blocked}`)
     const ticket = 'ticket' in answer ? answer.ticket : null
-    const target = `/c/${encodeURIComponent(canvas.id)}`
+    const target = canvasPath(canvas.id, frameId)
     const src = ticket
       ? `${origin}${EDITOR_EMBED_PATH}?${new URLSearchParams({ ticket, to: target }).toString()}`
       : `${origin}${target}`

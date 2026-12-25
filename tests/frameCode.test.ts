@@ -97,6 +97,13 @@ describe('frameCode', () => {
     expect(notes).toHaveLength(2)
   })
 
+  it('opens with the frame’s link, in the comment of its language', () => {
+    const link = 'https://doodle.example.com/c/canvas01?frame=frame001'
+    const ask = { html: '<p>Hi</p>', name: 'Card', components: [], link }
+    expect(frameCode({ ...ask, format: 'react' })?.code).toMatch(/^\/\* Design: https:\S+frame001 \*\/\nexport/)
+    expect(frameCode({ ...ask, format: 'vue' })?.code).toMatch(/^<!-- Design: https:\S+frame001 -->\n/)
+  })
+
   it('makes an identifier of any frame name', () => {
     expect(codeName('Home / v2')).toBe('HomeV2')
     expect(codeName('404')).toBe('Screen404')

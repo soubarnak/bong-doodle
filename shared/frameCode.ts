@@ -39,6 +39,8 @@ interface CodeRequest {
   components: readonly ComponentDef[]
   /** only this element, by its data-doodle-id */
   elementId?: string
+  /** the frame's link, kept in a comment so the code and the design can find each other */
+  link?: string
 }
 
 /* Names an instance's tag carries that are not one of its component's props. */
@@ -291,7 +293,7 @@ function findElement(root: Tree.Document, test: (el: Tree.Element) => boolean): 
 const indent = (text: string, by: string) => text.replace(/^(?=.)/gm, by)
 
 /** The code, or undefined when `elementId` names nothing in the frame. */
-export function frameCode({ html, name, format, components, elementId }: CodeRequest): FrameCode | undefined {
+export function frameCode({ html, name, format, components, elementId, link }: CodeRequest): FrameCode | undefined {
   const document = parse(html)
   const writer = new CodeWriter(format, components)
   const head = findElement(document, (el) => el.tagName === 'head')
@@ -321,10 +323,11 @@ export function frameCode({ html, name, format, components, elementId }: CodeReq
   const code =
     format === 'vue'
       ? [
+          ...(link ? [`<!-- Design: ${link} -->`] : []),
           ...(imports ? [`<script setup>\n${imports}\n</script>`] : []),
           `<template>\n${indent(markup, '  ')}\n</template>`,
           ...(css ? [`<style>\n${css}\n</style>`] : []),
         ].join('\n\n') + '\n'
-      : `${imports ? `${imports}\n\n` : ''}export function ${screen}() {\n  return (\n${indent(markup, '    ')}\n  )\n}\n`
+      : `${link ? `/* Design: ${link} */\n` : ''}${imports ? `${imports}\n\n` : ''}export function ${screen}() {\n  return (\n${indent(markup, '    ')}\n  )\n}\n`
   return { code, css: format === 'vue' ? '' : css, components: used, notes: [...writer.notes] }
 }

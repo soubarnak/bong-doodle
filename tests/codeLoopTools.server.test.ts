@@ -204,6 +204,7 @@ describe('tool sets', () => {
     expect(prompts.map((prompt) => prompt.name)).toEqual([
       'design_from_repo',
       'build_frame',
+      'update_design',
       'fix_comments',
       'review_screen',
     ])

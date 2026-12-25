@@ -40,9 +40,25 @@ export function registerPrompts(server: McpServer): void {
       ask(
         `Build this Doodle frame in this project: ${named}. ${START}\n\n` +
           `1. Read it with get_frame_screenshot, get_frame and export_code, in the format this project uses.\n` +
-          `2. Fit the code to the project: its real components, its tokens and its file layout. Reuse what exists before you add anything.\n` +
+          `2. Fit the code to the project: its real components, its tokens and its file layout. Reuse what exists before you add anything. Keep the frame's link in a comment at the top of the file, and put it in the pull request when you open one.\n` +
           `3. Run it, take a screenshot at the frame's width, and call compare_with_code. Fix the differences and compare again until only intended ones are left.\n` +
           `4. Tell me what you built, where it is, and any difference you left on purpose.`,
+      ),
+  )
+  server.registerPrompt(
+    'update_design',
+    {
+      title: 'Update the design from the code',
+      description: 'Bring a frame up to date with what was built, after showing what would change',
+      argsSchema: { frame },
+    },
+    ({ frame: named }) =>
+      ask(
+        `The code has moved on from this Doodle frame: ${named}. ${START}\n\n` +
+          `1. Find the code that names the frame by its link, run it, take a screenshot at the frame's width, and call compare_with_code.\n` +
+          `2. Call get_changes_since for the canvas, and look at list_frame_versions, to see whether someone has edited the design since the code was written.\n` +
+          `3. Show me the differences as a short list, and say which side is newer for each. Change nothing until I have said which ones to take: my edits to the design are not to be overwritten.\n` +
+          `4. Make the ones I agree to with apply_edits, check with get_frame_screenshot, and tell me what changed.`,
       ),
   )
   server.registerPrompt(

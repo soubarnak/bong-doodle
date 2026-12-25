@@ -12,9 +12,13 @@ Works in VS Code and its forks (Cursor, Windsurf, VSCodium, Positron, Kiro, Trae
 - **The live canvas in a tab.** A canvas opens as an editor tab showing the Doodle app itself, signed in as you.
   Reload, Open in Browser and Copy Prompt for Your Agent sit in the tab's title bar.
 - **Agents design on it.** The extension offers Doodle's MCP server to this editor's own agent mode (Copilot and
-  any agent that reads VS Code's MCP servers), signed in as you. **Doodle: Connect Coding Agents…** adds it to Claude
-  Code, Codex, Cursor, Gemini CLI and Windsurf as well, touching only the `doodle` entry in their config files.
+  any agent that reads VS Code's MCP servers), signed in as you. **Doodle: Connect Coding Agents…** adds it to the
+  other agents on your machine (Claude Code, Codex, Cursor and more) as well, touching only the `doodle` entry in their config files.
   **Copy Prompt for Your Agent** puts a prompt naming the canvas on your clipboard.
+- **From the canvas to your code and back.** **Send Selection to Agent** hands what you selected on the canvas to the
+  editor's chat (or your clipboard) for you to finish the sentence. A code file that holds a frame's link in a comment
+  shows **Open this frame** above it, and **Open the Matching Code** goes from the selected frame to that file.
+  `export_code` writes the link for you.
 
 Nothing is written to your workspace: canvases stay on your Doodle server.
 

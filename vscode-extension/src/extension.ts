@@ -3,6 +3,8 @@ import { agentPrompt, connectAgents, DoodleMcpProvider } from './agents.ts'
 import { Auth } from './auth.ts'
 import { CanvasPanels, VIEW_TYPE, type CanvasRef } from './canvasPanel.ts'
 import { CanvasTree, type CanvasInfo } from './canvases.ts'
+import { frameLinksIn, selectedFrames, selectionPrompt, type Selection } from './designLinks.ts'
+import { CODE_FILES, filesOfFrame, FrameLenses } from './matchingCode.ts'
 import { callTool, canvasIdFrom, canvasUrl, serverUrl } from './server.ts'
 
 /* Doodle in the editor, modelled on how pen.dev sits in VS Code, but online:
@@ -135,6 +137,80 @@ export function activate(context: vscode.ExtensionContext): void {
       'Doodle: a prompt naming this canvas is on your clipboard. Paste it into your agent and finish the sentence.',
     )
   })
+
+  /* What the person has selected on the canvas in the focused Doodle tab. */
+  const selectionOn = async (canvas: CanvasRef): Promise<Selection | undefined> => {
+    const key = await auth.key()
+    if (!key) return void vscode.window.showWarningMessage('Doodle: sign in first.')
+    try {
+      const selection = await callTool<Selection>(key, 'get_selection', { canvas_id: canvas.id })
+      if (selectedFrames(selection).length) return selection
+      void vscode.window.showInformationMessage('Doodle: select a frame or an element on the canvas first.')
+    } catch (err) {
+      void vscode.window.showErrorMessage(`Doodle: could not read the selection. ${(err as Error).message}`)
+    }
+    return undefined
+  }
+
+  command('doodle.sendSelection', async (arg) => {
+    const canvas = canvasOf(arg)
+    if (!canvas) return void vscode.window.showInformationMessage('Doodle: open a canvas first.')
+    const selection = await selectionOn(canvas)
+    const prompt = selection && selectionPrompt({ id: canvas.id, url: canvasUrl(canvas.id) }, selection)
+    if (!prompt) return
+    /* The editor's own chat takes the text and waits for the rest of the sentence. An editor without
+       it (and an agent in a terminal) gets it by paste. */
+    await vscode.env.clipboard.writeText(prompt)
+    const chat = 'workbench.action.chat.open'
+    if ((await vscode.commands.getCommands(true)).includes(chat)) {
+      await vscode.commands.executeCommand(chat, { query: prompt, isPartialQuery: true })
+      return
+    }
+    void vscode.window.showInformationMessage(
+      'Doodle: your selection is on the clipboard. Paste it into your agent and say what you want.',
+    )
+  })
+
+  command('doodle.openFrame', async (canvasId, frameId) => {
+    const editor = vscode.window.activeTextEditor
+    const link =
+      typeof canvasId === 'string' && typeof frameId === 'string'
+        ? { canvasId, frameId }
+        : editor && frameLinksIn(editor.document.getText(), serverUrl())[0]
+    if (!link)
+      return void vscode.window.showInformationMessage(
+        'Doodle: this file names no frame. Put the frame’s link in a comment, or ask your agent to.',
+      )
+    const known = tree.list().find((canvas) => canvas.id === link.canvasId)
+    await panels.show(
+      { id: link.canvasId, name: known?.name ?? 'Doodle canvas' },
+      { frameId: link.frameId, column: vscode.ViewColumn.Beside },
+    )
+  })
+
+  command('doodle.openMatchingCode', async (arg) => {
+    const canvas = canvasOf(arg)
+    if (!canvas) return void vscode.window.showInformationMessage('Doodle: open a canvas first.')
+    const selection = await selectionOn(canvas)
+    const frame = selection && selectedFrames(selection)[0]
+    if (!frame) return
+    const files = await filesOfFrame(frame.id)
+    if (!files.length)
+      return void vscode.window.showInformationMessage(
+        `Doodle: no file in this workspace names "${frame.name}". Put the frame’s link in a comment in its code.`,
+      )
+    const file =
+      files.length === 1
+        ? files[0]
+        : (
+            await vscode.window.showQuickPick(
+              files.map((uri) => ({ label: vscode.workspace.asRelativePath(uri), uri })),
+              { title: `Code of "${frame.name}"` },
+            )
+          )?.uri
+    if (file) await vscode.window.showTextDocument(file, { viewColumn: vscode.ViewColumn.Beside })
+  })
+
   command('doodle.reloadCanvas', () => panels.reload())
   command('doodle.connectAgents', () => connectAgents(auth))
 
@@ -144,6 +220,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.window.registerUriHandler(auth),
     vscode.window.registerTreeDataProvider('doodle.canvases', tree),
     vscode.window.registerWebviewPanelSerializer(VIEW_TYPE, panels),
+    vscode.languages.registerCodeLensProvider({ scheme: 'file', pattern: CODE_FILES }, new FrameLenses()),
     vscode.lm.registerMcpServerDefinitionProvider('doodle.mcp', mcp),
     auth.onDidChange(() => {
       void sync()

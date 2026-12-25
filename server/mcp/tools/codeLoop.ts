@@ -6,6 +6,7 @@ import { elementIdOf } from '../../../shared/elementId.ts'
 import type { Actor, ElementComment } from '../../../shared/types.ts'
 import * as actions from '../../actions.ts'
 import { frameSummary } from '../../canvasOverview.ts'
+import { env } from '../../env.ts'
 import { FrameVersionConflict, runCanvasWrite } from '../../canvasWrites.ts'
 import {
   compactFrameHtml,
@@ -204,7 +205,7 @@ export function registerCodeLoopTools(server: McpServer, ctx: ToolContext): void
     {
       title: 'Export a frame as code',
       description:
-        'A frame, or one element of it, as code for your project: React with inline styles, React with Tailwind classes, a Vue single-file component, or plain HTML. A component instance becomes an import of your real component when the canvas component is linked to its file, with its props and slots, and the tokens it uses come as CSS variables. Start from this when you build a design, then fit it to the project’s own conventions, and check the result with compare_with_code.',
+        'A frame, or one element of it, as code for your project: React with inline styles, React with Tailwind classes, a Vue single-file component, or plain HTML. A component instance becomes an import of your real component when the canvas component is linked to its file, with its props and slots, and the tokens it uses come as CSS variables. Keep the comment that links the frame: it is how the editor and the next agent find the design. Start from this when you build a design, then fit it to the project’s own conventions, and check the result with compare_with_code.',
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       inputSchema: {
         frame_id: z.string(),
@@ -230,6 +231,7 @@ export function registerCodeLoopTools(server: McpServer, ctx: ToolContext): void
         format,
         components: canvas?.components ?? [],
         elementId: element_id,
+        link: `${env.BETTER_AUTH_URL}/c/${frame.canvasId}?frame=${frame.id}`,
       })
       if (!made)
         return err(`no element with data-doodle-id "${element_id}" in this frame: get_frame shows the ids it has`)

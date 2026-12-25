@@ -12,8 +12,13 @@ export function serverUrl(): string {
   }
 }
 
+/** A canvas's path on the server, opened at a frame when one is given. */
+export function canvasPath(canvasId: string, frameId?: string): string {
+  return `/c/${encodeURIComponent(canvasId)}${frameId ? `?frame=${encodeURIComponent(frameId)}` : ''}`
+}
+
 export function canvasUrl(canvasId: string): string {
-  return `${serverUrl()}/c/${encodeURIComponent(canvasId)}`
+  return `${serverUrl()}${canvasPath(canvasId)}`
 }
 
 /** A canvas id out of a pasted Doodle link (or a bare id). */

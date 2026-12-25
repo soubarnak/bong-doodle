@@ -99,7 +99,7 @@ page: [INDEX.md](INDEX.md).
   (`tests/agentToolParity.test.ts` says why). Tests: `codeLoopTools.server.test.ts`, `frameCheck.chrome.test.ts`,
   `frameCode.test.ts`.
 - `/mcp?tools=design,review` registers only those sets (`server/mcp/toolSets.ts`); no `tools` registers all. The
-  four MCP prompts are in `server/mcp/prompts.ts`.
+  MCP prompts are in `server/mcp/prompts.ts`.
 
 - In Memory → Decisions, editors can turn off automatic saving for the whole canvas
   (`canvases.decision_capture_enabled`, on by default). This stops new entries from completed feedback,

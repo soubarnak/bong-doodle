@@ -1053,7 +1053,7 @@ dependencies = [
 
 [[package]]
 name = "doodle-desktop-chromium"
-version = "0.17.1"
+version = "0.20.0"
 dependencies = [
  "block2",
  "cef",

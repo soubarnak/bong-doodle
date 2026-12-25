@@ -1,6 +1,6 @@
 [package]
 name = "doodle-desktop"
-version = "0.17.1"
+version = "0.20.0"
 description = "Desktop shell for doodle — a thin webview over the hosted app"
 edition = "2021"
 

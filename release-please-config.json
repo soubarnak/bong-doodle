@@ -16,10 +16,12 @@
     { "type": "test", "section": "Tests", "hidden": true },
     { "type": "style", "section": "Style", "hidden": true }
   ],
+  "plugins": [{ "type": "linked-versions", "groupName": "doodle", "components": ["doodle", "desktop"] }],
   "packages": {
     ".": {
       "release-type": "node",
       "package-name": "doodle",
+      "component": "doodle",
       "include-component-in-tag": false,
       "exclude-paths": ["desktop", "ios"]
     },

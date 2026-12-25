@@ -1,3 +1,4 @@
+import { SHADER_STARTER } from '../../shared/shaderStarter'
 import type { Frame } from '../../shared/types'
 import { api } from './api'
 import { useCamera } from './camera'
@@ -35,13 +36,13 @@ h1{font-size:36px;line-height:1.15;letter-spacing:-.02em;margin-bottom:10px}
 </section>
 </body></html>`
 
-/** Put a small finished screen in the middle of the stage, for someone who has nothing to open yet. */
-export async function openSample(canvasId: string, name: string): Promise<Frame> {
+/** A new frame in the middle of the stage, undone in one step. */
+async function addInMiddle(canvasId: string, name: string, html: string): Promise<Frame> {
   const { viewport: vp } = useCamera.getState()
   const stage = stageViewportSize()
   const frame = await api.createFrame(canvasId, {
     name,
-    html: SAMPLE_HTML,
+    html,
     width: WIDTH,
     height: HEIGHT,
     x: Math.round((stage.width / 2 - vp.x) / vp.zoom - WIDTH / 2),
@@ -50,4 +51,13 @@ export async function openSample(canvasId: string, name: string): Promise<Frame>
   useStore.getState().upsertFrame(frame)
   recordCreates([frame])
   return frame
+}
+
+/** Put a small finished screen on the canvas, for someone who has nothing to open yet. */
+export const openSample = (canvasId: string, name: string) => addInMiddle(canvasId, name, SAMPLE_HTML)
+
+/** A frame drawn by a shader program, picked so its colours are at hand. */
+export async function addShaderFrame(canvasId: string, name: string) {
+  const frame = await addInMiddle(canvasId, name, SHADER_STARTER)
+  useStore.getState().select(frame.id)
 }

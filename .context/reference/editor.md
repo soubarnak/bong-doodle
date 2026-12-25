@@ -239,6 +239,9 @@ page: [INDEX.md](INDEX.md).
   tools to its right. The collapse button or Escape in the header restores the two islands
   (`canvasToolRail.browser.test.ts`). Getting started aligns under the tools when it fits; its three steps
   (connect an agent, open a sample or import a site, give the agent a task) tick themselves off from the canvas.
+  File → New shader frame adds a frame drawn by a small WebGL program (`shared/shaderStarter.ts`, put on the canvas by
+  `src/lib/sampleFrame.ts`): its two colours are the canvas element's fill and text colour, read each picture, and the
+  program is a plain script in the page (`guideScene.chrome.test.ts` draws it).
   On the right, the Inspector shortcut sits in its own island above the Agents tabs.
   Each island hides while its panel is open. `docked` makes Layers, the tool rail, the icon islands, the Inspector /
   element panel and Agents flush columns (`Panel surface="docked"`), the bar a solid strip

@@ -4,6 +4,7 @@
    the registry what only it holds (its modals and panels) as the host. */
 
 import { t, type PlainMessageKey } from '../i18n'
+import { errorMessage } from '../api'
 import { useStore } from '../store'
 import { currentMe, offersUpgrade } from '../me'
 import { openUpgrade } from '../upgrade'
@@ -290,6 +291,20 @@ export const ACTIONS: readonly CanvasAction[] = [
     keys: [mod('k', { shift: true })],
     edit: true,
     run: () => h()?.placeImage(),
+  },
+  {
+    id: 'shader-frame',
+    label: 'actions.shaderFrame',
+    menu: 'file',
+    section: 1,
+    edit: true,
+    run: () => {
+      const canvasId = h()?.canvasId
+      if (!canvasId) return
+      void import('../sampleFrame')
+        .then(({ addShaderFrame }) => addShaderFrame(canvasId, t('actions.shaderFrameName')))
+        .catch((err) => store().pushNotice(errorMessage(err, t('actions.shaderFrameFailed'))))
+    },
   },
   {
     id: 'import',
@@ -1211,7 +1226,7 @@ export function actionById(id: string): CanvasAction {
 
 // Undo and document commands do not mutate the picked layer. Whole placements
 // can still be arranged as objects. Their contents are edited through inputs.
-const documentCommands = new Set(['undo', 'redo', 'find-replace', 'place-image', 'import'])
+const documentCommands = new Set(['undo', 'redo', 'find-replace', 'place-image', 'shader-frame', 'import'])
 const placementCommands = new Set([
   'delete',
   'duplicate',

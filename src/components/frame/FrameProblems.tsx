@@ -1,5 +1,6 @@
 import type { MissingPart } from '../../frame-runtime/missing'
 import { useT } from '../../lib/i18n'
+import { scenesWaitForTap } from '../../lib/liveScenes'
 import { useRestedFrames } from '../../lib/restedFrames'
 import { useStore } from '../../lib/store'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
@@ -69,7 +70,7 @@ export function FrameProblems({ frameId, problems, missing, inert }: FrameProble
       ? [
           {
             kind: 'rested' as const,
-            text: t('stage.frameSceneRested'),
+            text: t(scenesWaitForTap() ? 'stage.frameSceneTap' : 'stage.frameSceneRested'),
             /* a selected frame's scenes come first (liveScenes.ts) */
             fix: { label: t('stage.frameSceneWake'), run: () => useStore.getState().select(frameId) },
           },

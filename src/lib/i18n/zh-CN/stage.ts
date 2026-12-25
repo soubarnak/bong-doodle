@@ -202,5 +202,6 @@ export const stage: Catalog['stage'] = {
   frameFontMissing: '{font} 不可用，显示的是其他字体',
   frameFontFix: '选中使用它的文字',
   frameSceneRested: '此画框的 3D 已静止：视野中的场景太多',
+  frameSceneTap: '点按画框以播放 3D',
   frameSceneWake: '选中画框即可播放',
 }

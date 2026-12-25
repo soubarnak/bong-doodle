@@ -191,8 +191,9 @@ page: [INDEX.md](INDEX.md).
   WebGL or WebGPU canvases a document draws (`doodle:draws`). Off the stage, the document's `requestAnimationFrame`
   runs once a second and the next look starts it at full speed; its clock is untouched, so a scene that reads the
   time goes on where it should. Browsers drop the oldest of about 16 live WebGL scenes, so once the camera rests at
-  most 12 frames keep theirs (5 on a touch device): the selected, edited and visible ones first, nearest the middle
-  of the stage. The rest show a still picture of their last draw, and get a fresh document when it is their turn.
+  most 12 frames keep theirs: the selected, edited and visible ones first, nearest the middle
+  of the stage. The rest show a still picture of their last draw, and get a fresh document when it is their turn. On a touch
+  device a scene draws for three seconds, then holds its picture until its frame is tapped (`scenesWaitForTap`), with 5 live at most.
   WebGL contexts keep their drawing buffer, so an export, a snapshot and the zoom picture hold the scene and not an
   empty rectangle. Tests: `liveScenes.test.ts`, `drawnFrames.browser.test.ts`.
 - The moment of a preview ("Preview picture" in the frame's right-click menu, `shared/previewTiming.ts`): writes

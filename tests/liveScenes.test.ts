@@ -6,6 +6,7 @@ const scene = (frameId: string, over: Partial<Parameters<typeof planScenes>[0][n
   scenes: 1,
   rested: false,
   selected: false,
+  settled: true,
   seen: true,
   distance: 0,
   ...over,
@@ -38,6 +39,17 @@ describe('planScenes', () => {
 
   it('leaves a rested frame out of sight at rest though there is room', () => {
     expect(planScenes([scene('still', { rested: true, seen: false })], 4)).toEqual({ rest: [], wake: [] })
+  })
+
+  it('plays only the tapped frame on a touch device, once each has had its first look', () => {
+    const frames = [
+      scene('loading', { settled: false }),
+      scene('settled'),
+      scene('still', { rested: true }),
+      scene('tapped', { rested: true, selected: true }),
+    ]
+    expect(planScenes(frames, 5, true)).toEqual({ rest: ['settled'], wake: ['tapped'] })
+    expect(planScenes(frames, 5)).toEqual({ rest: [], wake: ['tapped', 'still'] })
   })
 
   it('counts every scene of a frame', () => {

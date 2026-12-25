@@ -204,5 +204,6 @@ export const stage: Catalog['stage'] = {
   frameFontMissing: 'Шрифт {font} недоступен, вместо него показан другой',
   frameFontFix: 'Выбрать текст с этим шрифтом',
   frameSceneRested: '3D в этом фрейме остановлено: на виду слишком много сцен',
+  frameSceneTap: 'Коснитесь фрейма, чтобы оживить 3D',
   frameSceneWake: 'Выбрать фрейм, чтобы запустить',
 }

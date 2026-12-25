@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { Frame } from '../../shared/types'
 import { iframeBleed } from '../lib/frameBleed'
 import { frameScenes, onSceneChange, restFrameScenes, setFrameSeen } from '../lib/frameBridge'
-import { LIVE_SCENES, LIVE_SCENES_TOUCH, planScenes } from '../lib/liveScenes'
+import { FIRST_LOOK_MS, LIVE_SCENES, LIVE_SCENES_TOUCH, planScenes, scenesWaitForTap } from '../lib/liveScenes'
 import { useCamera } from '../lib/camera'
 import { FRAME_DOCUMENTS_TAKE_ZOOM_AS_DENSITY, layoutZoomFor, MAX_ZOOM } from '../lib/layoutZoom'
 import { useStore } from '../lib/store'
@@ -204,10 +204,16 @@ export function useParkedFrames(
     update.current()
     onFreshFrame = () => update.current()
     /* the 3D scenes past what the browser can keep live (liveScenes.ts), once the camera rests */
-    const budget = window.matchMedia('(pointer: coarse)').matches ? LIVE_SCENES_TOUCH : LIVE_SCENES
+    const tap = scenesWaitForTap()
+    const budget = tap ? LIVE_SCENES_TOUCH : LIVE_SCENES
+    /* when each frame's scenes were first in sight */
+    const firstSeen = new Map<string, number>()
+    let nextLook = 0
     const balanceScenes = () => {
       const { viewport: vp } = useCamera.getState()
       const { selectedIds } = useStore.getState()
+      const now = Date.now()
+      let waiting = false
       const plan = planScenes(
         frameScenes().flatMap((scene) => {
           const frame = byId.get(scene.frameId)
@@ -215,12 +221,19 @@ export function useParkedFrames(
           const dx = vp.x + (frame.x + frame.width / 2) * vp.zoom - size.width / 2
           const dy = vp.y + (frame.y + frame.height / 2) * vp.zoom - size.height / 2
           const seen = !farOffscreen(frame, vp, size, 0, 0)
-          return [{ ...scene, selected: selectedIds.includes(frame.id), seen, distance: Math.hypot(dx, dy) }]
+          const since = firstSeen.get(frame.id) ?? now
+          if (seen) firstSeen.set(frame.id, since)
+          const settled = now - since >= FIRST_LOOK_MS
+          if (seen && !settled) waiting = true
+          return [{ ...scene, selected: selectedIds.includes(frame.id), settled, seen, distance: Math.hypot(dx, dy) }]
         }),
         budget,
+        tap,
       )
       for (const id of plan.rest) restFrameScenes(id, true)
       for (const id of plan.wake) restFrameScenes(id, false)
+      window.clearTimeout(nextLook)
+      if (tap && waiting) nextLook = window.setTimeout(balanceScenes, FIRST_LOOK_MS)
     }
     let balance = 0
     const balanceSoon = () => {
@@ -258,6 +271,7 @@ export function useParkedFrames(
       unsubStore()
       unsubScenes()
       window.clearTimeout(balance)
+      window.clearTimeout(nextLook)
       resize.disconnect()
       update.current = () => {}
       onFreshFrame = () => {}

@@ -205,5 +205,6 @@ export const stage: Catalog['stage'] = {
   frameFontMissing: '{font} não está disponível; outra fonte aparece no lugar',
   frameFontFix: 'Selecione o texto que a usa',
   frameSceneRested: 'O 3D deste frame está parado: há muitas cenas à vista',
+  frameSceneTap: 'Toque no frame para ver o 3D em movimento',
   frameSceneWake: 'Selecione o frame para reproduzi-lo',
 }

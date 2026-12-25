@@ -205,5 +205,6 @@ export const stage = {
   frameFontMissing: '{font} is not available, so another font shows',
   frameFontFix: 'Select the text that uses it',
   frameSceneRested: 'This frame’s 3D is standing still: many scenes are in sight',
+  frameSceneTap: 'Tap the frame to play its 3D',
   frameSceneWake: 'Select the frame to play it',
 } as const

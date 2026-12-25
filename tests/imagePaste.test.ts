@@ -78,7 +78,7 @@ describe('optional document formats', () => {
   it('counts only PDF pages in a mixed drop and none for an optional document alone', async () => {
     const document = new File(['page'], 'Poster.example', { type: 'application/pdf' })
     await pasteFilesCentered('c1', splitIncoming([document]))
-    expect(posthog.capture).toHaveBeenCalledWith('files_pasted', { images: 0, vectors: 0, pages: 1 })
+    expect(posthog.capture).toHaveBeenCalledWith('files_pasted', { images: 0, vectors: 0, pages: 1, media: 0 })
     expect(posthog.capture).not.toHaveBeenCalledWith('pdf_imported', expect.anything())
     const bytes = readFileSync(import.meta.dirname + '/fixtures/pdf/report.pdf')
     const pdf = new File([new Uint8Array(bytes)], 'Report.pdf', { type: 'application/pdf' })
@@ -186,7 +186,7 @@ describe('files pasted together', () => {
     expect(api.createFrame).toHaveBeenCalledTimes(2)
     expect(useStore.getState().selectedIds).toEqual(['f1'])
     /* what landed is counted by kind, never by what was asked for */
-    expect(posthog.capture).toHaveBeenCalledWith('files_pasted', { images: 1, vectors: 0, pages: 0 })
+    expect(posthog.capture).toHaveBeenCalledWith('files_pasted', { images: 1, vectors: 0, pages: 0, media: 0 })
   })
 
   it('still lands the vector when a bitmap’s upload fails, and reports that failure when nothing lands', async () => {
@@ -194,7 +194,7 @@ describe('files pasted together', () => {
     await pasteFilesCentered('c1', splitIncoming([image('huge.png', 40, 40), icon()]))
     expect(api.createFrame).toHaveBeenCalledTimes(1)
     expect(api.createFrame.mock.calls[0]![1].name).toBe('icon')
-    expect(posthog.capture).toHaveBeenCalledWith('files_pasted', { images: 0, vectors: 1, pages: 0 })
+    expect(posthog.capture).toHaveBeenCalledWith('files_pasted', { images: 0, vectors: 1, pages: 0, media: 0 })
     /* the SVG counts as a feature of its own too */
     expect(posthog.capture).toHaveBeenLastCalledWith('svg_imported', { count: 1, via: 'paste' })
     api.uploadAsset.mockRejectedValueOnce(new Error('Image is larger than 5 MB'))

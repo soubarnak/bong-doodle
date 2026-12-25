@@ -12,6 +12,7 @@ import { canAddToClaudeDesktop, claudeConnectorInstallUrl } from '../lib/claudeC
 import { CursorInstall } from './CursorInstall'
 import { AgentInstall } from './AgentInstall'
 import { CodexInstall } from './CodexInstall'
+import { ConnectionTester } from './ConnectionTester'
 import { VibeInstall } from './VibeInstall'
 import { AppIcon, type AppIconBrand } from './ui/brand-mark'
 import { Button } from './ui/button'
@@ -554,6 +555,8 @@ function AgentSteps({
             </li>
           ))}
         </ol>
+
+        <ConnectionTester />
 
         {agent === 'claude' && claudeConnection === 'web' && claudeConnectorInstallUrl(mcpUrl) && (
           <Disclosure label={t('connect.connectionHelp')} className="mt-4 text-label leading-relaxed text-ink-soft">

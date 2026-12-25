@@ -65,6 +65,7 @@ import type {
 } from '../../shared/types'
 import type { Automation, AutomationRun, AutomationTrigger, Schedule, Step } from '../../shared/automations'
 import type { BillingInterval, Plan } from '../../shared/billing'
+import type { ConnectionTest } from '../../shared/connectionCheck'
 import type { CanvasRole, LinkAccess } from '../../shared/canvasRole'
 import type { CommentAnchorInput } from '../../shared/comments'
 import type { ComponentCode, ComponentProp, ComponentSnapshot, WireComponentDef } from '../../shared/components'
@@ -789,6 +790,7 @@ export const api = {
     req<AgentKeyInfo & { secret: string }>('/api/agent-keys', { method: 'POST', body: JSON.stringify({ name }) }),
   deleteAgentKey: (keyId: string) => req(`/api/agent-keys/${keyId}`, { method: 'DELETE' }),
   listMcpConnections: () => req<McpConnectionInfo[]>('/api/mcp-connections'),
+  testMcpConnection: () => req<ConnectionTest>('/api/mcp-connections/test', { method: 'POST' }),
   disconnectMcpClient: (clientId: string) =>
     req(`/api/mcp-connections/${encodeURIComponent(clientId)}`, { method: 'DELETE' }),
   /* GitHub repos connected as import sources */

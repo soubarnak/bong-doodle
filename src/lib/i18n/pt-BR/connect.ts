@@ -165,4 +165,25 @@ export const connect: Catalog['connect'] = {
   agentPasteTrae: 'Abra Settings → MCP, escolha Add Manually e cole isto.',
   agentSignInItself: 'O {name} abre uma aba do navegador na primeira vez que usa o Doodle. Aprove a conexão ali.',
   agentSignInCommand: 'Execute isto no {name}. Uma aba do navegador se abre para você aprovar a conexão.',
+
+  testButton: 'Testar conexão',
+  testAgain: 'Testar de novo',
+  testing: 'Testando…',
+  testPassed: 'Tudo o que um agente precisa está funcionando.',
+  testAddress: 'Endereço do servidor',
+  testAddressFix:
+    'O servidor informa aos agentes o endereço {address}, e não este. Permita que seu proxy encaminhe os cabeçalhos Host e X-Forwarded-Proto para o Doodle.',
+  testAddressBlocked:
+    'Os agentes não conseguem ler como entrar. Permita que seu proxy encaminhe /.well-known para o Doodle.',
+  testSignIn: 'Agente conectado',
+  testSignInFix: 'Nenhum agente entrou ainda. Conclua a etapa de acesso acima e teste de novo.',
+  testCanvases: 'Canvases',
+  testCanvasesFound: { one: '{count} canvas', other: '{count} canvases' },
+  testCanvasesFix: 'O Doodle não conseguiu listar seus canvases. Recarregue esta página e teste de novo.',
+  testPreview: 'Prévia de um frame',
+  testPreviewSkipped: 'Você ainda não tem frames, então não havia o que desenhar.',
+  testPreviewFix: 'O Doodle não conseguiu desenhar: “{detail}”. Reinicie o servidor para que o navegador dele volte.',
+  testCard: 'Cartão de prévia no chat',
+  testCardFix: 'O cartão de prévia não carregou. Atualize o servidor para a versão mais recente.',
+  testFailed: 'O teste não pôde ser feito. Verifique se você está on-line e conectado e tente de novo.',
 }

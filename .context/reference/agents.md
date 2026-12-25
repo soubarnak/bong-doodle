@@ -27,15 +27,15 @@ page: [INDEX.md](INDEX.md).
   is checked again when it runs) and `get_canvas` (`customAgents`) read it. Work left for an agent
   that is deleted or off goes to Doodle. Routes: `/api/agents` and `/api/agents/builtin`
   (`?workspace=`, members only). Tests: `customAgents.test.ts`, `customAgents.server.test.ts`.
-- Agent identity (`shared/agentIdentity.ts`): an outside agent is its account and its `agent_name`,
-  not the name alone, so two people's "Claude" on a shared canvas are two agents with their own
-  presence and tasks. `mcpAgentKey` hashes the two into the opaque `agentKey` on the `Actor`, the
+- Agent identity (`shared/agentIdentity.ts`): an outside agent is its account, its connection (the OAuth client's
+  id, or the agent key's) and its `agent_name`, so two people's "Claude" on a shared canvas, or one person's
+  Claude Code and Codex under one name, are two agents with their own presence and tasks. `mcpAgentKey` hashes the three into the opaque `agentKey` on the `Actor`, the
   presence (keyed and `clientId`'d by it) and the task (`tasks.agent_key`, migration 0068);
   `set_status`, auto tasks, `endAgentTasks` on presence expiry and the guidelines nudge match on it
   (`isAgentsTask`), as do the editor's task and face fly-tos (`taskFrameId`, `locatePresence`).
   Not the MCP session: Codex and the `openai-mcp` clients start a session (an `initialize`) every
   few seconds and Claude Code in bursts, so a session key
-  would split one agent into many; one person's two agents of one name stay one agent. Resident
+  would split one agent into many; two chats of one program under one name stay one agent. Resident
   roles carry no key and are their name. Feedback on an outside agent's task waits
   `OWNER_FIRST_MS` (a minute, the presence lifetime) for that agent before any agent may take it,
   and `get_feedback` and delivered feedback say whose work it is about (`whoseWork`). Tests:
@@ -289,7 +289,8 @@ page: [INDEX.md](INDEX.md).
   framed except `/c/<id>` and `/editor/embed`, which only an editor's own windows may frame (`vscode-webview:`,
   `vscode-file:`; `server/middleware/securityHeaders.ts`). A blocked page tells the extension nothing, so the tab asks
   for the canvas page itself and, when it cannot show, says why and offers the browser
-  (`vscode-extension/src/blockedView.ts`). Codes and tickets are in memory (one process). Built by `scripts/build-vscode-extension.mjs` (`--vsix` packs it), published on a `vscode-v*`
+  (`vscode-extension/src/blockedView.ts`). Codes and tickets are rows in `pending_sign_ins`
+  (`server/pendingSignIns.ts`, hashed, single use), so a restart between approval and exchange loses none. Built by `scripts/build-vscode-extension.mjs` (`--vsix` packs it), published on a `vscode-v*`
   tag by `.github/workflows/vscode-extension.yml`. Tests: `editorConnect.test.ts`, `editorConnect.server.test.ts`,
   `vscodeToml.fast.test.ts`, `vscodeBlockedView.fast.test.ts`, `securityHeaders.test.ts`.
 
@@ -344,7 +345,8 @@ page: [INDEX.md](INDEX.md).
     never `req.ip`, which behind a proxy is the edge's, shared by everyone; with none resolved only the
     per-person and 1,000 caps apply. The CLI keeps polling through network errors, stalls (20s a poll, never
     past the code's expiry) and 5xx answers, and refuses `--device` with a key or `--no-browser`. `/cli/device` resumes after a
-    sign-up like the other connect pages (`interruptedTarget`). Codes are in memory like the others. better-auth's device-authorization plugin is not used: its
+    sign-up like the other connect pages (`interruptedTarget`). Device codes are in memory: the CLI is still
+    waiting and can start again. The browser sign-in's codes are in `pending_sign_ins`. better-auth's device-authorization plugin is not used: its
     token endpoint answers a session token for the whole account, which the CLI must never hold. Tests:
     `cliConnect.fast.test.ts`, `cliConnect.server.test.ts`, and the whole flow in `doodleCli.server.test.ts`.
   - Sign-in: `doodle login --key`, kept per server in `~/.config/doodle/credentials.json` (0600), or `DOODLE_API_KEY`.
@@ -415,12 +417,19 @@ page: [INDEX.md](INDEX.md).
   for what would help or what worked. Each takes a message and optionally the tool and canvas
   involved. Both land in `agent_feedback` with the account and the MCP client's name. `/mcp` is
   stateless (a fresh server per request), so `handleMcpRequest` remembers the `initialize`
-  clientInfo name per credential (a hash of the bearer) and falls back to the OAuth application's
+  clientInfo name, and whether it shows cards, per credential (a hash of the bearer, in `mcp_clients`, so a
+  restart keeps them: `server/mcp/clients.ts`) and falls back to the OAuth application's
   name. Reports go to PostHog as `agent_feedback_reported` with `kind` and share a cap of 20 an hour
   per account. Instance admins read them at `GET /api/admin/agent-feedback` (Admin → Agent
   feedback), 50 at a time with `kind`, `q` (searched on the server, account email included) and a
   `before=<at>:<id>` cursor for older pages. They never reach the humans on a canvas. Tests:
   `agentFeedback.test.ts`, `agentFeedback.server.test.ts` (separate HTTP requests).
+- Connect AI (`src/components/ConnectModal.tsx`, `AgentInstall.tsx`, `shared/agentSetup.ts`): one set of steps per
+  agent. **Test connection** (`ConnectionTester.tsx`, `shared/connectionCheck.ts`, `server/connectionTest.ts`,
+  `POST /api/mcp-connections/test`) runs what an agent does first and gives each failure one fix: the browser checks
+  that the sign-in document names the address the person really uses; the server, through its own MCP tools and as
+  that person, checks that an agent is signed in, lists the canvases, draws one frame and reads the preview card.
+  Tests: `connectModal.test.tsx`, `connectionTest.server.test.ts`.
 - Outbound webhooks (`shared/webhooks.ts`, `server/webhooks.ts`, `server/webhookRoutes.ts`,
   `src/components/Webhooks.tsx`): a person registers URLs in Settings → Webhooks and Doodle POSTs
   signed canvas events there, for every canvas they durably reach. Agents make them over MCP too

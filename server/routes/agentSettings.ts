@@ -2,6 +2,7 @@ import { wake as wakeUserWork } from '../localAgent.ts'
 import type express from 'express'
 import { reportError } from '../errorReports.ts'
 import * as agentKeys from '../agentKeys.ts'
+import { testConnection } from '../connectionTest.ts'
 import * as mcpConnections from '../mcpConnections.ts'
 import * as allowance from '../allowance.ts'
 import * as modelAccounts from '../modelAccounts.ts'
@@ -122,6 +123,11 @@ export function mountAgentConnectionRoutes(app: express.Express): void {
 
   app.get('/api/mcp-connections', async (req, res) => {
     res.json(await mcpConnections.listMcpConnections(req.user!.id))
+  })
+
+  /* What an agent's first calls would find, for this person (server/connectionTest.ts). */
+  app.post('/api/mcp-connections/test', async (req, res) => {
+    res.json(await testConnection(req.user!.id))
   })
 
   app.delete('/api/mcp-connections/:clientId', async (req, res) => {

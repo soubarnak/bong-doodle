@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   native: false,
   desktop: false,
   addToDesktop: vi.fn(),
+  testConnection: vi.fn(),
 }))
 vi.mock('../src/lib/shell', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/lib/shell')>()),
@@ -24,6 +25,7 @@ vi.mock('../src/lib/posthog', () => ({ posthog: { capture: mocks.capture } }))
 vi.mock('../src/lib/store', () => ({
   useStore: (select: (s: { presences: Record<string, never> }) => unknown) => select({ presences: {} }),
 }))
+vi.mock('../src/lib/api', () => ({ api: { testMcpConnection: mocks.testConnection } }))
 import { ConnectModal } from '../src/components/ConnectModal'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -254,4 +256,38 @@ it('offers the apps’ own install links', async () => {
   await pickAgent('VS Code')
   const link = Array.from(document.body.querySelectorAll('a')).find((a) => a.textContent === 'Add to VS Code')
   expect(link?.getAttribute('href')).toMatch(/^vscode:mcp\/install\?/)
+})
+
+const checkLine = (id: string) => document.body.querySelector<HTMLElement>(`[data-check="${id}"]`)
+const serverFinds = (preview: object) => ({
+  checks: [
+    { id: 'signIn', state: 'passed', detail: 'Claude Code' },
+    { id: 'canvases', state: 'passed', detail: '3' },
+    preview,
+    { id: 'card', state: 'passed' },
+  ],
+})
+
+it('tests the connection and says that everything works', async () => {
+  vi.stubGlobal('fetch', async () => Response.json({ resource: 'http://localhost:4301/mcp' }))
+  mocks.testConnection.mockResolvedValue(serverFinds({ id: 'preview', state: 'passed', detail: 'Home' }))
+  await mount('c1')
+  await pickAgent('Cursor')
+  await click('Test connection')
+  expect(checkLine('canvases')?.textContent).toContain('3 canvases')
+  expect(checkLine('signIn')?.textContent).toContain('Claude Code')
+  expect(text()).toContain('Everything an agent needs is working.')
+  expect(button('Test again')).toBeDefined()
+})
+
+it('gives each failed check the one thing to do about it', async () => {
+  vi.stubGlobal('fetch', async () => Response.json({ resource: 'http://internal:4400/mcp' }))
+  mocks.testConnection.mockResolvedValue(serverFinds({ id: 'preview', state: 'failed', detail: 'no browser' }))
+  await mount('c1')
+  await pickAgent('Cursor')
+  await click('Test connection')
+  expect(checkLine('address')?.dataset.state).toBe('failed')
+  expect(checkLine('address')?.textContent).toContain('http://internal:4400/mcp')
+  expect(checkLine('preview')?.textContent).toContain('no browser')
+  expect(text()).not.toContain('Everything an agent needs is working.')
 })

@@ -83,7 +83,7 @@ describe('optional document formats', () => {
     const bytes = readFileSync(import.meta.dirname + '/fixtures/pdf/report.pdf')
     const pdf = new File([new Uint8Array(bytes)], 'Report.pdf', { type: 'application/pdf' })
     await dropFiles('c1', splitIncoming([pdf, document]), { x: 40, y: 80 })
-    expect(posthog.capture).toHaveBeenCalledWith('files_dropped', { images: 0, vectors: 0, pages: 2 })
+    expect(posthog.capture).toHaveBeenCalledWith('files_dropped', { images: 0, vectors: 0, pages: 2, media: 0 })
     expect(posthog.capture).toHaveBeenCalledWith('pdf_imported', { page_count: 1, via: 'drop' })
   })
 

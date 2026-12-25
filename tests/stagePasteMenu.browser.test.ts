@@ -52,8 +52,8 @@ describe.skipIf(!findBrowserPath())("the empty canvas's Paste", () => {
         ),
       FRAME_CLIP_KEY,
     )
-    /* the canvas below the frame, clear of the floating panels */
-    await page.mouse.click(frame.x + 20, frame.bottom + 60, { button: 'right' })
+    /* the canvas beside the frame, clear of the floating panels and of Getting started */
+    await page.mouse.click(frame.right + 60, frame.y + 20, { button: 'right' })
     await page.waitForSelector('[role="menu"]')
     const paste = await page.$$eval('[role="menuitem"]', (items) =>
       items.filter((item) => item.textContent?.startsWith('Paste')).map((item) => item.hasAttribute('data-disabled')),

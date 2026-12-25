@@ -21,10 +21,10 @@ describe.skipIf(!findBrowserPath())('typing into an open context menu', () => {
     page.$$eval('button[aria-pressed="true"]', (nodes) => nodes.map((node) => node.getAttribute('aria-label')))
   const focusedItem = () => page.evaluate(() => document.activeElement?.textContent ?? '')
 
-  /* the canvas below the frame, clear of the floating panels */
+  /* the canvas beside the frame, clear of the floating panels and of Getting started */
   async function openMenu() {
     const frame = await page.$eval('iframe[data-doodle-frame]', (el) => el.getBoundingClientRect().toJSON())
-    await page.mouse.click(frame.x + 20, frame.bottom + 60, { button: 'right' })
+    await page.mouse.click(frame.right + 60, frame.y + 20, { button: 'right' })
     await page.waitForSelector('[role="menu"]')
   }
   async function closeMenu() {

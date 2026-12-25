@@ -8,21 +8,13 @@
   counts the title bar inside those 400 points, so the bottom ~40pt of the image are clipped:
   keep everything that matters above y=350.
 
-  Re-render after editing (from desktop/src-tauri; needs Google Chrome and network access for
-  the web fonts):
-
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
-      --hide-scrollbars --window-size=660,400 --force-device-scale-factor=2 \
-      --virtual-time-budget=10000 --screenshot=dmg/background.png dmg/background.html
-    sips -s dpiWidth 144 -s dpiHeight 144 dmg/background.png
-
-  The 144 dpi tag is what makes Finder show the 1320x800 pixel image at 660x400 points, so it is
-  crisp on Retina displays and still the right size on non-Retina ones.
+  Re-render after editing with scripts/brand-art.mjs, which tags the picture as 144 dpi: that is what
+  makes Finder show 1320x800 pixels at 660x400 points.
 -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>doop DMG background</title>
+    <title>Doodle DMG background</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -101,7 +93,7 @@
     </style>
   </head>
   <body>
-    <h1 class="title">Install doop</h1>
+    <h1 class="title">Install Doodle</h1>
     <svg class="arrow" viewBox="0 0 144 56" fill="none" aria-hidden="true">
       <path d="M8 28 H 128" stroke="var(--brand)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
       <path
@@ -112,7 +104,7 @@
         stroke-linejoin="round"
       />
     </svg>
-    <p class="hint">Drag <strong>doop</strong> into the <strong>Applications</strong> folder to install it.</p>
+    <p class="hint">Drag <strong>Doodle</strong> into the <strong>Applications</strong> folder to install it.</p>
     <p class="fine">Then open it from Launchpad or Spotlight. You can eject this disk afterwards.</p>
   </body>
 </html>

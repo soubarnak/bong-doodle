@@ -1,37 +1,26 @@
-<p align="center">
-  <img src=".github/assets/banner.png" alt="Doodle, the open-source alternative to Paper.design: a live canvas where Claude Code streams a pricing section while ChatGPT and Claude Code cursors move across the frames" width="100%">
-</p>
+# Bong Doodle
 
 <p align="center">
   <a href="https://github.com/soubarnak/bong-doodle/actions/workflows/ci.yml"><img src="https://github.com/soubarnak/bong-doodle/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-111110" alt="License: AGPL-3.0"></a>
   <a href="https://doodle.bongbetic.com"><img src="https://img.shields.io/badge/cloud-doodle.bongbetic.com-2743EE" alt="Doodle Cloud"></a>
   <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-111110" alt="PRs welcome"></a>
-  <a href="https://discord.gg/EMvwFq6QAC"><img src="https://img.shields.io/badge/chat-Discord-5865F2" alt="Discord"></a>
 </p>
 
-**[Doodle](https://doodle.bongbetic.com/?utm_source=github) is the open-source alternative to [Paper.design](https://paper.design) — a multiplayer
-design canvas for humans _and_ AI agents.** Every design lives on a shareable **Canvas**
-(`/c/<id>`) holding **Frames** — artboards that render real HTML in sandboxed iframes. People edit
-in the browser; AI agents edit through the built-in **MCP server**, streaming their designs in
-live. Everyone sees everything as it happens: cursors, presence, frame edits, agent status, and an
-activity feed.
+A shared design canvas for people and AI agents, by Bongbetic. You draw and edit in the browser; your
+agent (Claude, Codex, Cursor, Gemini or any other MCP client) designs on the same canvas through the
+built-in MCP server, and everyone sees each change as it lands.
 
-Think of it as Claude Design for whichever agent you already use: **Claude Code, Codex, ChatGPT,
-Cursor, Mistral Vibe, OpenCode** or any other MCP client designs on the same canvas, and the built-in
-Doodle Agent runs on **GPT, Claude, Gemini, DeepSeek, Kimi, Mistral or Qwen** models
-([every agent and model](#works-with-any-agent)).
-
-<p align="center">
-  <img src=".github/assets/canvas.png" alt="A Doodle canvas with three frames for a travel app (landing hero, mobile itinerary and a booking card) and two collaborators' live cursors" width="100%">
-</p>
+A **canvas** (`/c/<id>`) holds **frames**: artboards that render real HTML, scripts and 3D included, in
+sandboxed iframes. What you see is what a browser runs, so a finished frame is already the start of the
+page. The app is called **Doodle**; the project, its packages and its downloads are **Bong Doodle**.
 
 - **Design with agents, not prompts-and-refresh** — connect Claude Code (or any MCP client) once,
   then watch it sketch, stream and self-review designs on your canvas, next to your cursor.
 - **A built-in Doodle Agent** — queue a card or @mention a role and it designs on its own, no client
   to connect. Runs on the model account each user connects (a **ChatGPT subscription**, or an
   OpenAI, Claude, Gemini, DeepSeek, Kimi or OpenRouter key), or on the server's `ANTHROPIC_API_KEY` for as many
-  free tasks as `RESIDENT_TASK_LIMIT` grants (none by default) ([setup](#the-doop-agent)); the
+  free tasks as `RESIDENT_TASK_LIMIT` grants (none by default) ([setup](#the-doodle-agent)); the
   first-canvas welcome performance is scripted and runs without any of it.
 - **Pages within a canvas** — organize frames into named pages from the Layers panel. Add, rename,
   drag to reorder, or double-click to rename. Right-click for page actions, including copying
@@ -45,7 +34,7 @@ Doodle Agent runs on **GPT, Claude, Gemini, DeepSeek, Kimi, Mistral or Qwen** mo
 - **Clickable prototypes** — wire elements to other frames (click, hover, press, key or delay;
   navigate, overlay, back, scroll or link, with transitions) in Prototype mode or straight in the
   HTML, then click through the flow with Play or share `/c/<id>/proto`. Agents use the same
-  `data-doop-*` attributes plus `get_prototype` / `set_prototype_start`.
+  `data-doodle-*` attributes plus `get_prototype` / `set_prototype_start`.
 - **A real canvas editor** — draw frames, shapes, pen paths and text, edit any element's fill,
   type and flex layout, snap to rulers and guides, zoom from 8% to 1600%
   ([the editor](#the-canvas-editor)).
@@ -65,10 +54,6 @@ Doodle isn't tied to one model vendor. Every agent below designs through the sam
 as the person who connected it, and shows up live on the canvas with its own cursor, status and
 tasks. **Connect AI** in the top bar walks you through each one.
 
-<p align="center">
-  <img src=".github/assets/connect-ai.png" alt="The Connect AI dialog: choose Claude Code, Claude, ChatGPT, Codex, Cursor or any other MCP client" width="100%">
-</p>
-
 | Agent                                        | How it connects                                                                 |
 | -------------------------------------------- | ------------------------------------------------------------------------------- |
 | Claude Code                                  | `claude mcp add`, OAuth in the browser ([setup](#hook-up-claude-code))          |
@@ -79,16 +64,16 @@ tasks. **Connect AI** in the top bar walks you through each one.
 | Cursor                                       | **Add to Cursor** in Connect AI                                                 |
 | OpenCode, VS Code Copilot, OpenClaw and more | Any MCP client, over OAuth or with an agent key ([setup](#connect-an-ai-agent)) |
 | Headless agents (n8n, Mastra, CI)            | An agent key as a bearer header ([setup](#headless-agents-agent-keys))          |
-| Any agent with a shell (the `doop` CLI)      | An agent key; frames as local files ([setup](#from-a-shell-the-doop-cli))       |
+| Any agent with a shell (the `doodle` CLI)    | An agent key; frames as local files ([setup](#from-a-shell-the-doodle-cli))     |
 
-No agent of your own? The built-in [Doodle Agent](#the-doop-agent) runs on the model account you
+No agent of your own? The built-in [Doodle Agent](#the-doodle-agent) runs on the model account you
 connect: a ChatGPT subscription, or an OpenAI, Claude, Gemini, DeepSeek, Kimi, Mistral or OpenRouter key.
 OpenRouter brings Qwen, GLM, MiniMax and more ([details](#past-the-free-tasks-connect-your-own-chatgpt)).
 
 ## Quickstart
 
 ```bash
-git clone https://github.com/soubarnak/bong-doodle && cd doop
+git clone https://github.com/soubarnak/bong-doodle && cd doodle
 bun install
 bun run dev
 ```
@@ -108,7 +93,7 @@ Everything works with no configuration: data persists to an embedded Postgres (P
 `data/pg.pg18-backup`; delete that once you are sure, and leave room on the disk for both), and
 every optional integration (SMTP, stock photos, object storage, analytics) degrades gracefully
 until its variable in [.env.example](.env.example) is set ([the ones that matter](#environment-variables)).
-The built-in [Doodle Agent](#the-doop-agent) runs once a user connects a model account in Settings
+The built-in [Doodle Agent](#the-doodle-agent) runs once a user connects a model account in Settings
 (or on the server's `ANTHROPIC_API_KEY` if you raise `RESIDENT_TASK_LIMIT`) — agents you connect
 yourself over MCP need no key.
 
@@ -129,10 +114,6 @@ Prefer not to run anything? **[doodle.bongbetic.com](https://doodle.bongbetic.co
 
 Once you sign in, Home is where you start: describe what you want and Doodle makes a canvas with
 drafts queued for the Doodle Agent, or pick up one of your canvases, workspaces and connected agents.
-
-<p align="center">
-  <img src=".github/assets/home.png" alt="Doodle's home: the agent prompt with suggestion chips over a gradient wave, the canvas grid, and a rail with workspaces and connected agents" width="100%">
-</p>
 
 ## The canvas editor
 
@@ -209,7 +190,7 @@ frames show where an agent that has picked up a card is about to design.
 
 Comment on any element or anywhere on the canvas. The **Comments** tab lists the page's threads
 (open or resolved) with their replies. `@mention` an agent role in a comment or a reply (for example
-`@doop`) to queue a design card; the agent's answer comes back in the thread. People who miss a
+`@doodle`) to queue a design card; the agent's answer comes back in the thread. People who miss a
 comment get an email digest (opt out under Settings → Account), and canvases opened through a
 view-only or comment-only link show a badge and disable editing.
 
@@ -241,10 +222,6 @@ The Figma integration (import frames as editable HTML, export frames back to Fig
 integration (import designs as editable frames, send frames back with live text) are currently
 available in [Doodle Cloud](https://doodle.bongbetic.com) and not part of the open source. A self-hosted
 Integrations page shows Linear, Slack and Meta Ads.
-
-<p align="center">
-  <img src=".github/assets/integrations.png" alt="The Integrations page on Doodle Cloud with cards for Figma, Canva, Linear, Slack and Meta Ads" width="100%">
-</p>
 
 **Outbound webhooks** (Settings → Webhooks) POST a signed JSON event to your own URL when a
 comment is created, replied to or resolved, when a frame is created, or when an agent finishes or
@@ -296,23 +273,17 @@ action (go to a frame, open one as an overlay, go back, close the overlay, scrol
 with an optional transition: dissolve, slide or push. Connectors on the canvas show where every
 element leads, and a **Start** flag marks the frame each page's flow begins on.
 
-<p align="center">
-  <img src=".github/assets/prototype-canvas.jpg" alt="A travel app prototype in Prototype mode: four iPhone screens with liquid-glass panels over photos, blue connectors from a trending card to the destination screen, from Book stay to the booking sheet overlay and from Confirm and pay to the confirmation, and a Start flag on the first screen" width="100%">
-</p>
-
 Press **Play** to run it full screen, or share `/c/<canvas-id>/proto`: the player follows the
 same canvas access rules, and the browser's Back and Forward walk the flow. Frames stay live
 while you play, so an edit on the canvas shows up on the screen you are looking at.
-
-<p align="center">
-  <img src=".github/assets/prototype-player.jpg" alt="The prototype player at phone size, three steps of the flow: tapping the Lago di Braies card on Explore, Book stay opening the booking sheet as an overlay, and Confirm and pay dissolving to the confirmation" width="100%">
-</p>
 
 Interactions are plain attributes on the element in the frame HTML, so they sync, version and
 export with the frame, and agents write them with the same tools they design with:
 
 ```html
-<button data-doop-on="click" data-doop-action="navigate:<frameId>" data-doop-transition="push-left">Book stay</button>
+<button data-doodle-on="click" data-doodle-action="navigate:<frameId>" data-doodle-transition="push-left">
+  Book stay
+</button>
 ```
 
 Agents check their wiring with `get_prototype`, which flags links to missing frames, and set
@@ -354,7 +325,7 @@ Build and installation details: [`claude-extension/`](claude-extension/README.md
 One command connects Claude Code (or any MCP client) to your canvas:
 
 ```bash
-claude mcp add --transport http doop http://localhost:4300/mcp
+claude mcp add --transport http doodle http://localhost:4300/mcp
 ```
 
 That triggers the standard MCP OAuth flow — a browser window opens, you approve, and from then on
@@ -363,19 +334,11 @@ Everything in this shot is the real flow: Claude Code announced itself with `set
 frame, and is streaming the pricing section in — presence avatar, "for Kai Moreno" attribution,
 the frame chip, the working strip, and the task in the Agents panel.
 
-<p align="center">
-  <img src=".github/assets/claude-code.png" alt="Claude Code connected over MCP OAuth, streaming a pricing-section design into a frame while the humans on the canvas watch it work" width="100%">
-</p>
-
 ## Watch an agent design
 
 The first canvas after signup comes with a performance: the Doodle Agent streams a welcome
 design in while you watch — status in the working strip, a task in the panel, a pulsing border on
 the frame it's building.
-
-<p align="center">
-  <img src=".github/assets/agent-live.png" alt="The Doodle Agent streaming a design into a frame, live — working status, agent task panel and pulsing frame border" width="100%">
-</p>
 
 That welcome performance is **scripted** (`server/demo.ts`) — a pre-authored frame replayed through
 the same machinery real agents use, so it runs with no configuration at all. The Doodle Agent proper
@@ -403,7 +366,7 @@ The free tier can run on **Azure OpenAI** instead — useful when your organisat
 compliance rules live there:
 
 ```bash
-DOOP_AGENT_PROVIDER=azure
+DOODLE_AGENT_PROVIDER=azure
 AZURE_OPENAI_ENDPOINT=https://my-resource.openai.azure.com
 AZURE_OPENAI_API_KEY=...
 AZURE_OPENAI_DEPLOYMENT=my-deployment
@@ -413,10 +376,10 @@ AZURE_OPENAI_DEPLOYMENT=my-deployment
 Mistral key uses:
 
 ```bash
-DOOP_AGENT_PROVIDER=mistral
+DOODLE_AGENT_PROVIDER=mistral
 MISTRAL_API_KEY=...
 # optional, default mistral-large-4:
-#DOOP_AGENT_MISTRAL_MODEL=mistral-small-4
+#DOODLE_AGENT_MISTRAL_MODEL=mistral-small-4
 ```
 
 The distiller stays on `ANTHROPIC_API_KEY` either way and quietly turns off without it.
@@ -497,8 +460,8 @@ Either way the user picks their **model tier** in Settings from that provider's 
 OpenAI, `gpt-6.2-astra` (the flagship, priciest; on a ChatGPT subscription it runs on supported
 plans, and Enterprise and Edu admins switch it on), `gpt-6.2-sol` (the default workhorse),
 `gpt-6.1-terra` (fast and efficient) or `gpt-6-luna` (cheapest and fastest). They are paying for it, so the choice is theirs;
-`DOOP_AGENT_OPENAI_MODEL`, `DOOP_AGENT_OPENROUTER_MODEL`, `DOOP_AGENT_GEMINI_MODEL`,
-`DOOP_AGENT_DEEPSEEK_MODEL`, `DOOP_AGENT_KIMI_MODEL` and `DOOP_AGENT_KIMI_CODE_MODEL` only set the default they start on. Note that
+`DOODLE_AGENT_OPENAI_MODEL`, `DOODLE_AGENT_OPENROUTER_MODEL`, `DOODLE_AGENT_GEMINI_MODEL`,
+`DOODLE_AGENT_DEEPSEEK_MODEL`, `DOODLE_AGENT_KIMI_MODEL` and `DOODLE_AGENT_KIMI_CODE_MODEL` only set the default they start on. Note that
 `gpt-5.4` and `gpt-5.4-mini` retire from ChatGPT-authenticated Codex on **31 August 2026**, so
 pinning a 5.4 id via that env var will break the subscription path after that date.
 
@@ -538,31 +501,31 @@ own agent over MCP.
 
 | Variable                        | Default                                | What it does                                                                           |
 | ------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------- |
-| `DOOP_AGENT_PROVIDER`           | `anthropic`                            | What the free tier runs on: `anthropic` \| `azure` \| `mistral`                        |
+| `DOODLE_AGENT_PROVIDER`         | `anthropic`                            | What the free tier runs on: `anthropic` \| `azure` \| `mistral`                        |
 | `ANTHROPIC_API_KEY`             | _unset_                                | Pays for the free Doodle Agent tier (default provider) and the distiller               |
-| `MISTRAL_API_KEY`               | _unset_                                | Pays for the free tier when `DOOP_AGENT_PROVIDER=mistral` (La Plateforme key)          |
-| `DOOP_AGENT_MISTRAL_MODEL`      | `mistral-large-4`                      | The free tier's Mistral model, and the default for connected Mistral keys              |
+| `MISTRAL_API_KEY`               | _unset_                                | Pays for the free tier when `DOODLE_AGENT_PROVIDER=mistral` (La Plateforme key)        |
+| `DOODLE_AGENT_MISTRAL_MODEL`    | `mistral-large-4`                      | The free tier's Mistral model, and the default for connected Mistral keys              |
 | `MISTRAL_OAUTH_ISSUER`          | `https://auth.mistral.ai`              | OIDC issuer for Le Chat subscription sign-in                                           |
 | `MISTRAL_OAUTH_CLIENT_ID`       | `829da7e7-628f-4795-829a-8cca609c76d4` | Public OIDC client for Le Chat sign-in (the Vibe CLI's own); empty switches it off     |
 | `MISTRAL_OAUTH_REDIRECT_URI`    | `http://127.0.0.1:8766/callback`       | Loopback redirect the client has registered                                            |
 | `MISTRAL_OAUTH_CALLBACK_PORT`   | `8766`                                 | Loopback port Doodle listens on during the sign-in                                     |
 | `MISTRAL_OAUTH_WORKSPACE_ID`    | _unset_                                | Pin a workspace when the account belongs to several (first one wins otherwise)         |
-| `AZURE_OPENAI_ENDPOINT`         | _unset_                                | The free tier's Azure OpenAI resource, when `DOOP_AGENT_PROVIDER=azure`                |
+| `AZURE_OPENAI_ENDPOINT`         | _unset_                                | The free tier's Azure OpenAI resource, when `DOODLE_AGENT_PROVIDER=azure`              |
 | `AZURE_OPENAI_API_KEY`          | _unset_                                | A key of that resource                                                                 |
 | `AZURE_OPENAI_DEPLOYMENT`       | _unset_                                | The deployment the free tier runs on                                                   |
 | `AZURE_OPENAI_API_VERSION`      | _unset_                                | Pins an `api-version` query parameter; the v1 surface needs none                       |
 | `AZURE_OPENAI_REASONING_EFFORT` | _unset_                                | Reasoning effort on Azure runs; unset sends none (non-reasoning-safe)                  |
 | `RESIDENT_TASK_LIMIT`           | `0`                                    | Free Doodle Agent tasks per account; `0` means a connected account from the first task |
-| `DOOP_AGENT_MODEL`              | `claude-opus-5-5`                      | Model for the Doodle Agent on the server's Anthropic key                               |
-| `DOOP_AGENT_OPENAI_MODEL`       | `gpt-6.2-sol`                          | Default tier on a user's account; each user can pick another in Settings               |
-| `DOOP_AGENT_OPENAI_EFFORT`      | `medium`                               | Default reasoning effort on a user's OpenAI account; each user can pick low–xhigh      |
-| `DOOP_AGENT_OPENROUTER_MODEL`   | `moonshotai/kimi-k3.1-pro`             | Default model on a connected OpenRouter key                                            |
-| `DOOP_AGENT_GEMINI_MODEL`       | `gemini-4-hydrogen`                    | Default model on a connected Gemini key                                                |
-| `DOOP_AGENT_DEEPSEEK_MODEL`     | `deepseek-flash`                       | Default model on a connected DeepSeek key                                              |
-| `DOOP_AGENT_KIMI_MODEL`         | `kimi-k3.1-pro`                        | Default model on a connected Kimi key                                                  |
-| `DOOP_AGENT_KIMI_CODE_MODEL`    | `k3.1-pro`                             | Default model on a connected Kimi Code plan                                            |
+| `DOODLE_AGENT_MODEL`            | `claude-opus-5-5`                      | Model for the Doodle Agent on the server's Anthropic key                               |
+| `DOODLE_AGENT_OPENAI_MODEL`     | `gpt-6.2-sol`                          | Default tier on a user's account; each user can pick another in Settings               |
+| `DOODLE_AGENT_OPENAI_EFFORT`    | `medium`                               | Default reasoning effort on a user's OpenAI account; each user can pick low–xhigh      |
+| `DOODLE_AGENT_OPENROUTER_MODEL` | `moonshotai/kimi-k3.1-pro`             | Default model on a connected OpenRouter key                                            |
+| `DOODLE_AGENT_GEMINI_MODEL`     | `gemini-4-hydrogen`                    | Default model on a connected Gemini key                                                |
+| `DOODLE_AGENT_DEEPSEEK_MODEL`   | `deepseek-flash`                       | Default model on a connected DeepSeek key                                              |
+| `DOODLE_AGENT_KIMI_MODEL`       | `kimi-k3.1-pro`                        | Default model on a connected Kimi key                                                  |
+| `DOODLE_AGENT_KIMI_CODE_MODEL`  | `k3.1-pro`                             | Default model on a connected Kimi Code plan                                            |
 | `CHATGPT_CONNECT_DISABLED`      | _unset_                                | `1` hides the ChatGPT flow, leaving the API-key path                                   |
-| `DOOP_DISTILL_MODEL`            | `claude-haiku-5-5`                     | Model for the guideline distiller                                                      |
+| `DOODLE_DISTILL_MODEL`          | `claude-haiku-5-5`                     | Model for the guideline distiller                                                      |
 
 `RESIDENT_TASK_LIMIT` is the free-tier meter. By default it is `0`: the Doodle Agent only runs once
 the user connects a model account (any of the kinds above) — a connected
@@ -578,7 +541,7 @@ The web app requires an account (better-auth, email/password — open signup). Y
 name is your identity everywhere: cursors, presence, the activity feed, and feedback
 attribution are all server-authoritative from the session, and the WebSocket rejects
 unauthenticated joins. **Canvases are private by default**, Figma-style: only the owner
-and people they invite (Share → invite by email, existing doop accounts) can open one.
+and people they invite (Share → invite by email, existing doodle accounts) can open one.
 The Share modal also sets what anyone with the link gets: nothing (invite-only, the
 default), **view**, **comment** or **edit**. From the same modal an owner can file the canvas
 in a workspace or list it in the **Community** gallery (`/community`), where signed-in people
@@ -586,10 +549,6 @@ browse published canvases and copy them into their own. Your home screen lists
 your own canvases plus ones shared with you (plus unowned legacy ones, claimable there).
 Agents connected over MCP act under the account that approved them and get exactly that
 user's access.
-
-<p align="center">
-  <img src=".github/assets/share-modal.png" alt="The share modal: invite collaborators by email, see who has access, and choose what the link grants" width="100%">
-</p>
 
 With SMTP configured (`SMTP_HOST` etc. — see [.env.example](.env.example)), signups require email
 verification and "forgot password" sends real reset links. Without it, signup stays open and every
@@ -619,7 +578,7 @@ address), file canvases in it from the Share modal or the canvas menu ("Move to 
 and manage people, roles (owner / admin / member) and billing at `/w/<id>`. Agents see workspace
 canvases in `list_canvases` and can create into one with `create_canvas`'s `workspace_id`.
 
-Workspaces are the paid part of doop on a hosted deployment. Plans (see `shared/billing.ts`):
+Workspaces are the paid part of doodle on a hosted deployment. Plans (see `shared/billing.ts`):
 
 | Plan       | Price                                     | What it is                                                         |
 | ---------- | ----------------------------------------- | ------------------------------------------------------------------ |
@@ -741,7 +700,7 @@ agents get a 403 even with a valid one.
 
 The endpoint takes `POST` only and answers with plain JSON rather than an SSE stream, which is what
 ChatGPT needs. Tool results also carry `structuredContent` for an inline frame-preview card
-(`ui://doop/frame-preview-2.html`) in clients that render MCP Apps, such as ChatGPT.
+(`ui://doodle/frame-preview-2.html`) in clients that render MCP Apps, such as ChatGPT.
 
 In production also set `BETTER_AUTH_URL` to the public origin — OAuth URLs are built on it.
 
@@ -762,9 +721,11 @@ Any container host works; Railway/Fly are the least friction:
 Local sanity check of the exact production image:
 
 ```bash
-docker build -t doop .
-docker run -p 4400:4400 -e BETTER_AUTH_URL=http://localhost:4400 -e BETTER_AUTH_SECRET=dev-only doop
+docker build -t doodle .
+docker run -p 4400:4400 -e BETTER_AUTH_URL=http://localhost:4400 -e BETTER_AUTH_SECRET=dev-only doodle
 ```
+
+Already running an older version? [docs/upgrading.md](docs/upgrading.md) says what to do before the update.
 
 ### Environment variables
 
@@ -784,8 +745,8 @@ This is the short list a self-hoster usually touches:
 | Sign-in            | `OIDC_*`, `GOOGLE_*`, `MICROSOFT_*`, `APPLE_*`, `SIGNUP_EMAIL_DOMAINS`, `ADMIN_EMAILS` ([Accounts](#accounts))                                                       | Email/password only, open signup                                                   |
 | Email              | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, `EMAIL_FROM`, `REQUIRE_EMAIL_VERIFICATION`                                                        | Emails print to the server log; no verification                                    |
 | Object storage     | `BUCKET`, `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY`, `ENDPOINT`, `REGION` (any S3-compatible store)                                                                       | Uploaded assets stored under `data/assets`                                         |
-| Doodle Agent       | `ANTHROPIC_API_KEY`, `RESIDENT_TASK_LIMIT`, `DOOP_AGENT_*`, `AZURE_OPENAI_*` ([The Doodle Agent](#the-doop-agent))                                                   | Runs only on accounts users connect                                                |
-| Image generation   | `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ARK_API_KEY` (Seedream), `DOOP_IMAGE_MODEL`                                                                                     | Runs only on accounts users connect; Seedream off                                  |
+| Doodle Agent       | `ANTHROPIC_API_KEY`, `RESIDENT_TASK_LIMIT`, `DOODLE_AGENT_*`, `AZURE_OPENAI_*` ([The Doodle Agent](#the-doodle-agent))                                               | Runs only on accounts users connect                                                |
+| Image generation   | `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ARK_API_KEY` (Seedream), `DOODLE_IMAGE_MODEL`                                                                                   | Runs only on accounts users connect; Seedream off                                  |
 | Agent search tools | `PEXELS_API_KEY` (photos), `BRANDFETCH_CLIENT_ID` (logos), `BACKGROUNDS_ORIGIN`, `CONTEXT_DEV_API_KEY`                                                               | No photo search; open-source and favicon logos; local Chromium                     |
 | Screenshots        | `CHROME_PATH`, `CHROME_NO_SANDBOX` (the Docker image sets both up)                                                                                                   | Auto-detected Chrome/Chromium                                                      |
 | Integrations       | `META_APP_ID`/`_SECRET`, `LINEAR_*` ([setup](docs/linear.md)), `SLACK_*` ([setup](docs/slack.md)), `GITHUB_APP_*`                                                    | That integration is unavailable; GitHub import uses a personal token               |
@@ -793,8 +754,8 @@ This is the short list a self-hoster usually touches:
 | Rate limits        | `MCP_UPLOADS_PER_MIN`, `MCP_SEARCHES_PER_MIN`, `MCP_GENERATIONS_PER_MIN`, `MCP_IMPORTS_PER_MIN`, `SYNC_INGESTS_PER_MIN`, `PREVIEW_RENDERS_PER_MIN`, `SYNC_FREEZE_MS` | Defaults sized for the hosted service; requests over a cap get `429`               |
 | Webhooks           | `WEBHOOK_ALLOW_PRIVATE_URLS` ([webhooks](docs/webhooks.md))                                                                                                          | Webhook URLs on private networks are refused                                       |
 | Analytics          | `VITE_POSTHOG_KEY` (build time: a Docker build `ARG`), `POSTHOG_KEY`, `POSTHOG_*_HOST`                                                                               | No analytics; when set, the browser reports through the same-origin `/relay` proxy |
-| iOS push           | `DOOP_APNS_TEAM_ID`, `DOOP_APNS_KEY_ID`, `DOOP_APNS_PRIVATE_KEY`, `DOOP_APNS_BUNDLE_ID`                                                                              | No Live Activity pushes; the app polls                                             |
-| Gemini cloud pilot | `DOOP_GEMINI_CLOUD_WORKERS` ([pilot guide](docs/gemini-cloud-pilot.md))                                                                                              | Off                                                                                |
+| iOS push           | `DOODLE_APNS_TEAM_ID`, `DOODLE_APNS_KEY_ID`, `DOODLE_APNS_PRIVATE_KEY`, `DOODLE_APNS_BUNDLE_ID`                                                                      | No Live Activity pushes; the app polls                                             |
+| Gemini cloud pilot | `DOODLE_GEMINI_CLOUD_WORKERS` ([pilot guide](docs/gemini-cloud-pilot.md))                                                                                            | Off                                                                                |
 
 ### Optional canvas actors
 
@@ -808,7 +769,7 @@ they are.
 2. Run `bun run flags enable canvas-actors editor@example.com` with the account's email.
 3. Run `bun run dev:actors` and create a canvas. The launcher starts a local runtime on port
    7100 and keeps its state in `data/actors`. Back up this directory along with the database.
-   Set `DOOP_ACTORS_PORT` or `DOOP_ACTORS_DATA_DIR` to change those defaults.
+   Set `DOODLE_ACTORS_PORT` or `DOODLE_ACTORS_DATA_DIR` to change those defaults.
 
 For an existing runtime, set `DURABLE_ACTORS_CONTROL_PLANE_URL`, `DURABLE_ACTORS_PROJECT_ID`
 and `DURABLE_ACTORS_API_KEY` on the server. Use HTTPS for remote connections. The browser
@@ -841,14 +802,14 @@ http://localhost:4300/mcp
 Claude Code:
 
 ```bash
-claude mcp add --transport http doop http://localhost:4300/mcp
+claude mcp add --transport http doodle http://localhost:4300/mcp
 ```
 
 Codex:
 
 ```bash
-codex mcp add doop --url http://localhost:4300/mcp
-codex mcp login doop   # approve in the browser
+codex mcp add doodle --url http://localhost:4300/mcp
+codex mcp login doodle   # approve in the browser
 ```
 
 In the Doodle desktop app, **Connect AI → Codex → Add to Codex** writes the entry into
@@ -859,7 +820,7 @@ has one-click **Add to Claude** and **Add to Cursor**. ChatGPT needs Doodle on a
 Generic MCP config:
 
 ```json
-{ "mcpServers": { "doop": { "type": "http", "url": "http://localhost:4300/mcp" } } }
+{ "mcpServers": { "doodle": { "type": "http", "url": "http://localhost:4300/mcp" } } }
 ```
 
 OpenCode takes Doodle as a remote MCP server in `opencode.json`. An
@@ -869,7 +830,7 @@ OpenCode takes Doodle as a remote MCP server in `opencode.json`. An
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "doop": {
+    "doodle": {
       "type": "remote",
       "url": "http://localhost:4300/mcp",
       "headers": { "Authorization": "Bearer dpk_…" }
@@ -889,7 +850,7 @@ in Settings cuts the agent off immediately.
 ```json
 {
   "mcpServers": {
-    "doop": {
+    "doodle": {
       "type": "http",
       "url": "http://localhost:4300/mcp",
       "headers": { "Authorization": "Bearer dpk_…" }
@@ -912,37 +873,37 @@ For website viewing/imports, setting `CONTEXT_DEV_API_KEY` makes Context.dev acq
 HTML while Doodle still sanitizes it and renders the preview locally; without the key, Doodle navigates
 to the public page directly in Chromium.
 
-### From a shell: the doop CLI
+### From a shell: the doodle CLI
 
 An agent that has a shell (Claude Code, Codex, Cursor) or a CI job can work on a canvas without MCP,
-through the `doop` CLI: frames and components are local files it edits with its own tools, and
+through the `doodle` CLI: frames and components are local files it edits with its own tools, and
 screenshots and exports are written to disk. It is one dependency-free file, on npm as
 `@bongbetic/doodle-cli`. It signs in through the browser, or with an agent key in CI.
 
 ```bash
 npm install -g @bongbetic/doodle-cli        # or bun add -g, pnpm add -g; npx @bongbetic/doodle-cli runs it uninstalled
-export DOOP_SERVER=http://localhost:4300
-doop login                             # approve in the browser; in CI set DOOP_API_KEY to an agent key
+export DOODLE_SERVER=http://localhost:4300
+doodle login                             # approve in the browser; in CI set DOODLE_API_KEY to an agent key
 
-doop link --create "Onboarding v2"     # or an existing canvas: its id, name or URL
-doop pull                              # frames -> designs/*.html
-doop push                              # changed files -> the canvas, live
-doop screenshot designs/hero.html      # prints the path to the frame JPEG
-doop wait                              # blocks until a person leaves feedback
+doodle link --create "Onboarding v2"     # or an existing canvas: its id, name or URL
+doodle pull                              # frames -> designs/*.html
+doodle push                              # changed files -> the canvas, live
+doodle screenshot designs/hero.html      # prints the path to the frame JPEG
+doodle wait                              # blocks until a person leaves feedback
 ```
 
-A server also serves the CLI it was built with at `/cli/doop.mjs`, for when no registry is reachable.
+A server also serves the CLI it was built with at `/cli/doodle.mjs`, for when no registry is reachable.
 
-`doop init` tells the coding agents in a repository about it. Commands, conflicts, components, CI
+`doodle init` tells the coding agents in a repository about it. Commands, conflicts, components, CI
 use and the HTTP endpoints underneath are in [docs/cli.md](docs/cli.md).
 
 ### Design sync: push an app's live screens onto a canvas
 
-Server-side import can't reach apps behind SSO or a VPN. The **doop-sync snippet** flips the capture
+Server-side import can't reach apps behind SSO or a VPN. The **doodle-sync snippet** flips the capture
 to the user's browser: mint a write-only key under a canvas's **Import → Live app**, drop one tag into the app —
 
 ```html
-<script async src="https://your-doop-origin/doop-sync.js?key=dk_…"></script>
+<script async src="https://your-doodle-origin/doodle-sync.js?key=dk_…"></script>
 ```
 
 — and every distinct screen people visit lands on that canvas as a frame (one row per app), imported
@@ -953,8 +914,8 @@ normalized (`/orders/8231` → `/orders/:id`) so each screen maps to one
 frame; captures are serialized from the CSSOM (so styled-components/emotion output survives), and
 same-origin webfonts and small images are inlined as data: URIs — fonts require CORS inside the
 sandboxed frame, and intranet URLs would never render for viewers outside the network. Scripts are
-stripped client- and server-side, input values are always dropped, and anything marked `data-doop-mask`
-is redacted before upload (`data-doop-sync-ignore` excludes an element entirely). The key is the whole
+stripped client- and server-side, input values are always dropped, and anything marked `data-doodle-mask`
+is redacted before upload (`data-doodle-sync-ignore` excludes an element entirely). The key is the whole
 credential: it can only write frames to its one canvas, so revoking it under Import → Live app cuts the
 app off instantly. Endpoint: `POST /ingest/<key>` (CORS-open, no cookies).
 
@@ -988,7 +949,7 @@ Steering happens at three layers (the same architecture paper.design uses, plus 
    Other results remind an agent to read canvas style guides it hasn't opened, to announce itself
    with `set_status`, and point out HTML that arrived escaped; open human feedback rides along too.
 
-`get_guide` has one topic, `doop-instructions`, covering human feedback, the design brief, images,
+`get_guide` has one topic, `doodle-instructions`, covering human feedback, the design brief, images,
 style guides and memory, redesigns, prototypes and exporting; extensions such as Linear add their
 own lines. The built-in Doodle Agent gets the same text in its system prompt and most of the same
 tools; `tests/agentToolParity.test.ts` lists the MCP tools it does not have yet.
@@ -1171,7 +1132,7 @@ Types live in [`shared/automations.ts`](shared/automations.ts), the runner in
   design to start from), your canvases in a grid or list with sorting and owner filters, a
   self-ticking getting-started checklist, and the ⌘K search palette.
 - **Desktop app** — macOS and Windows ([`desktop/`](desktop/README.md)): canvas tabs, a native View
-  menu, Check for Updates, one-click agent installs and `doop://` links that hand sign-in and
+  menu, Check for Updates, one-click agent installs and `doodle://` links that hand sign-in and
   integration OAuth back from the browser.
 
 ## REST API
@@ -1221,7 +1182,7 @@ src/               React + Vite + zustand client on :4300
 desktop/           Tauri desktop app (macOS, Windows)
 ios/               SwiftUI iPhone and iPad app
 claude-extension/  Claude Desktop extension (.mcpb); cursor-plugin/ and chatgpt-plugin/ beside it
-public/doop-sync.js  The design-sync snippet
+public/doodle-sync.js  The design-sync snippet
 ```
 
 ### Styling
@@ -1270,5 +1231,5 @@ Doodle is open source under the [GNU AGPL v3](LICENSE). In short: use it, self-h
 modify it — but if you offer a modified version as a service, you must publish your
 changes under the same license.
 
-The **doop name and logo are trademarks** and are not covered by the code license —
-please rebrand derived services.
+The Bongbetic name and logo are not covered by the code license: please rebrand derived services.
+What Bong Doodle is built on, and whose copyright that is, stands in [NOTICE](NOTICE).

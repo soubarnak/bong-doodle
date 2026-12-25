@@ -16,7 +16,7 @@ import { pathOf, routePattern, segmentsOf } from '../shared/routePattern.ts'
    `REPORT_WINDOW_MS`, with the number left out since, so a loop cannot flood PostHog. */
 
 /** What the server's reports are filed under when no signed-in person is involved. */
-export const SERVER_DISTINCT_ID = 'doop-server'
+export const SERVER_DISTINCT_ID = 'doodle-server'
 
 const REPORT_WINDOW_MS = 5 * 60 * 1000
 /* across every error: a burst of different failures (a database outage) is capped too */
@@ -70,7 +70,7 @@ export function reportError(error: unknown, context: ErrorContext): void {
     capture(request.userId ?? SERVER_DISTINCT_ID, '$exception', {
       $exception_list: exceptionList(error, context.handled ?? true),
       $exception_level: 'error',
-      $lib: 'doop-server',
+      $lib: 'doodle-server',
       /* a server report must not make a person profile of its own */
       ...(request.userId ? {} : { $process_person_profile: false }),
       source: 'server',

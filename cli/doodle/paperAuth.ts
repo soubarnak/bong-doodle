@@ -5,7 +5,7 @@ import { CliError, EXIT } from './errors.ts'
 import { credentialsPath } from './project.ts'
 
 /**
- * Signing the CLI in to Paper's remote MCP server (https://mcp.paper.design), for `doop import
+ * Signing the CLI in to Paper's remote MCP server (https://mcp.paper.design), for `doodle import
  * paper` on a machine without Paper's desktop app. Paper's login server takes clients that
  * register themselves (RFC 7591) and has the device grant (RFC 8628), so the CLI registers once
  * per sign-in, prints a code and a link, and polls until the person approves in any browser:
@@ -125,13 +125,13 @@ async function renew(env: NodeJS.ProcessEnv, session: PaperSession): Promise<Pap
     resource: session.server,
   })
   if (!answer.body.access_token)
-    throw new CliError('the Paper sign-in has run out', EXIT.auth, 'run `doop import paper login` to sign in again')
+    throw new CliError('the Paper sign-in has run out', EXIT.auth, 'run `doodle import paper login` to sign in again')
   const renewed = kept(session, answer.body)
   writeSession(env, renewed)
   return renewed
 }
 
-/** `doop import paper login`: registers, prints the code, and waits for the approval. */
+/** `doodle import paper login`: registers, prints the code, and waits for the approval. */
 export async function paperLogin(env: NodeJS.ProcessEnv, say: (line: string) => void): Promise<string> {
   if (env.CI) throw new CliError('signing in to Paper takes a person at a browser', EXIT.auth, 'in CI, set PAPER_TOKEN')
   const server = /^https?:\/\//.test(env.PAPER_MCP ?? '') ? (env.PAPER_MCP ?? PAPER_REMOTE) : PAPER_REMOTE
@@ -197,10 +197,10 @@ export async function paperLogin(env: NodeJS.ProcessEnv, say: (line: string) => 
       EXIT.auth,
     )
   }
-  throw new CliError('nobody approved the Paper sign-in in time', EXIT.timeout, 'run `doop import paper login` again')
+  throw new CliError('nobody approved the Paper sign-in in time', EXIT.timeout, 'run `doodle import paper login` again')
 }
 
-/** `doop import paper logout`: forgets the tokens. True when there were some. */
+/** `doodle import paper logout`: forgets the tokens. True when there were some. */
 export function paperLogout(env: NodeJS.ProcessEnv): boolean {
   const path = sessionPath(env)
   if (!existsSync(path)) return false

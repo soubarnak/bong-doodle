@@ -39,13 +39,13 @@ beforeEach(() => {
   canvasId = store.createCanvas('status', 'kevin').id
 })
 
-const doop = () => actions.resolveActor({ name: 'Doodle', kind: 'agent' })
+const doodle = () => actions.resolveActor({ name: 'Doodle', kind: 'agent' })
 const rows = async (status: string) => (await actions.tasks(canvasId)).filter((t) => t.status === status)
 
 it('keeps the reason a run stopped a failure after the run clears its status', async () => {
-  await actions.setAgentStatus(canvasId, doop(), 'Picking up a card…')
-  await actions.setAgentStatus(canvasId, doop(), 'Hit a snag — waiting for a retry', { failed: true })
-  await actions.setAgentStatus(canvasId, doop(), '')
+  await actions.setAgentStatus(canvasId, doodle(), 'Picking up a card…')
+  await actions.setAgentStatus(canvasId, doodle(), 'Hit a snag — waiting for a retry', { failed: true })
+  await actions.setAgentStatus(canvasId, doodle(), '')
 
   const [picking] = await rows('Picking up a card…')
   expect(picking?.endedAt).toEqual(expect.any(Number))
@@ -57,9 +57,9 @@ it('keeps the reason a run stopped a failure after the run clears its status', a
 
 /* the agent may already have said it in its own status */
 it('marks an open status a failure when the run stops with the same words', async () => {
-  await actions.setAgentStatus(canvasId, doop(), 'Website blocked — needs screenshots')
-  await actions.setAgentStatus(canvasId, doop(), 'Website blocked — needs screenshots', { failed: true })
-  await actions.setAgentStatus(canvasId, doop(), '')
+  await actions.setAgentStatus(canvasId, doodle(), 'Website blocked — needs screenshots')
+  await actions.setAgentStatus(canvasId, doodle(), 'Website blocked — needs screenshots', { failed: true })
+  await actions.setAgentStatus(canvasId, doodle(), '')
 
   expect(await rows('Website blocked — needs screenshots')).toEqual([
     expect.objectContaining({ failedAt: expect.any(Number), endedAt: expect.any(Number) }),
@@ -67,7 +67,7 @@ it('marks an open status a failure when the run stops with the same words', asyn
 })
 
 it('does not leave a failure open as work in progress', async () => {
-  await actions.setAgentStatus(canvasId, doop(), 'Hit its limit — waiting for a retry', { failed: true })
+  await actions.setAgentStatus(canvasId, doodle(), 'Hit its limit — waiting for a retry', { failed: true })
   const working = (await actions.tasks(canvasId)).filter((t) => t.agentName && !t.endedAt && !t.failedAt)
   expect(working).toEqual([])
 })

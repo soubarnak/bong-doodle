@@ -50,7 +50,7 @@ const frame = (id: string, canvasId: string, body: string) => ({
 
 /** An instance as the engine writes it: the template's root, then its marker. */
 const use = (id: string, rev: number, elementId: string, cls = '') =>
-  `<b${cls ? ` class="${cls}"` : ''} data-doop-instance="${id}" data-doop-rev="${rev}" data-doop-id="${elementId}"></b>`
+  `<b${cls ? ` class="${cls}"` : ''} data-doodle-instance="${id}" data-doodle-rev="${rev}" data-doodle-id="${elementId}"></b>`
 
 const kept = (rev: number, template: string) => ({
   rev,

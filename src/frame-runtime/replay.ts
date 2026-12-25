@@ -18,7 +18,7 @@ interface ReplayWindow {
   __PosthogExtensions__?: { rrweb?: Recorder }
 }
 
-type ReplayCommand = EditorMessageOf<'doop:replay'>
+type ReplayCommand = EditorMessageOf<'doodle:replay'>
 
 let replayStop: (() => void) | null = null
 let replayOptions: ReplayOptions | null = null
@@ -86,7 +86,7 @@ function loadReplay(): void {
 export function installReplay(): void {
   window.addEventListener('message', (ev) => {
     const data = ev.data as Partial<ReplayCommand> | null
-    if (ev.source !== parent || !data || data.type !== 'doop:replay') return
+    if (ev.source !== parent || !data || data.type !== 'doodle:replay') return
     const d = data as ReplayCommand
     if (d.generation !== replayGeneration || !d.options) {
       if (replayStop) replayStop()

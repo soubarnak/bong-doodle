@@ -42,7 +42,7 @@ page: [INDEX.md](INDEX.md).
 - Which connection runs a task (`shared/agentRunner.ts`, `server/agentRunners.ts`):
   `GET /api/agent-runners` lists every connection that is on, with its menus, plus `default`.
   The composer's `ModelPicker` offers each one and its models; the pick is this browser's
-  (`src/lib/runnerPick.ts`, `doop:agent-runner`), rides on the card as `runner` (a `RunnerPick`:
+  (`src/lib/runnerPick.ts`, `doodle:agent-runner`), rides on the card as `runner` (a `RunnerPick`:
   provider, model, effort; `tasks.runner` JSON, migration 0045) and the send button's meter names
   it. `pickModel(payerId, pick)` honours it for that run when the named connection is on, a
   model the provider does not know runs on the connection's configured one, and anything else
@@ -71,7 +71,7 @@ page: [INDEX.md](INDEX.md).
 - Reasoning effort on a user's OpenAI account (ChatGPT subscription or OpenAI key): the pick lives
   in `model_accounts.reasoning_effort` (`REASONING_EFFORTS` in `shared/modelMenu.ts`: low / medium /
   high / xhigh), set through `PATCH /api/model-account/:kind { effort }`, read by `effortFor` in
-  `server/openaiAgent.ts` for every turn, with `DOOP_AGENT_OPENAI_EFFORT` as the default until a
+  `server/openaiAgent.ts` for every turn, with `DOODLE_AGENT_OPENAI_EFFORT` as the default until a
   user picks. The status reports the resolved `effort` for the OpenAI kinds only, which is what
   shows the `Segmented` switch in Settings and the radio group in the composer's `ModelPicker`.
 
@@ -116,8 +116,8 @@ page: [INDEX.md](INDEX.md).
   `/models` lists the endpoint's ids and `/test` runs one turn that must call a tool, both rationed per
   person and able to use an edited provider's stored secrets. Every request goes through
   `customProviderFetch`: https to public addresses only, DNS pinned per request, no redirects, 32 MB
-  response cap; `DOOP_CUSTOM_PROVIDER_PRIVATE_HOSTS` admits private hosts and http for a self-hosted
-  instance, `DOOP_CUSTOM_PROVIDERS=false` turns the feature off (existing ones read as disconnected).
+  response cap; `DOODLE_CUSTOM_PROVIDER_PRIVATE_HOSTS` admits private hosts and http for a self-hosted
+  instance, `DOODLE_CUSTOM_PROVIDERS=false` turns the feature off (existing ones read as disconnected).
   A Messages endpoint gets the key as `X-Api-Key` under `anthropic-version: 2023-06-01`
   (`CUSTOM_ANTHROPIC_VERSION`), not the SDK's own `Authorization: Bearer` and newer version, which are for
   Anthropic's API.
@@ -152,7 +152,7 @@ page: [INDEX.md](INDEX.md).
   2.1+, else the newest known install. The shell is asked once per launch (`$SHELL -l -i -c`, 5s
   bound; Refresh asks again) and its `PATH` is given to every CLI process, since a GUI app's
   `/usr/bin:/bin` PATH lacks the `node` an npm install needs. Shells advertise this with
-  `__DOOP_CLAUDE_CHOOSE__`.
+  `__DOODLE_CLAUDE_CHOOSE__`.
   Which login a run uses (`Login` in `claude.rs`): whatever that Claude Code is set up with, as `claude -p` in a
   terminal would pick it: a Claude subscription, an API key or `apiKeyHelper`, a gateway (`ANTHROPIC_BASE_URL`),
   Bedrock, Vertex, Foundry or another cloud provider, each billing its own account. Runs load no settings files (`--setting-sources ""`, so the
@@ -163,7 +163,7 @@ page: [INDEX.md](INDEX.md).
   check that finds no run going (`remove_abandoned_jobs`). The connection check (`check_login`: `claude auth status`) runs with the same environment
   and settings, so the row never shows connected for a login a run cannot use. "Claude subscription only" (Claude
   Code settings modal, `claude_subscription_only`, saved as `login.json` in the app's data dir; shells advertise
-  `__DOOP_CLAUDE_LOGIN__`) strips the key, gateway, token and every `CLAUDE_CODE_USE_*` variable, copies no settings,
+  `__DOODLE_CLAUDE_LOGIN__`) strips the key, gateway, token and every `CLAUDE_CODE_USE_*` variable, copies no settings,
   and counts as connected only a claude.ai sign-in (`is_subscription`), checked again before each run; an unreadable
   `login.json` reads as on. A computer connected before the switch existed has no `login.json`: its next status check
   saves it on while a subscription still signs Claude Code in, and off otherwise, so no working Plan starts billing
@@ -202,11 +202,11 @@ page: [INDEX.md](INDEX.md).
   reads Doodle's policies first from a private `OPENCODE_CONFIG_DIR`, the user's provider file via `OPENCODE_CONFIG`
   (`opencode.jsonc` preferred over `opencode.json`), then Doodle's agent and permissions via `OPENCODE_CONFIG_CONTENT`.
   The system prompt stays in a private file. Model listing uses the same policies. V2 must confirm the
-  `doop-canvas` mode before the prompt. Both versions run in their own directory with project config off and
-  only `doop_*` tools allowed. The client refuses every permission request and fails a run if any other tool
+  `doodle-canvas` mode before the prompt. Both versions run in their own directory with project config off and
+  only `doodle_*` tools allowed. The client refuses every permission request and fails a run if any other tool
   completes. Five consecutive provider failures (v1 stderr, v2 ACP retry updates), five idle minutes or thirty
   minutes in all end the run. The person agrees per account and computer in a native dialog
-  (`cli_agent_connect`); shells advertise the agents they run with `__DOOP_CLI_AGENTS__`. The account's side is
+  (`cli_agent_connect`); shells advertise the agents they run with `__DOODLE_CLI_AGENTS__`. The account's side is
   `cli_agent_preferences` (migration `0075_cli_agent_preferences`: on/off, model, and the models `opencode models` listed on the desktop,
   so a browser's menus match), `GET /api/local-agent/cli` and `PUT /api/local-agent/cli/:agent`, which changes
   only the settings sent (the desktop's model-list refresh sends the list alone, so it never undoes a switch made
@@ -227,4 +227,4 @@ page: [INDEX.md](INDEX.md).
   to per-user workers; `server/geminiCloudMcp.ts` exposes run-scoped canvas tools. The standalone
   worker runs official Gemini CLI headlessly, with Google credentials retained in its own volume.
   `workers/gemini/Dockerfile` builds the worker. Setup and limitations: `docs/gemini-cloud-pilot.md`.
-  `DOOP_GEMINI_CLOUD_WORKERS` enables operator-managed routing and BYO metering; unset by default.
+  `DOODLE_GEMINI_CLOUD_WORKERS` enables operator-managed routing and BYO metering; unset by default.

@@ -1,4 +1,4 @@
-# doop for iOS
+# doodle for iOS
 
 A native SwiftUI iPhone/iPad app, targeting iOS 16+. The app does **not** load the
 Doodle website for its main interface, and it does **not** use WebKit to draw frames:
@@ -43,7 +43,7 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   board. Pan, tap to select and dismiss the keyboard, drag a frame by its title.
   Open comment threads show as pins, as on the web: a disc with the author's
   initials whose bottom-left corner is the spot (a canvas point, a point on a frame,
-  or an element found by its `data-doop-id` in the frame's Blitz document, at the
+  or an element found by its `data-doodle-id` in the frame's Blitz document, at the
   point tapped while the element has not moved, else its top-left), with a count
   when the thread has replies, in the author's color (the web's `colorFor`).
   Tapping a pin opens a card with that thread and a reply field, floating at the pin
@@ -202,7 +202,7 @@ Cookies follow normal domain/path scoping, not port isolation.
 Google, Microsoft, GitHub and SSO sign-in reuse the desktop app's browser handoff
 (`src/lib/desktopAuth.ts`): the app opens `/desktop/signin` in an
 `ASWebAuthenticationSession`, the provider round trip runs there, and the handoff page
-returns a one-time token over `doop://auth`, which the app redeems for its session cookie
+returns a one-time token over `doodle://auth`, which the app redeems for its session cookie
 only when the link's challenge matches the attempt it started (`Doodle/Core/ProviderSignIn.swift`).
 Accounts without a password delete themselves on a fresh session instead of a password.
 Sign in with Apple is native (`SignInWithAppleButton`, entitlement
@@ -243,10 +243,10 @@ shot -- <html> <w> <h> <scale> [out.ppm]` paints one frame the way the app does,
 `cargo run --release --example memory -- <dir> <copies> <scale>` reports resident
 memory for a board of documents.
 
-Blitz comes from the `doop` branch of [kgoedecke/blitz](https://github.com/kgoedecke/blitz/tree/doop):
+Blitz comes from the `doodle` branch of [kgoedecke/blitz](https://github.com/kgoedecke/blitz/tree/doodle):
 the upstream commit we pin, plus our rendering fixes as commits on top, each also sent
 upstream as its own PR. anyrender (the paint backends) comes the same way from the
-`doop` branch of [kgoedecke/anyrender](https://github.com/kgoedecke/anyrender/tree/doop),
+`doodle` branch of [kgoedecke/anyrender](https://github.com/kgoedecke/anyrender/tree/doodle),
 through `[patch.crates-io]`. To change the engine, commit to the fork branch and bump the
 rev in `rust/Cargo.toml`; to follow upstream, rebase the branch and drop commits that have
 landed. The fixes, in `blitz-paint` first: CSS filter lengths
@@ -352,8 +352,8 @@ credentials on a `localhost` origin, open a canvas and run a scripted camera tha
 per-phase frame times (`subsystem com.bongbetic.doodle.ios`, category `canvas.perf`):
 
 ```sh
-bun run dev                                               # doop on http://localhost:4400
-openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.pem -days 30 -subj "/CN=doop local test CA"
+bun run dev                                               # doodle on http://localhost:4400
+openssl req -x509 -newkey rsa:2048 -nodes -keyout ca.key -out ca.pem -days 30 -subj "/CN=doodle local test CA"
 openssl req -newkey rsa:2048 -nodes -keyout localhost.key -out localhost.csr -subj "/CN=localhost"
 printf "subjectAltName=DNS:localhost,IP:127.0.0.1\nextendedKeyUsage=serverAuth\n" > ext.cnf
 openssl x509 -req -in localhost.csr -CA ca.pem -CAkey ca.key -CAcreateserial -out localhost.pem -days 30 -extfile ext.cnf
@@ -465,10 +465,10 @@ backgrounded, run the updated server (including migration `0025_live_activities`
 and configure these server-only environment variables:
 
 ```sh
-DOOP_APNS_TEAM_ID=your_apple_team_id
-DOOP_APNS_KEY_ID=your_apns_key_id
-DOOP_APNS_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
-DOOP_APNS_BUNDLE_ID=com.bongbetic.doodle.ios
+DOODLE_APNS_TEAM_ID=your_apple_team_id
+DOODLE_APNS_KEY_ID=your_apns_key_id
+DOODLE_APNS_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+DOODLE_APNS_BUNDLE_ID=com.bongbetic.doodle.ios
 ```
 
 On iOS 17.2+ the app also registers a push-to-start token (`PUT
@@ -482,7 +482,7 @@ paths race. Sign-out retires the token.
 Use your Apple APNs signing key; keep it out of source control. Enable Push
 Notifications for the app's registered identifier and sign both app and widget
 extension with your team. If changing the app bundle ID, update the extension ID
-and `DOOP_APNS_BUNDLE_ID` too. The app reports `sandbox` or `production` from the
+and `DOODLE_APNS_BUNDLE_ID` too. The app reports `sandbox` or `production` from the
 `aps-environment` entitlement in its embedded provisioning profile (development-signed
 builds from Xcode get sandbox tokens whatever the build configuration; TestFlight and
 App Store builds get production tokens). The server checks durable canvas membership on registration and every

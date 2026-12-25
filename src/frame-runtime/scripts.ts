@@ -237,7 +237,7 @@ function reportProblem(detail: string, kind: 'load' | 'error'): void {
   const text = detail.slice(0, MAX_TEXT)
   if (reported.size >= MAX_PROBLEMS || reported.has(kind + text)) return
   reported.add(kind + text)
-  postToEditor({ type: 'doop:script-problem', kind, detail: text })
+  postToEditor({ type: 'doodle:script-problem', kind, detail: text })
 }
 
 /** Hear the errors a design's scripts throw, so the editor can say why a design is blank. */

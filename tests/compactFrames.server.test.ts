@@ -33,11 +33,11 @@ import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
 const BLUE = 'rgb(0, 0, 255)'
 const GREEN = 'rgb(0, 255, 0)'
 const badge = (color: string) =>
-  `<span class="badge" style="display:block;height:40px;background:${color}"><b data-doop-prop="label">Hi</b></span>`
+  `<span class="badge" style="display:block;height:40px;background:${color}"><b data-doodle-prop="label">Hi</b></span>`
 const page = (label: string) =>
-  `<!doctype html><html><head><style>body{margin:0}</style></head><body><doop-use component="Badge" label="${label}"></doop-use><p>below</p></body></html>`
+  `<!doctype html><html><head><style>body{margin:0}</style></head><body><doodle-use component="Badge" label="${label}"></doodle-use><p>below</p></body></html>`
 
-const LOST_USE_ATTR = 'data-doop-lost-use'
+const LOST_USE_ATTR = 'data-doodle-lost-use'
 
 type Statement = [sql: string, params?: unknown[]]
 
@@ -75,7 +75,7 @@ interface Rows {
 
 describe.each([
   ['compact storage (the default)', {}, true],
-  ['DOOP_COMPACT_FRAME_STORAGE=false', { DOOP_COMPACT_FRAME_STORAGE: 'false' }, false],
+  ['DOODLE_COMPACT_FRAME_STORAGE=false', { DOODLE_COMPACT_FRAME_STORAGE: 'false' }, false],
 ] as const)('%s', (_name, env, compact) => {
   let server: Server
   let owner: Client
@@ -188,7 +188,7 @@ describe.each([
         versions: versions.map((row) => ({ frameId: String(row.frame_id), html: String(row.html) })),
       }
     } finally {
-      server = await startServer({ ...env, DOOP_TEST_COMPONENT_CUTOVER: String(cutover) }, server.dataDir)
+      server = await startServer({ ...env, DOODLE_TEST_COMPONENT_CUTOVER: String(cutover) }, server.dataDir)
     }
   }
 
@@ -249,7 +249,9 @@ describe.each([
       const row = rows.frames.get(open.id)!.html
       if (compact) {
         expect(row).not.toContain(DOODLE_ATTR.instance)
-        expect(row).toMatch(new RegExp(`<doop-use component="${badgeId}" id="[a-z0-9]{6}" label="Open"></doop-use>`))
+        expect(row).toMatch(
+          new RegExp(`<doodle-use component="${badgeId}" id="[a-z0-9]{6}" label="Open"></doodle-use>`),
+        )
         expect(row.length).toBeLessThan(before.get(open.id)!.html.length)
       } else {
         expect(row).toBe(before.get(open.id)!.html)
@@ -269,11 +271,11 @@ describe.each([
     const own = await json<Canvas>(owner.post('/api/canvases', { name: 'Slots' }))
     const made = await owner.post(`/api/canvases/${own.id}/components`, {
       name: 'Panel',
-      html: '<section><header data-doop-slot="top"><p>Top</p></header><div data-doop-slot="body"><p>Body</p></div></section>',
+      html: '<section><header data-doodle-slot="top"><p>Top</p></header><div data-doodle-slot="body"><p>Body</p></div></section>',
     })
     const panel = (await json<{ component: { id: string } }>(Promise.resolve(made))).component.id
     const use =
-      '<doop-use component="Panel"><template slot="top"><i>My top</i></template><template slot="body"><i>My body</i></template></doop-use>'
+      '<doodle-use component="Panel"><template slot="top"><i>My top</i></template><template slot="body"><i>My body</i></template></doodle-use>'
     /* one converted on the request thread, and one large enough for a worker */
     const ids: string[] = []
     for (const count of [1, 200]) {
@@ -295,12 +297,12 @@ describe.each([
     ]
     expect(await shown()).toEqual(put)
     const renamed = await owner.patch(`/api/canvases/${own.id}/components/${panel}`, {
-      find: 'data-doop-slot="top"',
-      replace: 'data-doop-slot="head"',
+      find: 'data-doodle-slot="top"',
+      replace: 'data-doodle-slot="head"',
     })
     expect(renamed.status).toBe(200)
     await expect
-      .poll(async () => (await framesOf(own.id)).get(ids[1]!)!.html.includes('data-doop-slot="top"'), {
+      .poll(async () => (await framesOf(own.id)).get(ids[1]!)!.html.includes('data-doodle-slot="top"'), {
         timeout: 15_000,
       })
       .toBe(false)
@@ -314,10 +316,10 @@ describe.each([
     const edited = await patchFrame(open.id, { html: before.html.replace('>Open</b>', '>Edited</b>') })
     expect(edited.html).toContain('>Edited</b>')
     const rows = await restart()
-    if (compact) expect(rows.frames.get(open.id)!.html).toContain('label="Edited"></doop-use>')
+    if (compact) expect(rows.frames.get(open.id)!.html).toContain('label="Edited"></doodle-use>')
     const after = (await framesOf()).get(open.id)!
     expect(after.html).toBe(edited.html)
-    expect(after.html).toContain('data-doop-props="{&quot;label&quot;:&quot;Edited&quot;}"')
+    expect(after.html).toContain('data-doodle-props="{&quot;label&quot;:&quot;Edited&quot;}"')
     open = after
   }, 60_000)
 
@@ -334,7 +336,7 @@ describe.each([
       expectedUpdatedAt: original.updatedAt,
     })
     const rows = await restart()
-    const marker = compact ? `<doop-use component="${badgeId}"` : `${DOODLE_ATTR.instance}="${badgeId}"`
+    const marker = compact ? `<doodle-use component="${badgeId}"` : `${DOODLE_ATTR.instance}="${badgeId}"`
     expect(rows.frames.get(original.id)!.html).toContain(marker)
     const version = rows.versions.find((v) => v.frameId === original.id)!
     expect(version.html).toContain(marker)
@@ -355,13 +357,13 @@ describe.each([
     })
     const rows = await restart()
     const row = rows.versions.find((version) => version.frameId === versioned.id)!
-    if (compact) expect(row.html).toContain(`<doop-use component="${badgeId}"`)
+    if (compact) expect(row.html).toContain(`<doodle-use component="${badgeId}"`)
     else expect(row.html).toContain(`${DOODLE_ATTR.instance}="${badgeId}"`)
 
     const preview = await json<{ html: string }>(composing(`/api/frames/${versioned.id}/versions/${versions[0]!.id}`))
     expect(preview.html).toContain(`${DOODLE_ATTR.instance}="${badgeId}"`)
     expect(preview.html).toContain('>Versioned</b>')
-    expect(preview.html).not.toContain('<doop-use')
+    expect(preview.html).not.toContain('<doodle-use')
 
     const restored = await json<{ frame: Frame }>(
       composing(`/api/frames/${versioned.id}/versions/${versions[0]!.id}/restore`, { method: 'POST' }),
@@ -488,7 +490,7 @@ describe.each([
       ])
       const lostRow = rowsBroken.edited[0]![0]!
       const reference = rowsBroken.frames.get(before.id)!.html
-      expect(reference).toContain(`<doop-use component="${badgeId}"`)
+      expect(reference).toContain(`<doodle-use component="${badgeId}"`)
 
       const broken = (await framesOf(copy.id)).get(before.id)!
       expect(broken.html).toContain(LOST_USE_ATTR)
@@ -521,7 +523,7 @@ describe.each([
     async () => {
       const html = page('Old').replace(
         '<p>below</p>',
-        '<!-- 🦖 --><p  class="below">below</p><doop-use component="Badge" label="Sibling"></doop-use>',
+        '<!-- 🦖 --><p  class="below">below</p><doodle-use component="Badge" label="Sibling"></doodle-use>',
       )
       const created = await json<Frame>(
         owner.post(`/api/canvases/${canvas.id}/frames`, {
@@ -664,7 +666,7 @@ describe.each([
     async (form) => {
       const html = page('Left').replace(
         '<p>below</p>',
-        '<!-- 🦖 --><p  class="below">below</p><doop-use component="Badge" label="Right"></doop-use>',
+        '<!-- 🦖 --><p  class="below">below</p><doodle-use component="Badge" label="Right"></doodle-use>',
       )
       const padding = form === 'expanded' ? '<!--' + 'x '.repeat(17500) + '-->' : ''
       const frame = await json<Frame>(
@@ -745,7 +747,7 @@ describe.each([
       const { component } = await json<{ component: { id: string; rev: number } }>(
         owner.post('/api/canvases/' + canvas.id + '/components', {
           name: 'Styled',
-          html: '<div class="styled"><b data-doop-prop="label">Buy</b></div>',
+          html: '<div class="styled"><b data-doodle-prop="label">Buy</b></div>',
           css: '.styled { color: red; }',
         }),
       )
@@ -775,9 +777,9 @@ describe.each([
       }
       expect(await json(send(detach))).toMatchObject({ kind: 'committed', changed: true })
       const plain = (await framesOf()).get(frame.id)!.html
-      expect(plain).toContain('data-doop-detached-from="' + component.id + '.')
-      expect(plain).toContain('data-doop-detached-css')
-      expect(plain).not.toContain('data-doop-instance=')
+      expect(plain).toContain('data-doodle-detached-from="' + component.id + '.')
+      expect(plain).toContain('data-doodle-detached-css')
+      expect(plain).not.toContain('data-doodle-instance=')
       expect(plain).toContain('>Mine</b>')
       await restart()
       expect(await json(send(detach))).toMatchObject({ kind: 'repeated' })
@@ -806,7 +808,7 @@ describe.each([
       const created = await json<Frame>(
         owner.post(`/api/canvases/${canvas.id}/frames`, {
           name: 'MCP',
-          html: page('Before').replace('<doop-use component="Badge" label="Before"></doop-use>', agentUse(seal.id)),
+          html: page('Before').replace('<doodle-use component="Badge" label="Before"></doodle-use>', agentUse(seal.id)),
           width: 200,
           height: 80,
           pageId: first,
@@ -848,14 +850,14 @@ describe.each([
       const after = await restart()
       // Resets remove the pins. The rapid edits share one history snapshot.
       const cutSource = after.frames.get(detachable.id)!.html
-      expect(cutSource).toContain('data-doop-detached-from=')
+      expect(cutSource).toContain('data-doodle-detached-from=')
       expect(cutSource).toContain('>Keep this</b>')
       expect(cutSource).toContain('title="mine"')
       expect(cutSource).toContain('<em>Still here</em>')
       expect(cutSource).toContain('>My note</b>')
       expect(cutSource).toContain('label="Still linked"')
       const resetSource = after.frames.get(resettable.id)!.html
-      expect(resetSource).toContain('<doop-use component=')
+      expect(resetSource).toContain('<doodle-use component=')
       expect(resetSource).not.toContain('overrides=')
       expect(resetSource).not.toContain('label="Before"')
       expect(resetSource).not.toContain('My note')
@@ -874,7 +876,7 @@ describe('a database holding both forms', () => {
   afterAll(() => server?.stop())
 
   it('reads frames stored either way under either setting, and stores each as the setting says on its next write', async () => {
-    server = await startServer({ DOOP_COMPACT_FRAME_STORAGE: 'false' })
+    server = await startServer({ DOODLE_COMPACT_FRAME_STORAGE: 'false' })
     const owner = await new Client(server).signUp('mixed@test.dev', 'Owner')
     const composing = (pathname: string, init: RequestInit = {}) =>
       owner.req(pathname, { ...init, headers: withDefaultHeaders({ [COMPOSES_HEADER]: '1' }, init.headers) })
@@ -918,8 +920,8 @@ describe('a database holding both forms', () => {
     })
     expect(renamed.status).toBe(200)
 
-    const mixed = await reboot({ DOOP_COMPACT_FRAME_STORAGE: 'false' })
-    expect(mixed.get(one.id)).toContain('<doop-use')
+    const mixed = await reboot({ DOODLE_COMPACT_FRAME_STORAGE: 'false' })
+    expect(mixed.get(one.id)).toContain('<doodle-use')
     expect(mixed.get(one.id)).not.toContain(DOODLE_ATTR.instance)
     expect(mixed.get(two.id)).toContain(DOODLE_ATTR.instance)
     /* switched off again (a rollback of the setting): both read the same, and a write stores written out */

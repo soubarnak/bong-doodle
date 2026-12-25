@@ -96,7 +96,7 @@ it('offers read-only MCP tools with no credential inputs and refuses an ownerles
     expect(JSON.stringify(result)).toContain('Connect Linear')
     /* integration and library lines live in the main guide, not the handshake's short instructions */
     const guide = (
-      (await client.callTool({ name: 'get_guide', arguments: { topic: 'doop-instructions' } })) as {
+      (await client.callTool({ name: 'get_guide', arguments: { topic: 'doodle-instructions' } })) as {
         content: { text: string }[]
       }
     ).content[0]!.text

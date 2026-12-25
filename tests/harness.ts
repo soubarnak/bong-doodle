@@ -95,11 +95,11 @@ export type ServerAddress = Pick<Server, 'base' | 'port' | 'startupUrl' | 'dataD
  * The server is not reset between files: it holds the earlier files' accounts, canvases and
  * rate-limit budgets. A file that uses one makes its own accounts under addresses no other file
  * uses, asserts nothing about the server as a whole, and never reboots it. A file that fails here
- * and passes with `DOOP_TEST_OWN_SERVER=1` (a server of its own, booted as startServer() does) was
+ * and passes with `DOODLE_TEST_OWN_SERVER=1` (a server of its own, booted as startServer() does) was
  * broken by what ran before it; the run's end names those files (reportSharedFailures).
  */
 export async function sharedServer(): Promise<Server> {
-  if (process.env.DOOP_TEST_OWN_SERVER === '1') return startServer()
+  if (process.env.DOODLE_TEST_OWN_SERVER === '1') return startServer()
   const pool = inject('serverPool')
   if (!pool) throw new Error('no shared servers in this project: a file that lends one must be named *.server.test.ts')
   const file = expect.getState().testPath ?? 'an unnamed file'
@@ -157,7 +157,7 @@ export async function boot(
   compileCache?: string,
 ): Promise<Server> {
   const start = serverCommand(compileCache)
-  const dataDir = reuseDir ?? mkdtempSync(path.join(tmpdir(), 'doop-test-'))
+  const dataDir = reuseDir ?? mkdtempSync(path.join(tmpdir(), 'doodle-test-'))
   /* a reboot on the same port: the previous process must be gone first, or
      /healthz answers from a server that is still flushing on its way out */
   if (reuseDir) await exits.get(reuseDir)
@@ -197,9 +197,9 @@ export async function boot(
         GLASSRAY_ENDPOINT: '',
         /* a store write outside any write boundary is an error here (server/journal.ts),
              so a path that escapes the all-or-nothing guarantee fails the test that takes it */
-        DOOP_WRITE_BOUNDARY: 'throw',
+        DOODLE_WRITE_BOUNDARY: 'throw',
         /* POST /test/settle-writes, behind Server.settleWrites */
-        DOOP_TEST_HOOKS: 'true',
+        DOODLE_TEST_HOOKS: 'true',
         ...env,
       },
       /* the IPC channel is how stop() asks for a graceful shutdown (server/shutdown.ts) */
@@ -282,7 +282,7 @@ function waitForBind(proc: ChildProcess, port: number): Promise<string | undefin
   if (!out) throw new Error('server stdout is not piped')
   return new Promise((resolve) => {
     let log = ''
-    const listening = new RegExp(`doop server     (http://\\S+:${port})(?:\\s|$)`)
+    const listening = new RegExp(`doodle server     (http://\\S+:${port})(?:\\s|$)`)
     const onData = (chunk: Buffer) => {
       log += chunk.toString()
       const match = listening.exec(log)
@@ -311,7 +311,7 @@ export interface SentMail {
 }
 
 /** The mail a server sent to `address`, oldest first: GET /test/mail, which
- *  DOOP_TEST_HOOKS serves outside production. */
+ *  DOODLE_TEST_HOOKS serves outside production. */
 export async function mailTo(server: Server, address: string): Promise<SentMail[]> {
   const res = await fetch(`${server.base}/test/mail?to=${encodeURIComponent(address)}`)
   if (!res.ok) throw new Error(`reading the mail failed: ${res.status}`)

@@ -17,16 +17,16 @@ own canvas directly or through a frame.
 
 The app's Connect AI dialog walks a person through each client:
 
-| Client                   | How it connects                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| Claude Code              | `claude mcp add` with the URL, then sign-in                                            |
-| Claude (web and desktop) | A remote connector, or the Claude Desktop extension that Doodle's desktop app installs |
-| ChatGPT                  | A connector pointed at `/mcp`; frame previews render as cards in the chat              |
-| Codex                    | Doodle's desktop app writes Codex's config, then Codex signs in                        |
-| Cursor                   | Cursor's install link, or the Cursor marketplace plugin                                |
-| Any other MCP client     | The URL plus sign-in, or an agent key                                                  |
-| Headless (CI, n8n, ...)  | An agent key                                                                           |
-| A shell (the `doop` CLI) | An agent key; frame HTML over `/api/v1`, every other tool over plain HTTP              |
+| Client                     | How it connects                                                                        |
+| -------------------------- | -------------------------------------------------------------------------------------- |
+| Claude Code                | `claude mcp add` with the URL, then sign-in                                            |
+| Claude (web and desktop)   | A remote connector, or the Claude Desktop extension that Doodle's desktop app installs |
+| ChatGPT                    | A connector pointed at `/mcp`; frame previews render as cards in the chat              |
+| Codex                      | Doodle's desktop app writes Codex's config, then Codex signs in                        |
+| Cursor                     | Cursor's install link, or the Cursor marketplace plugin                                |
+| Any other MCP client       | The URL plus sign-in, or an agent key                                                  |
+| Headless (CI, n8n, ...)    | An agent key                                                                           |
+| A shell (the `doodle` CLI) | An agent key; frame HTML over `/api/v1`, every other tool over plain HTTP              |
 
 ### Signing in
 
@@ -77,7 +77,7 @@ layers of text carry it:
 
 - **Server instructions**, a dozen short rules sent when the agent connects. The first one says to call
   `get_guide` before anything else. They are kept short because clients cut what they are sent.
-- **The guide**, served by `get_guide`: a main guide (`doop-instructions`) plus topics loaded only when a task
+- **The guide**, served by `get_guide`: a main guide (`doodle-instructions`) plus topics loaded only when a task
   needs one: components, images, redesigns, comments and agents, prototypes, imported frames, and export.
 
 ### Identity and presence
@@ -129,7 +129,7 @@ state, **X** reaches outside Doodle (a third-party service, the person's connect
 
 | Tool             | What it does                                                   | Kind |
 | ---------------- | -------------------------------------------------------------- | ---- |
-| `get_guide`      | Returns a guide topic; `doop-instructions` comes first         | R    |
+| `get_guide`      | Returns a guide topic; `doodle-instructions` comes first       | R    |
 | `set_status`     | Shows what the agent is doing and starts a task in its history | W    |
 | `report_issue`   | Tells the Doodle team where Doodle got in the way              | X    |
 | `share_feedback` | Ideas, improvements and praise for the Doodle team             | X    |
@@ -158,7 +158,7 @@ state, **X** reaches outside Doodle (a third-party service, the person's connect
 ### Frames (12)
 
 Frames are HTML documents. A new design is created empty and streamed in a section per call; small changes are
-find-and-replace edits. Agents see a component instance as a short `<doop-use>` tag.
+find-and-replace edits. Agents see a component instance as a short `<doodle-use>` tag.
 
 | Tool                    | What it does                                                           | Kind |
 | ----------------------- | ---------------------------------------------------------------------- | ---- |

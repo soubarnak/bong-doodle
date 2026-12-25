@@ -19,7 +19,7 @@ beforeAll(async () => {
   // proxy under Node. Exercise that runtime boundary rather than Node-only.
   execFileSync('bun', ['scripts/build-claude-extension.mjs', '--force'])
   archive = await JSZip.loadAsync(await readFile('public/claude-extension/doodle.mcpb'))
-  directory = await mkdtemp(join(tmpdir(), 'doop-claude-extension-'))
+  directory = await mkdtemp(join(tmpdir(), 'doodle-claude-extension-'))
   for (const file of Object.values(archive.files)) {
     if (file.dir) continue
     const destination = join(directory, file.name)
@@ -76,9 +76,9 @@ it('runs the extracted download and forwards real Doodle tools, instructions and
   )
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [...args, '--header', 'Authorization:Bearer ${DOOP_EXTENSION_TEST_KEY}'],
+    args: [...args, '--header', 'Authorization:Bearer ${DOODLE_EXTENSION_TEST_KEY}'],
     cwd: directory,
-    env: { DOOP_EXTENSION_TEST_KEY: secret, MCP_REMOTE_CONFIG_DIR: join(directory, 'auth') },
+    env: { DOODLE_EXTENSION_TEST_KEY: secret, MCP_REMOTE_CONFIG_DIR: join(directory, 'auth') },
     stderr: 'pipe',
   })
   const client = new McpClient({ name: 'Claude extension test', version: '1.0.0' })
@@ -90,11 +90,11 @@ it('runs the extracted download and forwards real Doodle tools, instructions and
     await client.connect(transport)
     expect(client.getInstructions()).toContain('get_guide')
     expect((await client.listTools()).tools.map((tool) => tool.name)).toContain('create_frame')
-    const result = await client.callTool({ name: 'get_guide', arguments: { topic: 'doop-instructions' } })
+    const result = await client.callTool({ name: 'get_guide', arguments: { topic: 'doodle-instructions' } })
     expect(result.isError, errors).not.toBe(true)
     expect(result.content).not.toEqual([])
     const { resources } = await client.listResources()
-    const preview = resources.find((resource) => resource.uri.startsWith('ui://doop/'))
+    const preview = resources.find((resource) => resource.uri.startsWith('ui://doodle/'))
     expect(preview).toBeDefined()
     expect((await client.readResource({ uri: preview!.uri })).contents).not.toEqual([])
   } finally {
@@ -118,7 +118,7 @@ it('completes OAuth with Doodle and reuses the sign-in after restarting the exte
     `
     import { spawn } from 'node:child_process'
     export default async function(url) {
-      process.stderr.write('DOOP_TEST_AUTHORIZE ' + url + '\\n')
+      process.stderr.write('DOODLE_TEST_AUTHORIZE ' + url + '\\n')
       return spawn(process.execPath, ['-e', ''], { stdio: 'ignore' })
     }
   `,
@@ -168,8 +168,8 @@ it('completes OAuth with Doodle and reuses the sign-in after restarting the exte
       let authorization: Promise<void> | undefined
       lines.on('line', (line) => {
         diagnostics += `${line}\n`
-        if (line.startsWith('DOOP_TEST_AUTHORIZE ')) {
-          authorizationUrl = new URL(line.slice('DOOP_TEST_AUTHORIZE '.length))
+        if (line.startsWith('DOODLE_TEST_AUTHORIZE ')) {
+          authorizationUrl = new URL(line.slice('DOODLE_TEST_AUTHORIZE '.length))
         }
         if (line.includes('Waiting for authorization')) callbackReady = true
         if (authorizationUrl && callbackReady) {

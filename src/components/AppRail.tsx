@@ -108,7 +108,7 @@ const lastFolders = new Map<string, FolderSummary[]>()
 
 /** an agent that worked this recently is treated as still at the desk */
 const LIVE_WINDOW = 5 * 60 * 1000
-const RAIL_STORAGE_KEY = 'doop-rail'
+const RAIL_STORAGE_KEY = 'doodle-rail'
 
 type RailLists = { canvases: CanvasMeta[]; workspaces: WorkspaceSummary[] }
 

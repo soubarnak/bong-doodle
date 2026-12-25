@@ -181,8 +181,8 @@ describe.skipIf(!findBrowserPath())('image crop mode', () => {
   it('crops a standalone pasted image shell in crop mode as one undo step', async () => {
     const shellHtml =
       '<!doctype html>\n<html style="width:100%;height:100%;margin:0;"><head></head>' +
-      '<body style="width:100%;height:100%;margin:0;" data-doop-canvas-element="true">' +
-      `<img data-doop-drawing="image" src="${PHOTO_2X1}" alt="shot" style="position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;margin:0;display:block;object-fit:contain;"></body></html>`
+      '<body style="width:100%;height:100%;margin:0;" data-doodle-canvas-element="true">' +
+      `<img data-doodle-drawing="image" src="${PHOTO_2X1}" alt="shot" style="position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;margin:0;display:block;object-fit:contain;"></body></html>`
     await seed(shellHtml, { width: 200, height: 100 })
     await page.evaluate(() => (window as unknown as CropWindow).elementPanelHarness.selectFrame())
 
@@ -270,8 +270,8 @@ describe.skipIf(!findBrowserPath())('image crop mode', () => {
   it('puts a cropped pasted image back over its whole shell when another sizing is picked', async () => {
     const shellHtml =
       '<!doctype html>\n<html style="width:100%;height:100%;margin:0;overflow:hidden"><head></head>' +
-      '<body style="width:100%;height:100%;margin:0;" data-doop-canvas-element="true">' +
-      `<img data-doop-drawing="image" src="${PHOTO_2X1}" alt="shot" style="position:absolute;left:-25%;top:-25%;width:150%;height:150%;box-sizing:border-box;margin:0;display:block;object-fit:contain;"></body></html>`
+      '<body style="width:100%;height:100%;margin:0;" data-doodle-canvas-element="true">' +
+      `<img data-doodle-drawing="image" src="${PHOTO_2X1}" alt="shot" style="position:absolute;left:-25%;top:-25%;width:150%;height:150%;box-sizing:border-box;margin:0;display:block;object-fit:contain;"></body></html>`
     const frame = await seed(shellHtml, { width: 200, height: 100, select: 'img' })
     await page.waitForSelector('[aria-label="Image fill"]')
     await page.click('[aria-label="Image fill"]')

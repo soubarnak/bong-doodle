@@ -361,7 +361,7 @@ describe('a frame the server could not make again', () => {
   it('links the frames that came back to each other', async () => {
     const update = vi.mocked(api.updateFrame)
     remake().mockRejectedValueOnce(new TypeError('Failed to fetch'))
-    const link: Frame = { ...a, id: 'link', name: 'Link', html: '<a data-doop-action="navigate:b">to B</a>' }
+    const link: Frame = { ...a, id: 'link', name: 'Link', html: '<a data-doodle-action="navigate:b">to B</a>' }
     useStore.getState().upsertFrame(link)
     remove([a, b, link])
     await undo()
@@ -375,7 +375,7 @@ describe('a frame the server could not make again', () => {
 
   it('is linked with the frames of its group that came back before it, both ways', async () => {
     const to = (...ids: string[]) =>
-      ids.map((id) => `<a data-doop-on="click" data-doop-action="navigate:${id}">${id}</a>`).join('')
+      ids.map((id) => `<a data-doodle-on="click" data-doodle-action="navigate:${id}">${id}</a>`).join('')
     const trio = [
       { ...a, name: 'A', html: to('b', 'c') },
       { ...a, id: 'b', name: 'B', html: to('a', 'c') },
@@ -417,8 +417,8 @@ describe('a frame the server could not make again', () => {
       { id: 'two', name: 'Two' },
     ]
     const pair = [
-      { ...a, pageId: 'one', html: '<a data-doop-on="click" data-doop-action="navigate:b">B</a>' },
-      { ...b, pageId: 'two', html: '<a data-doop-on="click" data-doop-action="navigate:a">A</a>' },
+      { ...a, pageId: 'one', html: '<a data-doodle-on="click" data-doodle-action="navigate:b">B</a>' },
+      { ...b, pageId: 'two', html: '<a data-doodle-on="click" data-doodle-action="navigate:a">A</a>' },
     ]
     useStore.getState().setCanvas({ id: 'c', name: 'Canvas', pages, frames: pair, createdAt: 1, updatedAt: 1 })
     const create = remake().mockRejectedValueOnce(new TypeError('Failed to fetch'))

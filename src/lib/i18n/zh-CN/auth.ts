@@ -112,20 +112,20 @@ export const auth: Catalog['auth'] = {
   editorConnectOpen: '打开 {editor}',
   editorConnectFailed: '无法连接编辑器，请返回编辑器重试。',
   editorConnectBadLink: '此链接不完整或并非来自 Doodle 编辑器扩展，请从编辑器重新发起。',
-  /* signing the doop CLI in (src/pages/CliConnect.tsx) */
+  /* signing the doodle CLI in (src/pages/CliConnect.tsx) */
   cliConnectTitle: '连接 Doodle CLI',
   cliConnectBody:
-    '{name} 上的 Doodle CLI 将以 {email} 的身份打开并在你的画布上设计。仅在你刚运行过 doop login 时继续操作。你可以随时在“设置 → 连接 AI”中断开连接。',
+    '{name} 上的 Doodle CLI 将以 {email} 的身份打开并在你的画布上设计。仅在你刚运行过 doodle login 时继续操作。你可以随时在“设置 → 连接 AI”中断开连接。',
   cliConnectAllow: '连接 CLI',
   cliConnectSentTitle: '返回你的终端。',
   cliConnectSentBody: 'CLI 正在完成登录，之后你可以关闭此标签页。',
   cliConnectOpen: '在终端中完成',
   cliConnectCodeTitle: '将此验证码粘贴到你的终端中',
   cliConnectCodeBody: '该验证码仅限一次性使用、有效期两分钟，且仅对发起请求的终端有效。',
-  cliConnectFailed: '无法连接 CLI，请重新运行 doop login。',
-  cliConnectBadLink: '此链接不完整或并非来自 Doodle CLI，请重新运行 doop login。',
-  /* `doop login --device` (src/pages/CliDevice.tsx) */
-  cliDeviceEnterBody: '输入运行 doop login --device 后终端上显示的验证码。',
+  cliConnectFailed: '无法连接 CLI，请重新运行 doodle login。',
+  cliConnectBadLink: '此链接不完整或并非来自 Doodle CLI，请重新运行 doodle login。',
+  /* `doodle login --device` (src/pages/CliDevice.tsx) */
+  cliDeviceEnterBody: '输入运行 doodle login --device 后终端上显示的验证码。',
   cliDeviceCodeLabel: '验证码',
   cliDeviceContinue: '继续',
   cliDeviceConfirmBody:
@@ -135,6 +135,6 @@ export const auth: Catalog['auth'] = {
   cliDeviceApprovedBody: '{name} 上的 Doodle CLI 将自动完成登录，你可以关闭此标签页。',
   cliDeviceDeniedTitle: '已取消登录。',
   cliDeviceDeniedBody: 'CLI 未连接，你可以关闭此标签页。',
-  cliDeviceUnknown: '没有等待该验证码的登录请求。请核对终端显示，或重新运行 doop login --device。',
+  cliDeviceUnknown: '没有等待该验证码的登录请求。请核对终端显示，或重新运行 doodle login --device。',
   cliDeviceTooMany: '输入错误验证码次数过多，请几分钟后再试。',
 }

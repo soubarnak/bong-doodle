@@ -23,7 +23,7 @@ describe('component routes', () => {
     const frame = (await (
       await owner.post(`/api/canvases/${canvasId}/frames`, {
         name: 'Tags',
-        html: doc('<span class="tag" data-doop-id="tagone">One</span><span class="tag">Two</span>'),
+        html: doc('<span class="tag" data-doodle-id="tagone">One</span><span class="tag">Two</span>'),
       })
     ).json()) as { id: string }
     frameId = frame.id
@@ -31,7 +31,7 @@ describe('component routes', () => {
 
   afterAll(() => server?.stop())
 
-  it('creates from an element, links nothing else, and takes a copy replaced with <doop-use>', async () => {
+  it('creates from an element, links nothing else, and takes a copy replaced with <doodle-use>', async () => {
     const res = await owner.post(`/api/canvases/${canvasId}/components`, { name: 'Tag', frameId, element: 'tagone' })
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
@@ -44,12 +44,12 @@ describe('component routes', () => {
     expect(body).toMatchObject({ converted: [] })
     expect(body.frames.map((f) => f.id)).toEqual([frameId])
     const html = body.frames[0]!.html
-    expect(html).toContain(`data-doop-component="${componentId}"`)
-    expect(html).not.toContain('data-doop-instance')
+    expect(html).toContain(`data-doodle-component="${componentId}"`)
+    expect(html).not.toContain('data-doodle-instance')
     /* the copy is the writer's to replace */
     const prop = body.component.props[0]!.name
     const replaced = await owner.patch(`/api/frames/${frameId}`, {
-      html: html.replace('<span class="tag">Two</span>', `<doop-use component="Tag" ${prop}="Two"></doop-use>`),
+      html: html.replace('<span class="tag">Two</span>', `<doodle-use component="Tag" ${prop}="Two"></doodle-use>`),
     })
     expect(replaced.status).toBe(200)
     const frame = (await (await owner.get(`/api/canvases/${canvasId}`)).json()) as {
@@ -57,7 +57,7 @@ describe('component routes', () => {
       frames: { id: string; html: string }[]
     }
     expect(frame.components.map((def) => def.id)).toEqual([componentId])
-    expect(frame.frames.find((f) => f.id === frameId)!.html).toContain(`data-doop-instance="${componentId}"`)
+    expect(frame.frames.find((f) => f.id === frameId)!.html).toContain(`data-doodle-instance="${componentId}"`)
   })
 
   it('reports errors as messages, not crashes', async () => {

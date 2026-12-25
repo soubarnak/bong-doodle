@@ -168,7 +168,7 @@ export function simplePropertyTarget(
   let resolve = instanceTrees.get(doc)
   if (resolve === undefined) {
     resolve = doc.querySelector(
-      `template,doop-use,[${DOODLE_ATTR.overrides}]:not([${DOODLE_ATTR.instance}]),[${DOODLE_ATTR.lostUse}]`,
+      `template,doodle-use,[${DOODLE_ATTR.overrides}]:not([${DOODLE_ATTR.instance}]),[${DOODLE_ATTR.lostUse}]`,
     )
       ? null
       : propertyTree(
@@ -413,7 +413,7 @@ export async function placeComponent(def: WireComponentDef) {
     const created = await api.createFrame(s.canvas.id, {
       name: def.name,
       ...(s.activePageId ? { pageId: s.activePageId } : {}),
-      html: `<!doctype html><html><head></head><body style="margin:0"><doop-use component="${def.id}"></doop-use></body></html>`,
+      html: `<!doctype html><html><head></head><body style="margin:0"><doodle-use component="${def.id}"></doodle-use></body></html>`,
     })
     useStore.getState().upsertFrame(created)
     recordCreate(created)
@@ -424,11 +424,11 @@ export async function placeComponent(def: WireComponentDef) {
 }
 
 /** The drag payload a component card carries; the canvas drop reads the component id from it. */
-export const COMPONENT_DRAG_TYPE = 'application/x-doop-component'
+export const COMPONENT_DRAG_TYPE = 'application/x-doodle-component'
 
 /** The payload of a workspace library's card, for a component this canvas does not
  *  use yet: nothing is imported until the card is let go over the canvas. */
-export const LIBRARY_COMPONENT_DRAG_TYPE = 'application/x-doop-library-component'
+export const LIBRARY_COMPONENT_DRAG_TYPE = 'application/x-doodle-library-component'
 
 export interface LibraryComponentDrag {
   /** the library's canvas */
@@ -506,7 +506,7 @@ export async function dropComponent(componentId: string, client: ClientPoint) {
       x: Math.round(point.x),
       y: Math.round(point.y),
       ...(main ? { width: main.width, height: main.height } : {}),
-      html: `<!doctype html><html><head></head><body style="margin:0"><doop-use component="${def.id}"></doop-use></body></html>`,
+      html: `<!doctype html><html><head></head><body style="margin:0"><doodle-use component="${def.id}"></doodle-use></body></html>`,
     })
     useStore.getState().upsertFrame(created)
     recordCreate(created)

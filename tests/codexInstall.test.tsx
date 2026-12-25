@@ -37,8 +37,8 @@ async function mount() {
 }
 
 function native() {
-  vi.stubGlobal('__DOOP_DESKTOP__', '0.4.0')
-  vi.stubGlobal('__DOOP_CODEX_SETUP__', true)
+  vi.stubGlobal('__DOODLE_DESKTOP__', '0.4.0')
+  vi.stubGlobal('__DOODLE_CODEX_SETUP__', true)
   vi.stubGlobal('__TAURI__', { core: { invoke: mocks.invoke } })
 }
 
@@ -48,11 +48,11 @@ it('opens the desktop setup from the browser and keeps the manual command availa
     (a) => a.textContent?.trim() === 'Open Doodle Desktop',
   )!
   expect(link.getAttribute('href')).toBe(
-    'doop://connect/codex?origin=https%3A%2F%2Fdoodle.bongbetic.com&canvas=canvas-1',
+    'doodle://connect/codex?origin=https%3A%2F%2Fdoodle.bongbetic.com&canvas=canvas-1',
   )
   expect(document.querySelector('[data-slot="collapsible-trigger"]')?.getAttribute('aria-expanded')).toBe('false')
-  expect(text()).toContain('codex mcp add doop --url https://doodle.bongbetic.com/mcp')
-  expect(text()).toContain('codex mcp login doop')
+  expect(text()).toContain('codex mcp add doodle --url https://doodle.bongbetic.com/mcp')
+  expect(text()).toContain('codex mcp login doodle')
   expect(document.querySelector('a[download]')).toBeNull()
   expect(mocks.invoke).not.toHaveBeenCalled()
 })
@@ -78,10 +78,10 @@ it('waits for successful native setup before displaying configured, without clai
 
 it('shows a native config conflict and permits retry', async () => {
   native()
-  mocks.invoke.mockRejectedValueOnce('Codex already has a different doop connection.')
+  mocks.invoke.mockRejectedValueOnce('Codex already has a different doodle connection.')
   await mount()
   await act(async () => button('Add to Codex')!.click())
-  expect(document.querySelector('[role="alert"]')?.textContent).toContain('different doop connection')
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain('different doodle connection')
   expect(text()).not.toContain('Doodle is configured')
   mocks.invoke.mockResolvedValueOnce(undefined)
   await act(async () => button('Add to Codex')!.click())
@@ -90,11 +90,11 @@ it('shows a native config conflict and permits retry', async () => {
 })
 
 it('offers an update hint in older desktop shells instead of a broken command', async () => {
-  vi.stubGlobal('__DOOP_DESKTOP__', '0.3.0')
+  vi.stubGlobal('__DOODLE_DESKTOP__', '0.3.0')
   await mount()
   expect(text()).toContain('Update Doodle Desktop')
   expect(button('Add to Codex')).toBeUndefined()
-  expect(document.querySelector('a[href^="doop:"]')).toBeNull()
+  expect(document.querySelector('a[href^="doodle:"]')).toBeNull()
   expect(mocks.invoke).not.toHaveBeenCalled()
 })
 

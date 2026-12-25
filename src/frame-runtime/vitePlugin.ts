@@ -82,7 +82,7 @@ export function frameRuntime(): Plugin {
     return built
   }
   return {
-    name: 'doop:frame-runtime',
+    name: 'doodle:frame-runtime',
     /* Vite's own notion of production: NODE_ENV=production, which `vite
        build` sets unless the environment already has a NODE_ENV (a --mode
        does not change it). So `vite build`, the browser-test fixture build

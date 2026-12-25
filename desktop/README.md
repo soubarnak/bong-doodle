@@ -1,4 +1,4 @@
-# doop desktop
+# doodle desktop
 
 A thin [Tauri](https://tauri.app) shell around the hosted app. It loads
 `https://doodle.bongbetic.com` in a native window — there is no bundled frontend, so
@@ -7,7 +7,7 @@ needs a new release when the shell itself changes (icon, menu, Tauri bump).
 
 The released installers (macOS DMG, Windows NSIS setup, and the Linux AppImage,
 .deb and .rpm) talk to the hosted
-service at doodle.bongbetic.com. Self-hosting your own doop instance? The cog on the
+service at doodle.bongbetic.com. Self-hosting your own doodle instance? The cog on the
 sign-in screen points the same app at it: the shell checks that the address
 answers as a Doodle server (`/api/locale-config`, following redirects to where
 the pages really load; https only, plain http only on this computer), asks for confirmation in a
@@ -17,14 +17,14 @@ as `server.json` in the app's data directory and restarts onto it
 its own origin at runtime. If a chosen server does not answer at launch, a
 native dialog offers Try Again or Use doodle.bongbetic.com (on every platform), and on
 macOS the app menu has "Use doodle.bongbetic.com…" while one is chosen. Shells advertise this with
-`__DOOP_SERVER_CHOOSE__`. Debug builds keep their pick in `server-dev.json`.
+`__DOODLE_SERVER_CHOOSE__`. Debug builds keep their pick in `server-dev.json`.
 
 You can also build a shell that opens your instance by default, without
 patching anything:
 
 ```sh
-DOOP_APP_URL=https://doodle.example.com bun run build            # Windows
-DOOP_APP_URL=https://doodle.example.com bun run build:chromium   # macOS, Linux
+DOODLE_APP_URL=https://doodle.example.com bun run build            # Windows
+DOODLE_APP_URL=https://doodle.example.com bun run build:chromium   # macOS, Linux
 ```
 
 The URL is baked in at compile time (`src-tauri/src/main.rs`); the in-shell
@@ -33,9 +33,9 @@ navigation allowlist follows it automatically.
 Links outside doodle.bongbetic.com open in the system browser (`src-tauri/src/main.rs`).
 Google / Microsoft / SSO sign-in runs there too: identity providers refuse
 embedded webviews, so the page opens the provider in the browser and the
-finished sign-in returns through a `doop://auth?token=…` link (deep-link
+finished sign-in returns through a `doodle://auth?token=…` link (deep-link
 plugin, scheme in `tauri.conf.json`) that the page redeems for a session — see
-`src/lib/desktopAuth.ts`. macOS only routes `doop://` to an installed bundle, so
+`src/lib/desktopAuth.ts`. macOS only routes `doodle://` to an installed bundle, so
 `tauri dev` cannot receive it. To test locally, build a `.app` with
 `bun run build:chromium --debug --bundles app` (a debug build still targets
 localhost:4300) and launch it. A built bundle treats localhost as a remote
@@ -43,7 +43,7 @@ origin, so temporarily add `http://localhost:4300` to `remote.urls` in
 `capabilities/default.json` for that test or the page gets no IPC (no events,
 no opener) — and take it out again before committing.
 When a deploy ships a new client bundle, long-running windows get a
-"doop was updated — Reload" toast on WebSocket reconnect (see `serverBuild`
+"doodle was updated — Reload" toast on WebSocket reconnect (see `serverBuild`
 in the `init` message).
 
 ## Updates
@@ -53,9 +53,9 @@ Official release builds update themselves through `tauri-plugin-updater`
 the shell reads `https://doodle.bongbetic.com/desktop/latest.json`, downloads a newer
 version in the background and asks to restart into it. **Later** keeps the
 download: macOS installs it when the app quits, Windows and Linux ask again at
-the next check. On macOS, **doop → Check for Updates…** runs the same check on demand
+the next check. On macOS, **doodle → Check for Updates…** runs the same check on demand
 and also reports "up to date" and failures; Windows and Linux have no menu bar and rely
-on the scheduled checks. Debug builds and custom `DOOP_APP_URL` builds never
+on the scheduled checks. Debug builds and custom `DOODLE_APP_URL` builds never
 update (replacing a self-hosted shell with the official one would change its
 server).
 
@@ -67,7 +67,7 @@ The feed and its packages are produced by `desktop-release.yml`:
   runner. A Linux app updates in its original format. An AppImage rewrites
   itself and a .deb or .rpm reinstalls through `pkexec`. A `desktop-v*` tag
   fails without the key. Other builds can produce unsigned installers.
-- The release job renames the macOS package to `doop_X.Y.Z_universal.app.tar.gz`,
+- The release job renames the macOS package to `doodle_X.Y.Z_universal.app.tar.gz`,
   writes `latest.json` (the platform entries point at the tag's assets),
   attaches everything to the release and then copies `latest.json` onto the
   fixed `desktop-updates` prerelease (never mark it latest, never delete it).
@@ -120,7 +120,7 @@ Doodle's cache and opens it with Claude (macOS) or the registered `.mcpb` handle
 (Windows). Claude asks the user to confirm installation, then Doodle asks them to
 approve the OAuth connection. Credentials are never included in this handoff.
 
-The native capability marker `__DOOP_CLAUDE_EXTENSION__` gates this flow so older
+The native capability marker `__DOODLE_CLAUDE_EXTENSION__` gates this flow so older
 shells do not invoke an unknown command. Public HTTPS servers also offer a prefilled
 online connector link; local servers require a connection from the user's computer.
 
@@ -130,9 +130,9 @@ Connect AI → Codex → **Add to Codex** registers this instance's `/mcp` URL i
 `~/.codex/config.toml`. ChatGPT desktop's Codex tab and Codex CLI share this config.
 No CLI installation, command execution, or file download is needed for registration.
 Open a new Codex chat afterwards and authenticate Doodle through the client's MCP settings;
-CLI users can run `codex mcp login doop`. OAuth credentials remain managed by Codex.
+CLI users can run `codex mcp login doodle`. OAuth credentials remain managed by Codex.
 
-In a browser, **Open Doodle Desktop** sends `doop://connect/codex?origin=…&canvas=…`.
+In a browser, **Open Doodle Desktop** sends `doodle://connect/codex?origin=…&canvas=…`.
 Both launch-time and running-app links open the Codex setup screen. The link only
 opens that screen: the user clicks **Add to Codex** inside the app to write config.
 The requesting origin must match the desktop server (the production www alias is
@@ -144,12 +144,12 @@ not subscribed to that canvas; the usual canvas Connect AI dialog keeps that sta
 
 The installer preserves comments and unrelated settings, keeps same-server credentials
 and tool policies, re-enables a disabled matching entry, and refuses to overwrite a
-different `doop` connection or malformed config. It writes atomically, follows existing
+different `doodle` connection or malformed config. It writes atomically, follows existing
 config symlinks, and honors an existing absolute `CODEX_HOME` inherited by Doodle Desktop.
 Terminal-only environment overrides and WSL configs may differ from the desktop process;
 use manual setup in that environment when needed. No shell environment is imported.
 
-`__DOOP_CODEX_SETUP__` gates the native command. Older shells show an update hint and
+`__DOODLE_CODEX_SETUP__` gates the native command. Older shells show an update hint and
 manual commands. This requires a new desktop release as well as the hosted frontend.
 The separate ChatGPT browser setup remains manual and is labeled **Open ChatGPT setup**.
 
@@ -164,13 +164,13 @@ Reference: [OpenAI's MCP configuration docs](https://learn.chatgpt.com/docs/exte
 ## Add to Vibe
 
 Connect AI → Mistral Vibe → **Add to Vibe** registers this instance's `/mcp` URL as a
-`[[mcp_servers]]` entry (`name = "doop"`, `transport = "http"`, `url = …`, and an OAuth auth stanza) in
+`[[mcp_servers]]` entry (`name = "doodle"`, `transport = "http"`, `url = …`, and an OAuth auth stanza) in
 `~/.vibe/config.toml`. The Vibe CLI and Vibe Desktop share this config, so one write covers
 both. OAuth credentials remain managed by Vibe.
 
-In a browser, **Open Doodle Desktop** sends `doop://connect/vibe?origin=…&canvas=…`; the same
+In a browser, **Open Doodle Desktop** sends `doodle://connect/vibe?origin=…&canvas=…`; the same
 rules as the Codex handoff apply (matching origin, review screen, click to write). CLI users
-can instead run `vibe mcp add doop --url <server>/mcp` and sign in with `/mcp login doop` in a
+can instead run `vibe mcp add doodle --url <server>/mcp` and sign in with `/mcp login doodle` in a
 session.
 
 The installer preserves comments, unrelated servers, and an existing matching OAuth connection.
@@ -178,14 +178,14 @@ A matching entry without authentication settings is upgraded to OAuth if it has 
 Conflicting settings and malformed configs are left unchanged. Both TOML arrays of tables and inline
 server arrays (including an empty array) are supported; legacy named `[mcp_servers]` maps are rejected.
 Writes are atomic, follow config symlinks, and honor an existing absolute `VIBE_HOME`.
-`__DOOP_VIBE_SETUP__` gates the native command.
+`__DOODLE_VIBE_SETUP__` gates the native command.
 
 Reference: [Mistral's Vibe MCP docs](https://docs.mistral.ai/vibe/code/cli/mcp-servers).
 
 ## Fonts from this computer
 
 Settings → Fonts and Workspace → Fonts show **Add from this computer** in shells that set the
-`__DOOP_LOCAL_FONTS__` marker. `fonts_choose_local` opens the native file panel in the
+`__DOODLE_LOCAL_FONTS__` marker. `fonts_choose_local` opens the native file panel in the
 platform's fonts folder (`~/Library/Fonts` then `/Library/Fonts` on macOS, the per-user
 `Microsoft\Windows\Fonts` then `C:\Windows\Fonts`, `~/.local/share/fonts` and friends on Linux)
 and remembers the picked paths; `fonts_read_local` returns one picked file's bytes, once, and
@@ -258,11 +258,11 @@ bun run build  # Windows: NSIS .exe; macOS and Linux: use build:chromium
 ```
 
 An AppImage started from a download folder has no installed `.desktop` file, so
-GNOME and KDE would show its window as "doop-desktop" with a generic icon. On
-launch it writes `~/.local/share/applications/doop-desktop-appimage.desktop`
+GNOME and KDE would show its window as "doodle-desktop" with a generic icon. On
+launch it writes `~/.local/share/applications/doodle-desktop-appimage.desktop`
 (pointing at the AppImage, rewritten when it moves) and the icon into the app's
 data dir (`src-tauri/src/appimage.rs`); the .deb and .rpm install their own
-`doop-desktop.desktop` and remove the AppImage's entry when they launch.
+`doodle-desktop.desktop` and remove the AppImage's entry when they launch.
 
 The shell starts host programs such as `xdg-open`, `xdg-mime` and Claude Code
 through `src-tauri/src/host_env.rs` to keep bundled libraries out of their
@@ -319,8 +319,8 @@ notarized and packed (`brew install create-dmg` to run it locally).
 
 ### Replacing the macOS WebKit app
 
-The Chromium app is `doop` (`com.bongbetic.doodle.desktop`) with the executable
-`doop-desktop`, exactly as the WebKit app was: the updater swaps the bundle in
+The Chromium app is `doodle` (`com.bongbetic.doodle.desktop`) with the executable
+`doodle-desktop`, exactly as the WebKit app was: the updater swaps the bundle in
 place and relaunches it by the old executable's path, and macOS keeps the
 app's permissions and keychain items. Chromium keeps its profile in
 `~/Library/Application Support/com.bongbetic.doodle.desktop/cef` (debug builds use
@@ -346,7 +346,7 @@ the Chromium app against the same server, and launch it. Delete
 `~/Library/Application Support/com.bongbetic.doodle.desktop/cef` (`cef-dev` for a
 debug build) to run the migration again.
 
-`DOOP_CEF_DEBUG_PORT=9333 bun run dev:chromium` opens Chrome's remote
+`DOODLE_CEF_DEBUG_PORT=9333 bun run dev:chromium` opens Chrome's remote
 debugging on that port in a debug build (never in a release), for
 `chrome://inspect` or a CDP client such as Playwright's `connectOverCDP`.
 
@@ -412,10 +412,10 @@ What Azure holds (subscription "Azure subscription 1", resource group
 `ResourceGroup`):
 
 - Artifact Signing account `Doodle` (East US, `https://eus.codesigning.azure.net`)
-  with the public-trust certificate profile `doop-public`, issued from the
+  with the public-trust certificate profile `doodle-public`, issued from the
   individual identity validation (it expires 2027-10-30; renew it in the
   portal before then).
-- App registration `doop-desktop-signing`, holding the **Artifact Signing
+- App registration `doodle-desktop-signing`, holding the **Artifact Signing
   Certificate Profile Signer** role on the account, with a federated
   credential for `repo:soubarnak/bong-doodle:environment:desktop-release`.
 
@@ -458,26 +458,15 @@ The macOS disk image opens on a 660x400 Finder window with the app on the left, 
 people to drag one onto the other. The icon slots are fixed by `bundle.macOS.dmg` in
 `src-tauri/tauri.conf.json`; the picture is rendered from `src-tauri/dmg/background.html`
 (the brand fonts and palette, an arrow between the two slots, the instruction underneath).
-To change it, edit the HTML and re-render with the Chrome command in the file's header
-comment, which also tags the PNG as 144 dpi so Finder draws the 2x image at 1x size on
-Retina and non-Retina displays alike.
+To change it, edit the HTML and run `CHROME_PATH=/path/to/chrome node scripts/brand-art.mjs`,
+which also tags the PNG as 144 dpi so Finder draws the 2x image at 1x size on every display.
 
 ## Icon
 
-`app-icon.png` (1024px, the layered-D mark from `src/App.tsx` `<Logo/>`) is
-the source for all platform icons. After replacing it:
+Every icon is drawn from the Bongbetic mark in `src/components/Logo.tsx`: `app-icon.png`, the
+sizes in `src-tauri/icons`, `icon.icns`, and `icon.ico` with its largest size first (Tauri embeds
+only the first one as the Windows window icon). From the repository's root:
 
 ```sh
-npx tauri icon app-icon.png
-rm -rf src-tauri/icons/ios src-tauri/icons/android
-```
-
-Then rebuild `icon.ico` largest-first. Tauri embeds only the **first** image of the `.ico` as
-the Windows window icon (title bar and taskbar), so a small first entry gets upscaled and looks
-pixelated on high-DPI screens. The rest of the sizes serve the `.exe` and shortcuts:
-
-```sh
-sizes="256 128 64 48 40 32 24 20 16"
-for s in $sizes; do magick app-icon.png -filter Lanczos -resize ${s}x${s} -strip PNG32:/tmp/doop-$s.png; done
-magick $(for s in $sizes; do echo /tmp/doop-$s.png; done) src-tauri/icons/icon.ico
+node scripts/brand-art.mjs
 ```

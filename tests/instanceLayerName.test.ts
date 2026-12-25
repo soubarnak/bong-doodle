@@ -54,14 +54,15 @@ describe('an instance’s own layer name', () => {
   it('is told from an inherited one on a nested instance', () => {
     const button = component(
       'Button',
-      (id) => `<button class="btn" ${DOODLE_ATTR.component}="${id}" data-doop-name="Main name">Buy</button>`,
+      (id) => `<button class="btn" ${DOODLE_ATTR.component}="${id}" data-doodle-name="Main name">Buy</button>`,
     )
     const card = component(
       'Card',
-      (id) => `<div class="card" ${DOODLE_ATTR.component}="${id}"><doop-use component="${button.id}"></doop-use></div>`,
+      (id) =>
+        `<div class="card" ${DOODLE_ATTR.component}="${id}"><doodle-use component="${button.id}"></doodle-use></div>`,
     )
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(page.id, { html: doc(`<doop-use component="${card.id}"></doop-use>`) }, actor)
+    actions.updateFrame(page.id, { html: doc(`<doodle-use component="${card.id}"></doodle-use>`) }, actor)
 
     const nestedTag = (html: string) =>
       new RegExp(`<button[^>]*${DOODLE_ATTR.instance}="${button.id}"[^>]*>`).exec(html)![0]
@@ -77,7 +78,7 @@ describe('an instance’s own layer name', () => {
     const tag = nestedTag(before)
     actions.updateFrame(
       page.id,
-      { html: before.replace(tag, tag.replace('data-doop-name="Main name"', 'data-doop-name="Mine"')) },
+      { html: before.replace(tag, tag.replace('data-doodle-name="Main name"', 'data-doodle-name="Mine"')) },
       actor,
     )
     const after = store.getFrame(page.id)!.html

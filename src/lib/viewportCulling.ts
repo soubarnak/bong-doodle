@@ -31,12 +31,7 @@ export interface ViewportCullingOptions {
 
 function isPinned(id: string, pins?: PinnedStates): boolean {
   if (!pins) return false
-  return Boolean(
-    pins.selected?.has(id) ||
-    pins.editing?.has(id) ||
-    pins.streaming?.has(id) ||
-    pins.dragging?.has(id),
-  )
+  return Boolean(pins.selected?.has(id) || pins.editing?.has(id) || pins.streaming?.has(id) || pins.dragging?.has(id))
 }
 
 /**

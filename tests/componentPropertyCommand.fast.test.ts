@@ -10,13 +10,13 @@ import { sameStored, withoutSlotKeys } from '../shared/slotKeys.ts'
 const button = {
   ...blankComponent(() => 'cbutton001', { name: 'Button', by: 'Ada', now: 1 }),
   rev: 4,
-  template: '<button data-doop-part="root" data-doop-prop="label">Buy</button>',
+  template: '<button data-doodle-part="root" data-doodle-prop="label">Buy</button>',
   props: [
     { name: 'label', type: 'text' as const },
     { name: 'tone', type: 'enum' as const, options: ['red', 'blue'], default: 'red' },
   ],
 }
-const use = '<doop-use component="cbutton001" id="abc123"></doop-use>'
+const use = '<doodle-use component="cbutton001" id="abc123"></doodle-use>'
 const prefix = '<!-- 🐙 --><h1  class="title">Buy &amp; sell</h1>'
 const snapshot = {
   canvasId: 'canvas',
@@ -49,16 +49,16 @@ it('edits an older standalone root alongside a main and keeps unrelated override
   const def = {
     ...button,
     template:
-      '<button data-doop-part="root" style="background: blue; padding: 12px"><span data-doop-part="title" data-doop-prop="label">Buy</span><small data-doop-part="note">Hint</small></button>',
+      '<button data-doodle-part="root" style="background: blue; padding: 12px"><span data-doodle-part="title" data-doodle-prop="label">Buy</span><small data-doodle-part="note">Hint</small></button>',
   }
-  const main = '<section data-doop-component="cbutton001">Shared</section>'
+  const main = '<section data-doodle-component="cbutton001">Shared</section>'
   const overrides = escapeAttr(
     JSON.stringify({
       note: { style: { color: 'purple' }, text: 'Only here' },
-      root: { attrs: { 'data-doop-name': 'Checkout' }, style: { 'background-color': 'red' } },
+      root: { attrs: { 'data-doodle-name': 'Checkout' }, style: { 'background-color': 'red' } },
     }),
   )
-  const ref = `<doop-use component="cbutton001" data-doop-part="root" id="abc123" label="Save" overrides="${overrides}"></doop-use>`
+  const ref = `<doodle-use component="cbutton001" data-doodle-part="root" id="abc123" label="Save" overrides="${overrides}"></doodle-use>`
   const page = { ...snapshot, source: restingHtml(main + ref, [def]), components: [def] }
   const { property: _property, ...base } = command
   const width = {
@@ -77,7 +77,7 @@ it('edits an older standalone root alongside a main and keeps unrelated override
   const html = htmlComponentRuntime.resolve(result.source, { components: [revised], themes: [], tokens: [] }, 'test')
   for (const expected of [
     '>Save</span>',
-    'data-doop-name="Checkout"',
+    'data-doodle-name="Checkout"',
     'padding: 24px',
     'background-color: red',
     'color: purple',
@@ -110,9 +110,9 @@ it('keeps a pin, an empty literal, inheritance and a no-op distinct', () => {
     frameId: 'frame',
     baseVersion: 20,
     references: new Map([
-      [command.instanceId, { before: use, after: use.replace('></doop-use>', ' label="Buy"></doop-use>') }],
+      [command.instanceId, { before: use, after: use.replace('></doodle-use>', ' label="Buy"></doodle-use>') }],
     ]),
-    source: prefix + use.replace('></doop-use>', ' label="Buy"></doop-use>'),
+    source: prefix + use.replace('></doodle-use>', ' label="Buy"></doodle-use>'),
     required: [button],
     inverse: {
       componentId: button.id,
@@ -197,20 +197,20 @@ it('never accepts source, bindings, component snapshots or a reset inferred from
   ])
     expect(preparePropertyEdit(snapshot, { ...command, ...change }).kind).toBe('invalid')
   expect(preparePropertyEdit(snapshot, null).kind).toBe('invalid')
-  const unbound = { ...button, template: '<button data-doop-part="root">Buy</button>' }
+  const unbound = { ...button, template: '<button data-doodle-part="root">Buy</button>' }
   expect(preparePropertyEdit({ ...snapshot, components: [unbound] }, command).kind).toBe('unsupported')
 })
 
 it('collects conditional dependencies only for the owner being published', () => {
-  const icon = { ...button, id: 'icon', template: '<i data-doop-part="root"></i>' }
+  const icon = { ...button, id: 'icon', template: '<i data-doodle-part="root"></i>' }
   const card = {
     ...button,
     id: 'card',
     template:
-      '<div data-doop-part="root"><b data-doop-part="label" data-doop-prop="label">Buy</b><doop-use component="icon" data-doop-if="show" data-doop-part="a"></doop-use></div>',
+      '<div data-doodle-part="root"><b data-doodle-part="label" data-doodle-prop="label">Buy</b><doodle-use component="icon" data-doodle-if="show" data-doodle-part="a"></doodle-use></div>',
   }
   const components = [button, card, icon, { ...button, id: 'unused', template: '' }]
-  const sibling = '<doop-use component="card" id="def456"></doop-use>'
+  const sibling = '<doodle-use component="card" id="def456"></doodle-use>'
   const source = restingHtml(use + sibling + sibling.replace('def456', 'xyz789'), components)
   const result = preparePropertyEdit({ ...snapshot, components, source }, command)
   if (result.kind !== 'ready') throw new Error(result.kind)
@@ -257,16 +257,16 @@ it('preserves opaque sibling overrides and redundant head tags byte for byte', (
   for (const change of [
     { hidden: true },
     { html: '<strong>Keep</strong>' },
-    { attrs: { 'data-doop-id': 'xyz789', 'data-doop-action': 'open' } },
+    { attrs: { 'data-doodle-id': 'xyz789', 'data-doodle-action': 'open' } },
     { style: { color: 'red' } },
   ]) {
     const raw = escapeAttr(JSON.stringify({ root: change }))
-    const sibling = use.replace('abc123', 'def456').replace('></doop-use>', ` overrides="${raw}"></doop-use>`)
+    const sibling = use.replace('abc123', 'def456').replace('></doodle-use>', ` overrides="${raw}"></doodle-use>`)
     const before = '<html><head></head><head><body>' + sibling
     const source = restingHtml(before + use + '</body></html>', [button])
     const patch = preparePropertyEdit({ ...snapshot, source }, command)
     if (patch.kind !== 'ready') throw new Error(patch.kind)
-    expect(patch.source).toBe(before + use.replace('></doop-use>', ' label="Buy"></doop-use>') + '</body></html>')
+    expect(patch.source).toBe(before + use.replace('></doodle-use>', ' label="Buy"></doodle-use>') + '</body></html>')
     expect(preparePropertyEdit({ ...snapshot, source: patch.source }, { ...command, ...patch.inverse })).toMatchObject({
       kind: 'ready',
       source,
@@ -279,7 +279,7 @@ it('refuses hidden dependencies and target IDs the resolver would also expand', 
   for (const extra of [
     other.replace('id=', 'overrides="{}" id='),
     other.replace('id=', `overrides="${escapeAttr(JSON.stringify({ root: { html: use } }))}" id=`),
-    use.replace('id=', 'data-doop-id='),
+    use.replace('id=', 'data-doodle-id='),
   ]) {
     const source = restingHtml(use + extra, [button])
     expect(preparePropertyEdit({ ...snapshot, source }, command).kind).toBe('unsupported')
@@ -288,7 +288,7 @@ it('refuses hidden dependencies and target IDs the resolver would also expand', 
   expect(
     htmlComponentRuntime
       .resolve(source, { components: [button], tokens: [], themes: [] }, 'select')
-      .match(/data-doop-id="abc123"/g),
+      .match(/data-doodle-id="abc123"/g),
   ).toHaveLength(2)
   expect(preparePropertyEdit({ ...snapshot, source }, command).kind).toBe('unsupported')
 })
@@ -299,7 +299,7 @@ it('rebases onto a newer heading but requires the same unique instance, binding 
   expect(preparePropertyEdit(newer, command)).toMatchObject({
     kind: 'ready',
     baseVersion: 25,
-    source: heading + use.replace('></doop-use>', ' label="Buy"></doop-use>'),
+    source: heading + use.replace('></doodle-use>', ' label="Buy"></doodle-use>'),
   })
   for (const html of [
     heading,
@@ -384,15 +384,15 @@ it('refuses unusable inverses and only reverses a live record for the same scope
   ).toBe('unsupported')
 })
 
-const child = '<doop-use component="cbutton001" data-doop-part="action"></doop-use>'
+const child = '<doodle-use component="cbutton001" data-doodle-part="action"></doodle-use>'
 const card = {
   ...button,
   id: 'card',
   name: 'Card',
   rev: 2,
-  template: `<section data-doop-part="root"><b data-doop-part="title" data-doop-prop="label">Title</b>${child}${child.replace('action', 'second')}</section>`,
+  template: `<section data-doodle-part="root"><b data-doodle-part="title" data-doodle-prop="label">Title</b>${child}${child.replace('action', 'second')}</section>`,
 }
-const outer = '<doop-use component="card" id="def456" label="Card"></doop-use>'
+const outer = '<doodle-use component="card" id="def456" label="Card"></doodle-use>'
 const sibling = outer.replace('def456', 'ghi789')
 const cards = {
   ...snapshot,
@@ -487,15 +487,15 @@ it('refuses stale, ambiguous, hidden, swapped and unsupported child positions', 
   expect(preparePropertyEdit(cards, { ...nested, parent: { ...parent, slot: 'other' } }).kind).toBe('invalid')
   for (const use of [
     child + child,
-    child + '<b data-doop-part="action"></b>',
+    child + '<b data-doodle-part="action"></b>',
     child.replace(button.id, 'other'),
     child.replace('component=', 'label="Pinned" component='), // the caller still expects Buy
     child.replace('component=', 'class="banner" component='),
     child.replace('component=', 'unknown="x" component='),
     child.replace('component=', 'tone="invalid" component='),
-    child.replace('component=', 'data-doop-id="xyz123" component='),
-    `<i data-doop-if="visible">${child}</i>`,
-    `<p data-doop-prop="label">${child}</p>`,
+    child.replace('component=', 'data-doodle-id="xyz123" component='),
+    `<i data-doodle-if="visible">${child}</i>`,
+    `<p data-doodle-prop="label">${child}</p>`,
   ]) {
     const components = [{ ...card, template: card.template.replace(child, use) }, button]
     expect(preparePropertyEdit({ ...cards, components }, nested).kind).toBe('conflict')
@@ -517,12 +517,12 @@ const link = {
   id: 'clink00001',
   rev: 6,
   name: 'Link',
-  template: '<a data-doop-part="root" data-doop-prop="label">Follow</a>',
+  template: '<a data-doodle-part="root" data-doodle-prop="label">Follow</a>',
 }
 const replacements = [...cards.components, link]
 function swappedSource(swap: string) {
   const overrides = escapeAttr(JSON.stringify({ action: { swap, use: {} } }))
-  const instance = outer.replace('></doop-use>', ` overrides="${overrides}"></doop-use>`)
+  const instance = outer.replace('></doodle-use>', ` overrides="${overrides}"></doodle-use>`)
   return restingHtml(prefix + instance + sibling, replacements)
 }
 const swapped = { ...cards, components: replacements, source: swappedSource(link.id) }
@@ -567,14 +567,14 @@ it('checks swaps on the edited reference and preserves unrelated swaps', () => {
     expect(preparePropertyEdit(page, other).kind).toBe('ready')
     expect(preparePropertyEdit(page, owner).kind).toBe('unsupported')
   }
-  const recursive = { ...link, template: '<div><doop-use component="card"></doop-use></div>' }
+  const recursive = { ...link, template: '<div><doodle-use component="card"></doodle-use></div>' }
   for (const replacement of [recursive, { ...link, template: '' }, { ...link, status: 'deleted' as const }]) {
     const components = [...cards.components, replacement]
     expect(preparePropertyEdit({ ...swapped, components }, other).kind).toBe('ready')
     expect(preparePropertyEdit({ ...swapped, components }, owner).kind).toBe('unsupported')
   }
   const icon = { ...button, id: 'cicon00001', name: 'Icon' }
-  const rich = { ...link, template: `<div><doop-use component="${icon.id}"></doop-use></div>` }
+  const rich = { ...link, template: `<div><doodle-use component="${icon.id}"></doodle-use></div>` }
   const components = [...cards.components, rich, icon]
   expect(preparePropertyEdit({ ...swapped, components }, other)).toMatchObject({
     kind: 'ready',
@@ -591,7 +591,7 @@ const shelf = {
   id: 'shelf',
   name: 'Shelf',
   rev: 7,
-  template: '<aside data-doop-part="root"><doop-use component="card" data-doop-part="item"></doop-use></aside>',
+  template: '<aside data-doodle-part="root"><doodle-use component="card" data-doodle-part="item"></doodle-use></aside>',
 }
 const container = { instanceId: 'jkl012', componentId: shelf.id, revision: shelf.rev, part: 'item' }
 const item = { ...parent, instanceId: nestedInstanceId(container.instanceId, container.part) }
@@ -604,7 +604,7 @@ function shelves(parts?: string) {
   const overrides = parts ? ` overrides="${escapeAttr(parts)}"` : ''
   const components = [...replacements, shelf]
   const source = restingHtml(
-    prefix + `<doop-use component="shelf" id="jkl012"${overrides}></doop-use>` + sibling,
+    prefix + `<doodle-use component="shelf" id="jkl012"${overrides}></doodle-use>` + sibling,
     components,
   )
   return { ...snapshot, components, source }
@@ -673,11 +673,11 @@ const navItem = {
   ...button,
   slots: [{ name: 'icon', suggested: [] }],
   template:
-    '<div data-doop-part="root"><i data-doop-slot="icon" data-doop-part="glyph">Default</i><b data-doop-part="label" data-doop-prop="label">Buy</b></div>',
+    '<div data-doodle-part="root"><i data-doodle-slot="icon" data-doodle-part="glyph">Default</i><b data-doodle-part="label" data-doodle-prop="label">Buy</b></div>',
 }
 const iconFill = '<template slot="icon"><i data-lucide="chevron-left"></i></template>'
 function railPage(fill = iconFill, props = ' label="Back"') {
-  const item = child.replace('></doop-use>', props + '>' + fill + '</doop-use>')
+  const item = child.replace('></doodle-use>', props + '>' + fill + '</doodle-use>')
   const rail = {
     ...card,
     template: card.template
@@ -778,7 +778,7 @@ it('rejects unknown, duplicate or structural fills on a template child', () => {
     iconFill + iconFill,
     iconFill.replace('icon', 'missing'),
     iconFill.replace('slot=', 'class="x" slot='),
-    iconFill.replace('<i ', '<i data-doop-instance="other" '),
+    iconFill.replace('<i ', '<i data-doodle-instance="other" '),
     iconFill.replace('</template>', use + '</template>'),
     iconFill.replace('</template>', iconFill + '</template>'),
   ]) {
@@ -805,8 +805,8 @@ it('preserves older full replacements and never assumes that missing props inher
   const components = [configured, button]
   const source = restingHtml(
     outer.replace(
-      '></doop-use>',
-      ` overrides="${escapeAttr('{"action":{"use":{"props":{"tone":"blue"}}}}')}"></doop-use>`,
+      '></doodle-use>',
+      ` overrides="${escapeAttr('{"action":{"use":{"props":{"tone":"blue"}}}}')}"></doodle-use>`,
     ),
     components,
   )
@@ -901,7 +901,7 @@ it('keeps part text and local styles through a swapped, nested edit, compaction 
     ...card,
     template: card.template.replace(
       '</section>',
-      '<span data-doop-part="note" style="font-weight: bold">Note</span></section>',
+      '<span data-doodle-part="note" style="font-weight: bold">Note</span></section>',
     ),
   }
   const components = [shelf, decorated, button, link]
@@ -933,7 +933,7 @@ it('rejects part overrides that can mask a binding, replace descendants or lose 
       ...card,
       template: card.template.replace(
         '</section>',
-        '<span data-doop-part="color" data-doop-prop="style.color:label"></span><span data-doop-if="active" data-doop-part="flag"></span></section>',
+        '<span data-doodle-part="color" data-doodle-prop="style.color:label"></span><span data-doodle-if="active" data-doodle-part="flag"></span></section>',
       ),
     },
     button,
@@ -948,7 +948,7 @@ it('rejects part overrides that can mask a binding, replace descendants or lose 
     '{"title":{"html":"<b>Oops</b>"}}',
     '{"title":{"style":{"color":null}}}',
     '{"title":{"style":{"color":42}}}',
-    '{"title":{"attrs":{"data-doop-id":"abc123"}}}',
+    '{"title":{"attrs":{"data-doodle-id":"abc123"}}}',
     '{"title":{"attrs":{"style":"color: red"}}}',
     '{"title":{"style":{"color":"blue"},"tag":"i"}}',
     '{"title":{"style":{}}}',
@@ -964,7 +964,7 @@ const panel = {
   id: 'cpanel0001',
   name: 'Panel',
   template:
-    '<section data-doop-part="root"><i data-doop-part="left" data-doop-slot="icon"></i><i data-doop-part="right" data-doop-slot="extra"></i></section>',
+    '<section data-doodle-part="root"><i data-doodle-part="left" data-doodle-slot="icon"></i><i data-doodle-part="right" data-doodle-slot="extra"></i></section>',
   slots: [
     { name: 'icon', suggested: [] },
     { name: 'extra', suggested: [] },
@@ -976,7 +976,7 @@ const linkUse = use.replace('abc123', 'ghi789').replace(button.id, link.id)
 const iconSlot = (content: string) => slotFill('icon', 'left', content)
 const extraSlot = (content: string) => slotFill('extra', 'right', content)
 const panelUse = (inner: string, fill = iconSlot) =>
-  `<doop-use component="${panel.id}" id="def456">${fill(`<span>Before</span><b>${inner}</b>${linkUse}`)}</doop-use>`
+  `<doodle-use component="${panel.id}" id="def456">${fill(`<span>Before</span><b>${inner}</b>${linkUse}`)}</doodle-use>`
 const filled = {
   ...snapshot,
   components: [panel, button, link],
@@ -988,11 +988,11 @@ it('keeps standalone and directly placed siblings editable across nested slot fi
     ...panel,
     id: 'crow000001',
     name: 'Row',
-    template: '<span data-doop-part="root"><i data-doop-part="left" data-doop-slot="icon"></i></span>',
+    template: '<span data-doodle-part="root"><i data-doodle-part="left" data-doodle-slot="icon"></i></span>',
     slots: [{ name: 'icon', suggested: [] }],
   }
   const components = [...filled.components, row]
-  const nested = (fill: string) => `<doop-use component="${row.id}" id="row123">${fill}</doop-use>`
+  const nested = (fill: string) => `<doodle-use component="${row.id}" id="row123">${fill}</doodle-use>`
   const accessory = linkUse.replace('ghi789', 'acc123')
   const body = iconSlot(accessory)
   const page = (branch: string, inside: boolean) => {
@@ -1092,15 +1092,15 @@ it('stores a keyed child pin on the innermost placement and publishes the outer 
 })
 
 it('edits a row and its sibling without replacing a default or explicitly filled icon', () => {
-  const icon = child.replace('></doop-use>', ' label="Stamp"></doop-use>')
+  const icon = child.replace('></doodle-use>', ' label="Stamp"></doodle-use>')
   const row = {
     ...panel,
     template: panel.template
       .replace('slot="icon"></i>', `slot="icon">${icon}</i>`)
-      .replace('</section>', '<b data-doop-part="title" data-doop-prop="label">Title</b></section>'),
+      .replace('</section>', '<b data-doodle-part="title" data-doodle-prop="label">Title</b></section>'),
   }
   const components = [row, button, link]
-  const owner = `<doop-use component="${row.id}" id="def456">`
+  const owner = `<doodle-use component="${row.id}" id="def456">`
   const edit = {
     ...command,
     componentId: row.id,
@@ -1117,8 +1117,8 @@ it('edits a row and its sibling without replacing a default or explicitly filled
     expectedValue: null,
     next: { kind: 'literal', value: '0.8' },
   }
-  for (const fill of ['', iconSlot(use.replace('></doop-use>', ' label="Stamp"></doop-use>'))]) {
-    const source = restingHtml(prefix + owner + fill + '</doop-use>' + linkUse, components)
+  for (const fill of ['', iconSlot(use.replace('></doodle-use>', ' label="Stamp"></doodle-use>'))]) {
+    const source = restingHtml(prefix + owner + fill + '</doodle-use>' + linkUse, components)
     const page = { ...snapshot, source, components }
     const siblingEdit = {
       ...command,
@@ -1151,7 +1151,7 @@ it('edits just the slotted reference but compares the whole owner for live publi
     const next = { kind: 'literal', value }
     const patch = preparePropertyEdit(filled, { ...placed, next })
     if (patch.kind !== 'ready') throw new Error(patch.kind)
-    const changed = use.replace('></doop-use>', ` label="${escapeAttr(value)}"></doop-use>`)
+    const changed = use.replace('></doodle-use>', ` label="${escapeAttr(value)}"></doodle-use>`)
     expect(patch.source).toBe(prefix + panelUse(changed))
     expect(patch.references.get(position.instanceId)).toEqual({ before: panelUse(use), after: panelUse(changed) })
     expect(patch.required).toEqual(expect.arrayContaining(filled.components))
@@ -1181,11 +1181,11 @@ it('refuses moved, duplicated, stale and ambiguous slot bindings and missing slo
   ])
     expect(changed(html).kind).toBe('conflict')
   for (const html of [
-    panelUse(use.replace('id=', 'data-doop-id=')),
+    panelUse(use.replace('id=', 'data-doodle-id=')),
     panelUse(use.replace('id=', 'overrides="{}" id=')),
     panelUse('<select>' + use + '</select>'),
     panelUse('<template>' + use + '</template>'),
-    panelUse(use.replace('</doop-use>', 'Inner</doop-use>')),
+    panelUse(use.replace('</doodle-use>', 'Inner</doodle-use>')),
   ])
     expect(changed(html).kind).toBe('unsupported')
   expect(preparePropertyEdit({ ...filled, components: [panel, button] }, placed).kind).toBe('unsupported')
@@ -1195,7 +1195,7 @@ it('refuses slotted line endings the second HTML parse would change on edit or u
   const entered = { kind: 'literal', value: 'Buy\r\nnow' }
   expect(preparePropertyEdit(filled, { ...placed, next: entered }).kind).toBe('unsupported')
   const source = restingHtml(
-    prefix + panelUse(use.replace('></doop-use>', ' label="Buy&#13;\nnow"></doop-use>')),
+    prefix + panelUse(use.replace('></doodle-use>', ' label="Buy&#13;\nnow"></doodle-use>')),
     filled.components,
   )
   expect(
@@ -1271,7 +1271,7 @@ const whole = {
 }
 
 it('resets a whole reference or placed child without accepting client restoration or dropping unknown attributes', () => {
-  const pinned = use.replace('></doop-use>', ' label="Buy"></doop-use>')
+  const pinned = use.replace('></doodle-use>', ' label="Buy"></doodle-use>')
   for (const [page, input] of [
     [snapshot, whole],
     [filled, { ...whole, parent: position }],
@@ -1401,7 +1401,7 @@ it('swaps one keyed child in place and drops the swap when returning to the temp
     'swapped',
   )
   expect(view).toContain('>Follow</a>')
-  expect(view).toContain(`data-doop-id="${nested.instanceId}"`)
+  expect(view).toContain(`data-doodle-id="${nested.instanceId}"`)
   expect(restingHtml(view, replacements)).toBe(swapped.source)
   expect(preparePropertyEdit(swapped, swap).kind).toBe('conflict')
   const back = { ...swap, ...swap.replacement, replacement: { componentId: button.id, revision: button.rev } }
@@ -1444,7 +1444,7 @@ it('rejects unkeyed, stale, recursive and parser-displaced swaps and client rest
     panel,
     { ...link, status: 'deleted' as const },
     { ...link, template: '' },
-    { ...link, template: '<span><doop-use component="cpanel0001" data-doop-part="nest"></doop-use></span>' },
+    { ...link, template: '<span><doodle-use component="cpanel0001" data-doodle-part="nest"></doodle-use></span>' },
   ]) {
     const components = [...cards.components, panel, def].filter((d, i, all) => all.indexOf(d) === i)
     expect(
@@ -1453,8 +1453,8 @@ it('rejects unkeyed, stale, recursive and parser-displaced swaps and client rest
     ).toBe('unsupported')
   }
   // A div closes an enclosing paragraph in HTML, even if its marker survives.
-  const paragraph = { ...card, template: `<p data-doop-part="root">${child}</p>` }
-  const block = { ...link, template: '<div data-doop-part="root">Block</div>' }
+  const paragraph = { ...card, template: `<p data-doodle-part="root">${child}</p>` }
+  const block = { ...link, template: '<div data-doodle-part="root">Block</div>' }
   expect(preparePropertyEdit({ ...page, components: [paragraph, button, block] }, swap).kind).toBe('unsupported')
 })
 
@@ -1482,7 +1482,7 @@ const notes = {
       ...card,
       template: card.template.replace(
         '</section>',
-        '<span data-doop-part="note" style="color: red">Note</span></section>',
+        '<span data-doodle-part="note" style="color: red">Note</span></section>',
       ),
     },
     button,
@@ -1500,8 +1500,8 @@ it('edits one nested part field and preserves concurrent changes on the same par
     { components: notes.components, themes: [], tokens: [] },
     'shelf',
   )
-  expect(view).toContain('<span data-doop-part="note">&lt;b&gt;Tea &amp; coffee&lt;/b&gt;</span>')
-  expect(view).toContain('<span data-doop-part="note" style="color: red">Note</span>')
+  expect(view).toContain('<span data-doodle-part="note">&lt;b&gt;Tea &amp; coffee&lt;/b&gt;</span>')
+  expect(view).toContain('<span data-doodle-part="note" style="color: red">Note</span>')
   expect(restingHtml(view, notes.components)).toBe(changed.source)
   const saved = { ...notes, source: changed.source, version: 22 }
   expect(preparePropertyEdit(saved, fieldEdit).kind).toBe('conflict')
@@ -1618,12 +1618,12 @@ const extra = extraSlot('<b>Keep this</b>' + linkUse)
 const slotPage = (content?: string, def = slotDef) => {
   const source =
     prefix +
-    '<doop-use component="' +
+    '<doodle-use component="' +
     panel.id +
     '" id="def456">' +
     extra +
     (content === undefined ? '' : iconSlot(content)) +
-    '</doop-use>'
+    '</doodle-use>'
   return { ...snapshot, components: [def, link], source: restingHtml(source, [def, link]) }
 }
 const slotCommand = {
@@ -1803,7 +1803,7 @@ function detachRequest(input: object) {
 
 it('detaches just one outer link, freezes its stylesheet, and keeps keyed children linked and editable', () => {
   const defs = [
-    { ...card, css: '[data-doop-instance="card"] b {color:red}', head: ['<link rel="stylesheet" href="/type.css">'] },
+    { ...card, css: '[data-doodle-instance="card"] b {color:red}', head: ['<link rel="stylesheet" href="/type.css">'] },
     button,
   ]
   const page = {
@@ -1817,12 +1817,12 @@ it('detaches just one outer link, freezes its stylesheet, and keeps keyed childr
   const detach = detachRequest(detachCommand)
   const patch = detach.prepare(page)
   if (patch.kind !== 'ready') throw new Error(JSON.stringify(patch))
-  expect(patch.source).toContain('data-doop-detached-from="card.2"')
-  expect(patch.source).toContain('[data-doop-detached-from="card.2"] b {color:red}')
+  expect(patch.source).toContain('data-doodle-detached-from="card.2"')
+  expect(patch.source).toContain('[data-doodle-detached-from="card.2"] b {color:red}')
   expect(patch.source).toContain('<link rel="stylesheet" href="/type.css">')
   expect(patch.source).toContain(sibling)
   expect(patch.source).toContain(use.replace('abc123', nested.instanceId))
-  expect(patch.source).not.toContain('data-doop-part=')
+  expect(patch.source).not.toContain('data-doodle-part=')
   const detached = { ...page, source: patch.source, version: page.version + 1 }
   const child = preparePropertyEdit(detached, { ...command, instanceId: nested.instanceId })
   if (child.kind !== 'ready') throw new Error(child.kind)
@@ -1840,7 +1840,7 @@ it('detaches just one outer link, freezes its stylesheet, and keeps keyed childr
     patch.source.replace('>Card<', '>Edited<'),
     patch.source.replace(
       '</body>',
-      '<section data-doop-id="xxxxxx" data-doop-detached-from="card.2"></section></body>',
+      '<section data-doodle-id="xxxxxx" data-doodle-detached-from="card.2"></section></body>',
     ),
   ]) {
     expect(undo.prepare({ ...detached, source: restingHtml(change, defs) }, prior).kind).toBe('conflict')
@@ -1857,7 +1857,7 @@ it('detaches a slot owner without stripping the IDs or assignments of placed com
   expect(result.source).toContain(use)
   expect(result.source).toContain(linkUse)
   expect(result.source).toContain('<span>Before</span>')
-  expect(result.source).not.toContain('data-doop-slot')
+  expect(result.source).not.toContain('data-doodle-slot')
   expect(preparePropertyEdit({ ...filled, source: result.source }, command).kind).toBe('ready')
 })
 
@@ -1885,7 +1885,7 @@ it('resets and restores a whole slot owner including markup and independent plac
   const reset = detachRequest(clearOwner)
   const changed = reset.prepare(filled)
   if (changed.kind !== 'ready') throw new Error(JSON.stringify(changed))
-  expect(changed.source).toBe(prefix + '<doop-use component="' + panel.id + '" id="def456"></doop-use>')
+  expect(changed.source).toBe(prefix + '<doodle-use component="' + panel.id + '" id="def456"></doodle-use>')
   expect(changed.required).toEqual(expect.arrayContaining(filled.components))
   const after = { ...filled, source: changed.source, version: 21 }
   const saved = reset.receipt(changed, 21)
@@ -1902,8 +1902,8 @@ it('resets and restores a whole slot owner including markup and independent plac
   for (const html of [
     changed.source + use,
     changed.source + linkUse,
-    changed.source + '<span data-doop-id="abc123">Claimed</span>',
-    changed.source.replace('></doop-use>', '><template slot="icon">Other</template></doop-use>'),
+    changed.source + '<span data-doodle-id="abc123">Claimed</span>',
+    changed.source.replace('></doodle-use>', '><template slot="icon">Other</template></doodle-use>'),
   ]) {
     expect(reverse.prepare({ ...after, source: restingHtml(html, filled.components) }, saved).kind).toBe('conflict')
   }
@@ -1939,7 +1939,7 @@ it('locks hidden swap definitions and their children and checks both before slot
     JSON.stringify({ action: { hidden: true, swap: link.id, use: { props: { label: 'Pinned' } } } }),
   )
   const source = restingHtml(
-    `<doop-use component="${owner.id}" id="def456" overrides="${overrides}"></doop-use>`,
+    `<doodle-use component="${owner.id}" id="def456" overrides="${overrides}"></doodle-use>`,
     components,
   )
   const reset = detachRequest(clearOwner)
@@ -2088,7 +2088,7 @@ it('edits text in a slot stored without its key, or renamed since it was stored'
   const [def, link] = page.components
   const renamed = {
     ...def!,
-    template: def!.template.replace('data-doop-slot="icon"', 'data-doop-slot="mark"'),
+    template: def!.template.replace('data-doodle-slot="icon"', 'data-doodle-slot="mark"'),
     slots: [{ name: 'mark', suggested: [] }, def!.slots[1]!],
   }
   const now = preparePropertyEdit({ ...page, components: [renamed, link!] }, { ...edit, slotName: 'mark' })
@@ -2099,7 +2099,7 @@ it('edits text in a slot stored without its key, or renamed since it was stored'
 it('edits a component in a slot that was renamed since it was stored', () => {
   const renamed = {
     ...panel,
-    template: panel.template.replace('data-doop-slot="icon"', 'data-doop-slot="mark"'),
+    template: panel.template.replace('data-doodle-slot="icon"', 'data-doodle-slot="mark"'),
     slots: [{ name: 'mark', suggested: [] }, panel.slots[1]!],
   }
   const page = { ...filled, components: [renamed, button, link] }
@@ -2113,7 +2113,7 @@ it('rejects stale definitions, raw reference writes, ID collisions, escaped slot
   const drift = { ...filled, components: [panel, button, { ...link, rev: link.rev + 1 }] }
   expect(edit({ left: null }).prepare(drift).kind).toBe('conflict')
   for (const parts of [
-    { root: { attrs: { 'data-doop-id': 'abc123' } } },
+    { root: { attrs: { 'data-doodle-id': 'abc123' } } },
     { root: { style: { color: 'red' } } },
     { root: { hidden: true } },
     { right: { tag: 'article' } },
@@ -2129,7 +2129,7 @@ it('rejects stale definitions, raw reference writes, ID collisions, escaped slot
     { root: null },
     { root: { slot: 'x' } },
     { right: { slot: use } },
-    { right: { slot: '</template></doop-use><p>outside</p>' } },
+    { right: { slot: '</template></doodle-use><p>outside</p>' } },
     { right: { slot: '<img src="data:image/png;base64,QUJD">' } },
   ])
     expect(['conflict', 'unsupported']).toContain(edit(parts).prepare(filled).kind)

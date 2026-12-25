@@ -27,7 +27,7 @@ const CLOUDFLARE = {
   REMOTE_BROWSER_URL: 'wss://api.cloudflare.com/client/v4/accounts/abc123/browser-run/devtools/browser',
   REMOTE_BROWSER_TOKEN: 'secret',
   REMOTE_BROWSER_ISOLATED: '1',
-  BETTER_AUTH_URL: 'https://doop.example',
+  BETTER_AUTH_URL: 'https://doodle.example',
 }
 
 const image = () => new Response(new Uint8Array([7, 7]), { headers: { 'content-type': 'image/png' } })
@@ -55,7 +55,7 @@ describe('renderFrame over the screenshot endpoint', () => {
     expect([...result]).toEqual([7, 7])
     expect(connect).not.toHaveBeenCalled()
     expect(calls[0]?.viewport).toEqual({ width: 400, height: 300, deviceScaleFactor: 2 })
-    expect(calls[0]?.html).toContain('<base href="https://doop.example/">')
+    expect(calls[0]?.html).toContain('<base href="https://doodle.example/">')
     expect(calls[0]?.html).toContain('<p>hello</p>')
     expect(calls[0]?.html).not.toContain('document.getAnimations')
     expect(rendererStatus().quick).toMatchObject({ served: 1, failed: 0 })

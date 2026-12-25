@@ -64,7 +64,7 @@ function restyleTokenFrames(canvasId: string, actor: Actor, cause: RestyleCause,
   const source = {
     components: canvas.components ?? [],
     supplies: canvasSupplies(canvas),
-    leanFrames: env.DOOP_LEAN_FRAME_STORAGE,
+    leanFrames: env.DOODLE_LEAN_FRAME_STORAGE,
   }
   if (restylesNoFrame(cause, source.supplies, source.leanFrames)) return 0
   const steps = 'renames' in cause ? cause.renames : []

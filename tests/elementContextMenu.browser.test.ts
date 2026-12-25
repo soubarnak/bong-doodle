@@ -6,7 +6,7 @@ import type { Frame } from '../shared/types'
 
 declare global {
   interface Window {
-    delayContextMessage?: 'doop:html' | 'doop:context-hit'
+    delayContextMessage?: 'doodle:html' | 'doodle:context-hit'
     releaseContextMessage?: () => void
     heldFrameMessage?: unknown
     contextMenuHarness: {
@@ -28,7 +28,7 @@ declare global {
 const HTML = `<html><head><style>body { margin: 0; padding: 20px }</style></head><body>
   <div id="box" style="width:200px;height:80px;background:#ddd">First</div>
   <p id="text" style="width:200px;height:50px">Second element</p>
-  <div id="locked" data-doop-locked="true" style="width:200px;height:50px">Locked</div>
+  <div id="locked" data-doodle-locked="true" style="width:200px;height:50px">Locked</div>
   <svg id="art" width="80" height="50"><rect width="80" height="50" fill="red" /></svg>
 </body></html>`
 
@@ -43,7 +43,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
   const errors: string[] = []
 
   async function frameDoc() {
-    return (await page.$('iframe[data-doop-frame]'))!.contentFrame()
+    return (await page.$('iframe[data-doodle-frame]'))!.contentFrame()
   }
 
   async function releaseFrameMessage() {
@@ -54,7 +54,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
       return data
     })
     await page.$eval(
-      'iframe[data-doop-frame]',
+      'iframe[data-doodle-frame]',
       (el, data) => (el as HTMLIFrameElement).contentWindow!.postMessage(data, '*'),
       held,
     )
@@ -64,7 +64,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
     const doc = (await frameDoc())!
     await doc.waitForSelector(selector, { visible: true })
     const inner = await doc.$eval(selector, (el) => el.getBoundingClientRect().toJSON())
-    const outer = await page.$eval('iframe[data-doop-frame]', (el) => el.getBoundingClientRect().toJSON())
+    const outer = await page.$eval('iframe[data-doodle-frame]', (el) => el.getBoundingClientRect().toJSON())
     const zoom = outer.width / saved.width
     await page.mouse.click(outer.x + (inner.x + 5) * zoom, outer.y + (inner.y + 5) * zoom, { button: 'right' })
     if (wait)
@@ -149,7 +149,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
         if (request.method() === 'DELETE') deletedFrames++
         await request.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(saved) })
       } else if (pathname === '/api/frames/f/element-id') {
-        /* the server stamps a data-doop-id onto the element and answers with it */
+        /* the server stamps a data-doodle-id onto the element and answers with it */
         stamped.push(JSON.parse(request.postData()!).selector)
         await request.respond({
           status: 200,
@@ -191,7 +191,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
     if (kind === 'image') {
       saved = {
         ...saved,
-        html: '<body data-doop-canvas-element="true"><img id="photo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" /></body>',
+        html: '<body data-doodle-canvas-element="true"><img id="photo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" /></body>',
       }
       await page.evaluate((frame) => window.contextMenuHarness.seed([frame]), saved)
     }
@@ -237,9 +237,9 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
       await page.waitForSelector(editor)
       await page.keyboard.type('Nested label')
       await page.keyboard.press('Enter')
-      await expect.poll(() => saved.html).toContain('data-doop-name="Nested label"')
+      await expect.poll(() => saved.html).toContain('data-doodle-name="Nested label"')
       const doc = (await frameDoc())!
-      await doc.waitForSelector(`${selector}[data-doop-name="Nested label"]`)
+      await doc.waitForSelector(`${selector}[data-doodle-name="Nested label"]`)
       expect(await doc.$eval('#text', (el) => el.textContent)).toBe('Second element')
       expect(await doc.$eval('#photo', (el) => el.getAttribute('alt'))).toBe('Original alt')
 
@@ -247,7 +247,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
       await page.waitForFunction((selector) => document.activeElement === document.querySelector(selector), {}, editor)
       await page.keyboard.type('Saved label')
       await page.keyboard.press('Enter')
-      await expect.poll(() => saved.html).toContain('data-doop-name="Saved label"')
+      await expect.poll(() => saved.html).toContain('data-doodle-name="Saved label"')
       await page.reload()
       await page.waitForFunction(() => !!window.contextMenuHarness)
       await page.evaluate((frame) => window.contextMenuHarness.seed([frame]), saved)
@@ -293,7 +293,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
       const menu = document.querySelector('[role="menu"]')
       return menu && getComputedStyle(menu).opacity === '1'
     })
-    await page.screenshot({ path: screenshotPath('doop-element-context-menu.png') })
+    await page.screenshot({ path: screenshotPath('doodle-element-context-menu.png') })
     await chooseIn('Copy/Paste as', 'Copy HTML')
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('id="text"')
   })
@@ -317,13 +317,13 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
       ),
     ).toBe('true')
     await choose('Unlock')
-    await expect.poll(() => saved.html).not.toContain('data-doop-locked')
+    await expect.poll(() => saved.html).not.toContain('data-doodle-locked')
     await rightClick('#text')
     await choose('Hide')
-    await expect.poll(() => saved.html).toContain('data-doop-hidden')
+    await expect.poll(() => saved.html).toContain('data-doodle-hidden')
     await page.click('[data-row-key="f|#text"]', { button: 'right' })
     await choose('Show')
-    await expect.poll(() => saved.html).not.toContain('data-doop-hidden')
+    await expect.poll(() => saved.html).not.toContain('data-doodle-hidden')
     await rightClick('#text')
     await chooseIn('Copy/Paste as', 'Copy link to element')
     /* the copy waits for the stamp, so the clipboard is read once it has landed */
@@ -347,24 +347,26 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
 
   it('keeps two selected canvas shapes selected when one is right-clicked', async () => {
     const shape =
-      '<body data-doop-canvas-element="true"><div data-doop-drawing="rect" style="width:100px;height:100px;background:red"></div></body>'
+      '<body data-doodle-canvas-element="true"><div data-doodle-drawing="rect" style="width:100px;height:100px;background:red"></div></body>'
     saved = { ...saved, width: 100, height: 100, html: shape }
     const other = { ...saved, id: 'g', name: 'Other', x: 300 }
     await page.evaluate((frames) => window.contextMenuHarness.seed(frames), [saved, other])
     await page.evaluate(() => window.contextMenuHarness.selectMany(['g', 'f']))
-    await rightClick('[data-doop-drawing]')
+    await rightClick('[data-doodle-drawing]')
     expect(await page.evaluate(() => window.contextMenuHarness.selectedIds())).toEqual(['g', 'f'])
     expect(await page.evaluate(() => window.contextMenuHarness.selection())).toBeNull()
     expect(await page.$$('[data-row-key][aria-selected="true"]')).toHaveLength(2)
     await choose('Copy')
     await expect
-      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('doop:frame-clipboard') ?? '{}').frames?.length))
+      .poll(() =>
+        page.evaluate(() => JSON.parse(localStorage.getItem('doodle:frame-clipboard') ?? '{}').frames?.length),
+      )
       .toBe(2)
   })
 
   it('keeps a multi-pick when the right-click lands on a picked layer inside a group', async () => {
     const group =
-      '<div id="group" data-doop-drawing="group" style="display:flex;gap:10px">' +
+      '<div id="group" data-doodle-drawing="group" style="display:flex;gap:10px">' +
       '<div id="a" style="width:60px;height:60px;background:#ddd"></div>' +
       '<div id="b" style="width:60px;height:60px;background:#bbb"></div></div>'
     saved = { ...saved, html: saved.html.replace('<div id="box"', group + '<div id="box"') }
@@ -377,9 +379,9 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
 
   it('narrows several selected frames to a group shape when a layer inside it is right-clicked', async () => {
     const shape =
-      '<body data-doop-canvas-element="true"><div data-doop-drawing="group" style="width:100px;height:100px">' +
-      '<div id="part" data-doop-drawing="rect" style="width:50px;height:50px;background:red"></div>' +
-      '<div data-doop-drawing="rect" style="width:50px;height:50px;background:blue"></div></div></body>'
+      '<body data-doodle-canvas-element="true"><div data-doodle-drawing="group" style="width:100px;height:100px">' +
+      '<div id="part" data-doodle-drawing="rect" style="width:50px;height:50px;background:red"></div>' +
+      '<div data-doodle-drawing="rect" style="width:50px;height:50px;background:blue"></div></div></body>'
     saved = { ...saved, width: 100, height: 100, html: shape }
     const other = { ...saved, id: 'g', name: 'Other', x: 300 }
     await page.evaluate((frames) => window.contextMenuHarness.seed(frames), [saved, other])
@@ -417,7 +419,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
     await rightClick('#art rect')
     expect(await page.evaluate(() => window.contextMenuHarness.selection())).toEqual({ frameId: 'f', selector: '#art' })
     await choose('Lock')
-    await expect.poll(() => saved.html).toContain('<svg id="art" width="80" height="50" data-doop-locked="true">')
+    await expect.poll(() => saved.html).toContain('<svg id="art" width="80" height="50" data-doodle-locked="true">')
   })
 
   it('keeps rename undo and redo in sync with an actively edited text layer', async () => {
@@ -430,11 +432,11 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
     await page.waitForSelector('input[aria-label="Item name"]')
     await page.keyboard.type('Renamed text')
     await page.keyboard.press('Enter')
-    await expect.poll(() => saved.html).toContain('data-doop-name="Renamed text"')
+    await expect.poll(() => saved.html).toContain('data-doodle-name="Renamed text"')
     await page.evaluate(() => window.contextMenuHarness.undo())
-    expect(await doc.$eval('#text', (el) => el.getAttribute('data-doop-name'))).toBeNull()
+    expect(await doc.$eval('#text', (el) => el.getAttribute('data-doodle-name'))).toBeNull()
     await page.evaluate(() => window.contextMenuHarness.redo())
-    expect(await doc.$eval('#text', (el) => el.getAttribute('data-doop-name'))).toBe('Renamed text')
+    expect(await doc.$eval('#text', (el) => el.getAttribute('data-doodle-name'))).toBe('Renamed text')
     await page.evaluate(() => window.contextMenuHarness.undo())
     expect(await doc.$('style[data-v-edit]')).not.toBeNull()
     await doc.$eval('#text', (el) => {
@@ -442,7 +444,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
       el.dispatchEvent(new Event('input', { bubbles: true }))
     })
     await expect.poll(() => saved.html).toContain('Typed after undo')
-    expect(saved.html).not.toContain('data-doop-name')
+    expect(saved.html).not.toContain('data-doodle-name')
   })
 
   it('opens the element menu during inline text editing and preserves the final text', async () => {
@@ -462,7 +464,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
   it('ignores a delayed hit from a dismissed menu when another element is right-clicked', async () => {
     const doc = (await frameDoc())!
     await doc.evaluate(() => {
-      window.delayContextMessage = 'doop:context-hit'
+      window.delayContextMessage = 'doodle:context-hit'
     })
     await rightClick('#box', false)
     await page.waitForSelector('[role="menu"]')
@@ -489,7 +491,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
       x,
       width: 40,
       height: 40,
-      html: `<body data-doop-canvas-element="true"><div id="${id}-box" data-doop-drawing="rect"${locked ? ' data-doop-locked="true"' : ''} style="width:40px;height:40px;background:red"></div></body>`,
+      html: `<body data-doodle-canvas-element="true"><div id="${id}-box" data-doodle-drawing="rect"${locked ? ' data-doodle-locked="true"' : ''} style="width:40px;height:40px;background:red"></div></body>`,
     })
     await page.evaluate(
       (frames) => {
@@ -501,13 +503,13 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
     )
     const row = '[data-row-key="f|#f-box"]'
     const clip = () =>
-      page.evaluate(() => JSON.parse(localStorage.getItem('doop:frame-clipboard') ?? '{"frames":[]}').frames.length)
+      page.evaluate(() => JSON.parse(localStorage.getItem('doodle:frame-clipboard') ?? '{"frames":[]}').frames.length)
 
     await page.click(row, { button: 'right' })
     await choose('Copy')
     await expect.poll(clip).toBe(3)
 
-    await page.evaluate(() => localStorage.removeItem('doop:frame-clipboard'))
+    await page.evaluate(() => localStorage.removeItem('doodle:frame-clipboard'))
     await page.evaluate(() => window.contextMenuHarness.selectMany(['f', 'g', 'h']))
     await page.click(row, { button: 'right' })
     await choose('Cut')
@@ -537,7 +539,7 @@ describe.skipIf(!findBrowserPath())('frame and element context menus', () => {
     const doc = (await frameDoc())!
     await doc.waitForFunction(() => document.querySelector('main')?.textContent === 'KeepTarget')
     await doc.evaluate(() => {
-      window.delayContextMessage = 'doop:html'
+      window.delayContextMessage = 'doodle:html'
     })
     const updated = original.replace('<main>', '<main><div style="position:absolute;top:200px">Inserted</div>')
     await page.evaluate((html) => window.contextMenuHarness.updateHtml(html), updated)

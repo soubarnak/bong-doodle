@@ -66,7 +66,7 @@ const COMPONENTS = [
   {
     name: 'Button',
     description: 'The one button. tone="ghost" for the secondary action.',
-    html: '<button class="btn"><span class="btn-label" data-doop-prop="label">Get started</span></button>',
+    html: '<button class="btn"><span class="btn-label" data-doodle-prop="label">Get started</span></button>',
     css: '.btn{display:inline-flex;align-items:center;padding:10px 18px;border-radius:8px;border:1px solid #111;background:#111;color:#fff;font:500 14px/1 system-ui,sans-serif;cursor:pointer}.btn[data-tone="ghost"]{background:transparent;color:#111}',
     props: [{ name: 'tone', type: 'enum', options: ['primary', 'ghost'], default: 'primary' }],
     auto_props: false,
@@ -86,7 +86,7 @@ const COMPONENTS = [
   {
     name: 'Card',
     description: 'A feature or plan card: icon, title, text and a ghost button.',
-    html: '<article class="card"><doop-use component="Icon" name="star"></doop-use><h3 class="card-title" data-doop-prop="title">Title</h3><p class="card-text" data-doop-prop="text">Text</p><doop-use component="Button" label="Learn more" tone="ghost"></doop-use></article>',
+    html: '<article class="card"><doodle-use component="Icon" name="star"></doodle-use><h3 class="card-title" data-doodle-prop="title">Title</h3><p class="card-text" data-doodle-prop="text">Text</p><doodle-use component="Button" label="Learn more" tone="ghost"></doodle-use></article>',
     css: '.card{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:14px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.08);width:260px}.card-title{font:600 18px system-ui,sans-serif;margin:0}.card-text{font:14px/1.5 system-ui,sans-serif;color:#5f5e5b;margin:0}',
     auto_props: false,
   },
@@ -96,9 +96,9 @@ const page = (body: string, style: string) =>
   `<!doctype html><html><head><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:#111;background:#f7f7f7}${style}</style></head><body>${body}</body></html>`
 
 const use = (component: string, props: Record<string, string>) =>
-  `<doop-use component="${component}"${Object.entries(props)
+  `<doodle-use component="${component}"${Object.entries(props)
     .map(([name, value]) => ` ${name}="${value}"`)
-    .join('')}></doop-use>`
+    .join('')}></doodle-use>`
 
 /** The screens, by name; the tasks name them and the copies on them. */
 const FRAMES = [
@@ -282,6 +282,6 @@ export function textOf(el: Element): string {
 /** The written-out root of copy `instanceId` in a composed frame. */
 export function copyRoot(state: FrameState, instanceId: string): Element | undefined {
   return elements(state.composed).find(
-    (el) => attr(el, 'data-doop-instance') !== undefined && attr(el, 'data-doop-id') === instanceId,
+    (el) => attr(el, 'data-doodle-instance') !== undefined && attr(el, 'data-doodle-id') === instanceId,
   )
 }

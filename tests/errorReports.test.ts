@@ -321,7 +321,7 @@ describe('component render reports', () => {
   it('logs locally without a key and preserves the placeholder even if logging fails', async () => {
     await load(null)
     const { wakeFrame } = await import('../server/frameRest.ts')
-    const html = '<doop-use component="cbadge0000"></doop-use>'
+    const html = '<doodle-use component="cbadge0000"></doodle-use>'
     expect(wakeFrame('canvas', 'frame', html, [])).toContain('Missing component')
     expect(vi.mocked(console.error).mock.calls.flat()).toContain('component_reference_missing')
     vi.mocked(console.error).mockImplementation(() => {

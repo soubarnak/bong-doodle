@@ -1,4 +1,4 @@
-# doop - Context Index
+# doodle - Context Index
 
 This file is auto-imported into every agent session, and so is every doc below whose link text starts with `@`.
 Everything else is read on demand: open every page your change could affect.
@@ -30,7 +30,7 @@ Everything else is read on demand: open every page your change could affect.
 ### `specs/`
 
 - [specs/INDEX.md](specs/INDEX.md) - Complete record of design specs. Feature and API designs for
-  doop (canvas, MCP server, auth, realtime).
+  doodle (canvas, MCP server, auth, realtime).
 
 ### `plans/`
 

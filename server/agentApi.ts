@@ -2,6 +2,7 @@ import express from 'express'
 import { resolveAgentBrand } from '../shared/agentBrand.ts'
 import { roleAllows, type CanvasRole } from '../shared/canvasRole.ts'
 import { canvasPages } from '../shared/pages.ts'
+import { bothHeaderNames, currentMarkup } from '../shared/formerNames.ts'
 import type { Actor, Frame } from '../shared/types.ts'
 import { canvasRole } from './access.ts'
 import * as actions from './actions.ts'
@@ -18,7 +19,7 @@ import { withArgsCanvases } from './toolLoads.ts'
 
 /**
  * The agent API (`/api/v1`): frames as files over plain HTTP, for a process that holds an agent
- * key (the `doop` CLI, a CI job). It is a second front end on the write path the MCP tools use
+ * key (the `doodle` CLI, a CI job). It is a second front end on the write path the MCP tools use
  * (`runCanvasWrite`, the same roles, the same inline-data rule, one operation per request), with
  * the things a tool result cannot carry: the HTML as the body both ways, a status code per kind
  * of failure, and the frame's version as an `ETag` so `If-Match` makes an overwrite of somebody
@@ -28,16 +29,16 @@ import { withArgsCanvases } from './toolLoads.ts'
  *   PUT  /api/v1/frames/:id/html            replace it; `If-Match: "<version>"` refuses a stale file
  *   POST /api/v1/canvases/:id/frames        a new frame from the body (`?name=&width=&height=&page=`)
  *
- * An agent is its account and the name in `Doop-Agent`, the identity an MCP agent of that name
+ * An agent is its account and the name in `Doodle-Agent`, the identity an MCP agent of that name
  * has, so its presence, tasks and the feedback people leave it are one across both.
  * Everything else an agent does stays on `/mcp`. Behaviour: .context/reference/agents.md.
  */
 
 /** the largest frame `/mcp` accepts as a tool argument, kept for the raw body */
 const MAX_HTML_BYTES = '10mb'
-const AGENT_HEADER = 'doop-agent'
+const AGENT_HEADER = 'doodle-agent'
 /** what the CLI is to presence and analytics: the client name an MCP client states in `initialize` */
-const CLIENT_NAME = 'doop-cli'
+const CLIENT_NAME = 'doodle-cli'
 
 type ErrorCode = 'unauthorized' | 'forbidden' | 'not_found' | 'conflict' | 'refused' | 'invalid' | 'too_large'
 
@@ -78,10 +79,10 @@ function summaryOf(frame: Frame) {
 /** The headers a frame travels with. The body is the file, so what a client tracks beside it
  *  rides here. Read off the frame inside its operation: the frame may move on afterwards. */
 function headersOf(frame: Frame): Record<string, string> {
-  return {
+  return bothHeaderNames({
     ETag: `"${versionOf(frame)}"`,
-    'Doop-Frame': encodeURIComponent(JSON.stringify(summaryOf(frame))),
-  }
+    'Doodle-Frame': encodeURIComponent(JSON.stringify(summaryOf(frame))),
+  })
 }
 
 /** An answer, sent once the operation that produced it has committed. */
@@ -100,7 +101,7 @@ const NOT_HTML = 'send the frame’s HTML as the request body, with Content-Type
 /** The HTML a request carries. A JSON body was parsed before this router saw it and is not a
  *  frame: writing it would blank the frame. An empty file is an empty frame. */
 function bodyOf(req: express.Request): string | undefined {
-  if (typeof req.body === 'string') return req.body
+  if (typeof req.body === 'string') return currentMarkup(req.body)
   return Number(req.get('content-length') ?? 0) === 0 ? '' : undefined
 }
 
@@ -124,7 +125,7 @@ async function written(frame: Frame, sent: string, actor: Actor) {
   }
 }
 
-/** The name in `Doop-Agent`, percent-encoded by a client whose name is not Latin-1. */
+/** The name in `Doodle-Agent`, percent-encoded by a client whose name is not Latin-1. */
 function agentNameOf(req: express.Request): string {
   const raw = req.get(AGENT_HEADER)?.trim() ?? ''
   try {

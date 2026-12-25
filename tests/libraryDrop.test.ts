@@ -35,7 +35,7 @@ const button = {
   id: 'c1',
   name: 'Button',
   rev: 1,
-  template: '<div data-doop-part="a"></div>',
+  template: '<div data-doodle-part="a"></div>',
   css: '',
   head: [] as string[],
   source: { canvasId: 'lib1', componentId: 'c1', rev: 3, library: true },
@@ -56,7 +56,7 @@ beforeEach(() => {
   open([frame('a')])
   vi.mocked(api.importComponent).mockResolvedValue(button)
   vi.mocked(api.insertInstance).mockImplementation(async (frameId) => ({
-    frame: frame(frameId, { html: '<p>a</p><div data-doop-instance="c1"></div>' }),
+    frame: frame(frameId, { html: '<p>a</p><div data-doodle-instance="c1"></div>' }),
     instanceId: 'i1',
   }))
   vi.mocked(api.createFrame).mockImplementation(async (canvasId, input) => ({ ...frame('made'), ...input, canvasId }))
@@ -77,7 +77,7 @@ it('imports, then inserts into the frame under the pointer', async () => {
   expect(vi.mocked(api.importComponent).mock.invocationCallOrder[0]).toBeLessThan(
     vi.mocked(api.insertInstance).mock.invocationCallOrder[0]!,
   )
-  expect(useStore.getState().canvas?.frames[0]?.html).toContain('data-doop-instance="c1"')
+  expect(useStore.getState().canvas?.frames[0]?.html).toContain('data-doodle-instance="c1"')
   expect(useStore.getState().selectedId).toBe('a')
   expect(api.createFrame).not.toHaveBeenCalled()
 })

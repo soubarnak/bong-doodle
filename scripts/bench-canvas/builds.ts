@@ -10,7 +10,7 @@ import { freePort, serverCommand } from '../../tests/harness.ts'
 import { viteBuild } from './viteBuild.ts'
 
 export const ROOT = path.join(import.meta.dirname, '..', '..')
-export const WORK_DIR = privateDir(path.join(tmpdir(), 'doop-bench-canvas'))
+export const WORK_DIR = privateDir(path.join(tmpdir(), 'doodle-bench-canvas'))
 
 /** `dir`, made for this account alone. The bench runs the server of a checkout it keeps there, so on a machine
  *  with a shared temp directory a folder someone else made, or may write to, is refused, not trusted. */
@@ -103,7 +103,7 @@ export async function serve(build: Build, seedData: string, name: string): Promi
       NODE_ENV: 'production',
       PORT: String(port),
       BETTER_AUTH_URL: base,
-      BETTER_AUTH_SECRET: 'doop-bench-canvas-secret-not-for-production',
+      BETTER_AUTH_SECRET: 'doodle-bench-canvas-secret-not-for-production',
       DATABASE_URL: '',
       DURABLE_ACTORS_CONTROL_PLANE_URL: '',
       POSTHOG_KEY: '',

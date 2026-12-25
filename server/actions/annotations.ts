@@ -18,7 +18,7 @@ import { locateComment, loadedComment } from './commentLog.ts'
 import { isFrameStreaming } from './playback.ts'
 
 /** Where a new comment sits: on an element inside a frame (by its
- *  `data-doop-id`), on a frame as a whole at a design point, or at a world
+ *  `data-doodle-id`), on a frame as a whole at a design point, or at a world
  *  point on one page of the canvas. */
 export type CommentAnchor =
   | {
@@ -89,7 +89,7 @@ async function stampSaved(frameId: string, id: string): Promise<boolean> {
 }
 
 /** Make the element a positional selector names addressable by id: the id
- *  it already carries, or a fresh `data-doop-id` written into the frame's
+ *  it already carries, or a fresh `data-doodle-id` written into the frame's
  *  HTML as an annotation (sign-off stands, no design-history version, no
  *  activity line). Whatever names the id (a comment, a copied link) is
  *  written after this returns, so the frame carrying it is on disk first.

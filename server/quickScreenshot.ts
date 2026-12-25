@@ -65,7 +65,7 @@ export async function finishAnimationsInPage(): Promise<void> {
 }
 
 /** On `<html>` once the document is ready: what the endpoint waits for. */
-const SETTLED_ATTRIBUTE = 'data-doop-render-settled'
+const SETTLED_ATTRIBUTE = 'data-doodle-render-settled'
 
 /* what a session render gives a slow page before capturing what it has */
 const LOAD_TIMEOUT_MS = 8000

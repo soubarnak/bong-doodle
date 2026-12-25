@@ -75,7 +75,7 @@ it('opens on the agent picker and walks to an agent’s own steps and back', asy
   await pickAgent('Codex')
   expect(mocks.capture).toHaveBeenCalledWith('connect_ai_agent_chosen', { agent: 'codex' })
   expect(text()).toContain('Connect Codex')
-  expect(text()).toContain(`codex mcp add doop --url ${location.origin}/mcp`)
+  expect(text()).toContain(`codex mcp add doodle --url ${location.origin}/mcp`)
   expect(text()).toContain('Work on Doodle canvas c1.')
   expect(text()).toContain('listening for Codex')
 
@@ -85,8 +85,8 @@ it('opens on the agent picker and walks to an agent’s own steps and back', asy
   await pickAgent('Mistral Vibe')
   expect(mocks.capture).toHaveBeenCalledWith('connect_ai_agent_chosen', { agent: 'vibe' })
   expect(text()).toContain('Connect Mistral Vibe')
-  expect(text()).toContain(`vibe mcp add doop --url ${location.origin}/mcp`)
-  expect(text()).toContain('/mcp login doop')
+  expect(text()).toContain(`vibe mcp add doodle --url ${location.origin}/mcp`)
+  expect(text()).toContain('/mcp login doodle')
   expect(text()).toContain('listening for Mistral Vibe')
 
   await click('Back')
@@ -219,7 +219,7 @@ it.each(['https://doodle.bongbetic.com', 'http://localhost:4301'])(
     expect(installUrl.protocol).toBe('cursor:')
     expect(installUrl.host).toBe('anysphere.cursor-deeplink')
     expect(installUrl.pathname).toBe('/mcp/install')
-    expect(installUrl.searchParams.get('name')).toBe('doop')
+    expect(installUrl.searchParams.get('name')).toBe('doodle')
     expect(JSON.parse(atob(installUrl.searchParams.get('config')!))).toEqual({ url: `${origin}/mcp` })
     expect(document.querySelector('[data-slot="collapsible-trigger"]')?.getAttribute('aria-expanded')).toBe('false')
     expect(text()).toContain('keeping any existing servers')

@@ -1,4 +1,4 @@
-# TESTING - doop
+# TESTING - doodle
 
 How the test suite is laid out and run: projects, the browser fixtures, the CI browser and the Linux container. Read on
 demand (not auto-imported): open it before writing or debugging a server or browser test. The tools and versions are in
@@ -16,7 +16,7 @@ demand (not auto-imported): open it before writing or debugging a server or brow
   database template, `tests/globalSetup.server.ts`; Chromium, `tests/globalSetup.browser.ts`), and
   `startServer` / `pagePerTest` refuse a file in the wrong project.
 - The database template and the built fixtures are kept between local runs (`keptBuild()` in
-  `tests/globalSetup.server.ts`): a `doop-test-cache-*` temp folder named by a hash of what the build
+  `tests/globalSetup.server.ts`): a `doodle-test-cache-*` temp folder named by a hash of what the build
   reads, reused by the next run whose sources hash the same. A run works on its own copy, so a sweep
   by another run cannot take it away mid-run. The servers' compile cache is kept beside the template,
   under its key, and used in place (`keptCompileCache()`): a run that reuses the template boots warm,
@@ -27,7 +27,7 @@ demand (not auto-imported): open it before writing or debugging a server or brow
   time and stops them at the run's end. A shared server is not reset between files, so a file that
   borrows one makes its own accounts under addresses no other file uses, asserts nothing about the
   server as a whole and never reboots it. A file that fails on a shared server and passes with
-  `DOOP_TEST_OWN_SERVER=1` (a server of its own) was broken by a file before it; the run's end names
+  `DOODLE_TEST_OWN_SERVER=1` (a server of its own) was broken by a file before it; the run's end names
   those files.
 - Browser tests drive one shared Chromium and one fixture server (`tests/browser.ts`), which
   `tests/globalSetup.browser.ts` starts before any worker runs. The server hands out a production build:
@@ -49,6 +49,6 @@ demand (not auto-imported): open it before writing or debugging a server or brow
   test that fails on CI and passes on a Mac, and for the clipboard tests a Mac skips; on Apple
   Silicon the container uses Debian's Chromium, since Chrome for Testing has no Linux arm64 build.
 - Canvas actor tests that need the local actor runtime run with `bun run test:actors`.
-- A run sweeps what killed runs left (`tests/leftovers.ts`): `doop-test-*` folders unused for three hours, old
+- A run sweeps what killed runs left (`tests/leftovers.ts`): `doodle-test-*` folders unused for three hours, old
   PGlite dumps and, if it starts servers or Chromium, orphaned Chromiums and unused puppeteer profiles.
   `bun run test:clean` sweeps all.

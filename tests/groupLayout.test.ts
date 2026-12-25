@@ -57,7 +57,7 @@ describe('grouping drawn layers', () => {
       inGivenOrder: true,
     })
     expect(bodyOf(grouped!.html)).toBe(
-      '<div data-doop-name="Group" style="display: flex">' +
+      '<div data-doodle-name="Group" style="display: flex">' +
         '<div style="width: 51px; height: 62px; flex-shrink: 0;"></div>' +
         '<div style="width: 51px; height: 62px; flex-shrink: 0;"></div></div>',
     )

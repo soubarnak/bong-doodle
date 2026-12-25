@@ -77,7 +77,7 @@ export function installShutdown() {
      the process without the flush and a test restarting on the same database lost its writes. A
      harness that goes away (its channel closes) takes the server with it, rather than leave it
      holding the port and the data directory. */
-  if (env.DOOP_TEST_HOOKS && process.channel) {
+  if (env.DOODLE_TEST_HOOKS && process.channel) {
     process.on('message', (message) => {
       if (message === 'shutdown') shutDown()
     })

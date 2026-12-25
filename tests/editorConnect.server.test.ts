@@ -39,12 +39,15 @@ describe('editor connect', () => {
   })
 
   it('needs a session to approve an editor', async () => {
-    const res = await post('/api/editor/connect', { redirect: 'vscode://doop.doop/auth', state: STATE })
+    const res = await post('/api/editor/connect', { redirect: 'vscode://bongbetic.bong-doodle/auth', state: STATE })
     expect(res.status).toBe(401)
   })
 
   it('mints a code for the editor that is exchanged once for an agent key', async () => {
-    const res = await owner.post('/api/editor/connect', { redirect: 'vscode://doop.doop/auth', state: STATE })
+    const res = await owner.post('/api/editor/connect', {
+      redirect: 'vscode://bongbetic.bong-doodle/auth',
+      state: STATE,
+    })
     expect(res.status).toBe(200)
     const { url, editor } = (await res.json()) as { url: string; editor: string }
     expect(editor).toBe('VS Code')
@@ -136,7 +139,10 @@ describe('editor connect', () => {
 
   it('leaves no key behind for a sign-in nobody finished', async () => {
     const before = ((await (await owner.get('/api/agent-keys')).json()) as unknown[]).length
-    const res = await owner.post('/api/editor/connect', { redirect: 'cursor://doop.doop/auth', state: STATE })
+    const res = await owner.post('/api/editor/connect', {
+      redirect: 'cursor://bongbetic.bong-doodle/auth',
+      state: STATE,
+    })
     expect(res.status).toBe(200)
     expect(((await (await owner.get('/api/agent-keys')).json()) as unknown[]).length).toBe(before)
   })

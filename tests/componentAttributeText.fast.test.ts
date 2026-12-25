@@ -4,7 +4,7 @@ import type { ComponentDef } from '../shared/components.ts'
 
 /**
  * Markup written inside an attribute's value is text of the attribute, never a tag, a comment or
- * a `<doop-use>`. The engine found comments with a pattern that did not know where attribute
+ * a `<doodle-use>`. The engine found comments with a pattern that did not know where attribute
  * values are, so a `<!--` in one (a title, alt text, an override's JSON) opened a "comment" that
  * ran to the next real `-->` and hid the instances in between. Found by a one-off fast-check run
  * over generated documents (seed in the pull request that added these).
@@ -34,39 +34,39 @@ function expand(html: string) {
   return { out, issues: ctx.issues.map((issue) => issue.code), balance: tagBalance(html) }
 }
 
-const USE = `<doop-use component="${badge.id}"></doop-use>`
-const balanced = { 'doop-use': { net: 0, low: 0 }, template: { net: 0, low: 0 } }
+const USE = `<doodle-use component="${badge.id}"></doodle-use>`
+const balanced = { 'doodle-use': { net: 0, low: 0 }, template: { net: 0, low: 0 } }
 
 describe('markup inside an attribute value', () => {
   it('does not hide the instances after a <!-- in an attribute', () => {
     const { out, issues } = expand(`<p title="<!--">x</p>${USE}<!-- note -->`)
     expect(out).toContain('class="badge"')
-    expect(out).not.toContain('<doop-use')
+    expect(out).not.toContain('<doodle-use')
     expect(issues).toEqual([])
   })
 
   it('reads an instance whose own attribute holds <!-- to its end tag', () => {
-    const html = `<doop-use component="${badge.id}" data-x="<!--"></doop-use><p>after</p><!-- note -->`
+    const html = `<doodle-use component="${badge.id}" data-x="<!--"></doodle-use><p>after</p><!-- note -->`
     const { out, issues, balance } = expand(html)
-    expect(out).not.toContain('</doop-use>')
+    expect(out).not.toContain('</doodle-use>')
     expect(issues).toEqual([])
     expect(balance).toEqual(balanced)
   })
 
-  it('reports no unclosed <doop-use> for one written as attribute text', () => {
-    const html = '<div title="<doop-use>"></div>'
+  it('reports no unclosed <doodle-use> for one written as attribute text', () => {
+    const html = '<div title="<doodle-use>"></div>'
     expect(expand(html)).toMatchObject({ out: html, issues: [], balance: balanced })
     expect(unclosedUses(html)).toEqual([])
   })
 
   it('reports none for two of them either', () => {
-    const html = '<div title="<doop-use>"><div title="<doop-use>"></div></div>'
+    const html = '<div title="<doodle-use>"><div title="<doodle-use>"></div></div>'
     expect(expand(html)).toMatchObject({ out: html, issues: [], balance: balanced })
     expect(unclosedUses(html)).toEqual([])
   })
 
-  it('still reports a <doop-use> whose own tag never ends', () => {
-    const html = `<p>x</p><doop-use component="${badge.id}" title="oops></doop-use>`
+  it('still reports a <doodle-use> whose own tag never ends', () => {
+    const html = `<p>x</p><doodle-use component="${badge.id}" title="oops></doodle-use>`
     expect(expand(html).issues).toEqual(['unclosed_use'])
   })
 

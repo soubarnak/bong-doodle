@@ -26,7 +26,7 @@ function block(ms: number) {
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'doop-stall-'))
+  dir = mkdtempSync(join(tmpdir(), 'doodle-stall-'))
   logFile = join(dir, 'watcher.log')
   writeFileSync(logFile, '')
 })

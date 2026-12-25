@@ -8,7 +8,7 @@ function moveBack(script: string, database: string, runtime: string) {
     env: {
       DATABASE_URL: database,
       DURABLE_ACTORS_CONTROL_PLANE_URL: runtime,
-      DOOP_ACTORS_PORT: '-1',
+      DOODLE_ACTORS_PORT: '-1',
     },
     timeout: 10_000,
   })
@@ -24,7 +24,7 @@ it.each(['scripts/run-with-actors.mjs', 'scripts/feature-flags.ts'])(
 )
 
 it('still selects the local runtime for the embedded database', () => {
-  expect(moveBack('scripts/run-with-actors.mjs', '', '')).toContain('DOOP_ACTORS_PORT')
+  expect(moveBack('scripts/run-with-actors.mjs', '', '')).toContain('DOODLE_ACTORS_PORT')
 })
 
 it('rejects a whitespace-only endpoint before opening Postgres', () => {

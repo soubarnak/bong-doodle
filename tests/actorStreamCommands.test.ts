@@ -229,7 +229,7 @@ function chunk(
   )
 }
 
-const BADGE = '<span class="badge"><b class="badge-label" data-doop-prop="label">New</b></span>'
+const BADGE = '<span class="badge"><b class="badge-label" data-doodle-prop="label">New</b></span>'
 const OPEN = '<!doctype html><html><head><style>body { font-family: "Brand Sans" }</style></head><body>'
 const base64 = (chars: number) => 'QUJD'.repeat(Math.ceil(chars / 4)).slice(0, chars)
 
@@ -272,7 +272,7 @@ describe.skipIf(!!sqliteUnavailable)('a stream command run by the server and as 
     const middle = await chunk(id, '<main style="color: var(--brand)"><h1>Hi</h1>', { inline: 'mcp' })
     expectSameFrame(middle, id)
     /* the canvas's fonts once the top has settled (its tokens are composed in where it is read) */
-    expect(frameOf(id).html).toContain('data-doop-fonts')
+    expect(frameOf(id).html).toContain('data-doodle-fonts')
 
     const done = await chunk(id, '</main></body></html>', { done: true, inline: 'mcp' })
     expectSameFrame(done, id)
@@ -290,10 +290,10 @@ describe.skipIf(!!sqliteUnavailable)('a stream command run by the server and as 
       inline: 'mcp',
     })
     expectSameFrame(first, id)
-    expect(frameOf(id).html).toContain('data-doop-fonts')
+    expect(frameOf(id).html).toContain('data-doodle-fonts')
     expectSameFrame(await chunk(id, '<p style="color: var(--brand)">x</p>'), id)
     expectSameFrame(await chunk(id, '</section>', { done: true }), id)
-    expect(frameOf(id).html.split('data-doop-fonts')).toHaveLength(2)
+    expect(frameOf(id).html.split('data-doodle-fonts')).toHaveLength(2)
   })
 
   it('appends to a frame no stream is open into, joined to what it holds', async () => {
@@ -325,11 +325,11 @@ describe.skipIf(!!sqliteUnavailable)('a stream command run by the server and as 
     expectSameFrame(await chunk(id, OPEN, { start: true }), id)
     const use = await chunk(
       id,
-      '<doop-use component="Badge" label="Live"></doop-use><doop-use component="Nope"></doop-use>',
+      '<doodle-use component="Badge" label="Live"></doodle-use><doodle-use component="Nope"></doodle-use>',
     )
     expectSameFrame(use, id)
     expect(streamNow(id)?.issues.map((issue) => issue.code)).toContain('unknown_component')
-    expect(frameOf(id).html).toContain(`data-doop-instance="${badge.id}`)
+    expect(frameOf(id).html).toContain(`data-doodle-instance="${badge.id}`)
     const done = await chunk(id, '</body></html>', { done: true })
     expectSameFrame(done, id)
     expect(done.actor.ok && done.actor.issues).toEqual(actions.peekComponentIssues(id))
@@ -421,8 +421,8 @@ describe.skipIf(!!sqliteUnavailable)('a stream command run by the server and as 
   it('settles an idle stream, and closes one without settling it', async () => {
     const settled = newFrame('Settled')
     /* a use still open when the agent went idle: the settling pass expands it */
-    await chunk(settled, `${OPEN}<doop-use component="Badge" label="Idle">`, { start: true })
-    expect(frameOf(settled).html).not.toContain('data-doop-instance')
+    await chunk(settled, `${OPEN}<doodle-use component="Badge" label="Idle">`, { start: true })
+    expect(frameOf(settled).html).not.toContain('data-doodle-instance')
     const idle = streamNow(settled)!.lastActivity
     const settle = await bothHosts(
       { type: 'settle-stream', frameId: settled, lastActivity: idle },
@@ -432,7 +432,7 @@ describe.skipIf(!!sqliteUnavailable)('a stream command run by the server and as 
     expectSameFrame(settle, settled)
     expect(settle.actor.ok && settle.actor).toMatchObject({ applied: true, writes: 1 })
     expect(settle.actor.ok && settle.actor.issues).toEqual(actions.peekComponentIssues(settled))
-    expect(frameOf(settled).html).toContain('data-doop-instance')
+    expect(frameOf(settled).html).toContain('data-doodle-instance')
 
     const closed = newFrame('Closed')
     await chunk(closed, `${OPEN}<h1 style="padding: var(--space)">Bye`, { start: true })

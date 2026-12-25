@@ -4,7 +4,7 @@
  * laid out like the repo, its source, and every report expected in it as `line: message`. ESLint reported exactly
  * these on exactly these files before it was removed, so a probe that changes its answer is a change in coverage.
  * Two things differ from ESLint's run, both marked where they are probed: a disable comment names a rule as oxlint
- * knows it (`eslint-js/no-restricted-syntax`, `doop/isolated-functions`), and a `global` comment declares nothing.
+ * knows it (`eslint-js/no-restricted-syntax`, `doodle/isolated-functions`), and a `global` comment declares nothing.
  */
 export type LintProbe = [file: string, source: string, reports: string[]]
 
@@ -97,7 +97,7 @@ document.title = 'x'
 `
 const NODE_SCRIPT_REPORTS = [undef(6, 'window'), undef(7, 'document')]
 
-const PUBLIC_SCRIPT = `window.doop = { document, location, history, localStorage, fetch, console }
+const PUBLIC_SCRIPT = `window.doodle = { document, location, history, localStorage, fetch, console }
 clearTimeout(setTimeout(function () {}, 1))
 matchMedia('(min-width: 1px)')
 new URL(location.href)
@@ -462,7 +462,7 @@ export const ISOLATED_PROBES: LintProbe[] = [
   ['scripts/isolatedMarks.ts', ISOLATED_MARKS, []],
   [
     'server/isolatedOff.ts',
-    'declare const page: { evaluate(fn: () => number): Promise<number> }\nconst LIMIT = 3\n// eslint-disable-next-line doop/isolated-functions\nexport const a = page.evaluate(() => LIMIT)\nexport const b = page.evaluate(() => LIMIT)\n',
+    'declare const page: { evaluate(fn: () => number): Promise<number> }\nconst LIMIT = 3\n// eslint-disable-next-line doodle/isolated-functions\nexport const a = page.evaluate(() => LIMIT)\nexport const b = page.evaluate(() => LIMIT)\n',
     [outside(5, 'LIMIT', PAGE_EVALUATE)],
   ],
 ]

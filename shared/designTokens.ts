@@ -9,7 +9,7 @@ import { placeInHead } from './htmlSlots.ts'
  * Tailwind v4's `@theme` namespaces, so the Tailwind export is a pass-through.
  *
  * A frame stays self-contained: the values of the tokens it names live in its
- * own HTML, in one managed `<style data-doop-tokens>` block, so every renderer
+ * own HTML, in one managed `<style data-doodle-tokens>` block, so every renderer
  * that reads frame HTML (the canvas, screenshots, PDF export, the iOS app)
  * resolves them without knowing about the canvas. `withTokenBlock` writes
  * that block. It is composed in wherever a frame is rendered or handed on
@@ -297,7 +297,7 @@ function declarations(pairs: readonly (readonly [string, string])[]): string {
 
 /** `:root{--a:1px;--b:var(--a)}` for a token list in display order, then
  *  one block per theme with the values that differ there, scoped to the
- *  `data-doop-theme` attribute on the root or on any subtree. */
+ *  `data-doodle-theme` attribute on the root or on any subtree. */
 export function tokensCss(tokens: readonly DesignToken[], themeOrder: readonly string[] = []): string {
   if (!tokens.length) return ''
   const sorted = sortTokens(tokens)
@@ -319,7 +319,7 @@ function allThemes(tokens: readonly DesignToken[], order: readonly string[]): st
 }
 
 /** The HTML with the values of the tokens it names in its own
- *  `<style data-doop-tokens>` block, replaced when they differ and removed
+ *  `<style data-doodle-tokens>` block, replaced when they differ and removed
  *  when it names none. Returns the input itself when nothing changes, so
  *  callers can compare by identity. */
 export function withTokenBlock(
@@ -367,8 +367,8 @@ export function nextTokenName(tokens: readonly Pick<DesignToken, 'name'>[], type
   }
 }
 
-/** The HTML (or CSS) with every `data-doop-theme="from"` switched to `to`, an unquoted one in
- *  an attribute selector (`[data-doop-theme=from]`) too. */
+/** The HTML (or CSS) with every `data-doodle-theme="from"` switched to `to`, an unquoted one in
+ *  an attribute selector (`[data-doodle-theme=from]`) too. */
 export function renameThemeAttrs(html: string, from: string, to: string): string {
   const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return html

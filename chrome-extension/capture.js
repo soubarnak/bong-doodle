@@ -1,5 +1,5 @@
 ;(() => {
-  if (window.__doopCapture) return
+  if (window.__doodleCapture) return
   const excludedStyles = new Set([
     '-webkit-user-modify',
     'user-modify',
@@ -387,8 +387,8 @@
     doc.head.append(style)
   }
 
-  window.__doopCapture = (mode, frozenView) => {
-    window.__doopCaptureCleanup?.()
+  window.__doodleCapture = (mode, frozenView) => {
+    window.__doodleCaptureCleanup?.()
     const host = document.createElement('div')
     host.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none'
     const shadow = host.attachShadow({ mode: 'closed' })
@@ -406,7 +406,7 @@
       document.removeEventListener('click', click, true)
       document.removeEventListener('keydown', key, true)
     }
-    window.__doopCaptureCleanup = cleanup
+    window.__doodleCaptureCleanup = cleanup
     shadow.querySelector('button').onclick = cleanup
     const move = (event) => {
       if (event.target === host) return
@@ -677,7 +677,7 @@
               throw new Error('Capture is too large. Select a smaller section.')
           }
         }
-        const prefix = stylesheet ? 'DOOP_CAPTURE_V2\n' : 'DOOP_CAPTURE_V1\n'
+        const prefix = stylesheet ? 'DOODLE_CAPTURE_V2\n' : 'DOODLE_CAPTURE_V1\n'
         const payload =
           prefix +
           JSON.stringify({ name: document.title.slice(0, 200) || 'Website capture', width, height, html, stylesheet })

@@ -17,7 +17,7 @@ fn png(rgb: [u8; 3]) -> Vec<u8> {
 }
 
 /// A local stand-in for both servers: `/site/` is the imported website, where the image is
-/// red; `/doop/` is the Doodle server, which (like the real one) answers a path it does not
+/// red; `/doodle/` is the Doodle server, which (like the real one) answers a path it does not
 /// know with its own HTML page, and here has a blue image so a wrong resolution shows.
 fn serve() -> u16 {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -46,7 +46,7 @@ fn serve() -> u16 {
             }
             let (kind, body) = match path {
                 "/site/actors/swatch.png" | "/site/actors/swatch.png?signature=test" => ("image/png", red.clone()),
-                "/doop/actors/swatch.png" => ("image/png", blue.clone()),
+                "/doodle/actors/swatch.png" => ("image/png", blue.clone()),
                 _ => ("text/html", b"<!doctype html><title>Doodle</title>".to_vec()),
             };
             let head = format!(
@@ -96,14 +96,14 @@ fn swatch_page(head: &str) -> String {
 #[test]
 fn images_resolve_against_the_pages_own_base() {
     let port = serve();
-    let doop = format!("http://127.0.0.1:{port}/doop/");
+    let doodle = format!("http://127.0.0.1:{port}/doodle/");
     let site = format!("http://127.0.0.1:{port}/site/");
-    assert_eq!(pixel_after_loading(&swatch_page(&format!("<base href='{site}'>")), &doop, 50, 50), RED);
+    assert_eq!(pixel_after_loading(&swatch_page(&format!("<base href='{site}'>")), &doodle, 50, 50), RED);
     // A relative href resolves against the server URL first.
-    assert_eq!(pixel_after_loading(&swatch_page("<base href='../site/'>"), &doop, 50, 50), RED);
+    assert_eq!(pixel_after_loading(&swatch_page("<base href='../site/'>"), &doodle, 50, 50), RED);
     // No base, or one that is not http(s): the server URL stays the base.
-    assert_eq!(pixel_after_loading(&swatch_page(""), &doop, 50, 50), BLUE);
-    assert_eq!(pixel_after_loading(&swatch_page("<base href='javascript:void(0)'>"), &doop, 50, 50), BLUE);
+    assert_eq!(pixel_after_loading(&swatch_page(""), &doodle, 50, 50), BLUE);
+    assert_eq!(pixel_after_loading(&swatch_page("<base href='javascript:void(0)'>"), &doodle, 50, 50), BLUE);
     // Resources requested after the parse (a CSS background, fetched once styles resolve) go
     // to the same base, with or without a `<base>`.
     let background = |head: &str| {
@@ -112,8 +112,8 @@ fn images_resolve_against_the_pages_own_base() {
              background:url(actors/swatch.png) 0 0/100% 100%}}</style></head><body style='margin:0'><div></div>"
         )
     };
-    assert_eq!(pixel_after_loading(&background(&format!("<base href='{site}'>")), &doop, 50, 50), RED);
-    assert_eq!(pixel_after_loading(&background(""), &doop, 50, 50), BLUE);
+    assert_eq!(pixel_after_loading(&background(&format!("<base href='{site}'>")), &doodle, 50, 50), RED);
+    assert_eq!(pixel_after_loading(&background(""), &doodle, 50, 50), BLUE);
 }
 
 /// One black 100×100 box with `css` applied to `.a`, painted at time 0.
@@ -160,8 +160,8 @@ fn pasted_image_fills_its_frame_after_a_storage_redirect() {
     let html = format!(
         r#"<!doctype html>
 <html style="width: 100%; height: 100%; margin: 0px;"><head></head>
-<body data-doop-canvas-element="true" style="width: 100%; height: 100%; margin: 0px;">
-<img data-doop-drawing="image" data-name="Photo" src="{base}a/photo.png" alt="Photo"
+<body data-doodle-canvas-element="true" style="width: 100%; height: 100%; margin: 0px;">
+<img data-doodle-drawing="image" data-name="Photo" src="{base}a/photo.png" alt="Photo"
 style="position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;margin:0;display:block;object-fit:contain;">
 </body></html>"#
     );

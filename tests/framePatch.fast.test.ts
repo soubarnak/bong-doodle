@@ -39,7 +39,7 @@ const token = (name: string, value: string, type: DesignToken['type'] = 'color')
 define(
   'cbadge0001',
   'Badge',
-  `<span class="badge" style="color:var(--accent);font-family:'Acme Sans'"><b data-doop-prop="label">New</b></span>`,
+  `<span class="badge" style="color:var(--accent);font-family:'Acme Sans'"><b data-doodle-prop="label">New</b></span>`,
 )
 
 const supplies: CanvasSupplies = {
@@ -72,7 +72,7 @@ const documents = {
   ...DOCUMENTS,
   supplied: DOCUMENTS.icons.replace(
     '<p>',
-    '<doop-use component="Badge"></doop-use><doop-use component="Badge" label="Old"></doop-use><p>',
+    '<doodle-use component="Badge"></doodle-use><doodle-use component="Badge" label="Old"></doodle-use><p>',
   ),
 }
 
@@ -159,7 +159,7 @@ describe.each(Object.entries(documents))('a write of a frame of %s', (_name, sou
         const agent = agentFrame(restingMap(html, defs).map!, ctx)!
         expect(agent.html).toBe(sourceOf(compactDocument(html, ctx), defs))
         expect(agent.instances).toEqual(
-          findMarked(html, 'data-doop-instance').map(({ el }) => describeInstance(el, ctx)),
+          findMarked(html, 'data-doodle-instance').map(({ el }) => describeInstance(el, ctx)),
         )
         for (const [at, [start, end]] of agent.places.entries())
           expect(agent.html.slice(start, end)).toContain(`id="${agent.instances[at]!.instance_id}"`)
@@ -175,7 +175,7 @@ describe.each(Object.entries(documents))('a write of a frame of %s', (_name, sou
 
   it.each(SPELLINGS)('leaves a main written %s to the whole pass', (_how, spelled) => {
     const map = restingMap(view, defs).map!
-    const main = `<div ${spelled('data-doop-component', 'cbutton001')}>New main</div>`
+    const main = `<div ${spelled('data-doodle-component', 'cbutton001')}>New main</div>`
     const incoming = view.replace('</body>', `${main}</body>`)
     expect(mixedDocument(map, incoming)?.kept.length).toBeGreaterThan(0)
     expect(patched(incoming, map)).toBeUndefined()
@@ -190,14 +190,14 @@ describe.each(Object.entries(documents))('a write of a frame of %s', (_name, sou
 
   it.each(SPELLINGS)('reads an instance and a reference written %s as the whole pass does', (_how, spelled) => {
     const map = restingMap(view, defs).map!
-    const [use] = prepared('<body><doop-use component="Button" label="Copy"></doop-use></body>').match(
+    const [use] = prepared('<body><doodle-use component="Button" label="Copy"></doodle-use></body>').match(
       /<button[^]*<\/button>/,
     )!
     const written = [
-      use.replaceAll(/(data-doop-(?:instance|rev|id|part))="([^"]*)"/g, (_all, name, value) => spelled(name, value)),
-      `<doop-use ${spelled('component', 'Button')} ${spelled('label', 'New')}></doop-use>`,
-      `<DOOP-USE ${spelled('component', 'Icon')}></DOOP-USE>`,
-      `<i ${spelled('data-doop-lost-use', 'x')}></i>`,
+      use.replaceAll(/(data-doodle-(?:instance|rev|id|part))="([^"]*)"/g, (_all, name, value) => spelled(name, value)),
+      `<doodle-use ${spelled('component', 'Button')} ${spelled('label', 'New')}></doodle-use>`,
+      `<DOODLE-USE ${spelled('component', 'Icon')}></DOODLE-USE>`,
+      `<i ${spelled('data-doodle-lost-use', 'x')}></i>`,
     ]
     for (const text of written)
       for (const at of ['<body>', '</body>'])

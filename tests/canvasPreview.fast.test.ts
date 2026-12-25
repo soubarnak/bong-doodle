@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { isCanvasElementHtml, previewFrameOf } from '../shared/canvasPreview'
 import type { Canvas, Frame } from '../shared/types'
 
-const STANDALONE = '<html><body data-doop-canvas-element="rect"><svg></svg></body></html>'
+const STANDALONE = '<html><body data-doodle-canvas-element="rect"><svg></svg></body></html>'
 
 function frame(id: string, fields: Partial<Frame> = {}): Frame {
   return {
@@ -42,8 +42,8 @@ const preview = (c: Canvas) => previewFrameOf(c, (f) => isCanvasElementHtml(f.ht
 it('tells a standalone shape by its body tag alone', () => {
   expect(isCanvasElementHtml(STANDALONE)).toBe(true)
   expect(isCanvasElementHtml(STANDALONE.replace('<body', '<BODY class="a"'))).toBe(true)
-  expect(isCanvasElementHtml('<body><p data-doop-canvas-element="rect"></p></body>')).toBe(false)
-  expect(isCanvasElementHtml('<p data-doop-canvas-element="rect"></p>')).toBe(false)
+  expect(isCanvasElementHtml('<body><p data-doodle-canvas-element="rect"></p></body>')).toBe(false)
+  expect(isCanvasElementHtml('<p data-doodle-canvas-element="rect"></p>')).toBe(false)
   expect(isCanvasElementHtml('<body')).toBe(false)
 })
 

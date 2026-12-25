@@ -82,7 +82,7 @@ describe('boot-time refusal on partial OIDC config', () => {
      boot, but wrong for asserting one that should never come up at all -
      this spawns directly and asserts the process exits on its own. */
   it('exits rather than boot when only some of the three required vars are set', async () => {
-    const dataDir = mkdtempSync(path.join(tmpdir(), 'doop-test-'))
+    const dataDir = mkdtempSync(path.join(tmpdir(), 'doodle-test-'))
     /* the migrated template, as startServer boots on: the server sets up its database before it
        reads the OIDC settings, and replaying the whole journal on an empty one can outlast this
        test's limit (it did on Windows). The limit is the harness's bound on a boot: loading the

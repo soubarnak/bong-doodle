@@ -1,4 +1,4 @@
-export const IMPORT_SOURCE_META = 'doop-import-source'
+export const IMPORT_SOURCE_META = 'doodle-import-source'
 
 /** The page a website import was captured from, read from the meta tag the
  *  importer stamps into the snapshot; undefined for any other frame. The

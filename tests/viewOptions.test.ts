@@ -21,9 +21,9 @@ describe('readViewOptions / writeViewOptions', () => {
   })
 
   it('falls back field by field on a damaged value', () => {
-    localStorage.setItem('doop:view-options', '{"cursors":false,"comments":"no"}')
+    localStorage.setItem('doodle:view-options', '{"cursors":false,"comments":"no"}')
     expect(readViewOptions()).toEqual({ pixelGrid: true, cursors: false, comments: true, printGuides: true })
-    localStorage.setItem('doop:view-options', 'not json')
+    localStorage.setItem('doodle:view-options', 'not json')
     expect(readViewOptions()).toEqual(DEFAULT_VIEW_OPTIONS)
   })
 })

@@ -171,7 +171,7 @@ it.each([
   ['get_frame', { expand_components: true }],
   ['list_frame_versions', {}],
   ['edit_frame_html', { old_str: 'first', new_str: 'edited' }],
-  ['set_frame_html', { html: '<p>replaced</p><doop-use component="Badge"></doop-use>' }],
+  ['set_frame_html', { html: '<p>replaced</p><doodle-use component="Badge"></doodle-use>' }],
   ['append_frame_html', { html_chunk: '<p>streamed</p>', start: true, done: true }],
   ['update_frame', { name: 'Renamed', x: 40 }],
   ['set_frame_approval', { status: 'Approved' }],
@@ -440,11 +440,11 @@ it('discards cold worker results after a component replacement or a direct frame
   const def = {
     ...blankComponent(() => 'cbutton001', { name: 'Button', by: 'Ada', now: 1 }),
     rev: 1,
-    template: '<button data-doop-part="root">Before</button>',
+    template: '<button data-doodle-part="root">Before</button>',
   }
   const defs = [def]
   store.getCanvas(canvasId)!.components = defs
-  const source = '<doop-use component="cbutton001" id="abc123"></doop-use>'
+  const source = '<doodle-use component="cbutton001" id="abc123"></doodle-use>'
   const load = vi.spyOn(persist, 'loadFrameHtml').mockResolvedValue(
     new Map([
       [firstId, source],
@@ -481,13 +481,13 @@ it('keeps verified references resident across metadata, eviction, definition rep
   const def = {
     ...blankComponent(() => 'cbutton001', { name: 'Button', by: 'Ada', now: 1 }),
     rev: 4,
-    template: '<button data-doop-part="root" data-doop-prop="label">Buy</button>',
+    template: '<button data-doodle-part="root" data-doodle-prop="label">Buy</button>',
     props: [{ name: 'label', type: 'text' as const }],
   }
   const defs = [def]
   store.getCanvas(canvasId)!.components = defs
-  const source = '<p data-note="🦀">Before</p><doop-use component="cbutton001" id="abc123"></doop-use>'
-  const legacy = source + '<div data-doop-component="cbutton001">Main</div>'
+  const source = '<p data-note="🦀">Before</p><doodle-use component="cbutton001" id="abc123"></doodle-use>'
+  const legacy = source + '<div data-doodle-component="cbutton001">Main</div>'
   const load = vi.spyOn(persist, 'loadFrameHtml').mockResolvedValue(
     new Map([
       [firstId, source],
@@ -574,7 +574,7 @@ it('reads a warm canvas overview and preview beyond the render cache without exp
     {
       ...blankComponent(() => 'cbutton001', { name: 'Button', by: 'Ada', now: 1 }),
       rev: 1,
-      template: '<button data-doop-part="root" data-doop-prop="label">Buy</button>',
+      template: '<button data-doodle-part="root" data-doodle-prop="label">Buy</button>',
       props: [{ name: 'label', type: 'text' as const }],
     },
   ]
@@ -582,8 +582,8 @@ it('reads a warm canvas overview and preview beyond the render cache without exp
   // The token supplies the palette, so the overview has no reason to inspect authored CSS.
   canvas.tokens = [{ name: '--brand', type: 'color', value: '#abc', order: 0, updatedAt: 1, updatedBy: 'Ada' }]
   canvas.frames = Array.from({ length: 257 }, (_, i) => {
-    const marker = i === 0 ? '<meta name="doop-sync-page" content="key%2Fpage">' : ''
-    const source = marker + '<p>🦀</p><doop-use component="cbutton001" id="abc123"></doop-use>'
+    const marker = i === 0 ? '<meta name="doodle-sync-page" content="key%2Fpage">' : ''
+    const source = marker + '<p>🦀</p><doodle-use component="cbutton001" id="abc123"></doodle-use>'
     const id = 'view-' + i
     const frame = { ...base, id, html: wakingHtml(source, defs, id) }
     retainCompactRead(frame, source, frame.html, defs)
@@ -618,7 +618,7 @@ it('reads a warm canvas overview and preview beyond the render cache without exp
 describe('component edits during a cold load', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  const source = '<doop-use component="cbutton001" id="abc123"></doop-use>'
+  const source = '<doodle-use component="cbutton001" id="abc123"></doodle-use>'
 
   async function coldButton(stored = source) {
     const { canvasId, firstId } = await bootedCanvas('Concurrent component edits')
@@ -626,7 +626,7 @@ describe('component edits during a cold load', () => {
     const button = {
       ...blankComponent(() => 'cbutton001', { name: 'Button', by: 'Ada', now: 1 }),
       rev: 1,
-      template: '<button data-doop-part="root">Save</button>',
+      template: '<button data-doodle-part="root">Save</button>',
     }
     const other = { ...button, id: 'cother0001', name: 'Cancel', template: button.template.replace('Save', 'Cancel') }
     const defs = [button, other]
@@ -675,7 +675,8 @@ describe('component edits during a cold load', () => {
     const { button, other, defs, firstId, read } = await coldButton()
     defs[0] = {
       ...button,
-      template: '<div data-doop-part="root"><doop-use component="Label" data-doop-part="label"></doop-use></div>',
+      template:
+        '<div data-doodle-part="root"><doodle-use component="Label" data-doodle-part="label"></doodle-use></div>',
     }
     const run = duringRead((turn) => {
       if (turn === 1) defs.push({ ...other, id: 'clabel0001', name: 'Label' })

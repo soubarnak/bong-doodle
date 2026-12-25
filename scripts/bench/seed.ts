@@ -1,5 +1,5 @@
 /* The bench's database: a synthetic data set, built once per scale and kept in the
-   temp directory (`doop-bench-seed-*`), so a run only copies it.
+   temp directory (`doodle-bench-seed-*`), so a run only copies it.
 
    Two steps. First a real server on an empty database: the bench account signs up, takes an agent
    key, and an agent builds the "model" canvas over MCP (tokens, 20 components, 60 frames that use
@@ -53,7 +53,7 @@ export async function ensureSeed(
 ): Promise<Seed> {
   const dir = path.join(
     tmpdir(),
-    `doop-bench-seed-v${SEED_VERSION}-${lastMigration()}-s${scale}-p${probes}-c${componentCopies}`,
+    `doodle-bench-seed-v${SEED_VERSION}-${lastMigration()}-s${scale}-p${probes}-c${componentCopies}`,
   )
   const manifest = path.join(dir, 'bench.json')
   if (fresh) rmSync(dir, { recursive: true, force: true })
@@ -230,7 +230,9 @@ function frameHtml(bytes: number, components: string[], seed: number): string {
   let length = head.length
   for (let i = 0; length < bytes; i++) {
     const use =
-      i % 3 === 0 ? `<doop-use component="${components[(seed + i) % components.length] ?? 'Button'}"></doop-use>` : ''
+      i % 3 === 0
+        ? `<doodle-use component="${components[(seed + i) % components.length] ?? 'Button'}"></doodle-use>`
+        : ''
     const section = `<section class="s s-${i}"><h2>${words(6, seed + i)}</h2><p>${words(60, seed * 11 + i)}</p><ul>${[
       0, 1, 2,
     ]

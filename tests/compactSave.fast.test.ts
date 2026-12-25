@@ -48,7 +48,7 @@ describe.each(Object.entries(DOCUMENTS))('a compact save of a frame of %s', (_na
 it('is refused once a component it shows renders something else of the same length', () => {
   const tag = (text: string) => define('ctag000001', 'Tag', `<b class="tag">${text}</b>`)
   tag('Buy')
-  const html = '<doop-use component="Tag"></doop-use>'.repeat(3)
+  const html = '<doodle-use component="Tag"></doodle-use>'.repeat(3)
   const held = restingMap(
     prepared(`<!doctype html><html><head></head><body><p>one</p>${html}</body></html>`),
     defs,

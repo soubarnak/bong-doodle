@@ -18,9 +18,9 @@ import { headSlots } from './htmlSlots.ts'
  * nothing the canvas supplies to every frame. What the canvas supplies is
  * composed in wherever a document is rendered or handed on as self-contained:
  *
- *  - the stylesheet of every component the document uses, `<style data-doop-component-css>`
- *  - the links and scripts those components brought, marked `data-doop-component-head`
- *  - the values of the design tokens it names, `<style data-doop-tokens>`
+ *  - the stylesheet of every component the document uses, `<style data-doodle-component-css>`
+ *  - the links and scripts those components brought, marked `data-doodle-component-head`
+ *  - the values of the design tokens it names, `<style data-doodle-tokens>`
  *
  * `composeFrameHtml` puts them in and `stripSharedBlocks` takes them out, both at
  * string level (no parser), so the server and the browser run the same code. A
@@ -31,7 +31,7 @@ import { headSlots } from './htmlSlots.ts'
 /** The request header by which a client says it composes frames itself: REST answers
  *  then carry frames' source. Without it they carry composed documents, as the
  *  native apps and older browser bundles expect. */
-export const COMPOSES_HEADER = 'x-doop-composes-frames'
+export const COMPOSES_HEADER = 'x-doodle-composes-frames'
 
 /** What a component contributes to the frames using it. */
 export type SharedComponent = Pick<ComponentDef, 'id' | 'name' | 'template' | 'css' | 'head'> &
@@ -180,7 +180,7 @@ export function sourceOf(html: string, components: readonly SharedComponent[]): 
 }
 
 /** A composed document as a frame is stored: its source where frames are stored lean (the
- *  server's `DOOP_LEAN_FRAME_STORAGE`), else the document itself. */
+ *  server's `DOODLE_LEAN_FRAME_STORAGE`), else the document itself. */
 export function storedForm(composed: string, components: readonly SharedComponent[], leanFrames: boolean): string {
   return leanFrames ? sourceOf(composed, components) : composed
 }

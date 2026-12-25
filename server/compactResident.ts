@@ -40,10 +40,10 @@ export function verifyCompactRead(
   defs: readonly ComponentDef[],
 ) {
   if (
-    !env.DOOP_COMPACT_FRAME_STORAGE ||
+    !env.DOODLE_COMPACT_FRAME_STORAGE ||
     view.length >= WORKER_THRESHOLD ||
     stored.length >= WORKER_THRESHOLD ||
-    !stored.includes('<doop-use ') ||
+    !stored.includes('<doodle-use ') ||
     stored.includes(DOODLE_ATTR.instance) ||
     stored.includes(DOODLE_ATTR.component) ||
     view.includes(DOODLE_ATTR.lostUse)
@@ -75,7 +75,7 @@ export function retainCompactRead(
   defs: readonly ComponentDef[],
   verified = verifyCompactRead(frame.canvasId, frame.id, stored, view, defs) ?? null,
 ) {
-  if (!env.DOOP_COMPACT_FRAME_STORAGE) return
+  if (!env.DOODLE_COMPACT_FRAME_STORAGE) return
   if (view.length >= WORKER_THRESHOLD) return rememberBrowserSource(frame, stored)
   if (!verified) return
   const { source, expected, indices } = verified
@@ -100,7 +100,7 @@ function shape(def: ComponentDef) {
   // Even with the same component attribute, a nested override can swap
   // a descendant to a definition outside the previous closure. Compare
   // the full opening tags, including quoted values containing ">".
-  const children = JSON.stringify(def.template.match(/<doop-use\b(?:[^<>"']|"[^"]*"|'[^']*')*>/gi) ?? [])
+  const children = JSON.stringify(def.template.match(/<doodle-use\b(?:[^<>"']|"[^"]*"|'[^']*')*>/gi) ?? [])
   const value = { assets, children, slots: JSON.stringify(slotsOf(def.template)) }
   shapes.set(def, value)
   return value
@@ -114,7 +114,7 @@ export function refreshResident(
   defs: readonly ComponentDef[],
 ): ResidentRefresh | 'unchanged' | undefined {
   const before = resident(frame)
-  if (!before?.defs || !env.DOOP_LEAN_FRAME_STORAGE || !env.DOOP_COMPACT_FRAME_STORAGE) return
+  if (!before?.defs || !env.DOODLE_LEAN_FRAME_STORAGE || !env.DOODLE_COMPACT_FRAME_STORAGE) return
   if (!before.defs.some((old) => followed.includes(old.id))) return 'unchanged'
   const next: ComponentDef[] = []
   let different = false

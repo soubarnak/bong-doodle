@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto'
+import { FRAME_ASSET_SEED } from '../shared/formerNames.ts'
 import { base64DataUris, newInlineData } from '../shared/inlineData.ts'
 import { MAX_FONT_BYTES } from '../shared/fonts.ts'
 import { imageType, MAX_ASSET_BYTES, storeInlineAssets, type AssetMeta } from './assets.ts'
@@ -28,7 +29,7 @@ function inlineFile(canvasId: string, mime: string, payload: string) {
   const type = font ?? imageType(buf)
   if (!type || buf.length > (font ? MAX_FONT_BYTES : MAX_ASSET_BYTES)) return
   const id = createHmac('sha256', env.BETTER_AUTH_SECRET)
-    .update('doop:frame-asset\0')
+    .update(FRAME_ASSET_SEED)
     .update(canvasId)
     .update('\0')
     .update(buf)

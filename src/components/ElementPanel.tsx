@@ -128,7 +128,7 @@ import { TypographySpacingControls } from './TypographySpacingControls'
 import { SelectionColorsSection } from './SelectionColorsSection'
 import { extractSelectionColors, replaceSelectionColor } from '../lib/selectionColors'
 
-const TAB_KEY = 'doop:element-panel-tab'
+const TAB_KEY = 'doodle:element-panel-tab'
 /* Only refreshes wait for streaming chunks to settle; a new selection is
    inspected immediately. */
 const INSPECT_DELAY_MS = 120
@@ -1357,8 +1357,7 @@ function DesignTab({
     !canEditCanvas ||
     !!frame.locked ||
     selectionSelectors.some((sel) => isLayerLocked(frame, sel)) ||
-    (!!writer &&
-      selectionSelectors.some((sel) => componentContextOf(frame.html, sel, defs ?? [])?.kind === 'instance'))
+    (!!writer && selectionSelectors.some((sel) => componentContextOf(frame.html, sel, defs ?? [])?.kind === 'instance'))
   function replaceColor(fromColor: string, toColor: string) {
     if (colorsDisabled) return
     const live = useStore.getState().canvas?.frames.find((f) => f.id === frame.id) ?? frame

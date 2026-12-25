@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Runs an add-on build hook when an add-on is checked out at addons/ (no-op otherwise).
-// Usage: node scripts/addons-hook.mjs build   -> runs the add-on's "doop:build" script
+// Usage: node scripts/addons-hook.mjs build   -> runs the add-on's "doodle:build" script
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 
@@ -15,8 +15,8 @@ if (!existsSync(pkg)) {
   process.exit(0)
 }
 const scripts = JSON.parse(readFileSync(pkg, 'utf8')).scripts ?? {}
-const script = scripts[`doop:${hook}`]
+const script = scripts[`doodle:${hook}`]
 if (!script) process.exit(0)
-console.log(`add-on hook doop:${hook}: ${script}`)
+console.log(`add-on hook doodle:${hook}: ${script}`)
 const r = spawnSync(script, { cwd: new URL('../addons/', import.meta.url), shell: true, stdio: 'inherit' })
 process.exit(r.status ?? 1)

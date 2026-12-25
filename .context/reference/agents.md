@@ -70,7 +70,7 @@ page: [INDEX.md](INDEX.md).
   migration 0078) and shows on hover or focus of the agent's name, which wears a dotted underline when
   it has one. The line between
   Recent tasks and the chat drags, ↑/↓ on focus, double-click resets (`src/lib/agentsSplit.ts`,
-  per browser under `doop:agents-split`). Recent tasks scrolls itself, its Show all / Show less
+  per browser under `doodle:agents-split`). Recent tasks scrolls itself, its Show all / Show less
   toggle pinned to its bottom edge in every state, and collapsing scrolls it back to the top.
   Sending the same prompt again on the same canvas retries the sender's failed or stopped card
   at its current stage, just like Retry. An identical queued or running card stays put, with the
@@ -275,10 +275,10 @@ page: [INDEX.md](INDEX.md).
   `src/pages/EditorConnect.tsx`): Doodle in VS Code and its forks, online only. The activity bar lists the account's
   canvases (MCP `list_canvases` with the extension's agent key), a canvas opens as a webview tab holding the live app
   in an iframe, the editor's own agent mode gets `/mcp` through `registerMcpServerDefinitionProvider`, and "Connect
-  Coding Agents…" writes the `doop` entry into Claude Code (its CLI, else `~/.claude.json`), Codex (only its own
+  Coding Agents…" writes the `doodle` entry into Claude Code (its CLI, else `~/.claude.json`), Codex (only its own
   table, every header spelling found, `vscode-extension/src/toml.ts`), Cursor, Gemini CLI and Windsurf configs.
   Sign-in: `/editor/connect` (signed in, confirm) answers a two-minute code over the editor's deep link
-  (`<scheme>://doop.doop/auth`, only known editor schemes and this extension's authority), and `POST
+  (`<scheme>://bongbetic.bong-doodle/auth`, only known editor schemes and this extension's authority), and `POST
   /editor/exchange` trades it once for an agent key named after the editor, minted then, so an unfinished sign-in
   leaves no key. `/editor/whoami` checks a pasted key; `/editor/sign-out` deletes the key. The canvas view signs in
   with `POST /editor/embed-ticket` (Bearer key, one minute, single use) and `GET /editor/embed`, which only for an
@@ -304,34 +304,34 @@ page: [INDEX.md](INDEX.md).
   could not be done with components), `notes` (reuse advice) and the human `feedback` it claimed. Errors are
   `{ error: { code, message } }`: 401 `unauthorized`, 403 `forbidden`, 404 `not_found`, 409 `conflict` (with the
   frame as it is now), 422 `refused` (inline data), 400 `invalid` (a body that is not HTML, a bad `If-Match`),
-  413 `too_large`. The agent is its account plus the `Doop-Agent` header, the identity an MCP agent of that
+  413 `too_large`. The agent is its account plus the `Doodle-Agent` header, the identity an MCP agent of that
   name has. Tested in `tests/agentApi.server.test.ts`.
-- Doodle CLI (`cli/doodle.ts`, `cli/doodle/`, built to `public/cli/doop.mjs` by `bun run build:cli` and served at
-  `/cli/doop.mjs`; the same bundle is the npm package `@bongbetic/doodle-cli`, packed into `cli/dist` by
+- Doodle CLI (`cli/doodle.ts`, `cli/doodle/`, built to `public/cli/doodle.mjs` by `bun run build:cli` and served at
+  `/cli/doodle.mjs`; the same bundle is the npm package `@bongbetic/doodle-cli`, packed into `cli/dist` by
   `bun run pack:cli` with its own version in `cli/package.json`, released as in
-  [RELEASE.md](../RELEASE.md#doop-cli-npm)): Doodle from a shell, for coding agents and scripts. Frame HTML goes over the agent API;
+  [RELEASE.md](../RELEASE.md#doodle-cli-npm)): Doodle from a shell, for coding agents and scripts. Frame HTML goes over the agent API;
   everything else is plain `tools/call` requests to `/mcp` (no session, no SDK), so it has the MCP tools'
   permissions, transactions and human feedback. One dependency-free file, with an agent key for both.
   - Arguments: one id in 64 starts with `-` and one in 4096 with `--` (ids are nanoids), so an argument is an
     option only when it is spelled like one (`--` and a lowercase name, or a single letter such as `-o`), and an
-    option's value is the next argument unless that is spelled like a long option: `doop link -Ab3…`,
-    `doop expand --Ab3…` and `--canvas -Ab3…` work as written. The short options are `-h`, `-v` and `-o`, each
+    option's value is the next argument unless that is spelled like a long option: `doodle link -Ab3…`,
+    `doodle expand --Ab3…` and `--canvas -Ab3…` work as written. The short options are `-h`, `-v` and `-o`, each
     on its own.
   - Browser sign-in (`shared/cliConnect.ts`, `server/cliConnect.ts`, `src/pages/CliConnect.tsx`,
-    `cli/doodle/login.ts`): `doop login` with no key listens on a loopback port and opens `/cli/connect` with a
+    `cli/doodle/login.ts`): `doodle login` with no key listens on a loopback port and opens `/cli/connect` with a
     random `state`, the port, the machine's name and the hash of a secret verifier. The page, signed in, asks
     the person to confirm; `POST /api/cli/connect` answers a two-minute, single-use code as the loopback
     address to go to (`http://127.0.0.1:<port>/callback`, nothing else) or, with `--no-browser`, as the code
-    itself to paste. `POST /cli/exchange` trades the code and the verifier for an agent key named `doop CLI on
+    itself to paste. `POST /cli/exchange` trades the code and the verifier for an agent key named `doodle CLI on
     <machine>`, minted then (`answerWithKey` in `server/editorConnect.ts`, shared with the editor flow); a wrong
     verifier spends the code. The flow is the editor extension's with a
     verifier in place of a deep-link allow-list. The CLI trades the code before it
     answers the browser, so the tab says it worked only when it did. With `CI` set it refuses at once, and where
     it gets no loopback port it falls back to pasting. Signing in again replaces a minted key and deletes the
-    old one; `doop logout` deletes a key a
+    old one; `doodle logout` deletes a key a
     browser sign-in minted (`POST /cli/sign-out`, where a key can only delete itself) and only forgets one the
     person brought. `BROWSER=none` keeps the CLI from opening a browser.
-    `doop login --device` is RFC 8628's device grant, for a machine the person is not at (SSH, a container):
+    `doodle login --device` is RFC 8628's device grant, for a machine the person is not at (SSH, a container):
     `POST /cli/device/code` answers a secret device code and an eight-letter user code (consonants, `ABCD-EFGH`,
     ten minutes), the CLI prints the code and `/cli/device` (`src/pages/CliDevice.tsx`) and polls
     `POST /cli/device/token` every five seconds (`authorization_pending`, `slow_down`, `access_denied`,
@@ -346,19 +346,19 @@ page: [INDEX.md](INDEX.md).
     past the code's expiry) and 5xx answers, and refuses `--device` with a key or `--no-browser`. `/cli/device` resumes after a
     sign-up like the other connect pages (`interruptedTarget`). Codes are in memory like the others. better-auth's device-authorization plugin is not used: its
     token endpoint answers a session token for the whole account, which the CLI must never hold. Tests:
-    `cliConnect.fast.test.ts`, `cliConnect.server.test.ts`, and the whole flow in `doopCli.server.test.ts`.
-  - Sign-in: `doop login --key`, kept per server in `~/.config/doop/credentials.json` (0600), or `DOOP_API_KEY`.
+    `cliConnect.fast.test.ts`, `cliConnect.server.test.ts`, and the whole flow in `doodleCli.server.test.ts`.
+  - Sign-in: `doodle login --key`, kept per server in `~/.config/doodle/credentials.json` (0600), or `DOODLE_API_KEY`.
     A saved key goes to the server it was saved for. A key from the environment or `--key` goes only to a
-    server its holder named (`--server`, `DOOP_SERVER`, else doodle.bongbetic.com), never to one that only a
-    `.doop/config.json` or a `doop link` URL names (exit 4): a cloned repository must not collect it.
-    A linked directory uses its config's server, whichever one was signed in to last, and `doop login` signs in
+    server its holder named (`--server`, `DOODLE_SERVER`, else doodle.bongbetic.com), never to one that only a
+    `.doodle/config.json` or a `doodle link` URL names (exit 4): a cloned repository must not collect it.
+    A linked directory uses its config's server, whichever one was signed in to last, and `doodle login` signs in
     to a server its holder named (never the linked one unasked) and checks the key it was given. `agent_name` is
-    `--agent`, `DOOP_AGENT_NAME`, else the harness it runs under (Claude, Cursor, Gemini, Codex), else "Doodle CLI".
-  - `doop link <id, name or URL>` writes `.doop/config.json` (canvas, server, the directory frames are
-    pulled to; meant to be committed; a `dir` or a tracked path that leaves the project is refused) and `.doop/.gitignore` for `state.json`,
+    `--agent`, `DOODLE_AGENT_NAME`, else the harness it runs under (Claude, Cursor, Gemini, Codex), else "Doodle CLI".
+  - `doodle link <id, name or URL>` writes `.doodle/config.json` (canvas, server, the directory frames are
+    pulled to; meant to be committed; a `dir` or a tracked path that leaves the project is refused) and `.doodle/.gitignore` for `state.json`,
     `shots/` and `expanded/`.
   - Frames are files: `pull` writes a frame's HTML to `<dir>/<slug>.html`, `push` sends a changed file and
-    creates a frame from an untracked one. `.doop/state.json` holds, per file, the frame id, the sha256 of
+    creates a frame from an untracked one. `.doodle/state.json` holds, per file, the frame id, the sha256 of
     the HTML both sides last agreed on and the frame's version. A push carries that version, so the server
     refuses a stale file as it writes (exit 3) unless `--force`; a frame that moved on without its HTML
     changing (renamed, approved) is retried at its new version, and an element id stamped for a comment
@@ -377,34 +377,34 @@ page: [INDEX.md](INDEX.md).
     pushing. A component's main
     frame is not pulled as a frame, and a component that follows a
     workspace library is listed but not pulled. `screenshot` on a component file is `get_component_preview`.
-  - `doop expand` (and `pull --expand`) writes a frame as it renders (`get_frame` with `expand_components`)
-    to `.doop/expanded/`, marked as generated; `push` refuses any path under `.doop/`.
-  - `screenshot`, `export` and `call` write images and PDFs to disk and print the path (`.doop/shots/` for
+  - `doodle expand` (and `pull --expand`) writes a frame as it renders (`get_frame` with `expand_components`)
+    to `.doodle/expanded/`, marked as generated; `push` refuses any path under `.doodle/`.
+  - `screenshot`, `export` and `call` write images and PDFs to disk and print the path (`.doodle/shots/` for
     screenshots, named `.jpg` or `.png` after what the server sent: a frame is a JPEG, a component preview a PNG); `inspect` prints `problems` only, the full report under `--json`.
-  - `doop wait` polls `get_comments` and then `get_feedback` (which claims the requests, so nothing may fail
+  - `doodle wait` polls `get_comments` and then `get_feedback` (which claims the requests, so nothing may fail
     after it) every 5s and exits when a person leaves something, or with exit 6 after `--timeout` (30m unless
-    set, 0 for none). New comments are those after the mark in `.doop/comments-seen.json`, the newest one a
+    set, 0 for none). New comments are those after the mark in `.doodle/comments-seen.json`, the newest one a
     wait has seen on that canvas, so one left between two waits is reported by the second, and a directory
     linked to another canvas starts again. The mark has its own file so that a wait, which runs for minutes
-    beside `push`, never writes `state.json` and cannot undo what a push tracked; `.doop` files are written
+    beside `push`, never writes `state.json` and cannot undo what a push tracked; `.doodle` files are written
     through a temporary file and renamed.
   - `tokens pull` writes `get_tokens` in any of its formats; `tokens push` sends only what differs from the
     canvas (`create_tokens`, then `set_tokens`), deleting only with `--prune`. `asset upload` fills the
     one-time upload ticket for a local file.
   - `pull` and `push` refuse `--canvas` for another canvas than the linked one, and what the server said
     beside an earlier step (warnings, claimed feedback) is printed even when a later step fails.
-  - `doop call <tool> key=text… key:=json… key@=file…` runs any MCP tool with `canvas_id` and `agent_name` filled in, `doop tools`
-    lists them, and `doop guide` prints the CLI's own primer (`cli/doodle/primer.ts`) ahead of the agent guide.
-    `doop init` writes a marked block into `AGENTS.md` and, in a repository set up for Claude or with
-    `--skill`, `.claude/skills/doop/SKILL.md`.
-  - `doop import jsx` converts static JSX without running it. `doop import paper` reads artboards and tokens
+  - `doodle call <tool> key=text… key:=json… key@=file…` runs any MCP tool with `canvas_id` and `agent_name` filled in, `doodle tools`
+    lists them, and `doodle guide` prints the CLI's own primer (`cli/doodle/primer.ts`) ahead of the agent guide.
+    `doodle init` writes a marked block into `AGENTS.md` and, in a repository set up for Claude or with
+    `--skill`, `.claude/skills/doodle/SKILL.md`.
+  - `doodle import jsx` converts static JSX without running it. `doodle import paper` reads artboards and tokens
     through Paper MCP. Select artboards by name, `--id` or `--all`. An id skips the artboard list. Each
     `get_jsx` requests inline styles. Width and height each come from the markup, then the remembered
     artboard, then `--width` or `--height` for a missing dimension. Use `-o <dir>` for HTML files instead of
     canvas frames. See `cli/doodle/importDesign.ts`, `shared/jsxToHtml.ts` and `tests/paperImport.server.test.ts`.
   - Output is text, or one JSON document (`ok`, `data`, `notes`, `feedback`) with `--json`. Exit codes: 1
     failed, 2 usage, 3 conflict, 4 not signed in, 5 not found, 6 wait timed out. Tested in
-    `tests/doopCli.server.test.ts` against a real server.
+    `tests/doodleCli.server.test.ts` against a real server.
 
 ## Feedback and signals
 

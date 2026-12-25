@@ -8,7 +8,7 @@ const out = new URL('../public/cli/', import.meta.url)
 await mkdir(out, { recursive: true })
 await build({
   entryPoints: [fileURLToPath(new URL('../cli/doodle-storybook.ts', import.meta.url))],
-  outfile: fileURLToPath(new URL('doop-storybook.mjs', out)),
+  outfile: fileURLToPath(new URL('doodle-storybook.mjs', out)),
   bundle: true,
   platform: 'node',
   format: 'esm',

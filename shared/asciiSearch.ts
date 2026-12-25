@@ -1,5 +1,5 @@
 /**
- * Case-insensitive search for an ASCII needle (a tag name such as `<doop-use`), run on the
+ * Case-insensitive search for an ASCII needle (a tag name such as `<doodle-use`), run on the
  * string itself. Searching a lowercased copy instead gives offsets into a different string:
  * "İ" (U+0130) lowercases to two code units, so every offset after one points a character
  * past the match in the original, and a Turkish frame stopped expanding its instances there.

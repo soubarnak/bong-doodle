@@ -44,7 +44,7 @@ or production signing credentials are part of this project.
 ## Features
 
 - Email sign-in and registration; Google, Microsoft, Apple web sign-in and OIDC
-  through Custom Tabs and the existing challenge-checked `doop://auth` handoff.
+  through Custom Tabs and the existing challenge-checked `doodle://auth` handoff.
 - Encrypted persistent session cookies using Android Keystore, partitioned by
   server. HTTPS self-hosted origins, sign-out, account deletion and account links.
 - Searchable canvas library, workspace filters, creation, rename, duplication,

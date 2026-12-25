@@ -336,7 +336,7 @@ struct NativeCanvasView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         if case .specialist(let agent) = agentAssignment {
-                            ComposerContextChip(label: agent.name, symbol: "", brand: "doop") {
+                            ComposerContextChip(label: agent.name, symbol: "", brand: "doodle") {
                                 agentAssignment = .automatic
                             }
                         }
@@ -600,7 +600,7 @@ struct NativeCanvasView: View {
         return resolved.runner.modelName(resolved.pick.model ?? resolved.runner.model)
     }
     private var runnerBrand: String {
-        guard let resolved else { return "doop" }
+        guard let resolved else { return "doodle" }
         return resolved.runner.provider.contains("anthropic") || resolved.runner.provider.contains("claude")
             ? "claude" : resolved.runner.name + " " + (resolved.pick.model ?? "")
     }
@@ -649,7 +649,7 @@ struct NativeCanvasView: View {
                             ForEach(availableAgents, id: \.self) { assignment in
                                 Button { selectAgent(assignment) } label: {
                                     HStack(spacing: 12) {
-                                        ComposerBrandMark(name: "doop").frame(width: 20, height: 20)
+                                        ComposerBrandMark(name: "doodle").frame(width: 20, height: 20)
                                         Text(assignment == .automatic ? "Doodle" : assignment.label)
                                             .lineLimit(2).multilineTextAlignment(.leading)
                                         Spacer(minLength: 0)

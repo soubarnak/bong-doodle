@@ -48,7 +48,7 @@ describe('AC-5: production secret hygiene guards', () => {
     const guards = await loadGuards()
     const validKey = { id: 'k1', key: Buffer.alloc(32, 1) }
 
-    for (const placeholder of ['change-me-please-not-for-production', 'doop-dev-secret-not-for-production']) {
+    for (const placeholder of ['change-me-please-not-for-production', 'doodle-dev-secret-not-for-production']) {
       const result = guards.checkProductionSecrets({
         isProduction: true,
         betterAuthSecret: placeholder,
@@ -78,7 +78,7 @@ describe('AC-5: production secret hygiene guards', () => {
     // Non-production allows placeholder secret
     const dev = guards.checkProductionSecrets({
       isProduction: false,
-      betterAuthSecret: 'doop-dev-secret-not-for-production',
+      betterAuthSecret: 'doodle-dev-secret-not-for-production',
       secretsEncryptionKeys: [],
     })
     expect(dev.errors).toEqual([])
@@ -119,16 +119,16 @@ describe('AC-5: production secret hygiene guards', () => {
 describe('AC-6: docker-compose persistent volume and secret hygiene', () => {
   it('test_ac6_docker_compose_persistent_volume', () => {
     const compose = readFileSync(composePath, 'utf8')
-    expect(compose).toMatch(/^\s*-\s*doop-data:\/app\/data\s*$/m)
-    expect(compose).toMatch(/^volumes:\s*$[\s\S]*^\s*doop-data:/m)
+    expect(compose).toMatch(/^\s*-\s*doodle-data:\/app\/data\s*$/m)
+    expect(compose).toMatch(/^volumes:\s*$[\s\S]*^\s*doodle-data:/m)
   })
 
   it('test_ac6_docker_compose_no_default_secrets', () => {
     const compose = readFileSync(composePath, 'utf8')
     expect(compose).not.toContain('change-me-please-not-for-production')
-    expect(compose).not.toContain('doop-dev-secret-not-for-production')
-    expect(compose).not.toMatch(/^\s*POSTGRES_PASSWORD:\s*doop\s*$/m)
-    expect(compose).not.toMatch(new RegExp('postgres:\\/\\/doop:' + 'doop@'))
+    expect(compose).not.toContain('doodle-dev-secret-not-for-production')
+    expect(compose).not.toMatch(/^\s*POSTGRES_PASSWORD:\s*doodle\s*$/m)
+    expect(compose).not.toMatch(new RegExp('postgres:\\/\\/doodle:' + 'doodle@'))
     expect(compose).toMatch(/^\s*SECRETS_ENCRYPTION_KEYS:/m)
     expect(compose).toMatch(/^\s*ADMIN_EMAILS:/m)
   })

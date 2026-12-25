@@ -2,7 +2,7 @@
 
 Why: the Linear agent proved that "delegate a brief, get a canvas back" is the right shape for
 teams who do not live in Doodle. Slack is where most briefs are actually written. Mentioning `@Doodle`
-(or `/doop <brief>`) creates a canvas, runs the resident design agent and posts the result back in
+(or `/doodle <brief>`) creates a canvas, runs the resident design agent and posts the result back in
 the thread. User-facing reference: `docs/slack.md`.
 
 ## Scope and ownership

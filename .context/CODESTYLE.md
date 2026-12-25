@@ -1,4 +1,4 @@
-# CODESTYLE - doop
+# CODESTYLE - doodle
 
 ## Formatting (oxfmt, `.oxfmtrc.jsonc`)
 
@@ -19,7 +19,7 @@
   ([DESIGN.md](DESIGN.md#components)), isolated functions ([below](#isolated-functions)), and on a `*.fast.test.ts`
   file, which runs without isolation, no `vi.mock`, `vi.stub*`, fake timers or `@vitest-environment` (drop `.fast`
   from the name to use them).
-- A disable comment names the rule as oxlint knows it: `eslint-js/no-restricted-syntax`, `doop/isolated-functions`,
+- A disable comment names the rule as oxlint knows it: `eslint-js/no-restricted-syntax`, `doodle/isolated-functions`,
   `no-undef`, `react/exhaustive-deps`. oxlint reads `eslint-disable` and `oxlint-disable` comments alike, and
   reports one that switches nothing off (`reportUnusedDisableDirectives` in `.oxlintrc.json`), a misspelt or
   outdated rule name included.
@@ -51,7 +51,7 @@
   from its file (no imports, no module constants, no helpers beside it, no variables of the function that calls it).
   What it needs from the server comes in as an argument; a helper is declared inside it.
 - Write it at the call, or, when it lives elsewhere, start its doc comment with `@isolated - ` and a reason.
-  `doop/isolated-functions` (`scripts/lint-isolated-functions.mjs`, over `server/`, `shared/` and `cli/`) checks
+  `doodle/isolated-functions` (`scripts/lint-isolated-functions.mjs`, over `server/`, `shared/` and `cli/`) checks
   both, so a stray reference fails lint instead of throwing `… is not defined` in Chromium.
 
 ## Layer boundaries
@@ -104,10 +104,10 @@ during a gesture, and the test asserts it stays still.
 
 ## Markup attributes
 
-Every `data-doop-*` attribute name comes from `DOODLE_ATTR` in `shared/doodleAttrs.ts`, with a line on what each
+Every `data-doodle-*` attribute name comes from `DOODLE_ATTR` in `shared/doodleAttrs.ts`, with a line on what each
 means: write `DOODLE_ATTR.locked`, `` `[${DOODLE_ATTR.drawing}]` ``, a `new RegExp` built from it, never the name in a
 string. A new attribute gets its entry there first. Spelled out on purpose: tests, prose for agents and people,
-`public/doop-sync.js` and functions handed to `page.evaluate`, which cannot import.
+`public/doodle-sync.js` and functions handed to `page.evaluate`, which cannot import.
 
 ## Pre-commit (Husky + lint-staged)
 

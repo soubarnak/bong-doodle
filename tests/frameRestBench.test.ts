@@ -50,18 +50,18 @@ const INSTANCES = BENCH ? 150 : 25
 const SHARE = (FRAMES * INSTANCES) / (40 * 150)
 
 const BUTTON =
-  '<button class="btn" type="button"><span class="btn-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" fill="none"></path></svg></span><span class="btn-label" data-doop-prop="label">Continue</span></button>'
+  '<button class="btn" type="button"><span class="btn-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" fill="none"></path></svg></span><span class="btn-label" data-doodle-prop="label">Continue</span></button>'
 const CARD =
-  '<article class="card"><header class="card-head"><img class="card-avatar" data-doop-prop="src:avatar" src="/a/avatar.png" alt=""><div class="card-titles"><h3 class="card-title" data-doop-prop="title">Card title</h3><p class="card-meta" data-doop-prop="meta">Updated 2 days ago</p></div></header><div class="card-body" data-doop-slot="body"><p>Body copy goes here, a sentence or two about the thing.</p></div><footer class="card-foot"><doop-use component="Button" label="Open"></doop-use><span class="card-count" data-doop-prop="count">12</span></footer></article>'
+  '<article class="card"><header class="card-head"><img class="card-avatar" data-doodle-prop="src:avatar" src="/a/avatar.png" alt=""><div class="card-titles"><h3 class="card-title" data-doodle-prop="title">Card title</h3><p class="card-meta" data-doodle-prop="meta">Updated 2 days ago</p></div></header><div class="card-body" data-doodle-slot="body"><p>Body copy goes here, a sentence or two about the thing.</p></div><footer class="card-foot"><doodle-use component="Button" label="Open"></doodle-use><span class="card-count" data-doodle-prop="count">12</span></footer></article>'
 
 function body(frame: number): string {
   const uses: string[] = []
   for (let at = 0; at < INSTANCES; at++) {
     if (at % 3 === 0)
       uses.push(
-        `<doop-use component="Card" title="Card ${frame}.${at}" meta="Edited by Ana" count="${at}"><p>Item ${at} of frame ${frame}</p>${at % 9 === 0 ? '<doop-use component="Button" label="In the slot"></doop-use>' : ''}</doop-use>`,
+        `<doodle-use component="Card" title="Card ${frame}.${at}" meta="Edited by Ana" count="${at}"><p>Item ${at} of frame ${frame}</p>${at % 9 === 0 ? '<doodle-use component="Button" label="In the slot"></doodle-use>' : ''}</doodle-use>`,
       )
-    else uses.push(`<doop-use component="Button" label="Action ${frame}.${at}"></doop-use>`)
+    else uses.push(`<doodle-use component="Button" label="Action ${frame}.${at}"></doodle-use>`)
   }
   return `<!doctype html><html><head><style>body{margin:0;font-family:Inter}</style></head><body><main class="grid">${uses.join('\n')}</main></body></html>`
 }
@@ -89,7 +89,7 @@ describe('compact storage on a heavy page', () => {
           .getFrame(frame.id)!
           .html.matchAll(
             new RegExp(
-              `<button class="btn" type="button" ${DOODLE_ATTR.instance}="${button.id}" data-doop-rev="\\d+" data-doop-id="([^"]+)"`,
+              `<button class="btn" type="button" ${DOODLE_ATTR.instance}="${button.id}" data-doodle-rev="\\d+" data-doodle-id="([^"]+)"`,
               'g',
             ),
           ),
@@ -131,7 +131,7 @@ describe('compact storage on a heavy page', () => {
     for (const [at, html] of awake.entries()) expect(html).toBe(rendered[at])
 
     /* the Button's markup changes: frames stored written out are brought up when read */
-    stubEnv('DOOP_DEFER_COMPONENT_PROPAGATION', 'true')
+    stubEnv('DOODLE_DEFER_COMPONENT_PROPAGATION', 'true')
     updateComponent(canvas.id, 'Button', { find: 'class="btn-label"', replace: 'class="btn-label strong"' }, human)
     await propagation.whenIdle()
     unstubAllEnvs()

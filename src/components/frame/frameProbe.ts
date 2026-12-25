@@ -5,7 +5,7 @@ import { pickedSelectors, useStore } from '../../lib/store'
 
 export interface ProbeHit {
   selector: string
-  /** the `data-doop-id` the element already wears, if something stamped one */
+  /** the `data-doodle-id` the element already wears, if something stamped one */
   elementId?: string
   /** where the click landed, in design px, when the hit came from one */
   point?: { x: number; y: number }
@@ -28,11 +28,11 @@ export interface ProbeHit {
 export function locate(
   iframe: HTMLIFrameElement | null,
   selector: string,
-  then: (found: FrameRequests['doop:locate']['reply']) => void,
+  then: (found: FrameRequests['doodle:locate']['reply']) => void,
 ) {
   const win = iframe?.contentWindow
   if (!win) return
-  void askFrameWindow(win, 'doop:locate', { selector }).then((reply) => {
+  void askFrameWindow(win, 'doodle:locate', { selector }).then((reply) => {
     if (reply) then(reply)
   })
 }

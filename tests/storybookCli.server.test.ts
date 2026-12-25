@@ -63,7 +63,7 @@ describe.skipIf(!findBrowserPath())('the Storybook CLI', () => {
     const pushed = await run(
       'node',
       ['public/cli/doodle-storybook.mjs', 'push', storybookUrl, '--canvas', canvas.id, '--server', server.base],
-      { env: { ...env, DOOP_KEY: secret }, timeout: 120_000 },
+      { env: { ...env, DOODLE_KEY: secret }, timeout: 120_000 },
     )
     expect(pushed.stdout).toContain('rendered Button')
     expect(pushed.stdout).toMatch(/created\s+Button · \d+% match/)

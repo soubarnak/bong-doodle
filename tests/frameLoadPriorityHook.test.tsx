@@ -117,7 +117,7 @@ describe('useFrameDocument priority scheduling', () => {
     mockNoteFrameDocument.mockReset()
 
     mockRequestFrame.mockImplementation((frameId: string, type: string) => {
-      if (type === 'doop:html') {
+      if (type === 'doodle:html') {
         dispatched.push(frameId)
         let gate = gates.get(frameId)
         if (!gate) {
@@ -160,12 +160,7 @@ describe('useFrameDocument priority scheduling', () => {
   })
 
   it('queues far off-screen frames behind visible frames when concurrency slots are full', async () => {
-    const blockers = [
-      makeFrame('b1', 0, 0),
-      makeFrame('b2', 200, 0),
-      makeFrame('b3', 400, 0),
-      makeFrame('b4', 600, 0),
-    ]
+    const blockers = [makeFrame('b1', 0, 0), makeFrame('b2', 200, 0), makeFrame('b3', 400, 0), makeFrame('b4', 600, 0)]
     const offscreenFar = makeFrame('offscreen-far', 5000, 5000)
     const onscreenCenter = makeFrame('onscreen-center', 400, 300)
 
@@ -188,11 +183,7 @@ describe('useFrameDocument priority scheduling', () => {
     await act(async () => {
       root.render(
         <Harness
-          frames={[
-            ...blockers.map((frame) => ({ frame })),
-            { frame: offscreenFar },
-            { frame: onscreenCenter },
-          ]}
+          frames={[...blockers.map((frame) => ({ frame })), { frame: offscreenFar }, { frame: onscreenCenter }]}
         />,
       )
     })
@@ -220,12 +211,7 @@ describe('useFrameDocument priority scheduling', () => {
   })
 
   it('prioritizes selected and streaming off-screen frames ahead of normal off-screen frames', async () => {
-    const blockers = [
-      makeFrame('b1', 0, 0),
-      makeFrame('b2', 200, 0),
-      makeFrame('b3', 400, 0),
-      makeFrame('b4', 600, 0),
-    ]
+    const blockers = [makeFrame('b1', 0, 0), makeFrame('b2', 200, 0), makeFrame('b3', 400, 0), makeFrame('b4', 600, 0)]
     const offscreenFar = makeFrame('offscreen-far', 5000, 5000)
     const selectedOffscreen = makeFrame('selected-offscreen', 9000, 9000)
     const streamingOffscreen = makeFrame('streaming-offscreen', 8000, 8000)
@@ -276,12 +262,7 @@ describe('useFrameDocument priority scheduling', () => {
   })
 
   it('cancels a queued off-screen frame load when it unmounts before dispatch', async () => {
-    const blockers = [
-      makeFrame('b1', 0, 0),
-      makeFrame('b2', 200, 0),
-      makeFrame('b3', 400, 0),
-      makeFrame('b4', 600, 0),
-    ]
+    const blockers = [makeFrame('b1', 0, 0), makeFrame('b2', 200, 0), makeFrame('b3', 400, 0), makeFrame('b4', 600, 0)]
     const offscreenFar = makeFrame('offscreen-far', 5000, 5000)
 
     useStore.getState().setCanvas({

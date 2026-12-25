@@ -1,4 +1,4 @@
-// Seed a local doop server with a test account and a canvas of many real
+// Seed a local doodle server with a test account and a canvas of many real
 // frames for the iOS stress test. Local development only: the account is a
 // throwaway on the dev server's embedded database.
 //   node ios/scripts/stress-seed.mjs <frames-dir-with-manifest.json> [count] [server]

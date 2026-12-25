@@ -8,7 +8,7 @@ for that run. GitHub issue #380. Agreed with the maintainer as the split from cu
 
 ## Why
 
-`@doop` and the custom agents carry one fixed brief each. Teams repeat the same long instructions
+`@doodle` and the custom agents carry one fixed brief each. Teams repeat the same long instructions
 ("check against our brand rules: …", "write the release-notes card like this: …") in prompt after
 prompt. A skill lets them write those once, give them a short name, and ask for them by name from
 any canvas, with any agent.

@@ -25,12 +25,12 @@ subprocess.run(["cargo", "ndk", "-t", "arm64-v8a", "-P", "26", "build", "--relea
 out = root / "android/app/build/native/jniLibs/arm64-v8a"
 out.mkdir(parents=True, exist_ok=True)
 subprocess.run([str(toolchain / "bin/aarch64-linux-android26-clang"), "-shared", "-fPIC", "-O2",
-    "-Wl,-z,max-page-size=16384", "-Wl,--gc-sections", "-Wl,-soname,libdoop_android.so",
+    "-Wl,-z,max-page-size=16384", "-Wl,--gc-sections", "-Wl,-soname,libdoodle_android.so",
     "-Wl,--exclude-libs,ALL", "-I" + str(root / "ios/BlitzKit/include"),
     str(root / "android/app/src/main/cpp/blitz_jni.c"),
     str(crate / "target/aarch64-linux-android/release/libdoodleblitz.a"),
-    "-lc++_shared", "-llog", "-landroid", "-ljnigraphics", "-ldl", "-lm", "-o", str(out / "libdoop_android.so")],
+    "-lc++_shared", "-llog", "-landroid", "-ljnigraphics", "-ldl", "-lm", "-o", str(out / "libdoodle_android.so")],
     env=env, check=True)
 shutil.copy2(toolchain / "sysroot/usr/lib/aarch64-linux-android/libc++_shared.so", out)
-subprocess.run([str(toolchain / "bin/llvm-strip"), "--strip-unneeded", str(out / "libdoop_android.so")], check=True)
+subprocess.run([str(toolchain / "bin/llvm-strip"), "--strip-unneeded", str(out / "libdoodle_android.so")], check=True)
 print("Android Blitz renderer:", out)

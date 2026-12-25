@@ -18,8 +18,8 @@ const parsedIn = (work: () => unknown): number =>
 
 describe('the shared component engine on the server', () => {
   it('has the limits a canvas actor renders a frame within as its own defaults', () => {
-    expect(env.DOOP_WORK_BUDGET_PARSE_MB).toBe(PARSE_BUDGET_MB)
-    expect(env.DOOP_WORK_BUDGET_MS).toBe(PARSE_BUDGET_MS)
+    expect(env.DOODLE_WORK_BUDGET_PARSE_MB).toBe(PARSE_BUDGET_MB)
+    expect(env.DOODLE_WORK_BUDGET_MS).toBe(PARSE_BUDGET_MS)
   })
 
   it('charges a fragment parse to the operation', () => {
@@ -48,12 +48,12 @@ describe('the shared component engine on the server', () => {
       updatedAt: 1,
       updatedBy: 'Ada',
     } satisfies ComponentDef
-    const stored = '<main><doop-use component="cbadge0000" id="abc123"></doop-use></main>'
+    const stored = '<main><doodle-use component="cbadge0000" id="abc123"></doodle-use></main>'
     expect(needsWaking(stored, [def])).toBe(true)
     let awake = ''
     expect(parsedIn(() => (awake = wakingHtml(stored, [def], 'test')))).toBeGreaterThan(0)
     expect(awake).toContain('class="badge"')
-    expect(awake).not.toContain('<doop-use')
+    expect(awake).not.toContain('<doodle-use')
   })
 
   it('reads the content of nested slots at most once a level', () => {
@@ -62,7 +62,7 @@ describe('the shared component engine on the server', () => {
       name: 'Box',
       description: '',
       template:
-        '<div class="box" data-doop-part="p0"><div class="in" data-doop-part="p1" data-doop-slot="children"></div></div>',
+        '<div class="box" data-doodle-part="p0"><div class="in" data-doodle-part="p1" data-doodle-slot="children"></div></div>',
       css: '',
       rawCss: '',
       head: [],
@@ -78,13 +78,13 @@ describe('the shared component engine on the server', () => {
     const depth = 4
     const rows = '<p class="row">A row of text</p>'.repeat(500)
     const use = (level: number): string =>
-      level ? `<doop-use component="Box" id="b${level}aaaa"><div>${use(level - 1)}</div></doop-use>` : rows
+      level ? `<doodle-use component="Box" id="b${level}aaaa"><div>${use(level - 1)}</div></doodle-use>` : rows
     const context = () => contextOfDefs(() => [box])
     const full = expandUses(use(depth), context(), [], 0, { final: true })
     let compact = ''
-    /* it was two parses a level: the slot written out and parsed again, then its <doop-use> */
+    /* it was two parses a level: the slot written out and parsed again, then its <doodle-use> */
     expect(parsedIn(() => (compact = compactDocument(full, context())))).toBeLessThan(full.length * (depth + 1))
-    expect(compact.match(/<doop-use/g)).toHaveLength(depth)
+    expect(compact.match(/<doodle-use/g)).toHaveLength(depth)
     expect(compact).toContain(rows)
   })
 })

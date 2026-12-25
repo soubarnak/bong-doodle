@@ -796,7 +796,7 @@ class Store {
         canvasId,
         id,
         stored,
-        limits: { maxChars: env.DOOP_WORK_BUDGET_PARSE_MB * 1024 * 1024, maxMs: env.DOOP_WORK_BUDGET_MS },
+        limits: { maxChars: env.DOODLE_WORK_BUDGET_PARSE_MB * 1024 * 1024, maxMs: env.DOODLE_WORK_BUDGET_MS },
         defs: withHistory ? snapshot : snapshot.map((def) => ({ ...wireComponent(def), history: [] })),
       },
       { signal: AbortSignal.timeout(TURN_TIMEOUT_MS) },
@@ -891,7 +891,7 @@ class Store {
     )
     /* a new canvas's seed is in before anything is read: memory then holds what it committed */
     await this.actorCanvasReady(canvasId)
-    const metadataOnly = !pageIds.length && !frameIds.length && env.DOOP_COMPACT_FRAME_STORAGE
+    const metadataOnly = !pageIds.length && !frameIds.length && env.DOODLE_COMPACT_FRAME_STORAGE
     const { frames, held, aligned } = await persist.openActorFrames(canvasId, before.frames, wanted, metadataOnly)
     const repair: Frame[] = []
     /* rows not written: no preview is stored either, until a load writes them */
@@ -2367,7 +2367,7 @@ class Store {
     >,
     by: string,
     opts: {
-      /** the html change only marks elements up (a `data-doop-id` stamp):
+      /** the html change only marks elements up (a `data-doodle-id` stamp):
        *  nothing a reviewer signed off on moved, so sign-off stands */
       annotation?: boolean
       /** Take the committed stamp. A server property edit also stored the complete row. */

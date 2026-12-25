@@ -210,7 +210,7 @@ export const automations: Catalog['automations'] = {
   linearConnectFailed: '无法连接 Linear。',
   linearKeyReplaced: '已更换 Linear 密钥。',
   linearConnected: '已连接 Linear。',
-  doopAgentIn: 'Doodle Agent · {workspace}',
+  doodleAgentIn: 'Doodle Agent · {workspace}',
   linearAccount: 'Linear 账号',
   linearPitch: '将工单委派给 Doodle 设计 Agent',
   automaticPickup: '自动接手设计任务',

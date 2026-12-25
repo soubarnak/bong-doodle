@@ -32,9 +32,9 @@ export function geminiWorkerSettings(job: GeminiCloudJob, origin: string) {
     hooksConfig: { enabled: false },
     experimental: { enableAgents: false },
     telemetry: { enabled: false },
-    mcp: { allowed: ['doop'] },
+    mcp: { allowed: ['doodle'] },
     mcpServers: {
-      doop: {
+      doodle: {
         httpUrl: `${httpOrigin(origin)}/gemini-cloud/mcp/${job.id}`,
         headers: { Authorization: `Bearer ${job.token}` },
         trust: true,
@@ -51,7 +51,7 @@ export async function runGeminiCli(
   signal: AbortSignal,
   command = { executable: 'gemini', args: [] as string[] },
 ): Promise<Result> {
-  const directory = await mkdtemp(join(tmpdir(), 'doop-gemini-'))
+  const directory = await mkdtemp(join(tmpdir(), 'doodle-gemini-'))
   try {
     const settings = join(directory, 'settings.json')
     const system = join(directory, 'system.md')

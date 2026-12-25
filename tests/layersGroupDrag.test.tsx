@@ -51,9 +51,9 @@ function frameWith(id: string, createdAt: number, html = page('<p>x</p>')): Fram
 }
 
 const shape = (text: string) =>
-  page(`<div data-doop-drawing="rect" style="position:absolute">${text}</div>`).replace(
+  page(`<div data-doodle-drawing="rect" style="position:absolute">${text}</div>`).replace(
     '<body>',
-    '<body data-doop-canvas-element="true">',
+    '<body data-doodle-canvas-element="true">',
   )
 
 const PA = 'body:nth-of-type(1) > p:nth-of-type(1)'
@@ -174,7 +174,7 @@ describe('LayersPanel multi-selection drag', () => {
        front-most last in the markup as on the canvas */
     expect(frameIds()).toEqual(['f1', 'f2'])
     const f1 = html('f1')!
-    expect(f1.match(/data-doop-drawing="rect"/g)).toHaveLength(2)
+    expect(f1.match(/data-doodle-drawing="rect"/g)).toHaveLength(2)
     expect(f1.indexOf('>x</div>')).toBeGreaterThan(-1)
     expect(f1.indexOf('>x</div>')).toBeLessThan(f1.indexOf('>y</div>'))
     expect(updateFrame.mock.calls.map(([id]) => id)).toEqual(['f1'])

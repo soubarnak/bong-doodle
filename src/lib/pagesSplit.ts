@@ -14,7 +14,7 @@ export const LAYERS_MIN_PX = 144
 /** how far one arrow press moves the split */
 const PAGES_KEY_STEP_PX = 10
 
-const STORAGE_KEY = 'doop:layers-pages-split'
+const STORAGE_KEY = 'doodle:layers-pages-split'
 
 /** the least the Pages section gets: one page row, plus the move picker while it is shown */
 export function pagesMinPx(withMovePicker: boolean): number {

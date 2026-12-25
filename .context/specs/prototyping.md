@@ -13,24 +13,24 @@ Interactions live in the frame HTML as data attributes on the element that trigg
 persist, sync, version and export with the frame, and agents author them with the ordinary HTML
 tools; there is no interaction table or protocol message.
 
-| attribute              | values                                                                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-doop-on`         | `click`, `hover` (pointer enters), `press` (pointer down; release reverts), `delay:<ms>` (after the frame is shown), `key:<Key>`                        |
-| `data-doop-action`     | `navigate:<frameId>`, `back`, `overlay:<frameId>`, `swap-overlay:<frameId>`, `close-overlay`, `scroll-to:<css selector>`, `url:<http(s) url>` (new tab) |
-| `data-doop-transition` | `instant` (default), `dissolve`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `push-left`, `push-right`                                       |
-| `data-doop-duration`   | milliseconds, default 300, capped at 5000                                                                                                               |
+| attribute                | values                                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-doodle-on`         | `click`, `hover` (pointer enters), `press` (pointer down; release reverts), `delay:<ms>` (after the frame is shown), `key:<Key>`                        |
+| `data-doodle-action`     | `navigate:<frameId>`, `back`, `overlay:<frameId>`, `swap-overlay:<frameId>`, `close-overlay`, `scroll-to:<css selector>`, `url:<http(s) url>` (new tab) |
+| `data-doodle-transition` | `instant` (default), `dissolve`, `slide-left`, `slide-right`, `slide-up`, `slide-down`, `push-left`, `push-right`                                       |
+| `data-doodle-duration`   | milliseconds, default 300, capped at 5000                                                                                                               |
 
 Overlay settings, read only on an `overlay:` or `swap-overlay:` interaction (`OverlaySettings`,
 always resolved on `Interaction.overlay` for those actions):
 
-| attribute                         | JSON key       | values                                                                                                                               |
-| --------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `data-doop-overlay-position`      | `position`     | `center` (default), `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`, `anchor` (to the trigger) |
-| `data-doop-overlay-offset`        | `offset`       | `x,y` design px from the trigger's top-left to the overlay's, `anchor` only; default `0,0`, clamped to ±10000, rounded               |
-| `data-doop-overlay-close-outside` | `closeOutside` | `true` (default) or `false`                                                                                                          |
-| `data-doop-overlay-backdrop`      | `backdrop`     | `true` or `false`; default `true` for `center`, `false` for every other position                                                     |
+| attribute                           | JSON key       | values                                                                                                                               |
+| ----------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-doodle-overlay-position`      | `position`     | `center` (default), `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`, `anchor` (to the trigger) |
+| `data-doodle-overlay-offset`        | `offset`       | `x,y` design px from the trigger's top-left to the overlay's, `anchor` only; default `0,0`, clamped to ±10000, rounded               |
+| `data-doodle-overlay-close-outside` | `closeOutside` | `true` (default) or `false`                                                                                                          |
+| `data-doodle-overlay-backdrop`      | `backdrop`     | `true` or `false`; default `true` for `center`, `false` for every other position                                                     |
 
-A flag also reads as on when the attribute is bare (`data-doop-overlay-backdrop`); the JSON form
+A flag also reads as on when the attribute is bare (`data-doodle-overlay-backdrop`); the JSON form
 takes booleans, and `offset` as `"x,y"`, `[x, y]` or `{ "x": 0, "y": 40 }`. Close-outside has one
 default, true, because a click on the scrim always closed a centred overlay and a dropdown
 expects it too. The backdrop default follows the position, so every
@@ -38,7 +38,7 @@ overlay written before these settings still opens centred over a scrim that clos
 
 `key:` takes a `KeyboardEvent.key` (`ArrowRight`, `Escape`, `Enter`; `Space` means the space bar).
 Several interactions on one element use the JSON form,
-`data-doop-interactions='[{"on":"click","action":"navigate:abc","transition":"dissolve"}]'`
+`data-doodle-interactions='[{"on":"click","action":"navigate:abc","transition":"dissolve"}]'`
 (`on`, `action`, optional `transition`, `duration` and the overlay keys above). An element may carry both forms; the
 single form is read first. `parseInteractions` drops every invalid entry rather than repairing it:
 an unknown trigger, action or frame-id shape, a `url:` that is not http or https. Unknown
@@ -61,7 +61,7 @@ through its old-to-new frame ids (`remapFrameTargets`), so the copied flow plays
 A page copy's links to frames on other pages keep their targets.
 
 **Inert outside the player.** The frame runtime ignores the attributes until the parent sends
-`doop:proto { on: true }`, which only the player does; text-edit mode also suppresses them. On the
+`doodle:proto { on: true }`, which only the player does; text-edit mode also suppresses them. On the
 canvas a click therefore still selects. The attributes have no effect on PNG/JPG/PDF exports.
 
 ## Player
@@ -70,7 +70,7 @@ canvas a click therefore still selects. The attributes have no effect on PNG/JPG
 shrunk to fit but never enlarged past its design size, and stays live (each screen re-posts its frame's HTML when the store updates it).
 
 - Each screen boots the frame runtime, renders the HTML, then turns prototype mode on. Triggers
-  post `doop:proto-action` with the parsed interaction; the player re-parses it
+  post `doodle:proto-action` with the parsed interaction; the player re-parses it
   (`sanitizeInteraction`) before acting, since a frame script could post anything. `scroll-to`
   runs inside the frame (from a press too); `url` opens a new tab with `noopener`. A live edit
   restarts the screen's `delay:` timers from the new HTML.
@@ -87,10 +87,10 @@ shrunk to fit but never enlarged past its design size, and stays live (each scre
   scale, fit to 94% of the viewport. An edge or corner position sits against that edge of the
   part of the base screen in view, at the base screen's scale (`overlayPlacement`). `anchor` puts
   the overlay's top-left at the trigger's top-left plus the offset: the runtime sends the
-  trigger's design-space rect with `doop:proto-action` (`rect`, re-checked by `sanitizeRect`),
+  trigger's design-space rect with `doodle:proto-action` (`rect`, re-checked by `sanitizeRect`),
   and the player maps it through the sending screen's iframe (the base screen or an overlay).
   The runtime reports position changes while the overlay is open, including while its screen is
-  covered. It follows the trigger's `data-doop-id` or HTML `id` through live reordering and keeps
+  covered. It follows the trigger's `data-doodle-id` or HTML `id` through live reordering and keeps
   the last position while the trigger is hidden. An overlay with an unkeyed trigger keeps its last
   position after a live HTML edit, when the old DOM node may represent a different element. A swap retains its
   opening position when it replaces the screen that sent it.
@@ -108,7 +108,7 @@ shrunk to fit but never enlarged past its design size, and stays live (each scre
   while what it opened is still on top. The pressed screen reports that release even after the
   navigation has switched it off.
 - Keys go to the topmost screen's runtime. Escape, wherever the focus is, goes to the frame's own
-  scripts first: a screen relays it as `doop:esc` only once its whole dispatch is over (a timer
+  scripts first: a screen relays it as `doodle:esc` only once its whole dispatch is over (a timer
   in `keyRelay.ts`, since the design's listeners on document and window register after the
   runtime's), and not at all when a script called `preventDefault()` on it or stopped it before
   document, as an in-frame dropdown closing on Escape does. Otherwise it closes an open overlay,
@@ -154,7 +154,7 @@ have room for Comment only in the strip; Prototype mode toggles from the Canvas 
   the frame's name and the offset. Dragging it sets the offset, one undo step a drag; a locked
   layer's box does not drag.
 - **Connectors** (`PrototypeOverlay`, world space): every live frame on the
-  page reports its hotspots through `doop:proto-scan` (script-created ones included), each outlined
+  page reports its hotspots through `doodle:proto-scan` (script-created ones included), each outlined
   with a thin dotted line. An interaction that opens a frame on the page gets a connector into that
   frame from a hollow node beside the hotspot's edge. Every other one gets an action badge: a small
   solid blue square with a white glyph (Close overlay a boxed X, Back an arrow left, scroll an arrow

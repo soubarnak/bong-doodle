@@ -70,14 +70,14 @@ async function rpc(connection: Connection, method: string, params: Record<string
     throw new CliError(
       `could not reach ${connection.server}: ${error instanceof Error ? error.message : String(error)}`,
       EXIT.error,
-      'check the network, or point at another server with --server or DOOP_SERVER',
+      'check the network, or point at another server with --server or DOODLE_SERVER',
     )
   }
   if (response.status === 401)
     throw new CliError(
       `${connection.server} refused the agent key`,
       EXIT.auth,
-      'run `doop login` again, or set DOOP_API_KEY to an agent key from Settings → Agent keys',
+      'run `doodle login` again, or set DOODLE_API_KEY to an agent key from Settings → Agent keys',
     )
   if (!response.ok)
     throw new CliError(`${connection.server} answered ${response.status}: ${(await response.text()).slice(0, 300)}`)
@@ -89,9 +89,9 @@ async function rpc(connection: Connection, method: string, params: Record<string
 function toolError(tool: string, message: string): CliError {
   const text = message.replace(/^Error:\s*/, '')
   if (/^no (canvas|frame|page|component) /i.test(text))
-    return new CliError(text, EXIT.notFound, '`doop canvases` and `doop frames` list what this key can open')
+    return new CliError(text, EXIT.notFound, '`doodle canvases` and `doodle frames` list what this key can open')
   if (/Unknown tool|not found/i.test(text) && text.includes(tool))
-    return new CliError(text, EXIT.notFound, '`doop tools` lists the tools this server has')
+    return new CliError(text, EXIT.notFound, '`doodle tools` lists the tools this server has')
   return new CliError(text)
 }
 

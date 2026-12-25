@@ -21,7 +21,7 @@ import {
    for how long, where it sends the person back to, and what the Components
    panel does with it. The round trip through Stripe itself is not run here. */
 
-const KEY = 'doop:library-resume'
+const KEY = 'doodle:library-resume'
 const NOW = 1_800_000_000_000
 
 const status = (over: Partial<CanvasLibrary> = {}): CanvasLibrary => ({

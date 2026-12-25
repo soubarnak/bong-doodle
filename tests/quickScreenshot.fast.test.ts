@@ -83,7 +83,7 @@ describe('a quick screenshot', () => {
       quality: 80,
       clip: { x: 0, y: 0, width: 1280, height: 3000 },
     })
-    expect(request?.body.waitForSelector).toMatchObject({ selector: 'html[data-doop-render-settled]' })
+    expect(request?.body.waitForSelector).toMatchObject({ selector: 'html[data-doodle-render-settled]' })
   })
 
   it.each([0, 10_000])('allows time for the requested %i ms wait after fonts settle', async (delayMs) => {
@@ -101,7 +101,7 @@ describe('a quick screenshot', () => {
 
   it('carries a script in its head that marks the document once its fonts have settled', () => {
     const html = withSettleMarker(SHOT.html)
-    expect(html).toMatch(/<script>addEventListener\('load'.*data-doop-render-settled.*<\/script><\/head>/s)
+    expect(html).toMatch(/<script>addEventListener\('load'.*data-doodle-render-settled.*<\/script><\/head>/s)
     expect(html).toContain('document.fonts.ready')
     expect(html.endsWith('<body>hi</body></html>')).toBe(true)
   })

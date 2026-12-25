@@ -430,8 +430,8 @@ async function inspectOn(page: Page, frame: Frame, options: InspectOptions): Pro
         }
 
         function selectorFor(el: Element): string {
-          const doopId = el.getAttribute('data-doop-id')
-          if (doopId) return `[data-doop-id="${doopId}"]`
+          const doodleId = el.getAttribute('data-doodle-id')
+          if (doodleId) return `[data-doodle-id="${doodleId}"]`
           if (el.id && el.id.length < 80) return `#${CSS.escape(el.id)}`
           const parts: string[] = []
           let node: Element | null = el
@@ -862,7 +862,7 @@ export function freshFrameOverflow(frame: Frame) {
  *  and sets it to `rule`, ahead of a viewport change, so the frame's resize handlers run against
  *  the layout measured. */
 function holdRelease(on: boolean, rule: string): void {
-  const release = document.querySelector<HTMLStyleElement>('style[data-doop-fit]')
+  const release = document.querySelector<HTMLStyleElement>('style[data-doodle-fit]')
   if (!release) return
   release.textContent = rule
   if (release.sheet) release.sheet.disabled = !on
@@ -917,7 +917,7 @@ function contentExtent(hug: boolean, rule: string): ContentExtent {
     hugged.textContent = `html{width:fit-content!important;min-width:0!important;max-width:none!important${rtl ? ';margin-left:0!important;margin-right:auto!important' : ''}}`
     document.head.append(hugged)
   }
-  let release = document.querySelector('style[data-doop-fit]')
+  let release = document.querySelector('style[data-doodle-fit]')
   if (!release && !hug) {
     /* judged as loaded, before the root and body are released: an app shell on the body (or on
        html,body{height:100%}) would otherwise unroll its scroller into the frame */
@@ -935,11 +935,11 @@ function contentExtent(hug: boolean, rule: string): ContentExtent {
     const fillsViewport = root.scrollHeight <= innerHeight + 1 && root.getBoundingClientRect().bottom >= innerHeight - 1
     const shell = fillsViewport && Array.from(document.body.querySelectorAll('*')).slice(0, MAX_ELEMENTS).some(scrolls)
     release = document.createElement('style')
-    release.setAttribute('data-doop-fit', shell ? 'shell' : '')
+    release.setAttribute('data-doodle-fit', shell ? 'shell' : '')
     release.textContent = rule
     document.head.append(release)
   }
-  const shell = release?.getAttribute('data-doop-fit') === 'shell'
+  const shell = release?.getAttribute('data-doodle-fit') === 'shell'
   const rootBox = document.documentElement.getBoundingClientRect()
   const flow = rootBox.bottom
   let bottom = flow

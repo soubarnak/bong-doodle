@@ -70,7 +70,7 @@ function setup(pages = 6) {
     buttonMain.id,
     {
       html: doc(
-        `<button class="btn" ${DOODLE_ATTR.component}="${button.id}"><span data-doop-prop="label">Buy</span></button>`,
+        `<button class="btn" ${DOODLE_ATTR.component}="${button.id}"><span data-doodle-prop="label">Buy</span></button>`,
         '.btn { padding: 8px; background: teal }',
       ),
     },
@@ -83,7 +83,7 @@ function setup(pages = 6) {
     cardMain.id,
     {
       html: doc(
-        `<div class="card" ${DOODLE_ATTR.component}="${card.id}"><h2 data-doop-prop="title">Title</h2><doop-use component="Button" label="Inside"></doop-use></div>`,
+        `<div class="card" ${DOODLE_ATTR.component}="${card.id}"><h2 data-doodle-prop="title">Title</h2><doodle-use component="Button" label="Inside"></doodle-use></div>`,
         '.card { border: 1px solid }',
       ),
     },
@@ -93,8 +93,8 @@ function setup(pages = 6) {
     const frame = actions.createFrame(canvas.id, { name: `Page ${index}`, html: '' }, actor)!
     const body =
       index % 2 === 0
-        ? `<doop-use component="Button" label="Go ${index}"></doop-use><p>text ${index}</p>`
-        : `<doop-use component="Card" title="Card ${index}"></doop-use>`
+        ? `<doodle-use component="Button" label="Go ${index}"></doodle-use><p>text ${index}</p>`
+        : `<doodle-use component="Card" title="Card ${index}"></doodle-use>`
     actions.updateFrame(frame.id, { html: doc(body) }, actor)
     return frame
   })
@@ -166,7 +166,7 @@ describe('deleting a component', () => {
     const page = frames[0]!
     actions.updateFrame(page.id, { html: framed(page.id) }, actor)
     expect(framed(page.id)).toBe(before[page.id])
-    expect(framed(page.id)).toContain(`data-doop-component-css="${button.id}"`)
+    expect(framed(page.id)).toContain(`data-doodle-component-css="${button.id}"`)
   })
 
   it('does not come back when its main reappears in another frame', () => {
@@ -188,7 +188,7 @@ describe('deleting a component', () => {
     const page = frames[0]!
     actions.updateFrame(
       page.id,
-      { html: doc(`<p>kept</p><doop-use component="Button" label="New"></doop-use>`) },
+      { html: doc(`<p>kept</p><doodle-use component="Button" label="New"></doodle-use>`) },
       actor,
     )
     expect(framed(page.id)).toContain('<p>kept</p>')
@@ -206,11 +206,11 @@ describe('deleting a component', () => {
   it('reads back as full markup, so writing a frame back never asks for it again', () => {
     const { canvas, frames } = setup(2)
     const page = frames[0]!
-    expect(compactFrameHtml(store.getFrame(page.id)!)).toContain('<doop-use component="Button"')
+    expect(compactFrameHtml(store.getFrame(page.id)!)).toContain('<doodle-use component="Button"')
     deleteComponent(canvas.id, 'Button', actor)
     const before = framed(page.id)
     const compact = compactFrameHtml(store.getFrame(page.id)!)
-    expect(compact).not.toContain('<doop-use')
+    expect(compact).not.toContain('<doodle-use')
     expect(compact).toContain(DOODLE_ATTR.instance)
     actions.updateFrame(page.id, { html: compact }, actor)
     expect(framed(page.id)).toBe(before)
@@ -233,7 +233,7 @@ describe('deleting a component', () => {
     expect(framed(cardPage.id)).toContain('class="btn"')
     expect(framed(cardMain.id)).toContain('Inside')
     /* a new Card can still be placed, Button and all */
-    actions.updateFrame(frames[0]!.id, { html: doc(`<doop-use component="Card" title="Fresh"></doop-use>`) }, actor)
+    actions.updateFrame(frames[0]!.id, { html: doc(`<doodle-use component="Card" title="Fresh"></doodle-use>`) }, actor)
     expect(framed(frames[0]!.id)).toContain('Fresh')
     expect(framed(frames[0]!.id)).toContain('Inside')
     expect(actions.takeComponentIssues(frames[0]!.id)).toEqual([])
@@ -242,14 +242,14 @@ describe('deleting a component', () => {
   it('still lets one instance be detached, and refuses to change one', () => {
     const { canvas, frames } = setup(2)
     const page = frames[0]!
-    const instanceId = /data-doop-id="([^"]+)"/.exec(framed(page.id))![1]!
+    const instanceId = /data-doodle-id="([^"]+)"/.exec(framed(page.id))![1]!
     deleteComponent(canvas.id, 'Button', actor)
     expect(() => changeInstances(canvas.id, page.id, [{ instanceId, props: { label: 'x' } }], actor)).toThrow(
       /was deleted/,
     )
     changeInstances(canvas.id, page.id, [{ instanceId, detach: true }], actor)
     expect(framed(page.id)).not.toContain(` ${DOODLE_ATTR.instance}="`)
-    expect(framed(page.id)).toContain('data-doop-detached-from')
+    expect(framed(page.id)).toContain('data-doodle-detached-from')
     expect(framed(page.id)).toContain('Go 0')
   })
 })
@@ -275,10 +275,10 @@ describe('importing a component built from a deleted one', () => {
     expect(framed(card.mainFrameId!)).toContain('Inside')
     expect(framed(card.mainFrameId!)).toContain('class="btn"')
     const page = actions.createFrame(target.id, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(page.id, { html: doc('<doop-use component="Card" title="Mine"></doop-use>') }, actor)
+    actions.updateFrame(page.id, { html: doc('<doodle-use component="Card" title="Mine"></doodle-use>') }, actor)
     expect(framed(page.id)).toContain('Mine')
     expect(framed(page.id)).toContain('Inside')
-    expect(framed(page.id)).toContain(`data-doop-component-css="${source.button.id}"`)
+    expect(framed(page.id)).toContain(`data-doodle-component-css="${source.button.id}"`)
     expect(actions.takeComponentIssues(page.id)).toEqual([])
     /* and it is not there to be used by itself */
     expect(() => insertInstance(target.id, { frameId: page.id, component: 'Button' }, actor)).toThrow(/was deleted/)
@@ -419,7 +419,7 @@ describe('detaching every instance', () => {
     expect(Math.max(...perTurn.values())).toBe(1)
     const direct = framed(frames[0]!.id)
     expect(direct).not.toContain(` ${DOODLE_ATTR.instance}="${button.id}"`)
-    expect(direct).toContain(`data-doop-detached-from="${button.id}.`)
+    expect(direct).toContain(`data-doodle-detached-from="${button.id}.`)
     expect(direct).toContain('Go 0')
     expect(deletedComponentsInUse(canvas)).toEqual([])
     const line = activityOf(canvas.id).find((item) => item.message.startsWith('detached'))
@@ -433,7 +433,7 @@ describe('detaching every instance', () => {
     const streaming = frames[0]!
     actions.appendFrameHtml(
       streaming.id,
-      '<!doctype html><html><head></head><body><doop-use component="Button" label="Streamed"></doop-use>',
+      '<!doctype html><html><head></head><body><doodle-use component="Button" label="Streamed"></doodle-use>',
       agent,
       { start: true },
     )
@@ -463,7 +463,7 @@ describe('detaching every instance', () => {
     actions.appendFrameHtml(streaming.id, '<p>last</p></body></html>', agent, { done: true })
     await propagation.whenIdle()
     expect(framed(streaming.id)).not.toContain(` ${DOODLE_ATTR.instance}="${button.id}"`)
-    expect(framed(streaming.id)).toContain(`data-doop-detached-from="${button.id}.`)
+    expect(framed(streaming.id)).toContain(`data-doodle-detached-from="${button.id}.`)
     expect(framed(streaming.id)).toContain('Streamed')
     expect(propagation.deferredFrames()).toEqual([])
     expect(deletedComponentsInUse(canvas)).toEqual([])
@@ -476,7 +476,7 @@ describe('detaching every instance', () => {
     const streaming = frames[0]!
     actions.appendFrameHtml(
       streaming.id,
-      '<!doctype html><html><head></head><body><doop-use component="Button" label="Left"></doop-use></body></html>',
+      '<!doctype html><html><head></head><body><doodle-use component="Button" label="Left"></doodle-use></body></html>',
       agent,
       { start: true },
     )
@@ -544,7 +544,7 @@ describe('agents', () => {
     ])
 
     const frame = await call('get_frame', { frame_id: frames[0]!.id })
-    expect(frame.text).not.toContain('<doop-use component=\\"Button\\"')
+    expect(frame.text).not.toContain('<doodle-use component=\\"Button\\"')
 
     const used = await call('insert_instance', { canvas_id: canvas.id, frame_id: frames[0]!.id, component: 'Button' })
     expect(used.isError).toBe(true)
@@ -572,7 +572,7 @@ describe('agents', () => {
     expect(deleted.isError).toBe(false)
     expect(deleted.data.detach).toMatchObject({ queued: true, frames: 7 })
     await propagation.whenIdle()
-    expect(framed(frames[0]!.id)).toContain(`data-doop-detached-from="${button.id}.`)
+    expect(framed(frames[0]!.id)).toContain(`data-doodle-detached-from="${button.id}.`)
     await client.close()
   })
 

@@ -27,7 +27,7 @@ import { photos, syntheticFrames } from './synthetic.ts'
 export const ASSET_PORT = Number(process.env.BENCH_ASSET_PORT ?? 4499)
 const ASSETS = `http://127.0.0.1:${ASSET_PORT}`
 const FIXTURES = path.join(import.meta.dirname, 'fixtures')
-const SITE = path.join(FIXTURES, 'doop-site', 'canvas.json')
+const SITE = path.join(FIXTURES, 'doodle-site', 'canvas.json')
 const PHOTOS_DIR = path.join(WORK_DIR, 'photos')
 export const EMAIL = 'bench@doodle.test'
 export const PASSWORD = 'password12345'
@@ -58,7 +58,7 @@ export const COMPONENT_VIEWS = ['components-icons', 'components-page']
 /** The canvases a seed holds: a sample canvas once its fixture is captured (capture.ts), two synthetic
  *  ones, and the component canvas's views. */
 export function canvasNames(): string[] {
-  return [...(existsSync(SITE) ? ['doop-site'] : []), 'synthetic-60', 'synthetic-400', ...COMPONENT_VIEWS]
+  return [...(existsSync(SITE) ? ['doodle-site'] : []), 'synthetic-60', 'synthetic-400', ...COMPONENT_VIEWS]
 }
 
 interface FixtureCanvas {
@@ -92,8 +92,8 @@ export async function ensureSeed(): Promise<Seed> {
     for (const name of canvasNames()) {
       if (COMPONENT_VIEWS.includes(name)) continue
       const fixture: FixtureCanvas =
-        name === 'doop-site'
-          ? (JSON.parse(readFileSync(SITE, 'utf8').replaceAll('{{assets}}', `${ASSETS}/doop-site`)) as FixtureCanvas)
+        name === 'doodle-site'
+          ? (JSON.parse(readFileSync(SITE, 'utf8').replaceAll('{{assets}}', `${ASSETS}/doodle-site`)) as FixtureCanvas)
           : {
               pages: [{ id: 'page1', name: 'Page 1' }],
               frames: syntheticFrames(Number(name.split('-')[1]), `${ASSETS}/synthetic`).map((f) => ({
@@ -191,7 +191,7 @@ const TYPES: Record<string, string> = {
   '.ttf': 'font/ttf',
 }
 
-/** Serves /synthetic/* (the generated photos) and /doop-site/* (the captured canvas's assets) on ASSET_PORT,
+/** Serves /synthetic/* (the generated photos) and /doodle-site/* (the captured canvas's assets) on ASSET_PORT,
  *  the one address every seeded frame names. */
 export async function startAssetServer(): Promise<HttpServer> {
   if (!existsSync(path.join(PHOTOS_DIR, '.complete'))) {
@@ -200,7 +200,7 @@ export async function startAssetServer(): Promise<HttpServer> {
   }
   const roots: Record<string, string> = {
     synthetic: PHOTOS_DIR,
-    'doop-site': path.join(FIXTURES, 'doop-site', 'assets'),
+    'doodle-site': path.join(FIXTURES, 'doodle-site', 'assets'),
   }
   const server = createServer((req, res) => {
     const [, root, ...rest] = new URL(req.url ?? '/', ASSETS).pathname.split('/')

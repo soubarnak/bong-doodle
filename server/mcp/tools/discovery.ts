@@ -28,8 +28,8 @@ export function registerDiscoveryTools(server: McpServer, ctx: ToolContext): voi
     'get_guide',
     {
       title: 'Read the Doodle agent guide',
-      description: `Read the Doodle agent guide. Call with topic "doop-instructions" ONCE before using other Doodle tools (the main guide: review checkpoints, the brief, streaming, frames, tokens, components, design quality, etiquette), and again if a long conversation may have compressed it. Other topics, to load when a task needs one: ${GUIDE_TOPICS.filter(
-        (topic) => topic !== 'doop-instructions',
+      description: `Read the Doodle agent guide. Call with topic "doodle-instructions" ONCE before using other Doodle tools (the main guide: review checkpoints, the brief, streaming, frames, tokens, components, design quality, etiquette), and again if a long conversation may have compressed it. Other topics, to load when a task needs one: ${GUIDE_TOPICS.filter(
+        (topic) => topic !== 'doodle-instructions',
       )
         .map((topic) => `"${topic}" (${GUIDE_TOPIC_SUMMARIES[topic]})`)
         .join('; ')}.`,

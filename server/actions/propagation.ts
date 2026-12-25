@@ -34,7 +34,7 @@ export function propagationPending(canvasId: string, componentId: string): boole
 
 /** A frame write that changed a main. Every other frame using it that is in memory is
  *  rendered again in the background (server/propagation.ts); one that is not is rendered
- *  from the component when its page is read. With DOOP_DEFER_COMPONENT_PROPAGATION the
+ *  from the component when its page is read. With DOODLE_DEFER_COMPONENT_PROPAGATION the
  *  frames in memory catch up on their own next write, or the next read of their page. */
 export function propagateFromFrameWrite(
   canvasId: string,
@@ -42,7 +42,7 @@ export function propagateFromFrameWrite(
   actor: Actor,
   originFrameId: string,
 ) {
-  if (env.DOOP_DEFER_COMPONENT_PROPAGATION) {
+  if (env.DOODLE_DEFER_COMPONENT_PROPAGATION) {
     for (const def of changed) broadcastComponent(canvasId, def, actor)
     return
   }

@@ -160,7 +160,7 @@ function viewOr(canvas: Canvas, def: ComponentDef, view: ComponentView | undefin
 /** What create_component from an element leaves to the agent: no other element on the canvas
  *  is linked to the new component, however alike it looks. */
 export const COPIES_STAY_PLAIN =
-  'Only this element became the component: copies of it elsewhere on the canvas stay plain markup. To make one an instance, read its frame with get_frame and replace the copy with the <doop-use> above in edit_frame_html, its own text and links as props.'
+  'Only this element became the component: copies of it elsewhere on the canvas stay plain markup. To make one an instance, read its frame with get_frame and replace the copy with the <doodle-use> above in edit_frame_html, its own text and links as props.'
 
 const asProps = (value: unknown) => value as Record<string, string> | undefined
 
@@ -169,7 +169,7 @@ const inferredProps = (names: string[]) => (names.length ? { inferred_props: nam
 /** Names the server made up are the ones worth a second look, while nothing uses them yet. */
 function inferredNote(names: string[]): string {
   if (!names.length) return ''
-  return ` Props inferred from the markup: ${names.join(', ')}. To name one yourself, write data-doop-prop on its element (now: update_component with find + replace on the template, before instances set it); pass props to give one a type or description.`
+  return ` Props inferred from the markup: ${names.join(', ')}. To name one yourself, write data-doodle-prop on its element (now: update_component with find + replace on the template, before instances set it); pass props to give one a type or description.`
 }
 
 /* a main's frame pads its component (`writeNewMain`): the size asked for is the component's own */
@@ -181,7 +181,7 @@ export const COMPONENT_TOOLS: ComponentTool[] = [
     name: 'list_components',
     title: 'List components',
     description:
-      "List the reusable components on a canvas: each name, its props and slots as a one-line signature, a ready-to-paste <doop-use> and how often it is used. Check this BEFORE writing markup: anything on this list must be used through <doop-use>, never redrawn. workspace_libraries lists what the canvas's workspace has published and this canvas does not use yet: write <doop-use> with that name and it is added, linked to its library. With libraries=true, also lists components on other canvases this account can read, ready for import_component.",
+      "List the reusable components on a canvas: each name, its props and slots as a one-line signature, a ready-to-paste <doodle-use> and how often it is used. Check this BEFORE writing markup: anything on this list must be used through <doodle-use>, never redrawn. workspace_libraries lists what the canvas's workspace has published and this canvas does not use yet: write <doodle-use> with that name and it is added, linked to its library. With libraries=true, also lists components on other canvases this account can read, ready for import_component.",
     readOnly: true,
     shape: {
       query: z.string().optional().describe('Only components whose name or description contains this'),
@@ -242,7 +242,7 @@ export const COMPONENT_TOOLS: ComponentTool[] = [
     name: 'get_component',
     title: 'Read a component',
     description:
-      'Read one component in full: its template (each element keyed with data-doop-part, the keys overrides use), its CSS, props, slots, where it is used, earlier revisions and where it lives in code. Read this before update_component.',
+      'Read one component in full: its template (each element keyed with data-doodle-part, the keys overrides use), its CSS, props, slots, where it is used, earlier revisions and where it lives in code. Read this before update_component.',
     readOnly: true,
     shape: { component: COMPONENT_REF },
     async run({ component }, { canvas }) {
@@ -257,13 +257,13 @@ export const COMPONENT_TOOLS: ComponentTool[] = [
     name: 'create_component',
     title: 'Create a component',
     description:
-      'Make a reusable component from new markup (html + css) or from an element already in a frame (frame_id + element). From markup, the main lands on the canvas\'s Components page and no instance is placed anywhere: to use it, write <doop-use component="…"> in a frame\'s HTML or call insert_instance. From an element (its data-doop-id from get_frame), that element stays where it is and becomes the main; other copies of it stay plain markup until you replace each with <doop-use> in edit_frame_html (insert_instance only adds one, it replaces nothing). Unless the markup already says otherwise, leaf text, image sources and link targets become props, named after what each element is (title, label, image, link, text) or its class; the result lists them. Name your own with data-doop-prop="label" (text), data-doop-prop="src:photo" (an image; on an <img> a bare name binds its src too), data-doop-prop="href:link,--accent:accent" (attributes, custom properties), data-doop-if="tone=ghost" or "show-icon" (conditional elements), data-doop-slot="actions" (content each instance supplies, add data-doop-slot-suggest="Button"). An enum prop in props sets data-<name> on the root, so variants are plain CSS: .btn[data-tone="ghost"] { … }. Give it a description saying when to use it: it is how the next agent knows.',
+      'Make a reusable component from new markup (html + css) or from an element already in a frame (frame_id + element). From markup, the main lands on the canvas\'s Components page and no instance is placed anywhere: to use it, write <doodle-use component="…"> in a frame\'s HTML or call insert_instance. From an element (its data-doodle-id from get_frame), that element stays where it is and becomes the main; other copies of it stay plain markup until you replace each with <doodle-use> in edit_frame_html (insert_instance only adds one, it replaces nothing). Unless the markup already says otherwise, leaf text, image sources and link targets become props, named after what each element is (title, label, image, link, text) or its class; the result lists them. Name your own with data-doodle-prop="label" (text), data-doodle-prop="src:photo" (an image; on an <img> a bare name binds its src too), data-doodle-prop="href:link,--accent:accent" (attributes, custom properties), data-doodle-if="tone=ghost" or "show-icon" (conditional elements), data-doodle-slot="actions" (content each instance supplies, add data-doodle-slot-suggest="Button"). An enum prop in props sets data-<name> on the root, so variants are plain CSS: .btn[data-tone="ghost"] { … }. Give it a description saying when to use it: it is how the next agent knows.',
     readOnly: false,
     shape: {
       name: z.string().describe('Short and unique, e.g. "Button", "Pricing Card"'),
       description: z.string().optional().describe('When to use this. Later agents choose by it'),
       frame_id: z.string().optional().describe('With element: make this existing element the main'),
-      element: z.string().optional().describe("The element's data-doop-id from get_frame"),
+      element: z.string().optional().describe("The element's data-doodle-id from get_frame"),
       html: z.string().optional().describe('New markup, one root element'),
       css: z.string().optional().describe('With html: the rules it needs, unscoped; they get scoped for you'),
       width: z.number().optional().describe(`With html: ${MAIN_WIDTH}`),
@@ -341,7 +341,7 @@ export const COMPONENT_TOOLS: ComponentTool[] = [
   {
     name: 'create_components',
     title: 'Create several components',
-    description: `Make up to ${MAX_BATCH_COMPONENTS} components from new markup in one call: the way to set up a canvas's component system (the primitives and patterns its screens are built from) before the first screen. Each entry takes what create_component takes from html: name, description, html (one root element), css, width, height, props, auto_props, code. Entries are made in order, so a later one can <doop-use> an earlier one: list primitives first (Button, Input, Badge), then what is built from them (Card, NavItem, Sidebar). Each entry stands alone: one that is refused is reported with its reason and the others are still made. The mains land on the Components page and no instance is placed anywhere; use them with <doop-use> in frame HTML. To make a component from an element already in a frame, use create_component.`,
+    description: `Make up to ${MAX_BATCH_COMPONENTS} components from new markup in one call: the way to set up a canvas's component system (the primitives and patterns its screens are built from) before the first screen. Each entry takes what create_component takes from html: name, description, html (one root element), css, width, height, props, auto_props, code. Entries are made in order, so a later one can <doodle-use> an earlier one: list primitives first (Button, Input, Badge), then what is built from them (Card, NavItem, Sidebar). Each entry stands alone: one that is refused is reported with its reason and the others are still made. The mains land on the Components page and no instance is placed anywhere; use them with <doodle-use> in frame HTML. To make a component from an element already in a frame, use create_component.`,
     readOnly: false,
     shape: {
       components: z
@@ -421,7 +421,7 @@ export const COMPONENT_TOOLS: ComponentTool[] = [
     name: 'update_component',
     title: 'Update a component',
     description:
-      "Change a component's main; every instance on the canvas follows in the background within moments, keeping its props and overrides, so this is how a sweeping design change is one call rather than one edit per screen. Small changes to the markup: find + replace on the template (from get_component). CSS is not searched: to change a style, pass the whole stylesheet as css. Rewrites: html (or template, the name get_component reads it back under; never both), keeping data-doop-part and data-doop-prop attributes where you can so overrides and prop values stay attached; a binding left out is carried over from the old main where the element lines up, and a prop that ends up bound to nothing is named in the result. The result reports the impact: which frames hold instances and are queued to follow (propagation), and how many of them are approved (they keep their sign-off). get_component shows where a component is used before you change it. A changed main is one undo-able revision: restore_component_version goes back.",
+      "Change a component's main; every instance on the canvas follows in the background within moments, keeping its props and overrides, so this is how a sweeping design change is one call rather than one edit per screen. Small changes to the markup: find + replace on the template (from get_component). CSS is not searched: to change a style, pass the whole stylesheet as css. Rewrites: html (or template, the name get_component reads it back under; never both), keeping data-doodle-part and data-doodle-prop attributes where you can so overrides and prop values stay attached; a binding left out is carried over from the old main where the element lines up, and a prop that ends up bound to nothing is named in the result. The result reports the impact: which frames hold instances and are queued to follow (propagation), and how many of them are approved (they keep their sign-off). get_component shows where a component is used before you change it. A changed main is one undo-able revision: restore_component_version goes back.",
     readOnly: false,
     destructive: true,
     shape: {
@@ -505,7 +505,7 @@ export const COMPONENT_TOOLS: ComponentTool[] = [
       frame_id: FRAME_ID,
       component: COMPONENT_REF,
       props: keyed(z.string()).optional().describe('Prop values, e.g. { "label": "Sign up", "tone": "ghost" }'),
-      target: z.string().optional().describe('A data-doop-id. Defaults to the page body'),
+      target: z.string().optional().describe('A data-doodle-id. Defaults to the page body'),
       position: z
         .enum(['append', 'prepend', 'before', 'after'])
         .optional()
@@ -593,7 +593,7 @@ export const COMPONENT_TOOLS: ComponentTool[] = [
     name: 'delete_component',
     title: 'Delete a component',
     description:
-      'Delete a component. Nothing changes in any design and no frame is rewritten: its instances keep exactly the markup they have and simply stop following it, its main stays in its frame as ordinary markup, and a component built from it keeps rendering as it did. It leaves the catalog, <doop-use> of it is refused, and get_canvas lists it under deletedComponents while instances of it remain. restore_component brings it back with every instance linked again. Pass detach_instances=true only when the human wants the leftovers to be plain markup for good: that rewrites every frame using it, in the background, and cannot be restored (it also works on a component that is already deleted).',
+      'Delete a component. Nothing changes in any design and no frame is rewritten: its instances keep exactly the markup they have and simply stop following it, its main stays in its frame as ordinary markup, and a component built from it keeps rendering as it did. It leaves the catalog, <doodle-use> of it is refused, and get_canvas lists it under deletedComponents while instances of it remain. restore_component brings it back with every instance linked again. Pass detach_instances=true only when the human wants the leftovers to be plain markup for good: that rewrites every frame using it, in the background, and cannot be restored (it also works on a component that is already deleted).',
     readOnly: false,
     destructive: true,
     shape: {
@@ -691,7 +691,7 @@ export const COMPONENT_TOOLS: ComponentTool[] = [
     name: 'import_component',
     title: 'Import a component from a library',
     description:
-      'Add a component, and whatever it is built from, from another canvas. From a workspace library (list_components → workspace_libraries) it is linked to what that library published and has no main here: change it on the library canvas. Writing <doop-use> with its name does the same without this call; use this when two libraries publish the same name. From any other canvas this account can read (list_components with libraries=true) it is copied with a main of its own. Either way a later change at the origin shows up as library_update_available and arrives only when sync_component pulls it, so publishing alone never changes this canvas.',
+      'Add a component, and whatever it is built from, from another canvas. From a workspace library (list_components → workspace_libraries) it is linked to what that library published and has no main here: change it on the library canvas. Writing <doodle-use> with its name does the same without this call; use this when two libraries publish the same name. From any other canvas this account can read (list_components with libraries=true) it is copied with a main of its own. Either way a later change at the origin shows up as library_update_available and arrives only when sync_component pulls it, so publishing alone never changes this canvas.',
     readOnly: false,
     shape: {
       source_canvas_id: z.string().describe('The library canvas'),

@@ -212,7 +212,7 @@ const DARK_COMPOUND = new RegExp(String.raw`(^|[\s>+~])(?:html|:root|body)?${DAR
 const DARK_ANY = new RegExp(DARK_MARKER)
 
 /** A selector conditioned on the app's dark switch, conditioned on Doodle's instead:
- *  `.x:is(.dark *)`, `.dark .x`, `html.dark .x` → `[data-doop-theme="dark"] .x`. */
+ *  `.x:is(.dark *)`, `.dark .x`, `html.dark .x` → `[data-doodle-theme="dark"] .x`. */
 export function darkSelector(selector: string): string {
   if (!DARK_ANY.test(selector)) return selector
   let rest = selector.replace(DARK_GROUP, '').replace(DARK_COMPOUND, '$1')

@@ -67,9 +67,11 @@ const nestedCard = (frameId: string) =>
     .slice(1)
     .find(Boolean)!
 
-const ids = (html: string) => [...html.matchAll(/data-doop-id="([^"]+)"/g)].map((match) => match[1]!)
+const ids = (html: string) => [...html.matchAll(/data-doodle-id="([^"]+)"/g)].map((match) => match[1]!)
 const instanceIdOf = (html: string, componentId: string) =>
-  new RegExp(`<[^>]*${DOODLE_ATTR.instance}="${componentId}"[^>]*>`).exec(html)![0].match(/data-doop-id="([^"]+)"/)![1]!
+  new RegExp(`<[^>]*${DOODLE_ATTR.instance}="${componentId}"[^>]*>`)
+    .exec(html)![0]
+    .match(/data-doodle-id="([^"]+)"/)![1]!
 
 describe('components edge cases', () => {
   let canvasId: string
@@ -88,18 +90,18 @@ describe('components edge cases', () => {
     const button = makeComponent(
       canvasId,
       'Button',
-      (id) => `<button class="btn" ${DOODLE_ATTR.component}="${id}"><span data-doop-prop="label">Buy</span></button>`,
+      (id) => `<button class="btn" ${DOODLE_ATTR.component}="${id}"><span data-doodle-prop="label">Buy</span></button>`,
       '.btn { color: red }',
     )
     const card = makeComponent(
       canvasId,
       'Card',
       (id) =>
-        `<div class="card" ${DOODLE_ATTR.component}="${id}"><h2>Title</h2><doop-use component="${button.def.id}"></doop-use></div>`,
+        `<div class="card" ${DOODLE_ATTR.component}="${id}"><h2>Title</h2><doodle-use component="${button.def.id}"></doodle-use></div>`,
       '.card { padding: 8px }',
     )
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(page.id, { html: doc(`<doop-use component="${card.def.id}"></doop-use>`) }, actor)
+    actions.updateFrame(page.id, { html: doc(`<doodle-use component="${card.def.id}"></doodle-use>`) }, actor)
     return { button, card, page }
   }
 
@@ -111,7 +113,7 @@ describe('components edge cases', () => {
       '.pill { color: red }',
     )
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(page.id, { html: doc(`<doop-use component="${def.id}"></doop-use>`) }, actor)
+    actions.updateFrame(page.id, { html: doc(`<doodle-use component="${def.id}"></doodle-use>`) }, actor)
     const id = instanceIdOf(store.getFrame(page.id)!.html, def.id)
     changeInstances(canvasId, page.id, [{ instanceId: id, detach: true }], actor)
     const html = store.getFrame(page.id)!.html
@@ -133,7 +135,7 @@ describe('components edge cases', () => {
       '.pill { color: red }',
     )
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(page.id, { html: doc(`<doop-use component="${def.id}"></doop-use>`) }, actor)
+    actions.updateFrame(page.id, { html: doc(`<doodle-use component="${def.id}"></doodle-use>`) }, actor)
     const before = store.getFrame(page.id)!.html
     deleteComponent(canvasId, def.id, actor)
     /* deleting writes nothing: the instance is the markup it was */
@@ -166,7 +168,7 @@ describe('components edge cases', () => {
     const { missing } = changeInstances(canvasId, page.id, [{ instanceId: id, props: { label: 'Pay' } }], actor)
     expect(missing).toEqual([])
     expect(store.getFrame(page.id)!.html).toContain('Pay')
-    expect(store.getFrame(page.id)!.html).toContain(`data-doop-id="${id}"`)
+    expect(store.getFrame(page.id)!.html).toContain(`data-doodle-id="${id}"`)
   })
 
   it('detaches a nested instance from its own id', () => {
@@ -179,7 +181,7 @@ describe('components edge cases', () => {
     /* only that link is cut: the card around it stays an instance, and the button keeps its look */
     expect(html).toContain(`${DOODLE_ATTR.instance}="${card}"`)
     expect(html).not.toContain(` ${DOODLE_ATTR.instance}="${button.def.id}"`)
-    expect(html).toMatch(/data-doop-detached-from="[^"]+"/)
+    expect(html).toMatch(/data-doodle-detached-from="[^"]+"/)
     expect(html).toContain('color: red')
   })
 
@@ -199,16 +201,16 @@ describe('components edge cases', () => {
     const link = makeComponent(
       canvasId,
       'Link',
-      (id) => `<a class="link" ${DOODLE_ATTR.component}="${id}"><span data-doop-prop="label">More</span></a>`,
+      (id) => `<a class="link" ${DOODLE_ATTR.component}="${id}"><span data-doodle-prop="label">More</span></a>`,
     )
     const written = (componentId: string) => {
-      const frameId = makeFrame(`<doop-use component="${componentId}"></doop-use>`)
+      const frameId = makeFrame(`<doodle-use component="${componentId}"></doodle-use>`)
       const body = html(frameId).slice(html(frameId).indexOf('<body>') + 6)
       return body.slice(0, body.indexOf('</body>'))
     }
     const nestedButton = new RegExp(`<button[^>]*${DOODLE_ATTR.instance}="${button.def.id}"[^>]*>[\\s\\S]*?</button>`)
-    const part = /data-doop-part="([^"]+)"/.exec(nestedButton.exec(html(page.id))![0])![1]!
-    const inPlace = (markup: string) => markup.replace(/^<(\w+)/, `<$1 data-doop-part="${part}"`)
+    const part = /data-doodle-part="([^"]+)"/.exec(nestedButton.exec(html(page.id))![0])![1]!
+    const inPlace = (markup: string) => markup.replace(/^<(\w+)/, `<$1 data-doodle-part="${part}"`)
 
     /* the card's button replaced by a link, in the button's place */
     actions.updateFrame(page.id, { html: html(page.id).replace(nestedButton, inPlace(written(link.def.id))) }, actor)
@@ -237,10 +239,10 @@ describe('components edge cases', () => {
     const { def } = makeComponent(
       canvasId,
       'Box',
-      (id) => `<div class="box" data-doop-slot="content" ${DOODLE_ATTR.component}="${id}"></div>`,
+      (id) => `<div class="box" data-doodle-slot="content" ${DOODLE_ATTR.component}="${id}"></div>`,
     )
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(page.id, { html: doc(`<doop-use component="${def.id}"><p>Custom</p></doop-use>`) }, actor)
+    actions.updateFrame(page.id, { html: doc(`<doodle-use component="${def.id}"><p>Custom</p></doodle-use>`) }, actor)
     const frame = store.getFrame(page.id)!
     expect(frame.html).toContain('<p>Custom</p>')
     expect(compactDocument(frame.html, contextFor(canvasId))).toContain('<p>Custom</p>')
@@ -256,15 +258,15 @@ describe('components edge cases', () => {
       canvasId,
       'Menu',
       (id) =>
-        `<section data-doop-component="${id}"><template data-doop-slot="actions"><b>Save</b></template></section>`,
+        `<section data-doodle-component="${id}"><template data-doodle-slot="actions"><b>Save</b></template></section>`,
     )
-    const use = (fill: string) => `<doop-use component="${def.id}">${fill}</doop-use>`
+    const use = (fill: string) => `<doodle-use component="${def.id}">${fill}</doodle-use>`
     const custom = '<template slot="actions"><i>Open</i><template>More</template></template>'
     const empty = '<template slot="actions"></template>'
     const page = makeFrame(use(custom) + use(empty) + use(''))
     const frame = store.getFrame(page)!
     const compact = compactFrameHtml(frame)
-    const fills = [...compact.matchAll(/<doop-use\b[^>]*>(.*?)<\/doop-use>/gs)].map((match) => match[1])
+    const fills = [...compact.matchAll(/<doodle-use\b[^>]*>(.*?)<\/doodle-use>/gs)].map((match) => match[1])
     expect(fills).toEqual([custom, empty, '<template slot="actions"><b>Save</b></template>'])
     const before = frame.html
     actions.updateFrame(page, { html: compact }, actor)
@@ -281,7 +283,7 @@ describe('components edge cases', () => {
       (id) =>
         `<section ${DOODLE_ATTR.component}="${id}"><style>.t { color: red }</style><h1 class="t">Hi</h1></section>`,
     )
-    const page = makeFrame(`<doop-use component="${def.id}"></doop-use>`)
+    const page = makeFrame(`<doodle-use component="${def.id}"></doodle-use>`)
     expect(html(page)).not.toContain(DOODLE_ATTR.overrides)
     const before = html(page)
     actions.updateFrame(page, { html: before }, actor)
@@ -296,10 +298,10 @@ describe('components edge cases', () => {
     const { def } = makeComponent(
       canvasId,
       'Box',
-      (id) => `<div class="box" ${DOODLE_ATTR.component}="${id}"><div data-doop-slot="">Empty</div></div>`,
+      (id) => `<div class="box" ${DOODLE_ATTR.component}="${id}"><div data-doodle-slot="">Empty</div></div>`,
     )
     const page = makeFrame(
-      `<doop-use component="${def.id}"><doop-use component="${def.id}"><p>Inner</p></doop-use></doop-use>`,
+      `<doodle-use component="${def.id}"><doodle-use component="${def.id}"><p>Inner</p></doodle-use></doodle-use>`,
     )
     expect(html(page).match(new RegExp(` ${DOODLE_ATTR.instance}="${def.id}"`, 'g'))).toHaveLength(2)
     expect(html(page)).toContain('<p>Inner</p>')
@@ -318,13 +320,13 @@ describe('components edge cases', () => {
       '.btn { color: var(--brand) }',
     )
     /* the token and font blocks landed after the first pass: the second save sees them */
-    expect(html(frame.id)).toContain('data-doop-tokens')
+    expect(html(frame.id)).toContain('data-doodle-tokens')
     actions.updateFrame(frame.id, { html: html(frame.id) }, actor)
     expect(revOf(def.id)).toBe(1)
-    const page = makeFrame(`<doop-use component="${def.id}"></doop-use>`)
-    expect(html(page)).not.toMatch(/data-doop-component-css[\s\S]*?--brand: red/)
+    const page = makeFrame(`<doodle-use component="${def.id}"></doodle-use>`)
+    expect(html(page)).not.toMatch(/data-doodle-component-css[\s\S]*?--brand: red/)
     actions.setTokens(canvasId, [{ name: '--brand', value: 'blue' }], actor)
-    expect(html(page)).toMatch(/data-doop-tokens[\s\S]*?--brand:\s*blue/)
+    expect(html(page)).toMatch(/data-doodle-tokens[\s\S]*?--brand:\s*blue/)
     expect(html(page)).not.toContain('red')
   })
 
@@ -332,15 +334,15 @@ describe('components edge cases', () => {
     const button = makeComponent(
       canvasId,
       'Button',
-      (id) => `<button ${DOODLE_ATTR.component}="${id}"><span data-doop-prop="label">Buy</span></button>`,
+      (id) => `<button ${DOODLE_ATTR.component}="${id}"><span data-doodle-prop="label">Buy</span></button>`,
     )
     const card = makeComponent(
       canvasId,
       'Card',
       (id) =>
-        `<div class="card" ${DOODLE_ATTR.component}="${id}"><doop-use component="${button.def.id}" label="Go"></doop-use></div>`,
+        `<div class="card" ${DOODLE_ATTR.component}="${id}"><doodle-use component="${button.def.id}" label="Go"></doodle-use></div>`,
     )
-    const page = makeFrame(`<doop-use component="${card.def.id}"></doop-use>`)
+    const page = makeFrame(`<doodle-use component="${card.def.id}"></doodle-use>`)
     expect(html(page)).toContain('Go')
     actions.updateFrame(card.frame.id, { html: html(card.frame.id).replace('>Go<', '>Stop<') }, actor)
     await propagation.whenIdle()
@@ -352,9 +354,9 @@ describe('components edge cases', () => {
     const { def } = makeComponent(
       canvasId,
       'Btn',
-      (id) => `<button ${DOODLE_ATTR.component}="${id}"><span data-doop-prop="label">Buy</span></button>`,
+      (id) => `<button ${DOODLE_ATTR.component}="${id}"><span data-doodle-prop="label">Buy</span></button>`,
     )
-    const page = makeFrame(`<doop-use component="${def.id}" overrides='{"icon": null}'></doop-use>`)
+    const page = makeFrame(`<doodle-use component="${def.id}" overrides='{"icon": null}'></doodle-use>`)
     expect(html(page)).toContain(` ${DOODLE_ATTR.instance}="${def.id}"`)
     expect(html(page)).toContain('Buy')
     expect(html(page)).not.toContain(DOODLE_ATTR.overrides)
@@ -366,7 +368,7 @@ describe('components edge cases', () => {
     const b = makeComponent(canvasId, 'B', (id) => `<b class="b" ${DOODLE_ATTR.component}="${id}">b</b>`)
     actions.updateFrame(
       b.frame.id,
-      { html: html(b.frame.id).replace('</body>', `<doop-use component="${a.def.id}"></doop-use></body>`) },
+      { html: html(b.frame.id).replace('</body>', `<doodle-use component="${a.def.id}"></doodle-use></body>`) },
       actor,
     )
     expect(html(b.frame.id)).toContain(`<link ${DOODLE_ATTR.componentHead} rel="stylesheet"`)
@@ -386,7 +388,7 @@ describe('components edge cases', () => {
       'Action',
       (id) => `<div ${DOODLE_ATTR.component}="${id}"><button class="cta">Go</button></div>`,
     )
-    const page = makeFrame(`<doop-use component="${def.id}"></doop-use>`)
+    const page = makeFrame(`<doodle-use component="${def.id}"></doodle-use>`)
     const changed = html(page).replace(/<button class="cta"([^>]*)>Go<\/button>/, '<a class="cta"$1 href="/go">Go</a>')
     expect(changed).not.toBe(html(page))
     actions.updateFrame(page, { html: changed }, actor)
@@ -475,7 +477,7 @@ describe('components edge cases', () => {
       updateComponent(
         source,
         lib.def.id,
-        { html: `<div class="card"><h2>Title</h2><doop-use component="${badge.def.id}"></doop-use></div>` },
+        { html: `<div class="card"><h2>Title</h2><doodle-use component="${badge.def.id}"></doodle-use></div>` },
         actor,
       )
       const { updated } = syncComponent(canvasId, lib.def.id, actor, () => true)
@@ -491,7 +493,7 @@ describe('components edge cases', () => {
       const card = makeComponent(
         source,
         'Card',
-        (id) => `<div ${DOODLE_ATTR.component}="${id}"><doop-use component="${badge.def.id}"></doop-use></div>`,
+        (id) => `<div ${DOODLE_ATTR.component}="${id}"><doodle-use component="${badge.def.id}"></doodle-use></div>`,
       )
       importComponent(canvasId, source, card.def.id, actor)
       updateComponent(source, badge.def.id, { html: `<b>Newer</b>` }, actor)
@@ -526,14 +528,14 @@ describe('components edge cases', () => {
     })
   })
 
-  it.each(['id', 'component', 'class', 'style', 'overrides', 'slot', 'data-doop-part'])(
-    'refuses a prop called %s, which <doop-use> keeps for itself',
+  it.each(['id', 'component', 'class', 'style', 'overrides', 'slot', 'data-doodle-part'])(
+    'refuses a prop called %s, which <doodle-use> keeps for itself',
     (name) => {
       expect(() => validProps([{ name, type: 'text' }])).toThrow()
     },
   )
 
-  it('does not infer a prop from a class that would collide with <doop-use>', () => {
+  it('does not infer a prop from a class that would collide with <doodle-use>', () => {
     const created = createComponentFromElement(
       canvasId,
       { name: 'Reserved', frameId: makeFrame(`<p class="id">Hello</p>`), element: 'p' },
@@ -564,14 +566,14 @@ describe('components edge cases', () => {
       canvasId,
       'Panel',
       (id) =>
-        `<div ${DOODLE_ATTR.component}="${id}" data-doop-prop="aria-expanded:open"><p data-doop-if="open">Body</p></div>`,
+        `<div ${DOODLE_ATTR.component}="${id}" data-doodle-prop="aria-expanded:open"><p data-doodle-if="open">Body</p></div>`,
       '',
       [{ name: 'open', type: 'boolean', default: 'true' }],
     )
     const saved = store.getComponents(canvasId).find((candidate) => candidate.id === def.id)!
     expect(saved.props.find((prop) => prop.name === 'open')?.default).toBe('true')
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(page.id, { html: doc(`<doop-use component="${def.id}"></doop-use>`) }, actor)
+    actions.updateFrame(page.id, { html: doc(`<doodle-use component="${def.id}"></doodle-use>`) }, actor)
     expect(store.getFrame(page.id)!.html).toContain('Body')
   })
 
@@ -635,13 +637,13 @@ describe('components edge cases', () => {
     const { def } = makeComponent(
       canvasId,
       'Code',
-      (id) => `<div ${DOODLE_ATTR.component}="${id}"><code data-doop-slot="body"></code></div>`,
+      (id) => `<div ${DOODLE_ATTR.component}="${id}"><code data-doodle-slot="body"></code></div>`,
     )
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
     const body = '  indented\n    code  '
     actions.updateFrame(
       page.id,
-      { html: doc(`<doop-use component="${def.id}"><template slot="body">${body}</template></doop-use>`) },
+      { html: doc(`<doodle-use component="${def.id}"><template slot="body">${body}</template></doodle-use>`) },
       actor,
     )
     expect(store.getFrame(page.id)!.html).toContain(`>${body}</code>`)
@@ -656,7 +658,7 @@ describe('components edge cases', () => {
       (id) => `<div class="pill" ${DOODLE_ATTR.component}="${id}">Old</div>`,
     )
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
-    actions.appendFrameHtml(page.id, doc(`<doop-use component="${def.id}"></doop-use>`), actor, { start: true })
+    actions.appendFrameHtml(page.id, doc(`<doodle-use component="${def.id}"></doodle-use>`), actor, { start: true })
     updateComponent(canvasId, def.id, { html: `<div class="pill">Fresh</div>` }, actor)
     expect(store.getFrame(page.id)!.html).not.toContain('Fresh')
     await settleIdleStreams(Date.now() + 60_000)
@@ -676,7 +678,7 @@ describe('components edge cases', () => {
     /* the instance's markup still says `pulse`, so that is the name its keyframes keep */
     expect(saved.css).toMatch(/@keyframes pulse\s*\{/)
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(page.id, { html: doc(`<doop-use component="${def.id}"></doop-use>`) }, actor)
+    actions.updateFrame(page.id, { html: doc(`<doodle-use component="${def.id}"></doodle-use>`) }, actor)
     expect(html(page.id)).toContain('font-family: Brand; src: url(/brand.woff2)')
     expect(html(page.id)).toMatch(/@keyframes pulse\s*\{/)
   })
@@ -692,7 +694,7 @@ describe('components edge cases', () => {
       link,
     )
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(page.id, { html: doc(`<doop-use component="${def.id}"></doop-use>`) }, actor)
+    actions.updateFrame(page.id, { html: doc(`<doodle-use component="${def.id}"></doodle-use>`) }, actor)
     expect(html(page.id)).toContain(`<link ${DOODLE_ATTR.componentHead} rel="stylesheet"`)
     changeInstances(canvasId, page.id, [{ instanceId: instanceIdOf(html(page.id), def.id), detach: true }], actor)
     expect(html(page.id)).toContain(link)

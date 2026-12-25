@@ -58,7 +58,7 @@ const FEEDBACK: TaskFeedback = {
 
 async function connect() {
   const server = buildMcpServer('Test Owner', OWNER_ID)
-  const client = new Client({ name: 'doop-read-only-feedback-test', version: '1.0.0' })
+  const client = new Client({ name: 'doodle-read-only-feedback-test', version: '1.0.0' })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
   await client.connect(clientTransport)

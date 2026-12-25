@@ -10,7 +10,7 @@ const button: ComponentDef = {
   ...blankComponent(() => 'cbutton001', { name: 'Button', by: 'Ada', now: 1 }),
   rev: 1,
   template:
-    '<button data-doop-part="root"><b data-doop-part="text" data-doop-prop="label">Buy</b><i data-doop-part="icon" data-doop-slot="icon"></i></button>',
+    '<button data-doodle-part="root"><b data-doodle-part="text" data-doodle-prop="label">Buy</b><i data-doodle-part="icon" data-doodle-slot="icon"></i></button>',
   props: [
     { name: 'label', type: 'text' },
     { name: 'tone', type: 'enum', options: ['blue', 'red'], default: 'blue' },
@@ -39,7 +39,7 @@ it('adapts the existing prop, variant and keyed slot schema without treating a m
 
 it('resolves references and legacy expanded instances before composing shared CSS', () => {
   const html =
-    '<html><head></head><body><doop-use component="cbutton001" id="abc123" label="Pay"></doop-use></body></html>'
+    '<html><head></head><body><doodle-use component="cbutton001" id="abc123" label="Pay"></doodle-use></body></html>'
   const source = restingHtml(html, resources.components)
   const expanded = runtime.resolve(source, resources, 'button')
   expect(expanded).toContain('>Pay</b>')
@@ -58,7 +58,7 @@ const edit = {
   expected: { kind: 'inherit' },
   next: { kind: 'literal', value: 'Buy' },
 } as const
-const use = '<doop-use component="cbutton001" id="abc123"></doop-use>'
+const use = '<doodle-use component="cbutton001" id="abc123"></doodle-use>'
 const documentOf = (text: string) => restingHtml(text, resources.components)
 
 it('patches only the addressed start tag without expanding siblings or interpreting script contents', () => {
@@ -73,8 +73,11 @@ it('patches only the addressed start tag without expanding siblings or interpret
     kind: 'patch',
     required: [button],
     inverse: { ...edit, expected: next, expectedValue: next.value, next: edit.expected },
-    reference: { before: use, after: use.replace('></doop-use>', ' label="Pay &quot;&lt;&amp;&#13;\n"></doop-use>') },
-    source: prefix + use.replace('></doop-use>', ' label="Pay &quot;&lt;&amp;&#13;\n"></doop-use>'),
+    reference: {
+      before: use,
+      after: use.replace('></doodle-use>', ' label="Pay &quot;&lt;&amp;&#13;\n"></doodle-use>'),
+    },
+    source: prefix + use.replace('></doodle-use>', ' label="Pay &quot;&lt;&amp;&#13;\n"></doodle-use>'),
   })
   expectTypeOf<ReturnType<typeof runtime.renderStatic>>().not.toExtend<Parameters<typeof runtime.applyEdit>[0]>()
 })
@@ -115,12 +118,12 @@ it('refuses stale, ambiguous or unsupported edits without an inferred rewrite', 
   expect(runtime.applyEdit(source, resources, { ...edit, property: 'unexpected' }).kind).toBe('unsupported')
   const unbound = { ...resources, components: [{ ...button, template: '<button>Buy</button>' }] }
   expect(runtime.applyEdit(source, unbound, edit).kind).toBe('unsupported')
-  expect(runtime.applyEdit(documentOf(use.replace('</doop-use>', '')), resources, edit).kind).toBe('unsupported')
+  expect(runtime.applyEdit(documentOf(use.replace('</doodle-use>', '')), resources, edit).kind).toBe('unsupported')
 })
 
 it('checks the same instance IDs inside template contents that the resolver expands', () => {
   const source = documentOf(`${use}<template><template>${use}</template></template>`)
-  expect(runtime.resolve(source, resources, 'template').match(/data-doop-id="abc123"/g)).toHaveLength(2)
+  expect(runtime.resolve(source, resources, 'template').match(/data-doodle-id="abc123"/g)).toHaveLength(2)
   expect(runtime.applyEdit(source, resources, edit).kind).toBe('conflict')
 
   const other = `<template>${use.replace('abc123', 'def456')}</template>`
@@ -128,12 +131,12 @@ it('checks the same instance IDs inside template contents that the resolver expa
     kind: 'patch',
     required: [button],
     inverse: { ...edit, expected: edit.next, expectedValue: edit.next.value, next: edit.expected },
-    reference: { before: use, after: use.replace('></doop-use>', ' label="Buy"></doop-use>') },
-    source: use.replace('></doop-use>', ' label="Buy"></doop-use>') + other,
+    reference: { before: use, after: use.replace('></doodle-use>', ' label="Buy"></doodle-use>') },
+    source: use.replace('></doodle-use>', ' label="Buy"></doodle-use>') + other,
   })
 })
 
-const withSlot = (inner: string) => use.replace('</doop-use>', inner + '</doop-use>')
+const withSlot = (inner: string) => use.replace('</doodle-use>', inner + '</doodle-use>')
 const iconSlot = (inner: string) => slotFill('icon', 'icon', inner)
 
 it('preserves the slot bytes and a later collaborator edit through a property change and undo', () => {
@@ -167,22 +170,22 @@ it('refuses ambiguous slots, hidden components and bindings a filled slot would 
     '<template slot="icon" class="x"></template>',
     iconSlot('A') + iconSlot('B'),
     iconSlot(`<select>${use}</select>`),
-    iconSlot('<b data-doop-instance="other">Copy</b>'),
-    iconSlot('<template><b data-doop-component="other">Main</b></template>'),
-    iconSlot('<b data-doop-lost-use="x">Lost</b>'),
+    iconSlot('<b data-doodle-instance="other">Copy</b>'),
+    iconSlot('<template><b data-doodle-component="other">Main</b></template>'),
+    iconSlot('<b data-doodle-lost-use="x">Lost</b>'),
   ])
     expect(runtime.applyEdit(documentOf(withSlot(inner)), resources, edit).kind).toBe('unsupported')
   // A valid placement reusing the owner's ID is an identity conflict.
   expect(runtime.applyEdit(documentOf(withSlot(iconSlot(use))), resources, edit).kind).toBe('conflict')
-  const slot = '<i data-doop-part="icon" data-doop-slot="icon"></i>'
+  const slot = '<i data-doodle-part="icon" data-doodle-slot="icon"></i>'
   const source = documentOf(withSlot(iconSlot('Mine')))
   for (const replacement of [
     slot + slot,
     slot.replace('part="icon"', 'part="text"'),
     slot.replace('slot="icon"', 'slot="other"'),
-    `<span data-doop-if="tone=red">${slot}</span>`,
-    `<span data-doop-prop="label">${slot}</span>`,
-    slot.replace('</i>', '<span data-doop-prop="label">Hidden</span></i>'),
+    `<span data-doodle-if="tone=red">${slot}</span>`,
+    `<span data-doodle-prop="label">${slot}</span>`,
+    slot.replace('</i>', '<span data-doodle-prop="label">Hidden</span></i>'),
   ]) {
     const components = [{ ...button, template: button.template.replace(slot, replacement) }]
     expect(runtime.applyEdit(source, { ...resources, components }, edit).kind).toBe('unsupported')

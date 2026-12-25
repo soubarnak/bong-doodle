@@ -20,7 +20,7 @@ function mainIn(html: string): Tree.Element {
 
 const frame = (main: string) => `<!doctype html><html><head></head><body><div class="page">${main}</div></body></html>`
 
-const SCOPE = ':where([data-doop-instance="cmp"])'
+const SCOPE = ':where([data-doodle-instance="cmp"])'
 
 describe('a main taking rules for states it is not in yet', () => {
   it('keeps an attribute state on its root, as a condition', () => {

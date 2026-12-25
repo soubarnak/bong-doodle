@@ -25,11 +25,11 @@ async function getHtmlToTailwind(): Promise<ConverterFn> {
 }
 
 describe('htmlToReact (AC-10, AC-12)', () => {
-  it('test_ac10_converts_class_for_style_void_tags_and_strips_data_doop', async () => {
+  it('test_ac10_converts_class_for_style_void_tags_and_strips_data_doodle', async () => {
     const htmlToReact = await getHtmlToReact()
     const input = [
-      '<div class="card hero" data-doop-id="el-1" data-doop-node="box" style="background-color: #ffffff; font-size: 14px; border-radius: 8px; flex-direction: column">',
-      '  <label for="email-input" data-doop-selected="true">Email</label>',
+      '<div class="card hero" data-doodle-id="el-1" data-doodle-node="box" style="background-color: #ffffff; font-size: 14px; border-radius: 8px; flex-direction: column">',
+      '  <label for="email-input" data-doodle-selected="true">Email</label>',
       '  <input id="email-input" type="email" placeholder="you@example.com">',
       '  <img src="/logo.png" alt="Logo">',
       '  <br>',
@@ -43,7 +43,7 @@ describe('htmlToReact (AC-10, AC-12)', () => {
     expect(output).not.toMatch(/\bclass="/)
     expect(output).toContain('htmlFor="email-input"')
     expect(output).not.toMatch(/\sfor="/)
-    expect(output).not.toContain('data-doop')
+    expect(output).not.toContain('data-doodle')
 
     expect(output).toContain('style={{')
     expect(output).toContain('backgroundColor')
@@ -137,11 +137,11 @@ describe('htmlToTailwind (AC-11, AC-12)', () => {
   it('test_ac11_maps_shadow_blur_blend_mode_and_preserves_residual_style', async () => {
     const htmlToTailwind = await getHtmlToTailwind()
     const input =
-      '<div data-doop-id="fx-1" style="box-shadow: 0 4px 12px rgba(0,0,0,0.25); filter: blur(8px); backdrop-filter: blur(12px); mix-blend-mode: multiply; writing-mode: vertical-rl">FX</div>'
+      '<div data-doodle-id="fx-1" style="box-shadow: 0 4px 12px rgba(0,0,0,0.25); filter: blur(8px); backdrop-filter: blur(12px); mix-blend-mode: multiply; writing-mode: vertical-rl">FX</div>'
 
     const output = htmlToTailwind(input)
 
-    expect(output).not.toContain('data-doop')
+    expect(output).not.toContain('data-doodle')
     expect(output).toMatch(/\bshadow-/)
     expect(output).toMatch(/\bblur-/)
     expect(output).toMatch(/\bbackdrop-blur-/)

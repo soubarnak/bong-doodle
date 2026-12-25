@@ -1,4 +1,4 @@
-# DESIGN - doop
+# DESIGN - doodle
 
 Design tokens live in `src/styles.css` as CSS custom properties, mapped into Tailwind 4 via
 `@theme`. shadcn is configured with style `radix-nova`, base color `neutral`, CSS variables on,
@@ -7,7 +7,7 @@ rather than hand-rolling primitives; it writes into `src/components/ui` per the 
 
 ## Palette
 
-White system (Doodle UI v2, canvas guideline `doop-ui-system`): neutral greys, no warm cream.
+White system (Doodle UI v2, canvas guideline `doodle-ui-system`): neutral greys, no warm cream.
 
 - `--paper` `#fdfdfd` (page ground) / `--paper-deep` `#f0f0f0` (pressed or selected row fill) / `--sub`
   `#f7f7f7` (filled field wells) - background layers.
@@ -91,7 +91,7 @@ White system (Doodle UI v2, canvas guideline `doop-ui-system`): neutral greys, n
 
 - Light is the default; `.dark` on `<html>` switches every token above. The shadcn semantic set
   resolves through `--paper` / `--ink`, so `.dark` redefines only the primitives and shadows.
-- The preference (`light` / `dark` / `system`) lives in `localStorage` under `doop-theme`, per
+- The preference (`light` / `dark` / `system`) lives in `localStorage` under `doodle-theme`, per
   browser. `index.html` paints it before the bundle loads; `src/lib/theme.ts` owns it after that
   (`initTheme()` in `main.tsx`, `useTheme()` in components). Controls: Settings -> Appearance and
   the account menu.

@@ -108,7 +108,7 @@ function streamHost(canvasId: string): StreamHost<Actor> {
   const canvas = () => store.getCanvas(canvasId)
   return {
     ...memoryStreams,
-    leanFrames: env.DOOP_LEAN_FRAME_STORAGE,
+    leanFrames: env.DOODLE_LEAN_FRAME_STORAGE,
     components: () => canvas()?.components ?? [],
     supplies: () => {
       const held = canvas()
@@ -208,7 +208,7 @@ export function appendFrameHtml(
   try {
     return appendChunk(frameId, chunk, actor, opts)
   } catch (error) {
-    /* a chunk refused for a <doop-use> it leaves open: the stream stays open for it to come
+    /* a chunk refused for a <doodle-use> it leaves open: the stream stays open for it to come
        again, and that counts as the agent at work, so the idle sweep does not settle the stream
        meanwhile. Set past the chunk's undo, and not journaled, so the refusal's undo keeps it */
     const stream = error instanceof WriteRefusedError ? memoryStreams.stream(frameId) : undefined

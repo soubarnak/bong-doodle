@@ -9,7 +9,7 @@ import { onFrameMessage } from '../src/lib/frameBridge'
 /* a frame's window, as far as the editor's listener sees it: the source of a message */
 const frameWindow = () => ({}) as Window
 
-function post(from: Window, type = 'doop:frame-ready') {
+function post(from: Window, type = 'doodle:frame-ready') {
   window.dispatchEvent(new MessageEvent('message', { data: { type }, source: from }))
 }
 
@@ -40,7 +40,7 @@ it('ignores what is not a runtime message', () => {
   const a = frameWindow()
   const heard = subscribe(() => a)
   post(a, 'something-else')
-  window.dispatchEvent(new MessageEvent('message', { data: 'doop:frame-ready', source: a }))
+  window.dispatchEvent(new MessageEvent('message', { data: 'doodle:frame-ready', source: a }))
   expect(heard).not.toHaveBeenCalled()
 })
 

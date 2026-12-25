@@ -162,14 +162,14 @@ export function createContext(flags: Flags, args: string[], env: NodeJS.ProcessE
       if (!id)
         throw usage(
           'no canvas to act on',
-          'pass --canvas <id>, or link this directory with `doop link <canvas id, name or URL>`',
+          'pass --canvas <id>, or link this directory with `doodle link <canvas id, name or URL>`',
         )
       return id
     },
     canvas() {
       canvas ??= callJson<CanvasInfo>(context.connection, 'get_canvas', { canvas_id: context.canvasId() }).then(
         ({ value, result }) => {
-          /* get_canvas's own note is a briefing for a designing agent; `doop guide` carries it */
+          /* get_canvas's own note is a briefing for a designing agent; `doodle guide` carries it */
           context.feedback.push(...result.feedback)
           return value
         },
@@ -199,7 +199,11 @@ export function createContext(flags: Flags, args: string[], env: NodeJS.ProcessE
         )
       const [frame] = matches
       if (!frame)
-        throw new CliError(`no frame "${ref}" on this canvas`, EXIT.notFound, '`doop frames` lists them by name and id')
+        throw new CliError(
+          `no frame "${ref}" on this canvas`,
+          EXIT.notFound,
+          '`doodle frames` lists them by name and id',
+        )
       const file = project ? Object.entries(project.frames).find(([, entry]) => entry.id === frame.id)?.[0] : undefined
       return { id: frame.id, name: frame.name, ...(file ? { file } : {}) }
     },

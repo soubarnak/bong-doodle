@@ -7,9 +7,9 @@ page: [INDEX.md](INDEX.md).
 ## Links and element ids
 
 - Element ids (`shared/elementId.ts`): anything outside a frame that points at an element
-  inside it uses the element's `data-doop-id` attribute, stamped into the frame HTML the first
+  inside it uses the element's `data-doodle-id` attribute, stamped into the frame HTML the first
   time something needs it (a comment, an element link, a layer rename, whose undo and redo find the element by it) and kept by agents like every other
-  `data-doop-*` attribute. The server stamps (`shared/elementIds.ts`, parse5 by source offset, shared with the canvas actor's dry run,
+  `data-doodle-*` attribute. The server stamps (`shared/elementIds.ts`, parse5 by source offset, shared with the canvas actor's dry run,
   so nothing else is re-serialized; `actions.ensureElementId`, exposed as
   `POST /api/frames/:id/element-id` to the comment role) as an annotation: `store.updateFrame`'s
   `annotation` option keeps `ready_for_dev` sign-off, and no version or activity line is written.
@@ -22,7 +22,7 @@ page: [INDEX.md](INDEX.md).
   mid-stream) is refused, and a comment falls back to the frame at its point. The frame runtime's
   probe reports an existing id as `elementId`; its positional `cssPath` is now only the editor's
   internal selection language.
-- Element links use `/c/<canvasId>?frame=<frameId>&element=<data-doop-id>` (no selector form,
+- Element links use `/c/<canvasId>?frame=<frameId>&element=<data-doodle-id>` (no selector form,
   and no backwards compatibility for the old one). `src/lib/elementLink.ts` owns copying from the
   element menu and Layers menu, stamping first when the element has no id; `Stage.tsx`
   focuses its page and frame; `frame/useFrameSelection.ts` resolves the id in the ready iframe, including
@@ -33,13 +33,13 @@ page: [INDEX.md](INDEX.md).
   Links inside a frame are followed with ⌘-click (Ctrl elsewhere) in Select (`resolveFrameLink`),
   every link the way a browser would take it: a link to a frame of the open canvas moves the camera
   there (`Stage.followFrameLink`), a page link switches to that page, `#id` scrolls the frame's own
-  document (`doop:anchor`; a bare `#` to the top), and anything else opens in a new tab (a relative
+  document (`doodle:anchor`; a bare `#` to the top), and anything else opens in a new tab (a relative
   path against Doodle's origin; the system browser in the desktop shell), `mailto:` and `tel:` in
   their app. Never followed: a scheme outside http(s), mailto and tel (`javascript:`, `data:`), and
   a link into this canvas naming a frame or page that is gone or hidden. Only while the chord is
   held does a followable link wear a hand cursor and a brand outline (`useLinkModifier`, the
   runtime's `linkRect`); a plain click still selects. The browser can show a frame document's own
-  cursor through the shield (a link's hand), so the frame wears the surface's cursor (`doop:cursor`,
+  cursor through the shield (a link's hand), so the frame wears the surface's cursor (`doodle:cursor`,
   the runtime's `vCursorSheet`) except while text is edited; the prototype player sends none, so a
   played design keeps its cursors. In a text edit, a click on nothing editable ends the edit as
   Escape does (not the click ending a text drag that let go past the text). Leaving an untouched
@@ -112,7 +112,7 @@ page: [INDEX.md](INDEX.md).
   seconds. It fills any missing tiles while Chrome paints, without covering live content or
   intercepting input. A document or size change, parking, or unmount discards it. Standalone
   shapes skip previews. Zooming never waits for a preview that is unavailable or still drawing.
-  On browsers with scoped view transitions, each affected frame answers `doop:zoom-ready` after
+  On browsers with scoped view transitions, each affected frame answers `doodle:zoom-ready` after
   two recent animation callbacks. This avoids starting a capture while Chrome is still drawing
   a large overview. A 64 ms snapshot of the clipped stage covers the density change in either
   direction. Moving the camera cancels the wait or snapshot. Without scoped transitions or after
@@ -162,7 +162,7 @@ page: [INDEX.md](INDEX.md).
   runs; a frame mounted mid-zoom is held from the next zoom step (`setFramesHeld` in `frameBridge.ts` tells each
   frame once). Only a frame that animates is told: a message wakes a frame, and on 400 still frames the messages alone
   made a zoom lag (the camera still 0.6 s after the last input, 0.9 s with them). The runtime says once that its
-  document animates (`doop:animates`), on the browser's own event when a CSS animation or an SVG `<animate>` starts
+  document animates (`doodle:animates`), on the browser's own event when a CSS animation or an SVG `<animate>` starts
   (`animationstart`, `beginEvent`), so nothing is checked per render. A frame whose only animations are a script's
   Web Animations is not held. Pans and drags hold nothing (measured: little or no
   gain, and panning is how people look around), nor
@@ -176,7 +176,7 @@ page: [INDEX.md](INDEX.md).
   on top names the frame; Done, Escape, another tool or another selection ends it. Nobody else sees it and nothing
   the design does to itself meanwhile is saved. Test: `drawnFrames.browser.test.ts`.
 - Drawn scenes (`<canvas>`, the runtime's `drawing.ts`, `src/lib/liveScenes.ts`): the runtime reports how many
-  WebGL or WebGPU canvases a document draws (`doop:draws`). Off the stage, the document's `requestAnimationFrame`
+  WebGL or WebGPU canvases a document draws (`doodle:draws`). Off the stage, the document's `requestAnimationFrame`
   runs once a second and the next look starts it at full speed; its clock is untouched, so a scene that reads the
   time goes on where it should. Browsers drop the oldest of about 16 live WebGL scenes, so once the camera rests at
   most 12 frames keep theirs (5 on a touch device): the selected, edited and visible ones first, nearest the middle
@@ -199,7 +199,7 @@ page: [INDEX.md](INDEX.md).
   and using browser memory. The camera, stage resize and `FrameStack`'s `onDrawn` update the positions.
   Before unmount, `unpark` returns the iframe to its box so React removes them together. An open
   comment thread follows the camera while its pin has no box and measures the pin again when it returns.
-  Session replay stops recording a parked document (`data-doop-park`, `src/lib/frameReplay.ts`) and
+  Session replay stops recording a parked document (`data-doodle-park`, `src/lib/frameReplay.ts`) and
   records it afresh when it returns. Browsers without `moveBefore` leave documents in the world.
   Tests include `parkedFrames.fast.test.ts`, `parkedFrames.browser.test.ts` and `frameReplay.browser.test.ts`.
 - Following (`src/lib/follow.ts`, the loop in `Stage.tsx`, `FollowFrame.tsx`): every face in the
@@ -211,7 +211,7 @@ page: [INDEX.md](INDEX.md).
   camera move of our own, Esc, the pill's ✕ or another canvas. When following ends without a move,
   the last followed view stays on screen. It cannot replace the saved page or camera until the
   viewer moves the camera themselves. Tests include `follow.fast.test.ts` and `pageCanvas.browser.test.ts`.
-- View options (`src/lib/viewOptions.ts`, per browser under `doop:view-options`): the zoom pill's
+- View options (`src/lib/viewOptions.ts`, per browser under `doodle:view-options`): the zoom pill's
   menu opens on a field for a typed level (`150`, `150%`; `parseZoomPercent`) and switches the
   pixel grid (⇧'), other people's cursors (⌘⌥\ / Ctrl+Alt+\) and the comment pins (⇧C), each read
   by `code` (registry actions `pixel-grid`, `comments`, `cursors`). Hidden pins still show under
@@ -225,7 +225,7 @@ page: [INDEX.md](INDEX.md).
   is not remembered (`resetLayersOpen`), so a wide window keeps its own choice. Tests: `canvasLayout.browser.test.ts`,
   `canvasLayout.test.tsx`, `canvasToolRail.browser.test.ts`.
 - Canvas panel layout (Settings → Appearance → Canvas panels, `src/lib/panelLayout.ts`, per
-  browser under `doop:panel-layout`): `floating` (the default) keeps the islands over a
+  browser under `doodle:panel-layout`): `floating` (the default) keeps the islands over a
   full-window stage. On desktop the Layers, Components and Tokens shortcuts sit above the
   drawing tools in one column. Opening a panel moves the shortcuts into its header and the
   tools to its right. The collapse button or Escape in the header restores the two islands
@@ -241,7 +241,7 @@ page: [INDEX.md](INDEX.md).
   name or a pick of an element. An open Inspector follows frame titles and frame rows in Layers
   without remounting. Box drafts reset for each frame. Surface picks, paste and undo still dismiss
   it on a change of frame. Closing either from the rail or the panel's ✕ keeps the frame and
-  element selected and sets `propertiesClosed` (per browser under `doop:element-panel-closed`), one
+  element selected and sets `propertiesClosed` (per browser under `doodle:element-panel-closed`), one
   flag for the shared slot: later name clicks and picks leave it shut until the rail's button opens
   it again. A frame or element link still opens the Inspector, as an explicit ask. Phones have no
   rail, so there a tap on the name opens the slot again. Tests: `layersSelection.test.ts`.
@@ -253,7 +253,7 @@ page: [INDEX.md](INDEX.md).
 - Rulers and guides (`src/components/Rulers.tsx`, math in `src/lib/rulers.ts`): ⇧R or the zoom menu
   toggles `<canvas>` rulers docked on the stage's top and left edges (the top bar and the floating
   chrome step in by `RULER_PX`) (remembered under
-  `doop:rulers`, hidden on phones and under ⌘.). Ticks step 1/2/5×10ⁿ by zoom; labels count from the
+  `doodle:rulers`, hidden on phones and under ⌘.). Ticks step 1/2/5×10ⁿ by zoom; labels count from the
   selected frames' top-left, whose extent is highlighted. Dragging out of a ruler adds a guide;
   guides drag, drop back on their ruler or Delete to remove, and undo/redo (`history.ts` `guide`
   entries). Guides live in `canvases.guides` (jsonb, per page, client-generated ids), written one
@@ -268,7 +268,7 @@ page: [INDEX.md](INDEX.md).
 - Distances (`src/lib/measure.ts`, `src/lib/measureKey.ts`, `src/components/MeasureOverlay.tsx`): holding ⌥
   with the Select tool and something selected shows, as Figma does, red lines labelled with the distance
   from the selection to what the pointer is over. The picked elements are measured, as one box, to the
-  element under the pointer in their frame (the runtime's `doop:measure`, `measureElement` in
+  element under the pointer in their frame (the runtime's `doodle:measure`, `measureElement` in
   `frameBridge.ts`), or to the box around the primary one (its parent, the frame for a root layer) when
   the pointer is on one of them; selected frames are measured, as one box, to another frame under the
   pointer, which is also what a picked element's frame gets once the pointer is over another frame.
@@ -374,7 +374,7 @@ page: [INDEX.md](INDEX.md).
   its layout is read is left alone) and ⇧⌘G / ⌘⌫ unwrap (`groupElements` / `ungroupElements` in
   `layers.ts`); ⇧A makes a box a flex container, or wraps the pick in one, turning the space between
   the layers into `gap` and dropping their flow margins so nothing moves; ⌥⌘C / ⌥⌘V copy and paste
-  computed looks (`doop:computed`), text styles only between text layers; ⇧⌘V / ⇧⌘R paste over or
+  computed looks (`doodle:computed`), text styles only between text layers; ⇧⌘V / ⇧⌘R paste over or
   replace the selection from the canvas clip (a frame goes only once all its replacements land; one
   undo step, a single `transfer` (`replaceFramesTracked`), so undo never removes a replacement
   before its original is back; tests in `replaceFrames.test.ts`). Frame clips keep source IDs.
@@ -392,17 +392,17 @@ page: [INDEX.md](INDEX.md).
 
 ## Prototypes
 
-- Prototypes (`.context/specs/prototyping.md`): interactions are `data-doop-on` /
-  `data-doop-action` (or the JSON `data-doop-interactions`) attributes in frame HTML, parsed by
+- Prototypes (`.context/specs/prototyping.md`): interactions are `data-doodle-on` /
+  `data-doodle-action` (or the JSON `data-doodle-interactions`) attributes in frame HTML, parsed by
   `shared/prototype.ts`, whose parser the frame runtime bundles too (`src/frame-runtime/proto.ts`). `PrototypePlayer.tsx`
   (Play, and the full-page `/c/<id>/proto`, which a signed-out visitor plays too while the canvas is shared by link) runs them with Web Animations transitions, under the
   desktop tab strip (`--app-inset`), its controls in a bar above the screens (never over the design), scaled by the viewer's pick
-  (`screenLayout`, remembered under `doop:proto-scaling`). Auto, the default, fits ordinary screens
+  (`screenLayout`, remembered under `doodle:proto-scaling`). Auto, the default, fits ordinary screens
   whole and fits pages taller than a 20:9 phone to the width, never enlarging either. Explicit
   Fit still shows the entire screen. Fit width and Fill can enlarge it. Back restores the
   player's scroll position for that visit. A new visit starts at the top. A screen larger than the player scrolls
   in the player's own scroller, and a wheel no box of the screen can take is handed to it
-  (`doop:proto-wheel`, `wheelRelay.ts`), since a gesture that began on the screen's document (one
+  (`doodle:proto-wheel`, `wheelRelay.ts`), since a gesture that began on the screen's document (one
   a little longer than its frame) stays there and the screen stopped. Under the screens, Figma's ‹ n / N › pager steps through the frames of the shown screen's page in reading order (`pagerPlace`); its strip is kept even with nowhere to step. A click on the space around the screens hides the bar and the pager, keeping their room so the screens stay put, and a click there or in their room brings them back; the
   Prototype tab and `PrototypeOverlay.tsx` edit and draw them (every link while no frame is
   selected; with one selected, or an element picked in it, only the links into and out of it, as

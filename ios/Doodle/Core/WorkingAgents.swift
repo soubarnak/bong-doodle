@@ -24,7 +24,7 @@ public enum WorkingAgents {
 
     /// The built-in roles of `shared/agents.ts`, for a card waiting on one of them.
     private static let roles: [String: (name: String, color: String)] = [
-        "doop": ("Doodle", "#E8432E"),
+        "doodle": ("Doodle", "#E8432E"),
         "ux": ("UX Lead", "#2743EE"),
         "copy": ("Copywriter", "#8B5CF6"),
         "brand": ("Brand Compliance", "#D98E04"),
@@ -48,7 +48,7 @@ public enum WorkingAgents {
         for task in unfinished where !task.agentName.isEmpty {
             guard !result.contains(where: { $0.name == task.agentName }) else { continue }
             result.append(WorkingAgent(id: "task:" + task.id, name: task.agentName,
-                                       color: presences.first { $0.name == task.agentName }?.color ?? roles["doop"]!.color,
+                                       color: presences.first { $0.name == task.agentName }?.color ?? roles["doodle"]!.color,
                                        status: task.status))
         }
         if result.isEmpty, let waiting = unfinished.last(where: { $0.agentName.isEmpty && now - $0.startedAt < startingWindowMS }) {
@@ -72,8 +72,8 @@ public enum WorkingAgents {
     /// A custom agent's id is its handle, shown as it is typed in an @mention.
     private static func waitingRole(_ task: CanvasTask) -> (name: String, color: String) {
         let stage = task.stage ?? 0
-        guard let pipeline = task.pipeline, stage >= 0, stage < pipeline.count else { return roles["doop"]! }
+        guard let pipeline = task.pipeline, stage >= 0, stage < pipeline.count else { return roles["doodle"]! }
         let id = pipeline[stage]
-        return roles[id] ?? ("@" + id, roles["doop"]!.color)
+        return roles[id] ?? ("@" + id, roles["doodle"]!.color)
     }
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "doop",
+  "productName": "doodle",
   "version": "0.17.1",
   "identifier": "com.bongbetic.doodle.desktop",
   "build": {
@@ -11,6 +11,7 @@
     "deep-link": {
       "desktop": {
         "schemes": [
+          "doodle",
           "doop"
         ]
       }

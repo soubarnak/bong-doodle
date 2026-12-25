@@ -40,8 +40,8 @@ function Playing({ id, name, onLeave }: { id: string; name: string; onLeave: () 
       () => iframe()?.contentWindow,
       (message) => {
         /* a design that started afresh knows nothing of it yet */
-        if (message.type === 'doop:frame-ready') start()
-        if (message.type === 'doop:esc') leave.current()
+        if (message.type === 'doodle:frame-ready') start()
+        if (message.type === 'doodle:esc') leave.current()
       },
     )
     const onKey = (event: KeyboardEvent) => {

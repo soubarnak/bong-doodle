@@ -86,7 +86,7 @@ describe('print profiles', () => {
   it.skipIf(!existsSync(join(GS_PROFILES, 'ps_cmyk.icc')))(
     'offers the generic profile as the default, then every CMYK profile in PRINT_PROFILES_DIR, named from its description',
     async () => {
-      const dir = mkdtempSync(join(tmpdir(), 'doop-profiles-'))
+      const dir = mkdtempSync(join(tmpdir(), 'doodle-profiles-'))
       copyFileSync(join(GS_PROFILES, 'ps_cmyk.icc'), join(dir, 'Press Profile.icc'))
       /* an RGB profile is no print profile */
       copyFileSync(join(GS_PROFILES, 'srgb.icc'), join(dir, 'srgb.icc'))

@@ -343,15 +343,15 @@ export function frameEditProblem(edit: Exclude<FrameEdit, { html: string }>, fin
   return `${find} not found in the frame HTML. Call ${read} to see the current content.`
 }
 
-/** Why an edit would leave `<doop-use>` or `<template>` tags unpaired: for each such tag, how
+/** Why an edit would leave `<doodle-use>` or `<template>` tags unpaired: for each such tag, how
  *  the find text and the replacement open and close it (`TagCount`). */
 export type Unbalanced = { tags: { tag: BalancedTag; find: TagCount; replace: TagCount }[] }
 
 /**
- * Whether an edit's replacement leaves `<doop-use>` and `<template>` tags paired as the find text
+ * Whether an edit's replacement leaves `<doodle-use>` and `<template>` tags paired as the find text
  * had them: it opens as many more than it closes (`net`), and at no point closes more than the find
  * text did before opening them again (`low`), so the tags around the edit pair up as they did. An
- * unclosed `<doop-use>` is read as empty and an unclosed `<template>` swallows the rest of the
+ * unclosed `<doodle-use>` is read as empty and an unclosed `<template>` swallows the rest of the
  * document, so such an edit is refused whole. It reads the command alone, so every host refuses
  * the same edits.
  */
@@ -367,7 +367,7 @@ export function unbalancedEdit(find: string, replace: string): Unbalanced | unde
 /** An unbalanced edit, worded for the agent that asked for it; `find` and `replace` name its
  *  parameters. */
 export function unbalancedProblem(unbalanced: Unbalanced, find: string, replace: string): string {
-  const advice = `Each edit must leave <doop-use> and <template> tags balanced: include the closing tags in this edit, or replace the whole instance in one call. Nothing was written.`
+  const advice = `Each edit must leave <doodle-use> and <template> tags balanced: include the closing tags in this edit, or replace the whole instance in one call. Nothing was written.`
   const counts = unbalanced.tags.map(({ tag, find: before, replace: after }) => {
     const extra = after.net - before.net
     if (extra === 0)

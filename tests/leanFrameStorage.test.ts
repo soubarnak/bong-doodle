@@ -41,7 +41,7 @@ const { printShell } = await import('../server/pdfExport.ts')
 /**
  * What a frame stores, and what a change to the canvas's shared styles writes.
  * Lean storage (the default): a frame keeps its source, and a token value or a
- * component's rules change with no frame written. `DOOP_LEAN_FRAME_STORAGE=false`
+ * component's rules change with no frame written. `DOODLE_LEAN_FRAME_STORAGE=false`
  * (the temporary switch back): the composed document is stored and those changes
  * rewrite frames, as before. Either way the composed document is the same, also
  * for a database holding frames of both forms.
@@ -83,7 +83,7 @@ function setup() {
     main.id,
     {
       html: doc(
-        `<button class="btn" ${DOODLE_ATTR.component}="${button.id}"><span data-doop-prop="label">Buy</span></button>`,
+        `<button class="btn" ${DOODLE_ATTR.component}="${button.id}"><span data-doodle-prop="label">Buy</span></button>`,
         '.btn { color: var(--brand); padding: 8px }',
       ),
     },
@@ -93,7 +93,7 @@ function setup() {
     canvas.id,
     {
       name: 'Page',
-      html: doc('<h1 style="color:var(--ink)">Title</h1><doop-use component="Button" label="Go"></doop-use>'),
+      html: doc('<h1 style="color:var(--ink)">Title</h1><doodle-use component="Button" label="Go"></doodle-use>'),
     },
     human,
   )!
@@ -141,10 +141,10 @@ it('expires a component preview when a missing dependency in a themed expression
 
 describe.each([
   ['lean storage (the default)', undefined, true],
-  ['DOOP_LEAN_FRAME_STORAGE=false', 'false', false],
+  ['DOODLE_LEAN_FRAME_STORAGE=false', 'false', false],
 ] as const)('%s', (_name, setting, lean) => {
   const start = () => {
-    stubEnv('DOOP_LEAN_FRAME_STORAGE', setting)
+    stubEnv('DOODLE_LEAN_FRAME_STORAGE', setting)
     return setup()
   }
 
@@ -239,7 +239,7 @@ describe.each([
   it('a change to a component’s markup still reaches the frames using it', async () => {
     const { canvasId, main, page } = start()
     actions.updateFrame(main.id, { html: html(main.id).replace('>Buy<', '>Buy now<') }, human)
-    actions.updateFrame(main.id, { html: html(main.id).replace('<span', '<i data-doop-part="zz">★</i><span') }, human)
+    actions.updateFrame(main.id, { html: html(main.id).replace('<span', '<i data-doodle-part="zz">★</i><span') }, human)
     await propagation.whenCanvasIdle(canvasId)
     expect(frameUpdates()).toContain(page.id)
     expect(html(page.id)).toContain('★')
@@ -248,7 +248,7 @@ describe.each([
   it('agents read the source: no component stylesheet and no token block', () => {
     const { page } = start()
     const compact = compactFrameHtml(store.getFrame(page.id)!)
-    expect(compact).toContain('<doop-use')
+    expect(compact).toContain('<doodle-use')
     for (const mark of SHARED) expect(compact).not.toContain(mark)
   })
 
@@ -265,7 +265,7 @@ describe.each([
 describe('a canvas holding frames of both forms', () => {
   /** `page` stored composed (as before lean storage), `twin` stored lean, same design. */
   function mixed() {
-    stubEnv('DOOP_LEAN_FRAME_STORAGE', 'false')
+    stubEnv('DOODLE_LEAN_FRAME_STORAGE', 'false')
     const made = setup()
     const design = html(made.page.id)
     unstubAllEnvs()
@@ -273,7 +273,7 @@ describe('a canvas holding frames of both forms', () => {
       made.canvasId,
       {
         name: 'Twin',
-        html: doc('<h1 style="color:var(--ink)">Title</h1><doop-use component="Button" label="Go"></doop-use>'),
+        html: doc('<h1 style="color:var(--ink)">Title</h1><doodle-use component="Button" label="Go"></doodle-use>'),
       },
       human,
     )!
@@ -285,7 +285,7 @@ describe('a canvas holding frames of both forms', () => {
 
   /* instance ids differ between two frames: compare what the canvas supplied */
   const blocks = (composed: string) => ({
-    tokens: /<style data-doop-tokens>[\s\S]*?<\/style>/.exec(composed)?.[0],
+    tokens: /<style data-doodle-tokens>[\s\S]*?<\/style>/.exec(composed)?.[0],
     component: new RegExp(`<style ${DOODLE_ATTR.componentCss}="[^"]+">[\\s\\S]*?</style>`).exec(composed)?.[0],
   })
 
@@ -327,7 +327,7 @@ describe('a canvas holding frames of both forms', () => {
 
   it('switched off again, a lean frame is stored composed on its next write', () => {
     const { twin } = mixed()
-    stubEnv('DOOP_LEAN_FRAME_STORAGE', 'false')
+    stubEnv('DOODLE_LEAN_FRAME_STORAGE', 'false')
     actions.updateFrame(twin.id, { html: html(twin.id).replace('Title', 'Renamed') }, human)
     expect(html(twin.id)).toContain(DOODLE_ATTR.tokens)
     expect(html(twin.id)).toContain(DOODLE_ATTR.componentCss)
@@ -336,15 +336,15 @@ describe('a canvas holding frames of both forms', () => {
 
 describe.each([
   ['lean storage (the default)', undefined],
-  ['DOOP_LEAN_FRAME_STORAGE=false', 'false'],
+  ['DOODLE_LEAN_FRAME_STORAGE=false', 'false'],
 ] as const)('revisions of a component’s rules alone, %s', (_name, setting) => {
   const markOf = (frameId: string, componentId: string) =>
-    Number(new RegExp(`${DOODLE_ATTR.instance}="${componentId}" data-doop-rev="(\\d+)"`).exec(html(frameId))![1])
+    Number(new RegExp(`${DOODLE_ATTR.instance}="${componentId}" data-doodle-rev="(\\d+)"`).exec(html(frameId))![1])
   const defOf = (canvasId: string, id: string) => store.getComponents(canvasId).find((def) => def.id === id)!
 
   /** more rules-only revisions than the history kept of a component */
   async function restyledPastHistory() {
-    stubEnv('DOOP_LEAN_FRAME_STORAGE', setting)
+    stubEnv('DOODLE_LEAN_FRAME_STORAGE', setting)
     const made = setup()
     const marked = markOf(made.page.id, made.button.id)
     for (let step = 0; step < MAX_COMPONENT_HISTORY + 5; step++) restyleMain(made.main.id, `${20 + step}px`)
@@ -366,7 +366,7 @@ describe.each([
     const { canvasId, page, button } = await restyledPastHistory()
     /* what a person does in the frame: type over the label, restyle the text */
     const edited = html(page.id).replace(
-      /(<span data-doop-part="[^"]+")>Go<\/span>/,
+      /(<span data-doodle-part="[^"]+")>Go<\/span>/,
       '$1 style="color: tomato">Go further</span>',
     )
     expect(edited).not.toBe(html(page.id))
@@ -375,10 +375,10 @@ describe.each([
     expect(saved).toContain('Go further')
     expect(saved).toContain('color: tomato')
     expect(saved).toContain('&quot;label&quot;:&quot;Go further&quot;')
-    expect(saved).toContain('data-doop-overrides=')
+    expect(saved).toContain('data-doodle-overrides=')
     /* and they hold when the component's markup changes next */
     const main = defOf(canvasId, button.id).mainFrameId!
-    actions.updateFrame(main, { html: html(main).replace('<span', '<i data-doop-part="zz">★</i><span') }, human)
+    actions.updateFrame(main, { html: html(main).replace('<span', '<i data-doodle-part="zz">★</i><span') }, human)
     await propagation.whenCanvasIdle(canvasId)
     const after = html(page.id)
     expect(after).toContain('★')
@@ -392,14 +392,14 @@ describe.each([
   it('still merge an instance left behind a markup change, though the kept states are all rules-only', async () => {
     const { canvasId, page, button, main, marked } = await restyledPastHistory()
     /* the markup changes with propagation switched off: the page's instance stays behind */
-    stubEnv('DOOP_DEFER_COMPONENT_PROPAGATION', 'true')
-    actions.updateFrame(main.id, { html: html(main.id).replace('<span', '<i data-doop-part="zz">★</i><span') }, human)
+    stubEnv('DOODLE_DEFER_COMPONENT_PROPAGATION', 'true')
+    actions.updateFrame(main.id, { html: html(main.id).replace('<span', '<i data-doodle-part="zz">★</i><span') }, human)
     expect(markOf(page.id, button.id)).toBe(marked)
     /* its base is a kept state of the span its mark belongs to, long after revision `marked` itself went */
     expect(defOf(canvasId, button.id).history.some((entry) => entry.rev === marked)).toBe(false)
     actions.updateFrame(
       page.id,
-      { html: html(page.id).replace(/(<span data-doop-part="[^"]+")>Go<\/span>/, '$1>Go further</span>') },
+      { html: html(page.id).replace(/(<span data-doodle-part="[^"]+")>Go<\/span>/, '$1>Go further</span>') },
       human,
     )
     expect(html(page.id)).toContain('Go further')

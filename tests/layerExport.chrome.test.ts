@@ -20,7 +20,7 @@ const FRAME: Frame = {
   canvasId: 'layer-canvas',
   name: 'Landing',
   html: `<!doctype html><html><body style="margin:0;background:#fff">
-    <div data-doop-id="card01" style="position:absolute;left:40px;top:30px;width:120px;height:80px;background:#e11"></div>
+    <div data-doodle-id="card01" style="position:absolute;left:40px;top:30px;width:120px;height:80px;background:#e11"></div>
     <p class="note" style="position:absolute;left:10px;top:200px;margin:0;width:50px;height:20px;background:#11e"></p>
     <div class="spill" style="position:absolute;left:350px;top:250px;width:200px;height:200px;background:#1e1"></div>
     <span class="empty"></span>
@@ -51,7 +51,7 @@ interface CallResult {
 
 async function exportLayer(ownerId: string, args: Record<string, unknown>): Promise<CallResult> {
   const server = buildMcpServer('Test Owner', ownerId)
-  const client = new Client({ name: 'doop-layer-test', version: '1.0.0' })
+  const client = new Client({ name: 'doodle-layer-test', version: '1.0.0' })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
   await client.connect(clientTransport)
@@ -133,7 +133,7 @@ describe('export_layer', () => {
 
 describe.skipIf(!findBrowserPath())('the layer crop', () => {
   it('cuts the render to the element box at the scale asked for', async () => {
-    expect(pngSize(await renderFrame(FRAME, 2, { layer: '[data-doop-id="card01"]' }))).toEqual({
+    expect(pngSize(await renderFrame(FRAME, 2, { layer: '[data-doodle-id="card01"]' }))).toEqual({
       width: 240,
       height: 160,
     })

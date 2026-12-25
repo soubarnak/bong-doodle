@@ -95,7 +95,7 @@ it('reads a dropped library again when a canvas of its workspace opens, and the 
   /* a frame naming the published component takes it up */
   const frame = await owner.post(`/api/canvases/${consumerId}/frames`, {
     name: 'Hero',
-    html: '<!doctype html><html><head></head><body><doop-use component="Button"></doop-use></body></html>',
+    html: '<!doctype html><html><head></head><body><doodle-use component="Button"></doodle-use></body></html>',
   })
   expect(frame.status).toBe(200)
   await expect.poll(inMemory, { timeout: 15_000, interval: 250 }).toBe(atBoot)

@@ -34,7 +34,7 @@ query text. A page matches with or without its trailing slash, ignoring query an
 - `list_posthog_pages { days, limit }`: the most viewed URLs, so an agent can find the address
   PostHog records.
 - Heatmap (`GET /api/canvases/:id/posthog/heatmap?frameId&type&days`): `heatmaps` rows for the
-  page an imported frame came from (its `doop-import-source` meta), from visitors whose viewport
+  page an imported frame came from (its `doodle-import-source` meta), from visitors whose viewport
   was within 15% of the frame's width, `x` rescaled to the frame's width, `y` in page px (PostHog
   stores both divided by `scale_factor`); fixed-position targets are skipped. `reach` buckets
   `$prev_pageview_max_content` (px) at the same widths.

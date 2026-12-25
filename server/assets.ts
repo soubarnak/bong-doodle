@@ -277,7 +277,7 @@ async function writeAsset(buf: Buffer, asset: AssetMeta, meta: Upload, inline = 
 }
 
 /** Only a standalone image layer is reference material; detached designs also
- * carry data-doop-canvas-element, so the marker alone is not enough. */
+ * carry data-doodle-canvas-element, so the marker alone is not enough. */
 export function isStandaloneImage(html: string): boolean {
   const isElement = (node: Tree.ChildNode): node is Tree.Element => 'tagName' in node
   const doc = parse(html)

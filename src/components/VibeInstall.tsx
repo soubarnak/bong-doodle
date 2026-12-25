@@ -28,7 +28,7 @@ export function VibeInstall({ mcpUrl, canvasId }: { mcpUrl: string; canvasId?: s
   const manual = (
     <>
       <p>{t('workspace.vibeManual')}</p>
-      <CodeBlock text={`vibe mcp add doop --url ${mcpUrl}`} className="mt-2" />
+      <CodeBlock text={`vibe mcp add doodle --url ${mcpUrl}`} className="mt-2" />
     </>
   )
 

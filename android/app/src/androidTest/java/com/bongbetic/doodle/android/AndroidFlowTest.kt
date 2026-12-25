@@ -60,9 +60,9 @@ class AndroidFlowTest {
                 val method=request.method
                 android.util.Log.i("DoodleFixture","$method $path")
                 if(path=="/api/oidc-config") return response(obj("google" to true))
-                if(path=="/api/auth/sign-in/email") return response(obj("user" to user)).setHeader("Set-Cookie","doop_test=session; Path=/; HttpOnly")
-                if(path=="/api/auth/get-session") return response(if(request.getHeader("Cookie")?.contains("doop_test=session")==true) obj("user" to user) else "null")
-                if(request.getHeader("Cookie")?.contains("doop_test=session")!=true) return response(obj("error" to "unauthorized")).setResponseCode(401)
+                if(path=="/api/auth/sign-in/email") return response(obj("user" to user)).setHeader("Set-Cookie","doodle_test=session; Path=/; HttpOnly")
+                if(path=="/api/auth/get-session") return response(if(request.getHeader("Cookie")?.contains("doodle_test=session")==true) obj("user" to user) else "null")
+                if(request.getHeader("Cookie")?.contains("doodle_test=session")!=true) return response(obj("error" to "unauthorized")).setResponseCode(401)
                 if(path=="/api/workspaces") return response(obj("workspaces" to JSONArray()))
                 if(path=="/api/model-account" && method=="GET") return response(accountView())
                 if(path=="/api/model-account/openai-key" && method=="PATCH") {
@@ -381,7 +381,7 @@ class AndroidFlowTest {
         assertTrue(copy.contains("id=\"card\""));assertFalse(copy.contains("EXECUTED"))
         val duplicate=SelectionActions.edit(context,f,e,"duplicate")
         assertTrue(duplicate.contains("id=\"card-copy\""));assertTrue(duplicate.contains("for=\"input-copy\""))
-        val locked=f.copy(html="<body><div data-doop-locked id='card'>Locked</div></body>")
+        val locked=f.copy(html="<body><div data-doodle-locked id='card'>Locked</div></body>")
         val lockedSelection=e.copy(html=locked.html)
         assertTrue(runCatching {SelectionActions.edit(context,locked,lockedSelection,"delete")}.isFailure)
     }

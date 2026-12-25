@@ -19,28 +19,28 @@ import { Client, startServer } from './harness.ts'
 const badge = {
   ...blankComponent(() => 'cbadge0001', { name: 'Badge', by: 'Ada', now: 1 }),
   rev: 1,
-  template: '<span data-doop-part="root" data-doop-prop="label">Default</span>',
+  template: '<span data-doodle-part="root" data-doodle-prop="label">Default</span>',
   props: [{ name: 'label', type: 'text' as const }],
-  css: '[data-doop-instance="cbadge0001"]{background:var(--accent);padding:8px}',
+  css: '[data-doodle-instance="cbadge0001"]{background:var(--accent);padding:8px}',
 }
 const card = {
   ...blankComponent(() => 'ccard00001', { name: 'Card', by: 'Ada', now: 1 }),
   rev: 1,
   template:
-    '<a href="#detail" data-doop-part="root"><svg width="18" height="18" data-doop-part="icon"><circle cx="9" cy="9" r="9" fill="currentColor" data-doop-part="dot"/></svg><doop-use component="cbadge0001" data-doop-part="tag" label="Crème 🦀"></doop-use></a>',
-  css: '[data-doop-instance="ccard00001"]{display:flex;gap:10px;align-items:center;color:#234}',
+    '<a href="#detail" data-doodle-part="root"><svg width="18" height="18" data-doodle-part="icon"><circle cx="9" cy="9" r="9" fill="currentColor" data-doodle-part="dot"/></svg><doodle-use component="cbadge0001" data-doodle-part="tag" label="Crème 🦀"></doodle-use></a>',
+  css: '[data-doodle-instance="ccard00001"]{display:flex;gap:10px;align-items:center;color:#234}',
 }
 const components = [card, badge]
 const source = `<!doctype html><html><head><style>
   main{--accent:#fd0}
   @media (max-width:500px){ main{--accent:#cdf} }
-</style></head><body><main><doop-use component="ccard00001" id="abc123"></doop-use>
-<p id="detail" data-doop-id="xyz123">Authored &amp; linked</p></main></body></html>`
+</style></head><body><main><doodle-use component="ccard00001" id="abc123"></doodle-use>
+<p id="detail" data-doodle-id="xyz123">Authored &amp; linked</p></main></body></html>`
 
 it.skipIf(!findBrowserPath())(
   'preserves nested bindings, anchors and pixels across conversion, two reopens and rollback',
   async () => {
-    const env = { DURABLE_ACTORS_CONTROL_PLANE_URL: '', DOOP_TEST_COMPONENT_CUTOVER: 'true' }
+    const env = { DURABLE_ACTORS_CONTROL_PLANE_URL: '', DOODLE_TEST_COMPONENT_CUTOVER: 'true' }
     let server = await startServer(env)
     try {
       const owner = await new Client(server).signUp('conversion@example.test', 'Ada')
@@ -81,7 +81,7 @@ it.skipIf(!findBrowserPath())(
           }
           const [stored] = await db.select().from(schema.frames).where(eq(schema.frames.id, row.id))
           if (action === 'apply' || action === 'check') {
-            expect(stored!.html).toContain('<doop-use')
+            expect(stored!.html).toContain('<doodle-use')
             expect(stored!.updatedAt).toBe(report.backup.convertedVersion)
             expect(auditFrame('server', stored!, components).kind).toBe('unchanged')
           } else expect(stored!.html).toBe(row.html)
@@ -130,7 +130,7 @@ it.skipIf(!findBrowserPath())(
             color: width === 390 ? 'rgb(204, 221, 255)' : 'rgb(255, 221, 0)',
             target: 'Authored & linked',
           })
-          expect(before.body).toContain('data-doop-id="abc123"')
+          expect(before.body).toContain('data-doodle-id="abc123"')
           for (const html of [first, second, restored]) expect(await render(html, width)).toEqual(before)
         }
       } finally {

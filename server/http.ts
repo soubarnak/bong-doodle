@@ -1,5 +1,6 @@
 import type express from 'express'
 import { reportError } from './errorReports.ts'
+import { currentHeaders, currentMarkupIn } from '../shared/formerNames.ts'
 
 /* What every route shares at the HTTP edge. Express 5 passes a rejected promise from any handler
    or middleware on to the error handlers (a handler that catches its own errors answers as it
@@ -12,6 +13,19 @@ import { reportError } from './errorReports.ts'
  *  skips only a request whose body was already read. */
 export const emptyBodyByDefault: express.RequestHandler = (req, _res, next) => {
   req.body ??= {}
+  next()
+}
+
+/** A client from before the product was renamed sends the former header names. Mounted ahead of every route. */
+export const acceptFormerHeaders: express.RequestHandler = (req, _res, next) => {
+  currentHeaders(req.headers)
+  next()
+}
+
+/** The same client, and an agent still holding a design it read back then, writes the former attributes and
+ *  tags. Mounted after a JSON parser, so no route meets them. */
+export const acceptFormerMarkup: express.RequestHandler = (req, _res, next) => {
+  req.body = currentMarkupIn(req.body)
   next()
 }
 

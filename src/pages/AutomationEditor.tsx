@@ -237,7 +237,7 @@ export function AutomationEditor({ automationId }: { automationId: string }) {
   /* the runs panel remembers whether it was open, like the canvas side panel */
   const [runsOpen, setRunsOpen] = useState(() => {
     try {
-      return localStorage.getItem('doop.automations.runs') !== 'closed'
+      return localStorage.getItem('doodle.automations.runs') !== 'closed'
     } catch {
       return true
     }
@@ -245,7 +245,7 @@ export function AutomationEditor({ automationId }: { automationId: string }) {
   function toggleRuns(open: boolean) {
     setRunsOpen(open)
     try {
-      localStorage.setItem('doop.automations.runs', open ? 'open' : 'closed')
+      localStorage.setItem('doodle.automations.runs', open ? 'open' : 'closed')
     } catch {
       /* private mode */
     }
@@ -1670,7 +1670,7 @@ function duration(t: Translate, ms: number): string {
 
 /* a role's one-liner in the app's language; the role's name is its identity */
 const ROLE_BLURB: Record<string, PlainMessageKey> = {
-  doop: 'automations.roleBlurbDoodle',
+  doodle: 'automations.roleBlurbDoodle',
   ux: 'automations.roleBlurbUx',
   copy: 'automations.roleBlurbCopy',
   brand: 'automations.roleBlurbBrand',

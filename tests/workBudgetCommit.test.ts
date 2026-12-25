@@ -182,7 +182,7 @@ async function setup() {
     mainFrame.id,
     {
       html: doc(
-        `<button class="btn" ${DOODLE_ATTR.component}="${def.id}"><span data-doop-prop="label">Buy</span></button>`,
+        `<button class="btn" ${DOODLE_ATTR.component}="${def.id}"><span data-doodle-prop="label">Buy</span></button>`,
         '.btn { padding: 8px }',
       ),
     },
@@ -193,7 +193,7 @@ async function setup() {
     page.id,
     {
       html: doc(
-        `<doop-use component="Button" label="Go" id="inst01"></doop-use><p class="tag" data-doop-id="tagone">One</p><p class="tag">Two</p>`,
+        `<doodle-use component="Button" label="Go" id="inst01"></doodle-use><p class="tag" data-doodle-id="tagone">One</p><p class="tag">Two</p>`,
       ),
     },
     actor,
@@ -202,7 +202,9 @@ async function setup() {
   actions.updateFrame(
     more.id,
     {
-      html: doc(`<doop-use component="Button" label="Next"></doop-use><p class="tag">Three</p><p class="tag">Four</p>`),
+      html: doc(
+        `<doodle-use component="Button" label="Next"></doodle-use><p class="tag">Three</p><p class="tag">Four</p>`,
+      ),
     },
     actor,
   )
@@ -213,7 +215,7 @@ async function setup() {
     ['Chip', `<span class="chip" ${DOODLE_ATTR.component}="ID">Chip</span>`],
     [
       'Panel',
-      `<div class="panel" ${DOODLE_ATTR.component}="ID"><h2>Panel</h2><doop-use component="Chip"></doop-use></div>`,
+      `<div class="panel" ${DOODLE_ATTR.component}="ID"><h2>Panel</h2><doodle-use component="Chip"></doodle-use></div>`,
     ],
   ] as const) {
     const made = blankComponent({ name, by: 'Tester' })
@@ -361,7 +363,7 @@ const idle = () => propagation.whenIdle()
 async function behindItsLibrary({ page, library, badgeMain }: Made) {
   actions.updateFrame(
     page.id,
-    { html: framed(page.id).replace('</body>', '<doop-use component="Badge"></doop-use></body>') },
+    { html: framed(page.id).replace('</body>', '<doodle-use component="Badge"></doodle-use></body>') },
     actor,
   )
   await idle()
@@ -392,7 +394,10 @@ const OPERATIONS: Record<string, Case> = {
     run: ({ canvas }) =>
       actions.createFrame(
         canvas.id,
-        { name: 'New', html: doc('<doop-use component="Button"></doop-use><doop-use component="Badge"></doop-use>') },
+        {
+          name: 'New',
+          html: doc('<doodle-use component="Button"></doodle-use><doodle-use component="Badge"></doodle-use>'),
+        },
         actor,
       ),
   },
@@ -408,7 +413,7 @@ const OPERATIONS: Record<string, Case> = {
     run: ({ page }) =>
       actions.updateFrame(
         page.id,
-        { html: framed(page.id).replace('</body>', '<doop-use component="Badge"></doop-use></body>') },
+        { html: framed(page.id).replace('</body>', '<doodle-use component="Badge"></doodle-use></body>') },
         actor,
       ),
   },
@@ -428,13 +433,13 @@ const OPERATIONS: Record<string, Case> = {
   /* ---- streams ---- */
   'a stream chunk that uses a canvas component': {
     run: ({ page }) =>
-      actions.appendFrameHtml(page.id, `${STREAM_HEAD}<doop-use component="Button"></doop-use>`, actor, {
+      actions.appendFrameHtml(page.id, `${STREAM_HEAD}<doodle-use component="Button"></doodle-use>`, actor, {
         start: true,
       }),
   },
   'a stream chunk that takes up a library component': {
     run: ({ page }) =>
-      actions.appendFrameHtml(page.id, `${STREAM_HEAD}<doop-use component="Badge"></doop-use>`, actor, {
+      actions.appendFrameHtml(page.id, `${STREAM_HEAD}<doodle-use component="Badge"></doodle-use>`, actor, {
         start: true,
       }),
   },
@@ -443,7 +448,7 @@ const OPERATIONS: Record<string, Case> = {
     run: ({ page }) =>
       actions.appendFrameHtml(
         page.id,
-        '<doop-use component="Badge"></doop-use><doop-use component="Button"></doop-use></body></html>',
+        '<doodle-use component="Badge"></doodle-use><doodle-use component="Button"></doodle-use></body></html>',
         actor,
         { done: true },
       ),
@@ -460,7 +465,7 @@ const OPERATIONS: Record<string, Case> = {
     prepare: ({ page }) =>
       actions.appendFrameHtml(
         page.id,
-        `${STREAM_HEAD}<doop-use component="Badge"></doop-use><doop-use component="Button"></doop-use>`,
+        `${STREAM_HEAD}<doodle-use component="Badge"></doodle-use><doodle-use component="Button"></doodle-use>`,
         actor,
         { start: true },
       ),
@@ -488,7 +493,7 @@ const OPERATIONS: Record<string, Case> = {
             { name: 'Chip', html: '<span class="chip">New</span>', css: '.chip { padding: 2px 6px }' },
             {
               name: 'Row',
-              html: '<div class="row"><b>Title</b><doop-use component="Chip"></doop-use></div>',
+              html: '<div class="row"><b>Title</b><doodle-use component="Chip"></doodle-use></div>',
               css: '.row { display: flex }',
             },
           ],
@@ -536,7 +541,7 @@ const OPERATIONS: Record<string, Case> = {
       updateComponent(
         canvas.id,
         'Button',
-        { html: '<button class="btn later"><span data-doop-prop="label">Buy</span></button>' },
+        { html: '<button class="btn later"><span data-doodle-prop="label">Buy</span></button>' },
         actor,
       ),
     run: ({ canvas }) => tool('restore_component_version', { component: 'Button', rev: 1 }, canvas),
@@ -592,7 +597,7 @@ const OPERATIONS: Record<string, Case> = {
         canvas.id,
         'Button',
         {
-          html: '<button class="btn wide"><span data-doop-prop="label">Buy</span></button>',
+          html: '<button class="btn wide"><span data-doodle-prop="label">Buy</span></button>',
           css: '.btn { padding: 4px } .gone { color: red }',
           props: [{ name: 'tone', type: 'enum', options: ['a', 'b'] }],
         },
@@ -639,7 +644,7 @@ const OPERATIONS: Record<string, Case> = {
         'create_frame',
         {
           name: 'Hero',
-          html: doc('<doop-use component="Button"></doop-use><doop-use component="Badge"></doop-use>'),
+          html: doc('<doodle-use component="Button"></doodle-use><doodle-use component="Badge"></doodle-use>'),
           width: 640,
           height: 480,
         },
@@ -841,7 +846,7 @@ describe('what the write boundary closed', () => {
 describe('a refusal while a main is being updated', () => {
   it('saves no props, name or revision when the template cannot be read within budget', async () => {
     const { canvas, def } = await setup()
-    stubEnv('DOOP_WORK_BUDGET_PARSE_MB', '1')
+    stubEnv('DOODLE_WORK_BUDGET_PARSE_MB', '1')
     const before = await memory(canvas)
     /* all but a few bytes of the budget are gone before the update begins */
     const filler = `<p>${'x'.repeat(1024 * 1024 - 20)}</p>`.slice(0, 1024 * 1024 - 4)

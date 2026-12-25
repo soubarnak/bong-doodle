@@ -70,7 +70,7 @@ function scanOverrides(el: Tree.Element, dependencies?: Set<string>) {
       if (typeof part.swap === 'string') dependencies?.add(part.swap)
       if (record(part.use) && record(part.use.parts)) stack.push(part.use.parts)
       for (const value of [part.html, part.slot]) {
-        if (typeof value === 'string' && (/<doop-use\b/i.test(value) || value.includes(DOODLE_ATTR.instance)))
+        if (typeof value === 'string' && (/<doodle-use\b/i.test(value) || value.includes(DOODLE_ATTR.instance)))
           return false
       }
     }

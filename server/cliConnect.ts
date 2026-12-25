@@ -19,7 +19,7 @@ import { answerWithKey, deleteOwnKey, rememberPending, takePending } from './edi
 import { clientAddress } from './auth.ts'
 import { rateLimiter } from './rateLimit.ts'
 
-/* The server half of the doop CLI's browser sign-in (shared/cliConnect.ts):
+/* The server half of the doodle CLI's browser sign-in (shared/cliConnect.ts):
 
    - POST /api/cli/connect (signed in): the person approved the CLI on the page. Answers a
      two-minute exchange code: as the loopback address to go to when the CLI is listening,
@@ -28,9 +28,9 @@ import { rateLimiter } from './rateLimit.ts'
      machine. It must send the verifier whose hash came with the approval, so the key goes to
      the program that started the sign-in and to nothing that merely saw the code. The key is
      minted there (`answerWithKey`, the editor extension's ending too), not at approval.
-   - POST /cli/sign-out (Bearer agent key): `doop logout` deletes the key it was handed.
+   - POST /cli/sign-out (Bearer agent key): `doodle logout` deletes the key it was handed.
 
-   And its device sign-in (RFC 8628, `doop login --device`):
+   And its device sign-in (RFC 8628, `doodle login --device`):
 
    - POST /cli/device/code: the CLI starts one, naming its machine. Answers the secret device
      code it polls with and the user code the person types.
@@ -155,7 +155,7 @@ export function mountCliPublicRoutes(app: Express): void {
     /* taken before it is checked: a wrong verifier uses the code up */
     const entry = takePending(codes, req.body?.code)
     if (!entry || !proves(req.body?.verifier, entry.challenge))
-      return res.status(400).json({ error: 'this sign-in expired — run `doop login` again' })
+      return res.status(400).json({ error: 'this sign-in expired — run `doodle login` again' })
     await answerWithKey(res, entry.userId, entry.name)
   })
 
@@ -193,7 +193,7 @@ export function mountCliPublicRoutes(app: Express): void {
     const now = Date.now()
     if (!device || device.expires <= now) {
       if (typeof deviceCode === 'string') devices.delete(deviceCode)
-      return deviceError(res, 'expired_token', 'this sign-in expired — run `doop login --device` again')
+      return deviceError(res, 'expired_token', 'this sign-in expired — run `doodle login --device` again')
     }
     if (device.denied) {
       devices.delete(deviceCode as string)
@@ -202,7 +202,7 @@ export function mountCliPublicRoutes(app: Express): void {
     if (device.approvedBy) {
       /* handed out once: the entry goes before the key is minted */
       devices.delete(deviceCode as string)
-      return answerWithKey(res, device.approvedBy, `doop CLI on ${device.name}`)
+      return answerWithKey(res, device.approvedBy, `doodle CLI on ${device.name}`)
     }
     /* a little slack, since a poll's own round trip moves it */
     const tooSoon = now - device.polledAt < DEVICE_POLL_INTERVAL_S * 1000 - 1000
@@ -216,10 +216,10 @@ export function mountCliPublicRoutes(app: Express): void {
 export function mountCliSessionRoutes(app: Express): void {
   app.post('/api/cli/connect', (req: Request, res: Response) => {
     const request = parseCliConnect(req.body ?? {})
-    if (!request) return res.status(400).json({ error: 'this link is not from the doop CLI' })
+    if (!request) return res.status(400).json({ error: 'this link is not from the doodle CLI' })
     const code = rememberPending(codes, {
       userId: req.user!.id,
-      name: `doop CLI on ${request.name}`,
+      name: `doodle CLI on ${request.name}`,
       challenge: request.challenge,
       expires: Date.now() + CODE_TTL_MS,
     })

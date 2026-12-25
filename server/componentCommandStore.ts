@@ -84,7 +84,7 @@ export function componentStoreFor(canvasId: string, actor: Actor, ids?: CommandI
       actions.queuePropagation(canvasId, [...changed], actor, origin),
     propagationPending: (componentId) => actions.propagationPending(canvasId, componentId),
     get deferPropagation() {
-      return env.DOOP_DEFER_COMPONENT_PROPAGATION
+      return env.DOODLE_DEFER_COMPONENT_PROPAGATION
     },
     broadcast: (def) => actions.broadcastComponent(canvasId, def, actor),
     log: (line) => actions.logComponent(canvasId, actor, line),

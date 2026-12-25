@@ -2,7 +2,7 @@
  * Web fonts: the open families the Design panel's font menu offers, served by
  * Google Fonts. Like a library font (shared/fonts.ts), one is used by naming
  * its family in CSS; the frame then carries the stylesheet link that loads it,
- * in one managed `<link data-doop-webfonts>`, so the canvas, screenshots, PDF
+ * in one managed `<link data-doodle-webfonts>`, so the canvas, screenshots, PDF
  * export and every collaborator's machine render the same glyphs at the same
  * metrics. `withWebFontLinks` adds that link; the browser runs it on its saves,
  * the server on every frame write, next to `withFontFaces`.
@@ -170,7 +170,7 @@ export function webFontsBrief(): string {
   return (
     `Hosted fonts, which render identically for every viewer and in every export (${groups.join('; ')}): ` +
     `use one by naming it in CSS (font-family: "Family", sans-serif); Doodle links it from Google Fonts by itself, ` +
-    `so do not add the <link> yourself and keep the <link data-doop-webfonts> it adds. OS fonts such as Georgia, ` +
+    `so do not add the <link> yourself and keep the <link data-doodle-webfonts> it adds. OS fonts such as Georgia, ` +
     `Verdana or Helvetica render differently on each machine and in exports; prefer these or the canvas's custom fonts.`
   )
 }

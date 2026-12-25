@@ -242,7 +242,7 @@ export const automations = {
   linearConnectFailed: 'Could not connect Linear.',
   linearKeyReplaced: 'Linear key replaced.',
   linearConnected: 'Linear connected.',
-  doopAgentIn: 'Doodle agent · {workspace}',
+  doodleAgentIn: 'Doodle agent · {workspace}',
   linearAccount: 'Linear account',
   linearPitch: 'Delegate tickets to the Doodle design agent',
   automaticPickup: 'Automatic design pickup',

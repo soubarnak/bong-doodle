@@ -28,8 +28,8 @@ function component(id: string, extra: Partial<SharedComponent> = {}): SharedComp
   return {
     id,
     name: id,
-    template: `<div data-doop-part="a" class="${id}"></div>`,
-    css: `:where([data-doop-instance="${id}"]).${id}{color:var(--ink)}`,
+    template: `<div data-doodle-part="a" class="${id}"></div>`,
+    css: `:where([data-doodle-instance="${id}"]).${id}{color:var(--ink)}`,
     head: [],
     ...extra,
   }
@@ -38,13 +38,14 @@ function component(id: string, extra: Partial<SharedComponent> = {}): SharedComp
 const TOKENS = [token('--ink', '#111', 1), token('--paper', '#fff', 2), token('--unused', 'red', 3)]
 const BUTTON = component('cbutton')
 const CARD = component('ccard', {
-  template: '<div data-doop-part="a" class="ccard"><doop-use component="cbutton" data-doop-part="b"></doop-use></div>',
-  css: ':where([data-doop-instance="ccard"]).ccard{background:var(--paper)}',
+  template:
+    '<div data-doodle-part="a" class="ccard"><doodle-use component="cbutton" data-doodle-part="b"></doodle-use></div>',
+  css: ':where([data-doodle-instance="ccard"]).ccard{background:var(--paper)}',
   head: ['<link rel="stylesheet" href="https://fonts.example/inter.css">'],
 })
 const RESOURCES: FrameResources = { tokens: TOKENS, themes: [], components: [BUTTON, CARD] }
 
-const instance = (id: string) => `<div data-doop-instance="${id}" data-doop-rev="1" class="${id}">x</div>`
+const instance = (id: string) => `<div data-doodle-instance="${id}" data-doodle-rev="1" class="${id}">x</div>`
 
 const DOCUMENTS = {
   full: `<!doctype html><html><head><title>t</title><style>body{color:var(--ink)}</style></head><body>${instance('ccard')}</body></html>`,
@@ -58,7 +59,7 @@ const DOCUMENTS = {
 /** What every frame write did before the pair existed: the components pass, then the tokens. */
 function asWritten(html: string, resources: FrameResources): string {
   const used = componentClosure(
-    [...html.matchAll(/\sdata-doop-instance="([^"]+)"/g)].map((match) => match[1]!),
+    [...html.matchAll(/\sdata-doodle-instance="([^"]+)"/g)].map((match) => match[1]!),
     resources.components,
   )
   return withTokenBlock(syncComponentHead(html, used), resources.tokens, resources.themes)
@@ -197,9 +198,9 @@ describe('stripSharedBlocks', () => {
 
   it('takes out the blocks as a browser serializes them', () => {
     const serialized =
-      '<!doctype html>\n<html><head><style data-doop-tokens="">:root{--ink:#111}</style>' +
-      '<link data-doop-component-head="" rel="stylesheet" href="https://fonts.example/inter.css">\n' +
-      '<script data-doop-component-head="" src="https://cdn.tailwindcss.com"></script>\n' +
+      '<!doctype html>\n<html><head><style data-doodle-tokens="">:root{--ink:#111}</style>' +
+      '<link data-doodle-component-head="" rel="stylesheet" href="https://fonts.example/inter.css">\n' +
+      '<script data-doodle-component-head="" src="https://cdn.tailwindcss.com"></script>\n' +
       `<style ${DOODLE_ATTR.componentCss}="cbutton">\n.x{}\n</style>\n</head><body>${instance('cbutton')}</body></html>`
     expect(stripSharedBlocks(serialized)).toBe(
       `<!doctype html>\n<html><head></head><body>${instance('cbutton')}</body></html>`,
@@ -208,9 +209,9 @@ describe('stripSharedBlocks', () => {
 
   it('leaves the frame’s own material alone', () => {
     const own =
-      '<head><style data-doop-fonts>@font-face{font-family:X}</style>' +
-      '<link rel="stylesheet" data-doop-webfonts href="https://fonts.googleapis.com/css2?family=Inter">' +
-      '<style data-doop-detached-css="cbutton.1">.d{}</style><style>.mine{color:var(--ink)}</style></head><body></body>'
+      '<head><style data-doodle-fonts>@font-face{font-family:X}</style>' +
+      '<link rel="stylesheet" data-doodle-webfonts href="https://fonts.googleapis.com/css2?family=Inter">' +
+      '<style data-doodle-detached-css="cbutton.1">.d{}</style><style>.mine{color:var(--ink)}</style></head><body></body>'
     expect(stripSharedBlocks(own)).toBe(own)
     expect(stripSharedBlocks(composeFrameHtml(own, RESOURCES))).toBe(own)
   })

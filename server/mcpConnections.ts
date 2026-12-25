@@ -1,11 +1,16 @@
+import { formerSpelling } from '../shared/formerNames.ts'
 import { and, eq, gt, isNull } from 'drizzle-orm'
 import { db } from './db/index.ts'
 import { oauthAccessToken, oauthClient, oauthConsent, oauthRefreshToken } from './db/auth-schema.ts'
 
+/** What the product's own clients register as, now and before it was renamed. */
+const PRODUCT_CLIENT = new RegExp(`^(?:doodle|${formerSpelling('doodle')})( for claude desktop)?$`, 'i')
+const CLAUDE_CODE_CLIENT = new RegExp(`^Claude Code \\((?:doodle|${formerSpelling('doodle')})\\)$`, 'i')
+
 /** One MCP client a person authorized over OAuth, as Settings lists it. */
 export interface McpConnection {
   clientId: string
-  /** the OAuth client's registered name ("Claude Code (doop)", "Cursor") */
+  /** the OAuth client's registered name ("Claude Code (doodle)", "Cursor") */
   name: string
   /** when the person first authorized it (their approval, else the oldest token row still kept) */
   connectedAt: number
@@ -87,9 +92,8 @@ export async function listMcpConnections(userId: string, now = new Date()): Prom
       clientId,
       // Keep the registered ID for revocation, including older desktop installations.
       name:
-        seen.name
-          ?.replace(/^doop( for claude desktop)?$/i, 'Doodle$1')
-          .replace(/^Claude Code \(doop\)$/i, 'Claude Code (doodle)') ?? 'Unknown client',
+        seen.name?.replace(PRODUCT_CLIENT, 'Doodle$1').replace(CLAUDE_CODE_CLIENT, 'Claude Code (doodle)') ??
+        'Unknown client',
       connectedAt: seen.connectedAt,
       lastUsedAt: seen.lastUsedAt,
     }))

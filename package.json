@@ -1,5 +1,5 @@
 {
-  "name": "doop",
+  "name": "doodle",
   "version": "0.20.0",
   "private": true,
   "type": "module",
@@ -31,6 +31,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "doc-lint": "node scripts/doc-lint.mjs",
+    "check:name": "node scripts/check-old-name.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "prepare": "(husky || true) && bun -e \"if (require('node:fs').existsSync('scripts/register-addons.mjs')) await import('./scripts/register-addons.mjs')\"",

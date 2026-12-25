@@ -10,9 +10,9 @@ import { parse as parseDocument, parseFragment as parseDocumentFragment } from '
  * holding everything else up.
  */
 
-/** megabytes of HTML one piece of work may hand the parser (`DOOP_WORK_BUDGET_PARSE_MB`'s default) */
+/** megabytes of HTML one piece of work may hand the parser (`DOODLE_WORK_BUDGET_PARSE_MB`'s default) */
 export const PARSE_BUDGET_MB = 96
-/** milliseconds one piece of work may spend inside the parser (`DOOP_WORK_BUDGET_MS`'s default) */
+/** milliseconds one piece of work may spend inside the parser (`DOODLE_WORK_BUDGET_MS`'s default) */
 export const PARSE_BUDGET_MS = 2000
 
 export interface ParseLimits {
@@ -32,7 +32,7 @@ export const MAX_BUDGET_MS = 30_000
 /**
  * Limits a caller asked for, as megabytes and milliseconds: the defaults where it asked for
  * nothing, and the most there is where it asked for more, or for 0, which is how the
- * server's own settings say "no limit" (`DOOP_WORK_BUDGET_*`). So a server can hand over
+ * server's own settings say "no limit" (`DOODLE_WORK_BUDGET_*`). So a server can hand over
  * whatever its environment sets and every call still runs, on a limit. Only what is no
  * amount at all (negative, not a number) is refused.
  */

@@ -9,14 +9,14 @@ import { DOODLE_ATTR } from './doodleAttrs.ts'
  * tools. Spec: .context/specs/prototyping.md.
  *
  * One interaction (the canonical form the editor writes for one):
- *   data-doop-on="click" data-doop-action="navigate:<frameId>"
- *   data-doop-transition="dissolve" data-doop-duration="300"
+ *   data-doodle-on="click" data-doodle-action="navigate:<frameId>"
+ *   data-doodle-transition="dissolve" data-doodle-duration="300"
  * Several on one element (what the editor writes for two or more):
- *   data-doop-interactions='[{"on":"click","action":"navigate:abc"},{"on":"key:Escape","action":"back"}]'
+ *   data-doodle-interactions='[{"on":"click","action":"navigate:abc"},{"on":"key:Escape","action":"back"}]'
  * An overlay (`overlay:` or `swap-overlay:`) may say where it opens and how
  * it closes:
- *   data-doop-overlay-position="anchor" data-doop-overlay-offset="0,48"
- *   data-doop-overlay-close-outside="false" data-doop-overlay-backdrop="true"
+ *   data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,48"
+ *   data-doodle-overlay-close-outside="false" data-doodle-overlay-backdrop="true"
  * (`position`, `offset`, `closeOutside` and `backdrop` in the JSON form).
  */
 
@@ -168,7 +168,7 @@ export function parseInteractions(attrs: InteractionAttrs): Interaction[] {
   function str(v: unknown): string | null {
     return typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : null
   }
-  /* a bare attribute (`data-doop-overlay-backdrop`) reads as on */
+  /* a bare attribute (`data-doodle-overlay-backdrop`) reads as on */
   function flag(v: unknown): boolean | null {
     if (typeof v === 'boolean') return v
     const s = str(v)
@@ -285,14 +285,14 @@ interface OverlayRaw {
   backdrop?: unknown
 }
 
-/** The trigger as written in `data-doop-on`. */
+/** The trigger as written in `data-doodle-on`. */
 export function triggerString(i: Pick<Interaction, 'trigger' | 'delay' | 'key'>): string {
   if (i.trigger === 'delay') return `delay:${i.delay ?? 0}`
   if (i.trigger === 'key') return `key:${i.key === ' ' ? 'Space' : (i.key ?? '')}`
   return i.trigger
 }
 
-/** The action as written in `data-doop-action`. */
+/** The action as written in `data-doodle-action`. */
 export function actionString(i: Pick<Interaction, 'action' | 'target'>): string {
   return i.action === 'back' || i.action === 'close-overlay' ? i.action : `${i.action}:${i.target ?? ''}`
 }
@@ -317,7 +317,7 @@ export function overlayValues(
  * The canonical attributes for a list of interactions: one interaction is
  * written as the single-attribute form (transition, duration and overlay
  * settings only when they differ from the defaults), two or more as
- * `data-doop-interactions`.
+ * `data-doodle-interactions`.
  * Every attribute the other form would use is set to null (= remove), so an
  * element never carries both forms after an editor write.
  */
@@ -378,7 +378,7 @@ const TARGET_ATTRS = new RegExp(
 
 /**
  * Point the frame targets in copied HTML at the copies: every `navigate:`,
- * `overlay:` and `swap-overlay:` in a `data-doop-action` or `data-doop-interactions` value whose
+ * `overlay:` and `swap-overlay:` in a `data-doodle-action` or `data-doodle-interactions` value whose
  * frame is in `ids` takes the new id (entity-encoded JSON included); targets
  * outside the copy, and the rest of the document, stay as they are.
  */

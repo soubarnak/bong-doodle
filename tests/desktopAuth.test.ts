@@ -22,23 +22,27 @@ describe('desktop sign-in deep links', () => {
   })
 
   it('falls back to home for a missing or foreign target', () => {
-    expect(parseDesktopAuthDeepLink(`doop://auth?token=t&challenge=${CHALLENGE}`)?.to).toBe('/')
+    expect(parseDesktopAuthDeepLink(`doodle://auth?token=t&challenge=${CHALLENGE}`)?.to).toBe('/')
     expect(parseDesktopAuthDeepLink(desktopAuthDeepLink('t', CHALLENGE, '//evil.com'))?.to).toBe('/')
     expect(parseDesktopAuthDeepLink(desktopAuthDeepLink('t', CHALLENGE, 'https://evil.com'))?.to).toBe('/')
   })
 
   it('rejects other schemes, hosts, malformed URLs and missing parts', () => {
     expect(parseDesktopAuthDeepLink(`https://auth?token=t&challenge=${CHALLENGE}`)).toBeNull()
-    expect(parseDesktopAuthDeepLink(`doop://open?token=t&challenge=${CHALLENGE}`)).toBeNull()
-    expect(parseDesktopAuthDeepLink(`doop://auth?challenge=${CHALLENGE}`)).toBeNull()
-    expect(parseDesktopAuthDeepLink('doop://auth?token=t')).toBeNull()
+    expect(parseDesktopAuthDeepLink(`doodle://open?token=t&challenge=${CHALLENGE}`)).toBeNull()
+    expect(parseDesktopAuthDeepLink(`doodle://auth?challenge=${CHALLENGE}`)).toBeNull()
+    expect(parseDesktopAuthDeepLink('doodle://auth?token=t')).toBeNull()
     expect(parseDesktopAuthDeepLink('not a url')).toBeNull()
   })
 
   it('builds a handoff callback that carries challenge and target', () => {
     const url = desktopHandoffURL(CHALLENGE, '/c/abc')
     expect(url.startsWith('/desktop/handoff?')).toBe(true)
-    expect(parseDesktopHandoffQuery(url.slice(url.indexOf('?')))).toEqual({ challenge: CHALLENGE, to: '/c/abc' })
+    expect(parseDesktopHandoffQuery(url.slice(url.indexOf('?')))).toEqual({
+      scheme: 'doodle',
+      challenge: CHALLENGE,
+      to: '/c/abc',
+    })
     expect(parseDesktopHandoffQuery('?to=/c/abc')).toBeNull()
   })
 })
@@ -53,12 +57,13 @@ describe('desktop sign-in start page', () => {
     }
     const url = new URL(desktopSignInURL('https://doodle.bongbetic.com', request))
     expect(url.origin + url.pathname).toBe('https://doodle.bongbetic.com/desktop/signin')
-    expect(parseDesktopSignInQuery(url.search)).toEqual(request)
+    expect(parseDesktopSignInQuery(url.search)).toEqual({ ...request, scheme: 'doodle' })
   })
 
   it('sends a new account where a returning one goes when no landing of its own is given', () => {
     const parsed = parseDesktopSignInQuery(`?provider=google&challenge=${CHALLENGE}&to=/c/abc`)
     expect(parsed).toEqual({
+      scheme: 'doodle',
       provider: 'google',
       challenge: CHALLENGE,
       callbackURL: '/c/abc',

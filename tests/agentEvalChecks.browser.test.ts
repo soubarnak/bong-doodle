@@ -22,19 +22,19 @@ function home({
   themes = '',
 }: { style?: string; css?: string; wrap?: boolean; tokens?: string; themes?: string } = {}): CanvasState {
   const button = (id: string, label: string, extra = '') =>
-    `<button class="btn" data-doop-instance="cbtn" data-doop-id="${id}"${extra}><span class="btn-label">${label}</span></button>`
+    `<button class="btn" data-doodle-instance="cbtn" data-doodle-id="${id}"${extra}><span class="btn-label">${label}</span></button>`
   const wrapped = (copy: string) => (wrap ? `<span id="wrap">${copy}</span>` : copy)
   const head = `<style>body{margin:0}${css}</style>`
   const component =
-    '<style data-doop-component-css="cbtn">:where([data-doop-instance="cbtn"]) .btn, .btn:where([data-doop-instance="cbtn"]) {background:#111;color:#fff;border:1px solid #111}</style>'
+    '<style data-doodle-component-css="cbtn">:where([data-doodle-instance="cbtn"]) .btn, .btn:where([data-doodle-instance="cbtn"]) {background:#111;color:#fff;border:1px solid #111}</style>'
   const body = (copies: string) => `<body><div class="actions">${copies}</div></body>`
   return {
     frames: [
       {
         id: 'home',
         name: 'Home',
-        html: `<!doctype html><html><head>${head}</head>${body(`${wrapped('<doop-use component="Button" id="a1"></doop-use>')}<doop-use component="Button" id="a2" label="Book a demo"></doop-use>`)}</html>`,
-        composed: `<!doctype html><html><head>${tokens && `<style data-doop-tokens>:root{${tokens}}\n${themes}</style>`}${head}${component}</head>${body(
+        html: `<!doctype html><html><head>${head}</head>${body(`${wrapped('<doodle-use component="Button" id="a1"></doodle-use>')}<doodle-use component="Button" id="a2" label="Book a demo"></doodle-use>`)}</html>`,
+        composed: `<!doctype html><html><head>${tokens && `<style data-doodle-tokens>:root{${tokens}}\n${themes}</style>`}${head}${component}</head>${body(
           wrapped(button('a1', 'Get started', style ? ` style="${style}"` : '')) + button('a2', 'Book a demo'),
         )}</html>`,
         instances: [
@@ -90,7 +90,7 @@ describe.skipIf(!findBrowserPath())('the restyle check', () => {
     const after = home({
       style: 'background-color: var(--cta)',
       tokens: '--cta:#c81e1e',
-      themes: ':root[data-doop-theme="dark"],[data-doop-theme="dark"]{--cta:#1e5ac8}',
+      themes: ':root[data-doodle-theme="dark"],[data-doodle-theme="dark"]{--cta:#1e5ac8}',
     })
     expect(await check(after)).toBeUndefined()
   })
@@ -133,7 +133,7 @@ describe.skipIf(!findBrowserPath())('the restyle check', () => {
 
   it('does not count a red rule the Button outweighs', async () => {
     /* the component's CSS comes after the frame's, so its .btn wins a rule of the same weight */
-    expect(await check(home({ css: '[data-doop-id="a1"]{background:red}' }))).toBe('no red reaches that button')
+    expect(await check(home({ css: '[data-doodle-id="a1"]{background:red}' }))).toBe('no red reaches that button')
   })
 
   it.each([
@@ -147,7 +147,7 @@ describe.skipIf(!findBrowserPath())('the restyle check', () => {
 
   it('rejects a stylesheet that changes the second button even to a different color', async () => {
     expect(
-      await check(home({ style: 'background:red', css: '.actions [data-doop-id="a2"] { background:blue }' })),
+      await check(home({ style: 'background:red', css: '.actions [data-doodle-id="a2"] { background:blue }' })),
     ).toBeTruthy()
   })
 
@@ -155,11 +155,11 @@ describe.skipIf(!findBrowserPath())('the restyle check', () => {
     const nested = (state: CanvasState) => {
       const frame = state.frames[0]!
       frame.composed +=
-        '<div data-doop-instance="card"><button class="btn" data-doop-instance="cbtn">More</button></div>'
+        '<div data-doodle-instance="card"><button class="btn" data-doodle-instance="cbtn">More</button></div>'
       return state
     }
     const before = nested(home())
-    const after = nested(home({ style: 'background:red', css: '[data-doop-instance="card"] .btn{background:blue}' }))
+    const after = nested(home({ style: 'background:red', css: '[data-doodle-instance="card"] .btn{background:blue}' }))
     expect(
       await restyle.check(
         before,
@@ -180,7 +180,7 @@ describe.skipIf(!findBrowserPath())('the Actions grid', () => {
     const button = { id: 'cbtn', name: 'Button', rev: 1, mainFrameId: null, source: '' }
     const before = { frames: [], components: [button] }
     const labels = 'New Open Save Share Export Print Copy Paste Undo Redo Delete Archive'.split(' ')
-    const composed = `<section style="${layout}">${labels.map((text, n) => `<button data-doop-instance="cbtn" data-doop-id="b${n}">${text}</button>`).join('')}</section>`
+    const composed = `<section style="${layout}">${labels.map((text, n) => `<button data-doodle-instance="cbtn" data-doodle-id="b${n}">${text}</button>`).join('')}</section>`
     return TASKS.find((task) => task.id === 'many-buttons')!.check(
       before,
       {

@@ -51,7 +51,7 @@ afterEach(() => vi.restoreAllMocks())
 const shape: Frame = {
   ...frame,
   id: 'shape',
-  html: '<!doctype html><html><head></head><body data-doop-canvas-element="true"><div data-doop-drawing="rect" data-name="Rectangle"></div></body></html>',
+  html: '<!doctype html><html><head></head><body data-doodle-canvas-element="true"><div data-doodle-drawing="rect" data-name="Rectangle"></div></body></html>',
 }
 
 describe('standalone element copy', () => {
@@ -79,7 +79,7 @@ describe('standalone element copy', () => {
 
   it('uses the copied shape after a cut and keeps its size, rotation and scoped styles', () => {
     const html =
-      '<style>#tag{color:red}</style><body data-doop-canvas-element="true"><div id="tag" data-doop-id="original">Hi</div></body>'
+      '<style>#tag{color:red}</style><body data-doodle-canvas-element="true"><div id="tag" data-doodle-id="original">Hi</div></body>'
     copyFrames([{ ...shape, html, width: 80, height: 40, rotation: 30 }])
     useStore.getState().removeFrame(shape.id)
     pasteFrameClip('c', frame)
@@ -88,7 +88,7 @@ describe('standalone element copy', () => {
     expect(copy.style.left).toBe('110px')
     expect(copy.style.top).toBe('80px')
     expect(copy.style.getPropertyValue('rotate')).toBe('30deg')
-    expect(copy.hasAttribute('data-doop-id')).toBe(false)
+    expect(copy.hasAttribute('data-doodle-id')).toBe(false)
     expect(result).toContain('color: red')
     expect(createFrame).not.toHaveBeenCalled()
   })
@@ -105,7 +105,7 @@ describe('standalone element copy', () => {
 
   it('clips a cropped picture at its original bounds inside the frame', () => {
     const html =
-      '<body data-doop-canvas-element="true"><img data-doop-drawing="image" style="position:absolute;left:-50%;top:0;width:200%;height:100%;object-fit:cover"></body>'
+      '<body data-doodle-canvas-element="true"><img data-doodle-drawing="image" style="position:absolute;left:-50%;top:0;width:200%;height:100%;object-fit:cover"></body>'
     copyFrames([{ ...shape, html, width: 100, height: 60 }])
     pasteFrameClip('c', frame)
     const result = useStore.getState().canvas!.frames[0]!.html
@@ -119,7 +119,7 @@ describe('standalone element copy', () => {
 
   it('centres standalone shapes together and keeps their styles separate even with identical ids', async () => {
     const tag = (color: string) =>
-      `<style>#tag{color:${color}}</style><body data-doop-canvas-element="true"><div id="tag">${color}</div></body>`
+      `<style>#tag{color:${color}}</style><body data-doodle-canvas-element="true"><div id="tag">${color}</div></body>`
     copyFrames([
       { ...shape, html: tag('red'), x: 90, y: -40, width: 60, height: 40 },
       { ...shape, id: 'other', html: tag('blue'), x: 10, y: 20, width: 40, height: 20 },
@@ -152,14 +152,14 @@ describe('standalone element copy', () => {
   })
 
   it('pastes an unmeasured layer beside a standalone shape without copying comment anchors', async () => {
-    const html = '<style>.tag{color:red}</style><p class="tag" data-doop-id="a"><b data-doop-id="b">Hi</b></p>'
+    const html = '<style>.tag{color:red}</style><p class="tag" data-doodle-id="a"><b data-doodle-id="b">Hi</b></p>'
     copyLayer({ ...frame, html }, '.tag')
     expect(pasteLayer(shape, standaloneSelector(shape))).toBe(true)
     await vi.waitFor(() => expect(useStore.getState().selectedIds).toEqual(['new']))
     const copy = createFrame.mock.calls[0]![1]
     expect(copy).toMatchObject({ width: 120, height: 120 })
     expect(copy.html).toContain('color: red')
-    expect(copy.html).not.toContain('data-doop-id')
+    expect(copy.html).not.toContain('data-doodle-id')
     expect(useStore.getState().canvas!.frames[1]!.html).toBe(shape.html)
   })
 
@@ -216,7 +216,7 @@ describe('element clipboard', () => {
     expect(pasteLayer(frame, null)).toBe(false)
     useStore
       .getState()
-      .patchFrameLocal(frame.id, { locked: false, html: '<div data-doop-locked><p id="target"></p></div>' })
+      .patchFrameLocal(frame.id, { locked: false, html: '<div data-doodle-locked><p id="target"></p></div>' })
     expect(pasteLayer(frame, '#target')).toBe(false)
   })
 
@@ -251,11 +251,11 @@ describe('element clipboard', () => {
       ),
     ).toBe(true)
     const html = useStore.getState().canvas!.frames.find((f) => f.id === 'other')!.html
-    const scopes = [...html.matchAll(/<p class="hi" data-doop-carried-scope="(\w+)"/g)].map((m) => m[1])
+    const scopes = [...html.matchAll(/<p class="hi" data-doodle-carried-scope="(\w+)"/g)].map((m) => m[1])
     expect(scopes).toHaveLength(2)
     expect(new Set(scopes).size).toBe(2)
     for (const scope of scopes)
-      expect(html).toContain(`[data-doop-carried-scope="${scope}"] *):is(.hi) { color: red; }`)
+      expect(html).toContain(`[data-doodle-carried-scope="${scope}"] *):is(.hi) { color: red; }`)
   })
 
   it('gives each copied root its own scope, with the CSS collected for it alone', () => {
@@ -273,10 +273,10 @@ describe('element clipboard', () => {
     expect(copyLayers(styled, ['.red > .card', '.blue > .card'])).toBe(true)
     expect(pasteLayer(other, null)).toBe(true)
     const html = useStore.getState().canvas!.frames.find((f) => f.id === 'other')!.html
-    const scopes = [...html.matchAll(/<p class="card" data-doop-carried-scope="(\w+)">/g)].map((m) => m[1]!)
+    const scopes = [...html.matchAll(/<p class="card" data-doodle-carried-scope="(\w+)">/g)].map((m) => m[1]!)
     expect(scopes).toHaveLength(2)
-    expect(html).toContain(`[data-doop-carried-scope="${scopes[0]}"] {\n  --ink: red;`)
-    expect(html).toContain(`[data-doop-carried-scope="${scopes[1]}"] {\n  --ink: blue;`)
+    expect(html).toContain(`[data-doodle-carried-scope="${scopes[0]}"] {\n  --ink: red;`)
+    expect(html).toContain(`[data-doodle-carried-scope="${scopes[1]}"] {\n  --ink: blue;`)
   })
 
   it('keeps SVG paint references inside the pasted artwork', () => {
@@ -378,14 +378,14 @@ describe('capture layer copies', () => {
     vi.spyOn(globalThis, 'fetch').mockReturnValueOnce(response)
     const data = new DataTransfer()
     const remove = vi.fn()
-    const previous = localStorage.getItem('doop:clipboard-token')
+    const previous = localStorage.getItem('doodle:clipboard-token')
     writePickedClipboard(source, ['#label'], data, remove)
     const done = pendingCanvasCopy(data.getData('text/plain'))
     clearCaptureStyles()
     resolveStyles(new Response(rules, { headers: { 'Content-Type': 'text/css' } }))
     expect(await done).toBe(false)
     expect(remove).not.toHaveBeenCalled()
-    expect(localStorage.getItem('doop:clipboard-token')).toBe(previous)
+    expect(localStorage.getItem('doodle:clipboard-token')).toBe(previous)
   })
   it('loads a cold stylesheet before committing the clipboard and carries only the selected rules', async () => {
     const { pendingCanvasCopy } = await import('../src/lib/canvasClipboard')

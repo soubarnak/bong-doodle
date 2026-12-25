@@ -39,7 +39,7 @@ the issuer (`iss`) in authorization responses. Doodle does not pin ChatGPT's egr
   one. `/mcp` now normalises the header and answers with a JSON body instead of an SSE stream
   (`enableJsonResponse: true`): no Doodle tool sends notifications mid-call, so a stream carried
   nothing a JSON body does not, and JSON is what every client can read.
-- **The component URI is a cache key.** `ui://doop/frame-preview-<n>.html`: any change to the
+- **The component URI is a cache key.** `ui://doodle/frame-preview-<n>.html`: any change to the
   markup bumps `PREVIEW_VERSION` and appends the old URI to `RETIRED_PREVIEW_URIS`, which stay
   served forever, because a chat holding a retired URI cannot render its card.
 - **Stateless on purpose.** ChatGPT relays component-initiated calls as independent requests, so
@@ -139,7 +139,7 @@ with the listing, review test cases and release notes under `extensions.com.open
 (the one remote server, `https://doodle.bongbetic.com/mcp`, OAuth with dynamic client registration) and
 `assets/logo.png`. `node scripts/build-chatgpt-plugin.mjs` checks the dashboard's field limits
 (30-char name and subtitle, 4000-char description, 3 prompts of 128, five positive and three
-negative test cases) and writes `chatgpt-plugin/dist/doop.zip`. Reviewer credentials never go in
+negative test cases) and writes `chatgpt-plugin/dist/doodle.zip`. Reviewer credentials never go in
 the package; the dashboard rejects them.
 
 ## Updating published MCP tools

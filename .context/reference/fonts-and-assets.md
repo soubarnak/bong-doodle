@@ -20,7 +20,7 @@ page: [INDEX.md](INDEX.md).
   asset, so removing a font never breaks a frame that loads it; re-uploading a face replaces it
   (writes queue per library, so racing uploads of one face leave one row).
   A frame stays self-contained: `withFontFaces` adds the `@font-face` rules for the library
-  families its CSS names to one `<style data-doop-fonts>` block in its own HTML (only adds, never
+  families its CSS names to one `<style data-doodle-fonts>` block in its own HTML (only adds, never
   removes). `actions.createFrame` / `updateFrame` / every append chunk run it on every write
   (`withCanvasFaces` in `server/canvasFaces.ts`; mid-stream a fragment from its first chunk, a
   document once a complete `<head>` or `<body>` tag has arrived (`topSettled` in
@@ -38,7 +38,7 @@ page: [INDEX.md](INDEX.md).
   (Georgia, Verdana, Trebuchet, Helvetica, Arial, Times, Courier) were dropped from the menu since
   the server's renderer has none of them and exports disagreed with the editor. Naming a roster
   family in CSS is all it takes: `withWebFontLinks` adds one `<link rel="stylesheet"
-  data-doop-webfonts>` for the roster families the frame names and does not load itself (a
+  data-doodle-webfonts>` for the roster families the frame names and does not load itself (a
   library family of the same name wins, and leaves the link when uploaded later), run wherever
   `withFontFaces` runs (`actions` on every write, `useFrameDocument` on save). The screenshot and
   PDF renderers already admit the two Google Fonts origins. Agents get the roster as `webFonts`
@@ -48,7 +48,7 @@ page: [INDEX.md](INDEX.md).
   `elementPanel.browser.test.ts`.
 - Fonts from this computer (`src/lib/localFonts.ts`, `desktop/src-tauri/src/fonts.rs`): in the
   desktop shell the font library card has "Add from this computer" (shells advertise it with
-  `__DOOP_LOCAL_FONTS__`). `fonts_choose_local` opens the native file panel in the platform's
+  `__DOODLE_LOCAL_FONTS__`). `fonts_choose_local` opens the native file panel in the platform's
   fonts folder (the person's own first) and remembers the picks; `fonts_read_local` hands the
   page one picked file's bytes once, by that path and no other, and the page uploads it through
   the ordinary `POST /api/fonts`, so a local font becomes a library font rather than a

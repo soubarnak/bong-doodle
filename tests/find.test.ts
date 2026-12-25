@@ -104,7 +104,7 @@ describe('inside the open page', () => {
   const body =
     '<header class="price-bar"><h1>Prices</h1></header>' +
     '<p>All <b>price</b> plans, by price</p>' +
-    '<section data-doop-name="Price table"><button>Buy</button></section>'
+    '<section data-doodle-name="Price table"><button>Buy</button></section>'
   const all = [frame('f', 'Landing', 'p1', body), frame('g', 'Price list', 'p2', '<p>price</p>')]
 
   it('lists layers and text in document order under their frame, and only names on other pages', () => {
@@ -126,7 +126,7 @@ describe('inside the open page', () => {
         'f',
         'Card page',
         'p1',
-        '<section class="card"><h2>Card</h2><img class="card-photo"><svg data-doop-drawing="1" data-name="Card icon"></svg></section>',
+        '<section class="card"><h2>Card</h2><img class="card-photo"><svg data-doodle-drawing="1" data-name="Card icon"></svg></section>',
       ),
       frame('g', 'Card list', 'p2'),
     ]
@@ -165,8 +165,8 @@ describe('inside the open page', () => {
   })
 
   it('calls an instance by its component’s name', () => {
-    const instance = [frame('f', 'Landing', 'p1', '<div data-doop-instance="k1"><span>Go</span></div>')]
-    const components = [{ id: 'k1', name: 'Primary button', template: '<div data-doop-part="r"></div>' }] as never
+    const instance = [frame('f', 'Landing', 'p1', '<div data-doodle-instance="k1"><span>Go</span></div>')]
+    const components = [{ id: 'k1', name: 'Primary button', template: '<div data-doodle-part="r"></div>' }] as never
     expect(find('primary', { all: instance, components }).at(-1)).toMatchObject({
       kind: 'layer',
       name: 'Primary button',
@@ -178,7 +178,7 @@ describe('inside the open page', () => {
   it('lists a shape on the canvas once, as its frame', () => {
     const shape = frame('s', 'Box', 'p1')
     shape.html =
-      '<!doctype html><html><head></head><body data-doop-canvas-element="true"><div data-doop-name="Box"></div></body></html>'
+      '<!doctype html><html><head></head><body data-doodle-canvas-element="true"><div data-doodle-name="Box"></div></body></html>'
     const rows = find('box', { all: [shape] }).filter(isResult)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ kind: 'frame', shape: { label: 'Box' } })

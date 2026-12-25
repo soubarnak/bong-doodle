@@ -2,19 +2,29 @@ import { api } from './api'
 import { useStore } from './store'
 import { useCamera } from './camera'
 import { recordCreate } from './history'
+import { formerSpelling } from '../../shared/formerNames'
 import { frameCenterPosition, stageViewportSize } from './framePlacement'
 
-export const CAPTURE_PREFIX = 'DOOP_CAPTURE_V1\n'
-const STYLED_CAPTURE_PREFIX = 'DOOP_CAPTURE_V2\n'
+export const CAPTURE_PREFIX = 'DOODLE_CAPTURE_V1\n'
+const STYLED_CAPTURE_PREFIX = 'DOODLE_CAPTURE_V2\n'
+const FORMER_CAPTURE = formerSpelling('DOODLE_CAPTURE')
+
+/** What an extension from before the rename copies, under the marker this file reads. */
+function currentCapture(text: string): string {
+  return text.startsWith(FORMER_CAPTURE) ? `DOODLE_CAPTURE${text.slice(FORMER_CAPTURE.length)}` : text
+}
+
 export function isWebCapture(text: string) {
-  return text.startsWith(CAPTURE_PREFIX) || text.startsWith(STYLED_CAPTURE_PREFIX)
+  const capture = currentCapture(text)
+  return capture.startsWith(CAPTURE_PREFIX) || capture.startsWith(STYLED_CAPTURE_PREFIX)
 }
 
 const MAX_FRAME_HTML_BYTES = 3_000_000
 
 /** Clipboard content is untrusted, including content bearing our marker. */
-function readCapture(text: string) {
-  if (!isWebCapture(text)) throw new Error('Not a Doodle capture')
+function readCapture(copied: string) {
+  if (!isWebCapture(copied)) throw new Error('Not a Doodle capture')
+  const text = currentCapture(copied)
   const styled = text.startsWith(STYLED_CAPTURE_PREFIX)
   if (text.length > (styled ? 16_000_000 : 6_100_000)) throw new Error('Capture is too large')
   const value = JSON.parse(text.slice(styled ? STYLED_CAPTURE_PREFIX.length : CAPTURE_PREFIX.length))

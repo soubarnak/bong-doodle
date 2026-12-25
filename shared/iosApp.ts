@@ -4,5 +4,5 @@ import { IOS_APP_ID } from './links.ts'
  *  Open. Null while there is no App Store listing to offer. */
 export function canvasAppBanner(canvasId: string, origin: string, appId: string | null = IOS_APP_ID): string | null {
   if (!appId) return null
-  return `app-id=${appId}, app-argument=doop://canvas/${encodeURIComponent(canvasId)}?server=${encodeURIComponent(origin)}`
+  return `app-id=${appId}, app-argument=doodle://canvas/${encodeURIComponent(canvasId)}?server=${encodeURIComponent(origin)}`
 }

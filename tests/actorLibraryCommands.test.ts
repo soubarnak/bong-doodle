@@ -95,7 +95,7 @@ const human: Actor = { name: 'Ada', kind: 'user', color: '#2743ee' }
 const BUTTON = { name: 'Button', html: '<button class="btn">Go</button>', css: '.btn { color: var(--brand-strong) }' }
 const CARD = {
   name: 'Card',
-  html: '<article class="card"><h3 class="card-title">Plans</h3><doop-use component="Button"></doop-use></article>',
+  html: '<article class="card"><h3 class="card-title">Plans</h3><doodle-use component="Button"></doodle-use></article>',
   css: '.card { padding: var(--space) }',
 }
 const page = (body: string) => `<!doctype html><html><head></head><body>${body}</body></html>`
@@ -419,7 +419,7 @@ describe.skipIf(!!sqliteUnavailable)('a write taking components up, by the serve
   it('needs the names it lacks, then applies what the server attaches as the server adopts them', async () => {
     const screen = actions.createFrame(consumerId, { name: 'Screen', html: page('<main></main>') }, human)!.id
     await settled()
-    const html = page('<main><doop-use component="Card"></doop-use></main>')
+    const html = page('<main><doodle-use component="Card"></doodle-use></main>')
     const command: FrameHtmlCommand = { type: 'write-frame', frameId: screen, patch: { html }, by: human.name }
 
     at()
@@ -454,7 +454,7 @@ describe.skipIf(!!sqliteUnavailable)('a write taking components up, by the serve
     createComponentFromHtml(consumerId, { name: 'Card', html: '<div class="mine">Mine</div>' }, human)
     const screen = actions.createFrame(consumerId, { name: 'Screen', html: page('<main></main>') }, human)!.id
     await settled()
-    const html = page('<main><doop-use component="card"></doop-use></main>')
+    const html = page('<main><doodle-use component="card"></doodle-use></main>')
     at()
     const { outcome, actor } = frameInActor(consumerId, {
       type: 'write-frame',
@@ -480,7 +480,7 @@ describe.skipIf(!!sqliteUnavailable)('a write taking components up, by the serve
     publishToLibrary(other, undefined, human, OWNER)
     const screen = actions.createFrame(consumerId, { name: 'Screen', html: page('<main></main>') }, human)!.id
     await settled()
-    const html = page('<main><doop-use component="Card"></doop-use></main>')
+    const html = page('<main><doodle-use component="Card"></doodle-use></main>')
     const command: FrameHtmlCommand = { type: 'write-frame', frameId: screen, patch: { html }, by: human.name }
 
     const compare = async () => {
@@ -524,7 +524,7 @@ describe.skipIf(!!sqliteUnavailable)('a write taking components up, by the serve
       })
     const screen = actions.createFrame(full, { name: 'Screen', html: page('<main></main>') }, human)!.id
     await settled()
-    const html = page('<main><doop-use component="Card"></doop-use></main>')
+    const html = page('<main><doodle-use component="Card"></doodle-use></main>')
     at()
     const { outcome, actor } = frameInActor(
       full,
@@ -545,7 +545,7 @@ describe.skipIf(!!sqliteUnavailable)('a write taking components up, by the serve
     const from = {
       kind: 'html' as const,
       name: 'Promo',
-      html: '<section class="promo"><doop-use component="Card"></doop-use></section>',
+      html: '<section class="promo"><doodle-use component="Card"></doodle-use></section>',
     }
     const ids = { components: ['cpromo0001'], frames: ['promomain1'], page: 'page-components' }
     const command = { type: 'create-component' as const, from, by: human.name, ids: { ...ids, seed: `s-${clock}` } }
@@ -586,7 +586,7 @@ describe.skipIf(!!sqliteUnavailable)('a stream chunk taking components up, as an
     const agent: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
     const frameId = actions.createFrame(consumerId, { name: 'Streamed', html: '' }, human)!.id
     await settled()
-    const chunk = '<!doctype html><html><head></head><body><main><doop-use component="Card"></doop-use></main>'
+    const chunk = '<!doctype html><html><head></head><body><main><doodle-use component="Card"></doodle-use></main>'
     const command = { type: 'append-frame-html' as const, frameId, chunk, actor: agent, start: true }
     const settings = dryRunSettingsFor(storeCanvas(consumerId))
     const run = (fields: LibraryFields) => {
@@ -652,8 +652,8 @@ describe.skipIf(!!sqliteUnavailable)('the library commands, by the server and as
       ...storeCanvas(libraryId),
       components: [
         button,
-        { ...card, template: '<div><doop-use component="Button" tone="blue"></doop-use></div>' },
-        { ...card, id: 'footer', name: 'Footer', template: '<div><doop-use component="Card"></doop-use></div>' },
+        { ...card, template: '<div><doodle-use component="Button" tone="blue"></doodle-use></div>' },
+        { ...card, id: 'footer', name: 'Footer', template: '<div><doodle-use component="Card"></doodle-use></div>' },
       ],
     }
     const local = {
@@ -692,7 +692,7 @@ describe.skipIf(!!sqliteUnavailable)('the library commands, by the server and as
     expect(() => full.copy([card.id], full.version)).toThrow(/room for 1/)
     const changed = {
       ...source,
-      components: [card, { ...button, template: '<button><doop-use component="missing"></doop-use></button>' }],
+      components: [card, { ...button, template: '<button><doodle-use component="missing"></doodle-use></button>' }],
     }
     const unavailable = communityPicker(changed, target)
     expect(unavailable.components.find((def) => def.id === card.id)?.dependencies).toBeNull()
@@ -714,7 +714,7 @@ describe.skipIf(!!sqliteUnavailable)('the library commands, by the server and as
         token.name === '--brand' ? { ...token, themes: { dark: '#efefef' } } : token,
       ),
       components: source.components!.map((def) =>
-        def === btn ? { ...def, template: def.template.replace('<button', '<button data-doop-theme="dark"') } : def,
+        def === btn ? { ...def, template: def.template.replace('<button', '<button data-doodle-theme="dark"') } : def,
       ),
     }
     const picker = communityPicker(themed, target)
@@ -739,7 +739,7 @@ describe.skipIf(!!sqliteUnavailable)('the library commands, by the server and as
       expect(button.template).not.toContain('--brand:')
       expect(button.css).toContain('#0177d3')
       expect(button.css).toContain('#efefef')
-      expect(button.css).toContain('[data-doop-theme="dark"]')
+      expect(button.css).toContain('[data-doodle-theme="dark"]')
       expect(button.css).not.toContain('--unused')
       expect(saved.find((def) => def.name === 'Card')?.template).toContain(button.id)
     }
@@ -785,7 +785,7 @@ describe.skipIf(!!sqliteUnavailable)('the library commands, by the server and as
     createComponentFromHtml(scratch, { name: 'Dot', html: '<i class="dot"></i>', css: '.dot{width:4px}' }, human)
     createComponentFromHtml(
       scratch,
-      { name: 'Pill', html: '<span class="pill"><doop-use component="Dot"></doop-use>Hi</span>' },
+      { name: 'Pill', html: '<span class="pill"><doodle-use component="Dot"></doodle-use>Hi</span>' },
       human,
     )
     const run = await libraryBothHosts(
@@ -825,7 +825,7 @@ describe.skipIf(!!sqliteUnavailable)('the library commands, by the server and as
     await runCanvasWrite(consumerId, { type: 'import-component', from: libraryId, component: 'Card', actor: human })
     const screen = actions.createFrame(
       consumerId,
-      { name: 'Screen', html: page('<main><doop-use component="Card"></doop-use></main>') },
+      { name: 'Screen', html: page('<main><doodle-use component="Card"></doodle-use></main>') },
       human,
     )!.id
     await settled()
@@ -876,7 +876,7 @@ describe.skipIf(!!sqliteUnavailable)('the library commands, by the server and as
     updateComponent(
       libraryId,
       'Card',
-      { find: '</article>', replace: '<doop-use component="Badge"></doop-use></article>' },
+      { find: '</article>', replace: '<doodle-use component="Badge"></doodle-use></article>' },
       human,
     )
     publishToLibrary(libraryId, undefined, human, OWNER)
@@ -1010,7 +1010,7 @@ describe.skipIf(!!sqliteUnavailable)('library names resolved in rounds, restyles
     await runCanvasWrite(libraryId, { type: 'import-component', from: first, component: 'Badge', actor: human })
     createComponentFromHtml(
       libraryId,
-      { name: 'Promo', html: '<div class="promo"><doop-use component="Badge"></doop-use></div>' },
+      { name: 'Promo', html: '<div class="promo"><doodle-use component="Badge"></doodle-use></div>' },
       human,
     )
     publishToLibrary(libraryId, undefined, human, OWNER)
@@ -1024,7 +1024,7 @@ describe.skipIf(!!sqliteUnavailable)('library names resolved in rounds, restyles
 
     const screen = actions.createFrame(consumerId, { name: 'Screen', html: page('<main></main>') }, human)!.id
     await settled()
-    const html = page('<main><doop-use component="Promo"></doop-use></main>')
+    const html = page('<main><doodle-use component="Promo"></doodle-use></main>')
     const command: FrameHtmlCommand = { type: 'write-frame', frameId: screen, patch: { html }, by: human.name }
     at()
     const asked: string[][] = []
@@ -1060,7 +1060,7 @@ describe.skipIf(!!sqliteUnavailable)('library names resolved in rounds, restyles
   })
 
   it('answers the frames the carry restyles, the written frame as the carry leaves it (lean storage off)', async () => {
-    stubEnv('DOOP_LEAN_FRAME_STORAGE', 'false')
+    stubEnv('DOODLE_LEAN_FRAME_STORAGE', 'false')
     actions.createTokens(consumerId, [{ name: '--gap', type: 'spacing', value: '8px' }], human)
     const other = actions.createFrame(
       consumerId,
@@ -1069,7 +1069,7 @@ describe.skipIf(!!sqliteUnavailable)('library names resolved in rounds, restyles
     )!.id
     const screen = actions.createFrame(consumerId, { name: 'Screen', html: page('<main></main>') }, human)!.id
     await settled()
-    const html = page('<main style="padding: var(--gap)"><doop-use component="Card"></doop-use></main>')
+    const html = page('<main style="padding: var(--gap)"><doodle-use component="Card"></doodle-use></main>')
     const command: FrameHtmlCommand = { type: 'write-frame', frameId: screen, patch: { html }, by: human.name }
     at()
     const { outcome, actor, restyled } = frameInActor(consumerId, withLibraryAttached(consumerId, command, ['Card']))

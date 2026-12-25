@@ -33,7 +33,7 @@ describe('soft-deleting a component over REST', () => {
     until(
       async () => {
         const html = await pageHtml()
-        return !html.includes(' data-doop-instance="') && html
+        return !html.includes(' data-doodle-instance="') && html
       },
       { what: 'the instances detached' },
     )
@@ -46,7 +46,7 @@ describe('soft-deleting a component over REST', () => {
     const main = (await (
       await owner.post(`/api/canvases/${canvasId}/frames`, {
         name: 'Main',
-        html: doc('<span class="tag" data-doop-id="tagone">One</span>'),
+        html: doc('<span class="tag" data-doodle-id="tagone">One</span>'),
       })
     ).json()) as { id: string }
     mainFrameId = main.id
@@ -59,7 +59,7 @@ describe('soft-deleting a component over REST', () => {
     const page = (await (
       await owner.post(`/api/canvases/${canvasId}/frames`, {
         name: 'Page',
-        html: doc('<doop-use component="Tag"></doop-use><doop-use component="Tag"></doop-use>'),
+        html: doc('<doodle-use component="Tag"></doodle-use><doodle-use component="Tag"></doodle-use>'),
       })
     ).json()) as { id: string }
     pageId = page.id
@@ -121,7 +121,7 @@ describe('soft-deleting a component over REST', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ queued: true, instances: 2, frames: 1 })
     const html = await untilDetached()
-    expect(html).toContain('data-doop-detached-from')
+    expect(html).toContain('data-doodle-detached-from')
     expect(html.match(/>One</g)).toHaveLength(2)
     expect(await listed()).toMatchObject([{ id: componentId, instances: 0 }])
   })

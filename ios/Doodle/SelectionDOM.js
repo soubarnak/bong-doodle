@@ -1,6 +1,6 @@
 // Runs in an isolated WKWebView world against an inert DOMParser document.
 // Frame scripts are never loaded or executed. ID remapping mirrors src/lib/layers.ts.
-globalThis.doopEditSelection = function (html, selector, action, markup) {
+globalThis.doodleEditSelection = function (html, selector, action, markup) {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   const matches = selector ? doc.querySelectorAll(selector) : [doc.body]
   if (matches.length > 1)
@@ -8,7 +8,7 @@ globalThis.doopEditSelection = function (html, selector, action, markup) {
   const element = matches[0]
   if (!element) throw new Error('This element has changed. Select it again.')
   if (action === 'copy') return element.outerHTML
-  if (element.closest('[data-doop-locked]')) throw new Error('Unlock this element before editing it.')
+  if (element.closest('[data-doodle-locked]')) throw new Error('Unlock this element before editing it.')
   if (!doc.body.contains(element)) throw new Error('Select an element inside the frame.')
   if (element === doc.body && action !== 'paste')
     throw new Error('Select an element inside the frame, or select the whole frame from Frames.')

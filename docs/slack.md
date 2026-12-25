@@ -1,7 +1,7 @@
 # Slack integration
 
 Install **Doodle** in Slack, mention `@Doodle` with a design brief (or run
-`/doop <brief>`), and Doodle creates a canvas, runs its resident design agent,
+`/doodle <brief>`), and Doodle creates a canvas, runs its resident design agent,
 and posts the finished design back in the thread with a link to the canvas.
 
 ## Server setup
@@ -11,13 +11,13 @@ and posts the finished design back in the thread with a link to the canvas.
 2. Under **OAuth & Permissions**, add the bot scopes `app_mentions:read`,
    `chat:write`, `commands`, `files:write`, `channels:history`,
    `groups:history`, `im:history` and `mpim:history`, and set the redirect URL to
-   `https://YOUR_DOOP_HOST/api/integrations/slack/callback`.
+   `https://YOUR_DOODLE_HOST/api/integrations/slack/callback`.
 3. Under **Event Subscriptions**, set the request URL to
-   `https://YOUR_DOOP_HOST/webhooks/slack` and subscribe the bot to
+   `https://YOUR_DOODLE_HOST/webhooks/slack` and subscribe the bot to
    `app_mention`, `app_uninstalled` and `tokens_revoked`. The URL must be
    publicly reachable over HTTPS; Slack only enables the subscriptions once
    the running server answers its `url_verification` challenge.
-4. Under **Slash Commands**, add `/doop` with the same request URL.
+4. Under **Slash Commands**, add `/doodle` with the same request URL.
 5. Set `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` and `SLACK_SIGNING_SECRET` on
    the Doodle server. Set `BETTER_AUTH_URL` to its public origin. Restart the
    server; the database migration runs at boot.
@@ -41,7 +41,7 @@ Each Slack workspace has one Doodle installer, and each Doodle user can install
 one workspace. Another account cannot silently take over an existing
 installation. Every request bills the installer’s connected model account or
 resident task allowance. Anyone in the workspace who can mention the app or
-run `/doop` can start that work; the Integrations page explains this before
+run `/doodle` can start that work; the Integrations page explains this before
 redirecting to Slack.
 
 A mention creates one private canvas and one design card attributed to the
@@ -58,7 +58,7 @@ reply in the thread that does not mention `@Doodle` does nothing; edits can
 also be made directly on the canvas. There is no stop signal from Slack:
 cancel a card on the canvas, or disconnect the workspace.
 
-`/doop <brief>` behaves like a mention. Slack shows the acknowledgment
+`/doodle <brief>` behaves like a mention. Slack shows the acknowledgment
 immediately; Doodle then posts its own message in the channel and threads the
 link and result under it. If Doodle has not been invited to that channel, the
 link and result go through the slash command’s response URL instead, which

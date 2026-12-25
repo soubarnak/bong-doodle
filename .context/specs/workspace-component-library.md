@@ -39,7 +39,7 @@ already know how to edit; there is no second editor.
   workspace canvas has its library without being a workspace member.
 - Taking a component up adds a **linked definition with no main** to the canvas
   (`adoptFromLibrary`): the snapshot's fields, the library's component id, local `rev` 1 and
-  `source: { canvasId, componentId, rev, library: true }`. Ids are kept, so nested `<doop-use>`
+  `source: { canvasId, componentId, rev, library: true }`. Ids are kept, so nested `<doodle-use>`
   by id and the scoped CSS work as published. No frame is written. What it is built from comes
   along, from its own library or from another library of the workspace (a Plan card published
   around the design system's Button), found through the source the publication recorded for
@@ -47,7 +47,7 @@ already know how to edit; there is no second editor.
   share ids; a name already taken here gets a "(library)" suffix; an id that is the canvas's own
   component (a copied canvas shares ids) is refused before anything is written.
 - **Resolve on write.** `prepareFrameHtml` and `prepareChunk` pass `contextFor` a
-  `LibraryAdoption`, so a `<doop-use>` (or a pasted instance marker) naming something the canvas
+  `LibraryAdoption`, so a `<doodle-use>` (or a pasted instance marker) naming something the canvas
   lacks is looked up in its libraries and adopted in the same write. A local component always
   wins the name. Two libraries publishing the name is the issue `library_ambiguous`, settled by
   `import_component` with the library's canvas id. Reads (`get_frame`, previews) never adopt.
@@ -138,7 +138,7 @@ restricts), `libraryPublish` on `WorkspaceSummary`, changed by an admin through
 
 - **Agents** (`server/componentTools.ts`, so MCP and the resident agent alike): `get_canvas` lists
   `workspaceLibraries` (what is published and not yet used here, each with its signature and a
-  ready `<doop-use>`), the resident kickoff has the same as a "Workspace library" block,
+  ready `<doodle-use>`), the resident kickoff has the same as a "Workspace library" block,
   `list_components` adds `workspace_libraries` and marks linked components with `library`,
   `import_component` and `sync_component` understand library links (`sync_component` without a
   component pulls every update waiting on the canvas), and `publish_library` publishes
@@ -196,7 +196,7 @@ restricts), `libraryPublish` on `WorkspaceSummary`, changed by an admin through
   for someone with none and leading to its plan when it needs one (and back afterwards, see
   "After checkout"). With billing off the card
   only talks about moving the canvas into a workspace. Dismissal is per browser
-  (`doop:library-upsell`); the card returns once for a canvas with five components.
+  (`doodle:library-upsell`); the card returns once for a canvas with five components.
   `shared/billing.ts` lists the library among the Team plan's features.
 - **Events**: `library_upsell_shown` / `_clicked` / `_dismissed` from the browser, `paywall_shown`
   from `UpgradeModal`, and through `captureFeature` with `via`: `library_published`,
@@ -207,7 +207,7 @@ restricts), `libraryPublish` on `WorkspaceSummary`, changed by an admin through
 Stripe Checkout leaves the app and returns to the workspace page
 (`/w/<id>?checkout=success`, see [workspaces-billing.md](workspaces-billing.md)). The library
 flow picks up from there with a note kept in the browser (`src/lib/libraryResume.ts`,
-`localStorage` key `doop:library-resume`); the server and the checkout URLs are unchanged, so
+`localStorage` key `doodle:library-resume`); the server and the checkout URLs are unchanged, so
 there is no return address for anyone to tamper with.
 
 1. `LibraryUpgradeFlow` passes `UpgradeModal` an `onCheckout` that writes the note just before

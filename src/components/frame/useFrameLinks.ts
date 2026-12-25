@@ -30,7 +30,7 @@ export function useFrameLinks({ frame, iframeRef, onFollowLink, hover, enabled, 
     const canvas = useStore.getState().canvas
     const target = canvas ? resolveFrameLink(canvas, href) : null
     if (target?.kind === 'anchor') {
-      postToFrame(iframeRef.current?.contentWindow, { type: 'doop:anchor', id: target.id })
+      postToFrame(iframeRef.current?.contentWindow, { type: 'doodle:anchor', id: target.id })
       return
     }
     onFollowLink?.(frame, href)
@@ -67,7 +67,7 @@ export function useFrameLinks({ frame, iframeRef, onFollowLink, hover, enabled, 
       followLink(hover.href)
       return
     }
-    void requestFrame(frame.id, 'doop:link-hit', at).then((reply) => {
+    void requestFrame(frame.id, 'doodle:link-hit', at).then((reply) => {
       if (linkPress.current !== press) return
       linkPress.current = null
       if (typeof reply?.href === 'string') followLink(reply.href)

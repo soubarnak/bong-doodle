@@ -94,7 +94,7 @@ public struct DesignFrame: Codable, Identifiable, Equatable, Sendable {
 
     /// Match web's isCanvasElement. Images and shapes have no artboard behind them.
     public var isCanvasElement: Bool {
-        html.range(of: #"<body\b[^>]*\bdata-doop-canvas-element="#,
+        html.range(of: #"<body\b[^>]*\bdata-doodle-canvas-element="#,
                    options: [.regularExpression, .caseInsensitive]) != nil
     }
 }
@@ -358,7 +358,7 @@ public struct CanvasComment: Codable, Identifiable {
     public var pageId: String?
     public var x: Double?
     public var y: Double?
-    /// The `data-doop-id` of the element an element comment is pinned to.
+    /// The `data-doodle-id` of the element an element comment is pinned to.
     public var elementId: String? = nil
     /// The element's top-left when the comment was pinned; while it is still
     /// there the pin sits at `x`/`y`, else at the element's new top-left.

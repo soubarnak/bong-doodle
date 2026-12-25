@@ -16,7 +16,7 @@ export default function verify({ canvasId, frameId, html, stored, defs }: Input)
     if (
       !source ||
       source.length > maxWorkerSourceChars ||
-      !source.includes('<doop-use ') ||
+      !source.includes('<doodle-use ') ||
       source.includes(DOODLE_ATTR.instance) ||
       source.includes(DOODLE_ATTR.component) ||
       Buffer.byteLength(JSON.stringify(source)) + 128 >= Buffer.byteLength(html)

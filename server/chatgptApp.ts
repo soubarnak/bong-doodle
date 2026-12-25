@@ -17,22 +17,18 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { frameLength } from './storedText.ts'
 import { env } from './env.ts'
 import { SCREENSHOT_QUALITY } from './previews.ts'
+import { formerSpelling } from '../shared/formerNames.ts'
 import type { Frame } from '../shared/types.ts'
 
 /* Hosts cache the component by URI, so a change to the markup or script
    below must bump the version or linked users keep the old card. A chat
    that holds a retired URI fails with "Failed to fetch template", so a
    bumped version is ADDED to RETIRED_PREVIEW_URIS, never replaced. */
-const PREVIEW_VERSION = 7
-export const FRAME_PREVIEW_URI = `ui://doop/frame-preview-${PREVIEW_VERSION}.html`
-const RETIRED_PREVIEW_URIS: readonly string[] = [
-  'ui://doop/frame-preview-1.html',
-  'ui://doop/frame-preview-2.html',
-  'ui://doop/frame-preview-3.html',
-  'ui://doop/frame-preview-4.html',
-  'ui://doop/frame-preview-5.html',
-  'ui://doop/frame-preview-6.html',
-]
+const PREVIEW_VERSION = 8
+export const FRAME_PREVIEW_URI = `ui://doodle/frame-preview-${PREVIEW_VERSION}.html`
+const RETIRED_PREVIEW_URIS: readonly string[] = [1, 2, 3, 4, 5, 6, 7].map((version) =>
+  formerSpelling(`ui://doodle/frame-preview-${version}.html`),
+)
 const PREVIEW_MIME = 'text/html;profile=mcp-app'
 
 type FramePreview = {
@@ -102,8 +98,8 @@ const EMBEDDING_CLIENTS: ReadonlySet<string> = new Set([
   'anthropic/claudeai',
   'claude',
   'claude-ai',
-  'doop for claude desktop',
   'doodle for claude desktop',
+  formerSpelling('doodle for claude desktop'),
   'antigravity-client',
   'antigravity',
 ])
@@ -140,7 +136,7 @@ export function registerFramePreview(server: McpServer): void {
 
 function registerPreviewResource(server: McpServer, uri: string): void {
   server.registerResource(
-    `doop-frame-preview-${uri.replace(/\W+/g, '-')}`,
+    `doodle-frame-preview-${uri.replace(/\W+/g, '-')}`,
     uri,
     { title: 'Doodle frame preview', description: WIDGET_DESCRIPTION, mimeType: PREVIEW_MIME },
     async () => ({

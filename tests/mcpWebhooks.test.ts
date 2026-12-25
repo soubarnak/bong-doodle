@@ -42,7 +42,7 @@ interface CallResult {
 
 async function call(userId: string, name: string, args: Record<string, unknown>): Promise<CallResult> {
   const server = buildMcpServer('Test Owner', userId)
-  const client = new Client({ name: 'doop-webhook-test', version: '1.0.0' })
+  const client = new Client({ name: 'doodle-webhook-test', version: '1.0.0' })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
   await client.connect(clientTransport)
@@ -57,7 +57,7 @@ async function call(userId: string, name: string, args: Record<string, unknown>)
 const create = (userId: string, canvasId = CANVAS.id) =>
   call(userId, 'create_webhook', {
     canvas_id: canvasId,
-    url: 'https://hooks.example.com/doop',
+    url: 'https://hooks.example.com/doodle',
     events: ['comment.created'],
     agent_name: 'Claude',
   })
@@ -74,7 +74,7 @@ describe('webhook tools over MCP', () => {
     const result = await create(OWNER)
     expect(result.isError).toBeFalsy()
     expect(hooks.createWebhook).toHaveBeenCalledWith(OWNER, {
-      url: 'https://hooks.example.com/doop',
+      url: 'https://hooks.example.com/doodle',
       events: ['comment.created'],
       agent: { canvasId: CANVAS.id, name: 'Claude' },
     })
@@ -85,7 +85,7 @@ describe('webhook tools over MCP', () => {
     for (const name of ['', '   ']) {
       const result = await call(OWNER, 'create_webhook', {
         canvas_id: CANVAS.id,
-        url: 'https://hooks.example.com/doop',
+        url: 'https://hooks.example.com/doodle',
         events: ['comment.created'],
         agent_name: name,
       })
@@ -124,7 +124,7 @@ describe('webhook tools over MCP', () => {
 
   it('tells the agent to act only when its person asked', async () => {
     const server = buildMcpServer('Test Owner', OWNER)
-    const client = new Client({ name: 'doop-webhook-test', version: '1.0.0' })
+    const client = new Client({ name: 'doodle-webhook-test', version: '1.0.0' })
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     await server.connect(serverTransport)
     await client.connect(clientTransport)

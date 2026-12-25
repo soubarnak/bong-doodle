@@ -1,10 +1,10 @@
 /**
  * Components: one design used in many places. A component's main is an ordinary
- * element in a frame, marked `data-doop-component`. An instance is that markup
- * written out in full in the frame that uses it, marked `data-doop-instance`, so
+ * element in a frame, marked `data-doodle-component`. An instance is that markup
+ * written out in full in the frame that uses it, marked `data-doodle-instance`, so
  * everything that reads frame HTML (the iframe, exports, screenshots, comments,
  * the Layers panel) needs no idea components exist. Agents read and write the
- * short form, `<doop-use component="Button" label="Buy"></doop-use>`, and it is
+ * short form, `<doodle-use component="Button" label="Buy"></doodle-use>`, and it is
  * also how a frame's row keeps an instance at rest (server/frameRest.ts).
  * Spec: .context/specs/components.md.
  */
@@ -12,7 +12,7 @@
 import { sameMarkup } from './attrAngles.ts'
 import { DOODLE_ATTR_PREFIX } from './doodleAttrs.ts'
 
-export const USE_TAG = 'doop-use'
+export const USE_TAG = 'doodle-use'
 export const MAX_COMPONENTS = 500
 export const MAX_COMPONENT_HISTORY = 20
 export const MAX_COMPONENT_NAME = 80
@@ -24,13 +24,13 @@ export const MAX_INSTANCE_DEPTH = 32
 /** the most a component's preview sheet grows to a side: an image model takes 8000px at most */
 export const MAX_PREVIEW_SIDE = 7000
 /** what a preview sheet posts to the page showing it, with the size it laid out at */
-export const PREVIEW_SIZE_MESSAGE = 'doop:preview-size'
+export const PREVIEW_SIZE_MESSAGE = 'doodle:preview-size'
 
 export const PROP_TYPES = ['text', 'image', 'link', 'enum', 'boolean'] as const
 type ComponentPropType = (typeof PROP_TYPES)[number]
 
 export interface ComponentProp {
-  /** lowercase, since it doubles as an HTML attribute on `<doop-use>` */
+  /** lowercase, since it doubles as an HTML attribute on `<doodle-use>` */
   name: string
   type: ComponentPropType
   /** enum and boolean only: text-like defaults are the template's own content */
@@ -84,7 +84,7 @@ export interface ComponentDef {
   id: string
   name: string
   description: string
-  /** compact main markup: the root and every element keyed, nested instances as `<doop-use>` */
+  /** compact main markup: the root and every element keyed, nested instances as `<doodle-use>` */
   template: string
   /** scoped to the instance root; goes in the head of every frame using this */
   css: string
@@ -334,7 +334,7 @@ export function inheritedNames(raw: string): string[] | undefined {
 }
 
 const PROP_NAME = /^[a-z][a-z0-9-]{0,39}$/
-/* a prop doubles as an attribute on `<doop-use>`, and these already mean something there */
+/* a prop doubles as an attribute on `<doodle-use>`, and these already mean something there */
 const RESERVED_PROP_NAMES = new Set(['component', 'id', 'class', 'style', 'overrides', 'slot'])
 
 export function isPropName(value: unknown): value is string {
@@ -379,7 +379,7 @@ export interface Binding {
   prop: string
 }
 
-/** What a bare binding (`data-doop-prop="photo"`) fills on an element that holds no text:
+/** What a bare binding (`data-doodle-prop="photo"`) fills on an element that holds no text:
  *  an image's source, a field's value. Elsewhere a bare binding is the text. */
 const BARE_TARGET = new Map([
   ['img', 'src'],
@@ -391,7 +391,7 @@ const BARE_TARGET = new Map([
   ['input', 'value'],
 ])
 
-/** The bindings in a data-doop-prop value. Pass the element's tag so a bare name on an <img>
+/** The bindings in a data-doodle-prop value. Pass the element's tag so a bare name on an <img>
  *  binds its src: as text it would fill nothing, and the prop would silently do nothing. */
 export function parseBindings(value: string, tagName?: string): Binding[] {
   const bare = (tagName && BARE_TARGET.get(tagName.toLowerCase())) ?? null

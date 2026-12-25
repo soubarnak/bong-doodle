@@ -23,7 +23,7 @@ describe.skipIf(!findBrowserPath())('typing into an open context menu', () => {
 
   /* the canvas below the frame, clear of the floating panels */
   async function openMenu() {
-    const frame = await page.$eval('iframe[data-doop-frame]', (el) => el.getBoundingClientRect().toJSON())
+    const frame = await page.$eval('iframe[data-doodle-frame]', (el) => el.getBoundingClientRect().toJSON())
     await page.mouse.click(frame.x + 20, frame.bottom + 60, { button: 'right' })
     await page.waitForSelector('[role="menu"]')
   }

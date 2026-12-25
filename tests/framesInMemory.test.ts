@@ -29,11 +29,11 @@ import { onOperation } from '../server/workBudget.ts'
 const def: ComponentDef = {
   ...blankComponent(() => 'cpicture01', { name: 'Picture', by: 'Ada', now: 1 }),
   rev: 1,
-  template: `<figure data-doop-part="root"><b data-doop-part="name" data-doop-prop="label">Name</b><i data-doop-part="fill">${'x'.repeat(40_000)}</i></figure>`,
+  template: `<figure data-doodle-part="root"><b data-doodle-part="name" data-doodle-prop="label">Name</b><i data-doodle-part="fill">${'x'.repeat(40_000)}</i></figure>`,
   props: [{ name: 'label', type: 'text' }],
 }
 const source = (id: string, copies = 3) =>
-  `<html><body><p>Before ${id}</p>${Array.from({ length: copies }, (_, at) => `<doop-use component="cpicture01" id="p${String(at).padStart(5, '0')}" label="Row ${at}"></doop-use>`).join('')}</body></html>`
+  `<html><body><p>Before ${id}</p>${Array.from({ length: copies }, (_, at) => `<doodle-use component="cpicture01" id="p${String(at).padStart(5, '0')}" label="Row ${at}"></doodle-use>`).join('')}</body></html>`
 
 function frameOf(id: string, copies?: number): Frame {
   const { view, map } = wakingMap(source(id, copies), [def], id)

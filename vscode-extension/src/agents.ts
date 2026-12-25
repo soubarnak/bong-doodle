@@ -16,10 +16,10 @@ import { canvasUrl, serverUrl } from './server.ts'
      servers) gets it through the MCP server definition provider, live: it
      follows sign-in, sign-out and the server setting.
    - Other agents (Claude Code, Codex, Cursor, Gemini CLI, Windsurf) read
-     their own config files. "Connect Coding Agents…" writes the `doop` entry
+     their own config files. "Connect Coding Agents…" writes the `doodle` entry
      into the ones the person picks, and nothing else in those files. */
 
-const SERVER_NAME = 'doop'
+const SERVER_NAME = 'doodle'
 
 export class DoodleMcpProvider implements vscode.McpServerDefinitionProvider<vscode.McpHttpServerDefinition> {
   private readonly changed = new vscode.EventEmitter<void>()
@@ -34,7 +34,7 @@ export class DoodleMcpProvider implements vscode.McpServerDefinitionProvider<vsc
   }
 
   async provideMcpServerDefinitions(): Promise<vscode.McpHttpServerDefinition[]> {
-    if (!vscode.workspace.getConfiguration('doop').get<boolean>('registerMcpServer', true)) return []
+    if (!vscode.workspace.getConfiguration('doodle').get<boolean>('registerMcpServer', true)) return []
     const key = await this.auth.key()
     if (!key) return []
     return [
@@ -63,7 +63,7 @@ async function readJson(file: string): Promise<Record<string, unknown>> {
   return parsed as Record<string, unknown>
 }
 
-/** Sets `root[section].doop` and writes the file back, leaving everything else as it was. */
+/** Sets `root[section].doodle` and writes the file back, leaving everything else as it was. */
 async function writeJsonEntry(file: string, section: string, entry: Record<string, unknown>): Promise<void> {
   const config = await readJson(file)
   const servers = (config[section] && typeof config[section] === 'object' ? config[section] : {}) as Record<
@@ -83,7 +83,7 @@ function claudeCli(args: string[]): Promise<void> {
 
 const tomlString = (value: string) => JSON.stringify(value)
 
-/** Codex's config.toml: replaces the [mcp_servers.doop] table (and its sub-tables) or appends one. */
+/** Codex's config.toml: replaces the [mcp_servers.doodle] table (and its sub-tables) or appends one. */
 async function writeCodex(file: string, url: string, key: string): Promise<void> {
   const text = existsSync(file) ? await readFile(file, 'utf8') : ''
   const table = [
@@ -186,7 +186,7 @@ export async function connectAgents(auth: Auth): Promise<void> {
   }))
   const picked = await vscode.window.showQuickPick(items, {
     title: 'Connect coding agents to Doodle',
-    placeHolder: 'Adds a "doop" MCP server, signed in as you, to each agent you pick',
+    placeHolder: 'Adds a "doodle" MCP server, signed in as you, to each agent you pick',
     canPickMany: true,
     ignoreFocusOut: true,
   })

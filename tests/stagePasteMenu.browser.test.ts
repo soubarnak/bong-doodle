@@ -41,7 +41,7 @@ describe.skipIf(!findBrowserPath())("the empty canvas's Paste", () => {
     page.setDefaultTimeout(10_000)
     await page.setViewport({ width: 1400, height: 900 })
     await openCanvasPage(page, [canvasFrame({ id: 'board', name: 'Board', x: 0, y: 0, width: 300, height: 200 })])
-    const frame = await page.$eval('iframe[data-doop-frame]', (el) => el.getBoundingClientRect().toJSON())
+    const frame = await page.$eval('iframe[data-doodle-frame]', (el) => el.getBoundingClientRect().toJSON())
     await nextFrames(page)
 
     await page.evaluate(

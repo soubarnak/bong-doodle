@@ -99,7 +99,7 @@ describe('deleted components and the workspace library', () => {
       cardId = await component(
         libraryId,
         'Card',
-        '<div class="card"><h2>Plan</h2><doop-use component="Button"></doop-use></div>',
+        '<div class="card"><h2>Plan</h2><doodle-use component="Button"></doodle-use></div>',
         '.card { border: 1px solid }',
       )
       expect((await owner.delete(`/api/canvases/${libraryId}/components/${buttonId}`)).status).toBe(200)
@@ -117,7 +117,7 @@ describe('deleted components and the workspace library', () => {
       expect(offered.find((entry) => entry.library)?.components.map((entry) => entry.name)).toEqual(['Card'])
 
       /* using the Card brings the Button it is built from: the card is whole */
-      const heroId = await frame(consumerId, '<doop-use component="Card"></doop-use>')
+      const heroId = await frame(consumerId, '<doodle-use component="Card"></doodle-use>')
       const html = await htmlOf(consumerId, heroId)
       expect(html).toContain('Plan')
       expect(html).toContain('class="btn"')
@@ -127,7 +127,7 @@ describe('deleted components and the workspace library', () => {
       /* it arrives deleted, as it is in its library: there to render the Card, not to be used */
       expect(defs.find((def) => def.id === buttonId)?.status).toBe('deleted')
       /* and the deleted one cannot be taken up by name */
-      const direct = await frame(consumerId, '<p>before</p><doop-use component="Button"></doop-use>')
+      const direct = await frame(consumerId, '<p>before</p><doodle-use component="Button"></doodle-use>')
       expect(await htmlOf(consumerId, direct)).not.toContain('Start')
     })
 
@@ -141,7 +141,7 @@ describe('deleted components and the workspace library', () => {
       expect((await json<{ removed: unknown[] }>(res)).removed).toEqual([])
 
       const consumerId = await canvas('Pricing', workspaceId)
-      const heroId = await frame(consumerId, '<doop-use component="Card"></doop-use>')
+      const heroId = await frame(consumerId, '<doodle-use component="Card"></doodle-use>')
       const html = await htmlOf(consumerId, heroId)
       expect(html).toContain('card v2')
       expect(html).toContain('Start')
@@ -173,13 +173,13 @@ describe('deleted components and the workspace library', () => {
       panelId = await component(
         libraryId,
         'Panel',
-        '<div class="panel"><h2>Panel</h2><doop-use component="Chip"></doop-use></div>',
+        '<div class="panel"><h2>Panel</h2><doodle-use component="Chip"></doodle-use></div>',
         '.panel { margin: 4px }',
       )
       expect((await owner.post(`/api/canvases/${libraryId}/library/publish`, {})).status).toBe(200)
       for (const name of ['Synced', 'Pushed']) {
         const id = await canvas(name, workspaceId)
-        const frameId = await frame(id, '<doop-use component="Panel"></doop-use>')
+        const frameId = await frame(id, '<doodle-use component="Panel"></doodle-use>')
         /* this canvas deletes the Chip it took up with the Panel */
         expect((await owner.delete(`/api/canvases/${id}/components/${chipId}`)).status).toBe(200)
         consumers.push({ id, frameId, chip: await chipOf(id) })

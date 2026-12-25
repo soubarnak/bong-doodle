@@ -43,7 +43,7 @@ jobs:
         run: ./gradlew assembleDebug assembleRelease bundleRelease testDebugUnitTest lintDebug --no-daemon
       - uses: actions/upload-artifact@v7
         with:
-          name: doop-android
+          name: doodle-android
           path: |
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/outputs/apk/release/*.apk

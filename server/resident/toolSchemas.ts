@@ -228,7 +228,7 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: 'edit_frame_html',
     description:
-      "Exact find/replace in a frame's HTML — the change morphs into the live render. Use for small, targeted changes. old_str must occur exactly once. new_str must open and close as many <doop-use> and <template> tags as old_str does: an edit that leaves one unclosed is refused, so include the closing tags in the same edit or replace the whole instance.",
+      "Exact find/replace in a frame's HTML — the change morphs into the live render. Use for small, targeted changes. old_str must occur exactly once. new_str must open and close as many <doodle-use> and <template> tags as old_str does: an edit that leaves one unclosed is refused, so include the closing tags in the same edit or replace the whole instance.",
     input_schema: jsonSchemaOf(SHARED_PARAMETERS.edit_frame_html),
   },
   {
@@ -409,7 +409,7 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: 'set_token_themes',
     description:
-      'Replace this canvas\'s token themes (light, dark, …) and their order. A frame switches theme with data-doop-theme="<theme>" on its <html> or on a subtree; a theme that leaves takes its values with it.',
+      'Replace this canvas\'s token themes (light, dark, …) and their order. A frame switches theme with data-doodle-theme="<theme>" on its <html> or on a subtree; a theme that leaves takes its values with it.',
     input_schema: jsonSchemaOf(SHARED_PARAMETERS.set_token_themes),
   },
   {
@@ -439,7 +439,7 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: 'get_prototype',
     description:
-      'List the clickable-prototype wiring of this canvas: each page with its prototype_url and flow start frame, and every interaction (data-doop-on / data-doop-action attributes in frame HTML) with its trigger, action and target. Interactions whose target frame does not exist carry a problem; fix them with edit_frame_html. Call it after wiring a flow.',
+      'List the clickable-prototype wiring of this canvas: each page with its prototype_url and flow start frame, and every interaction (data-doodle-on / data-doodle-action attributes in frame HTML) with its trigger, action and target. Interactions whose target frame does not exist carry a problem; fix them with edit_frame_html. Call it after wiring a flow.',
     input_schema: jsonSchemaOf(SHARED_PARAMETERS.get_prototype),
   },
   {
@@ -463,7 +463,7 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: 'export_layer',
     description:
-      "Export ONE element (layer) of a frame as a PNG or JPG: the frame rendered whole, cut to that element's box. Returns public URLs that re-render when the frame changes. Name the element by element_id (its data-doop-id) or, when it has none, by selector (any CSS selector; the first match is used).",
+      "Export ONE element (layer) of a frame as a PNG or JPG: the frame rendered whole, cut to that element's box. Returns public URLs that re-render when the frame changes. Name the element by element_id (its data-doodle-id) or, when it has none, by selector (any CSS selector; the first match is used).",
     input_schema: jsonSchemaOf(SHARED_PARAMETERS.export_layer),
   },
   {

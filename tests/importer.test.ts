@@ -431,7 +431,7 @@ describe('webpage capture', () => {
 
     const imported = await importPage('https://example.com')
 
-    expect(imported.html).toContain(`<style data-doop-import>\n${child} body { color: red }\n\n</style></head>`)
+    expect(imported.html).toContain(`<style data-doodle-import>\n${child} body { color: red }\n\n</style></head>`)
   })
 
   it('returns a bounded screenshot and text preview when requested', async () => {

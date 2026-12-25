@@ -8,7 +8,7 @@ import { useT } from '../lib/i18n'
 /* Step 1 of the desktop sign-in (src/lib/desktopAuth.ts), in the system
    browser: begin the provider round trip here so better-auth's state cookie
    and the provider's callback share a cookie jar. If this browser already
-   holds a doop session there is nothing to prove — go straight to the
+   holds a doodle session there is nothing to prove — go straight to the
    handoff. Renders only a holding card: the browser leaves within moments. */
 export function DesktopSignIn({ signedIn }: { signedIn: boolean }) {
   const t = useT()
@@ -22,7 +22,7 @@ export function DesktopSignIn({ signedIn }: { signedIn: boolean }) {
 
   useEffect(() => {
     if (!request) return
-    const callbackURL = desktopHandoffURL(request.challenge, request.callbackURL)
+    const callbackURL = desktopHandoffURL(request.challenge, request.callbackURL, request.scheme)
     if (signedIn) {
       location.replace(callbackURL)
       return
@@ -31,7 +31,7 @@ export function DesktopSignIn({ signedIn }: { signedIn: boolean }) {
        a new account's first-canvas landing survives the hop too */
     const redirects = {
       callbackURL,
-      newUserCallbackURL: desktopHandoffURL(request.challenge, request.newUserCallbackURL),
+      newUserCallbackURL: desktopHandoffURL(request.challenge, request.newUserCallbackURL, request.scheme),
       errorCallbackURL: '/auth',
     }
     authClient.signIn

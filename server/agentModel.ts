@@ -62,7 +62,7 @@ import {
  *    key) — the moment one is connected, that user's runs move onto it and
  *    the free-task meter stops applying to them;
  *  - the server tier, which pays for the free tasks every account starts
- *    with. DOOP_AGENT_PROVIDER picks what it runs on: 'anthropic' (the
+ *    with. DOODLE_AGENT_PROVIDER picks what it runs on: 'anthropic' (the
  *    default, on ANTHROPIC_API_KEY), 'azure' (the AZURE_OPENAI_* vars, GPT on
  *    Azure) or 'mistral' (MISTRAL_API_KEY on La Plateforme).
  *
@@ -109,14 +109,14 @@ export { ModelAuthError, ModelConfigurationError, ModelUnavailableError }
 /* the server tier: pays for everyone's free tasks                  */
 /* ---------------------------------------------------------------- */
 
-const ANTHROPIC_MODEL = env.DOOP_AGENT_MODEL
+const ANTHROPIC_MODEL = env.DOODLE_AGENT_MODEL
 
 let anthropic: Anthropic | null = null
 
 function anthropicTier(model: string = ANTHROPIC_MODEL): AgentModel | null {
   if (!env.ANTHROPIC_API_KEY) {
     warnOnce(
-      '[doop-agent] ANTHROPIC_API_KEY not set — the free Doodle Agent tier is off. Users who connect a model account of their own still get the agent; everyone else sees queued cards and @mentions go unpicked. See README → "The Doodle Agent".',
+      '[doodle-agent] ANTHROPIC_API_KEY not set — the free Doodle Agent tier is off. Users who connect a model account of their own still get the agent; everyone else sees queued cards and @mentions go unpicked. See README → "The Doodle Agent".',
     )
     return null
   }
@@ -179,7 +179,7 @@ function azureTier(): AgentModel | null {
   const apiKey = env.AZURE_OPENAI_API_KEY
   if (!endpoint || !deployment || !apiKey) {
     warnOnce(
-      '[doop-agent] DOOP_AGENT_PROVIDER=azure needs AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_DEPLOYMENT and AZURE_OPENAI_API_KEY — the free Doodle Agent tier is off until all three are set.',
+      '[doodle-agent] DOODLE_AGENT_PROVIDER=azure needs AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_DEPLOYMENT and AZURE_OPENAI_API_KEY — the free Doodle Agent tier is off until all three are set.',
     )
     return null
   }
@@ -213,14 +213,14 @@ function azureTier(): AgentModel | null {
 
 /**
  * The Mistral free tier: a La Plateforme key on MISTRAL_API_KEY, running
- * DOOP_AGENT_MISTRAL_MODEL over the Chat Completions transport (Mistral's API
+ * DOODLE_AGENT_MISTRAL_MODEL over the Chat Completions transport (Mistral's API
  * speaks it natively). The URL stays a server constant — a configurable one
  * would be an SSRF target, same reason the Azure endpoint is fixed-shape.
  */
-function mistralTier(model: string = env.DOOP_AGENT_MISTRAL_MODEL): AgentModel | null {
+function mistralTier(model: string = env.DOODLE_AGENT_MISTRAL_MODEL): AgentModel | null {
   if (!env.MISTRAL_API_KEY) {
     warnOnce(
-      '[doop-agent] DOOP_AGENT_PROVIDER=mistral needs MISTRAL_API_KEY — the free Doodle Agent tier is off. Users who connect a model account of their own still get the agent. See README → "The Doodle Agent".',
+      '[doodle-agent] DOODLE_AGENT_PROVIDER=mistral needs MISTRAL_API_KEY — the free Doodle Agent tier is off. Users who connect a model account of their own still get the agent. See README → "The Doodle Agent".',
     )
     return null
   }
@@ -256,9 +256,9 @@ const serverTiers: Record<ServerProvider, () => AgentModel | null> = {
   mistral: mistralTier,
 }
 
-/* an unknown DOOP_AGENT_PROVIDER fails at boot (server/env.ts) */
+/* an unknown DOODLE_AGENT_PROVIDER fails at boot (server/env.ts) */
 function serverProvider(): ServerProvider {
-  return env.DOOP_AGENT_PROVIDER
+  return env.DOODLE_AGENT_PROVIDER
 }
 
 /** What the boot banner reports: which provider the free tier would run on,
@@ -568,7 +568,7 @@ export async function pickModel(payerId?: string, pick?: RunnerPick): Promise<Ag
     }
   }
   const connections = await readConnections(payerId).catch((err): Connections => {
-    console.error('[doop-agent] could not read the connected model accounts', err)
+    console.error('[doodle-agent] could not read the connected model accounts', err)
     return { plan: { enabled: false, model: 'default' }, accounts: [], default: undefined }
   })
   const picked =

@@ -53,7 +53,7 @@
         iframe.style.cssText = 'display:block;border:0;width:300px;height:300px'
         const ready = new Promise((resolve) => {
           window.addEventListener('message', function onMessage(ev) {
-            if (ev.source === iframe.contentWindow && ev.data?.type === 'doop:frame-ready') {
+            if (ev.source === iframe.contentWindow && ev.data?.type === 'doodle:frame-ready') {
               window.removeEventListener('message', onMessage)
               resolve()
             }
@@ -68,7 +68,7 @@
       /* hand the runtime the document. Its answer comes once the script in it
          has run; the images are then still on their way, which is the
          export's to wait for, not the test's */
-      const showLive = () => requestFrame('live', 'doop:html', { html: LIVE_HTML })
+      const showLive = () => requestFrame('live', 'doodle:html', { html: LIVE_HTML })
 
       const frameOf = (id, html) => ({ id, canvasId: 'c', name: 'Raster', x: 0, y: 0, width: 300, height: 300, html })
 
@@ -124,7 +124,7 @@
       }
       window.startLiveRender = async () => {
         window.liveRender = draw(frameOf('live', ''))
-        await requestFrame('live', 'doop:select', { selector: 'body' })
+        await requestFrame('live', 'doodle:select', { selector: 'body' })
       }
 
       /* the SVG file's text, for a test that opens it as a page */

@@ -112,23 +112,23 @@ describe('parseInteractions', () => {
 describe('interactionAttributes', () => {
   it('writes one interaction as single attributes and clears the JSON form', () => {
     expect(interactionAttributes([click('navigate:abc', { transition: 'dissolve' })])).toEqual({
-      'data-doop-on': 'click',
-      'data-doop-action': 'navigate:abc',
-      'data-doop-transition': 'dissolve',
-      'data-doop-duration': null,
-      'data-doop-overlay-position': null,
-      'data-doop-overlay-offset': null,
-      'data-doop-overlay-close-outside': null,
-      'data-doop-overlay-backdrop': null,
-      'data-doop-interactions': null,
+      'data-doodle-on': 'click',
+      'data-doodle-action': 'navigate:abc',
+      'data-doodle-transition': 'dissolve',
+      'data-doodle-duration': null,
+      'data-doodle-overlay-position': null,
+      'data-doodle-overlay-offset': null,
+      'data-doodle-overlay-close-outside': null,
+      'data-doodle-overlay-backdrop': null,
+      'data-doodle-interactions': null,
     })
   })
 
   it('writes several as JSON that parses back to the same list', () => {
     const list = [click('navigate:a'), { ...click('back'), trigger: 'key' as const, key: ' ' }]
     const attrs = interactionAttributes(list)
-    expect(attrs['data-doop-on']).toBeNull()
-    expect(parseInteractions({ interactions: attrs['data-doop-interactions'] })).toEqual(list)
+    expect(attrs['data-doodle-on']).toBeNull()
+    expect(parseInteractions({ interactions: attrs['data-doodle-interactions'] })).toEqual(list)
   })
 
   it('clears every attribute for no interactions', () => {
@@ -188,10 +188,10 @@ describe('overlay settings', () => {
   it('writes only the settings that differ from the defaults, and round-trips', () => {
     const dropdown = parseInteractions({ on: 'click', action: 'overlay:menu', position: 'anchor', offset: '0,48' })
     expect(interactionAttributes(dropdown)).toMatchObject({
-      'data-doop-overlay-position': 'anchor',
-      'data-doop-overlay-offset': '0,48',
-      'data-doop-overlay-close-outside': null,
-      'data-doop-overlay-backdrop': null,
+      'data-doodle-overlay-position': 'anchor',
+      'data-doodle-overlay-offset': '0,48',
+      'data-doodle-overlay-close-outside': null,
+      'data-doodle-overlay-backdrop': null,
     })
     const centred = parseInteractions({ on: 'click', action: 'overlay:menu' })
     const attrs = interactionAttributes(centred)
@@ -204,9 +204,9 @@ describe('overlay settings', () => {
       backdrop: 'false',
     })
     expect(interactionAttributes(modal)).toMatchObject({
-      'data-doop-overlay-position': null,
-      'data-doop-overlay-close-outside': 'false',
-      'data-doop-overlay-backdrop': 'false',
+      'data-doodle-overlay-position': null,
+      'data-doodle-overlay-close-outside': 'false',
+      'data-doodle-overlay-backdrop': 'false',
     })
     const anchorWithBackdrop = parseInteractions({
       on: 'click',
@@ -214,10 +214,10 @@ describe('overlay settings', () => {
       position: 'anchor',
       backdrop: 'true',
     })
-    expect(interactionAttributes(anchorWithBackdrop)['data-doop-overlay-backdrop']).toBe('true')
+    expect(interactionAttributes(anchorWithBackdrop)['data-doodle-overlay-backdrop']).toBe('true')
 
     const list = [...dropdown, ...modal, ...anchorWithBackdrop, click('swap-overlay:x')]
-    const json = interactionAttributes(list)['data-doop-interactions']!
+    const json = interactionAttributes(list)['data-doodle-interactions']!
     expect(JSON.parse(json)).toEqual([
       { on: 'click', action: 'overlay:menu', position: 'anchor', offset: '0,48' },
       { on: 'click', action: 'overlay:menu', closeOutside: false, backdrop: false },
@@ -229,7 +229,7 @@ describe('overlay settings', () => {
 
   it('fills in the defaults for an overlay built without settings', () => {
     const bare: Interaction = { trigger: 'click', action: 'overlay', target: 'm', transition: 'instant', duration: 300 }
-    expect(interactionAttributes([bare])['data-doop-action']).toBe('overlay:m')
+    expect(interactionAttributes([bare])['data-doodle-action']).toBe('overlay:m')
     expect(overlaySettings(bare)).toEqual(defaultOverlay())
   })
 
@@ -250,9 +250,9 @@ describe('scanInteractions', () => {
   it('recognises mixed-case attributes and decodes only the values an interaction uses', () => {
     expect(scanInteractions('<div title="&amp;">Nothing to do</div>')).toEqual([])
     const found = scanInteractions(`
-      <p title="> &lt;button DATA-DOOP-ACTION=back>">ignored</p>
-      <BUTTON ID="a&amp;b" DATA-DOOP-ON="cl&#105;ck" DATA-DOOP-ACTION="ba&#99;k">fallback</BUTTON>
-      <i class="menu&#45;item other" DATA-DOOP-INTERACTIONS='[{"on":"click","action":"back"}]'></i>
+      <p title="> &lt;button DATA-DOODLE-ACTION=back>">ignored</p>
+      <BUTTON ID="a&amp;b" DATA-DOODLE-ON="cl&#105;ck" DATA-DOODLE-ACTION="ba&#99;k">fallback</BUTTON>
+      <i class="menu&#45;item other" DATA-DOODLE-INTERACTIONS='[{"on":"click","action":"back"}]'></i>
     `)
     expect(found.map((el) => el.label)).toEqual(['#a&b', '.menu-item'])
     expect(found.map((el) => el.interactions[0]?.action)).toEqual(['back', 'back'])
@@ -260,11 +260,11 @@ describe('scanInteractions', () => {
 
   it('finds interactive elements in raw HTML, decoding entities and skipping scripts', () => {
     const html = `<!doctype html><body>
-      <button id="go" data-doop-on="click" data-doop-action="navigate:f2">Go</button>
-      <a class="cta big" data-doop-interactions="[{&quot;on&quot;:&quot;hover&quot;,&quot;action&quot;:&quot;overlay:f3&quot;}]">Menu &gt;</a>
-      <div data-doop-on='key:Escape' data-doop-action=back>x</div>
-      <script>const s = '<p data-doop-on="click" data-doop-action="back">'</script>
-      <p data-doop-on="click" data-doop-action="url:javascript:alert(1)">bad</p>
+      <button id="go" data-doodle-on="click" data-doodle-action="navigate:f2">Go</button>
+      <a class="cta big" data-doodle-interactions="[{&quot;on&quot;:&quot;hover&quot;,&quot;action&quot;:&quot;overlay:f3&quot;}]">Menu &gt;</a>
+      <div data-doodle-on='key:Escape' data-doodle-action=back>x</div>
+      <script>const s = '<p data-doodle-on="click" data-doodle-action="back">'</script>
+      <p data-doodle-on="click" data-doodle-action="url:javascript:alert(1)">bad</p>
     </body>`
     const found = scanInteractions(html)
     expect(found.map((f) => f.label)).toEqual(['#go', '"Menu >"', '"x"', '"bad"'])
@@ -275,10 +275,10 @@ describe('scanInteractions', () => {
 
   it('skips script and style bodies whatever the letter case of their tags', () => {
     const html = `<body>
-      <SCRIPT type="text/x-template"><button data-doop-on="click" data-doop-action="back">in a script</button></script>
-      <Style>/* <a data-doop-on="click" data-doop-action="back"> */</STYLE>
-      <script-host data-doop-on="click" data-doop-action="back">custom</script-host>
-      <BUTTON ID="real" data-doop-on="click" data-doop-action="back">Real</BUTTON>
+      <SCRIPT type="text/x-template"><button data-doodle-on="click" data-doodle-action="back">in a script</button></script>
+      <Style>/* <a data-doodle-on="click" data-doodle-action="back"> */</STYLE>
+      <script-host data-doodle-on="click" data-doodle-action="back">custom</script-host>
+      <BUTTON ID="real" data-doodle-on="click" data-doodle-action="back">Real</BUTTON>
     </body>`
     expect(scanInteractions(html).map((f) => f.label)).toEqual(['"custom"', '#real'])
   })
@@ -305,8 +305,8 @@ describe('flows and targets', () => {
     name: 'C',
     pages: [{ id: 'p1', name: 'One' }],
     frames: [
-      frame('b', 200, 0, '<button data-doop-on="click" data-doop-action="navigate:a">A</button>'),
-      frame('a', 0, 0, '<i data-doop-on="click" data-doop-action="overlay:gone">?</i>'),
+      frame('b', 200, 0, '<button data-doodle-on="click" data-doodle-action="navigate:a">A</button>'),
+      frame('a', 0, 0, '<i data-doodle-on="click" data-doodle-action="overlay:gone">?</i>'),
     ],
     createdAt: 0,
     updatedAt: 0,
@@ -320,7 +320,7 @@ describe('flows and targets', () => {
   })
 
   it('flags a swap-overlay whose target frame does not exist', () => {
-    const swap = frame('s', 0, 300, '<i data-doop-on="click" data-doop-action="swap-overlay:nope">x</i>')
+    const swap = frame('s', 0, 300, '<i data-doodle-on="click" data-doodle-action="swap-overlay:nope">x</i>')
     const links = prototypeLinks({ ...canvas, frames: [...canvas.frames, swap] })
     expect(links.find((l) => l.fromFrameId === 's')!.problem).toContain('nope')
   })
@@ -340,16 +340,16 @@ describe('editor writes', () => {
 
   it('round-trips an element’s interactions through the frame HTML', () => {
     const one = withElementInteractions(html, selector, [click('navigate:f2')])!
-    expect(one).toContain('data-doop-on="click"')
-    expect(one).toContain('data-doop-action="navigate:f2"')
+    expect(one).toContain('data-doodle-on="click"')
+    expect(one).toContain('data-doodle-action="navigate:f2"')
     expect(elementInteractions(one, selector)).toEqual([click('navigate:f2')])
 
     const two = withElementInteractions(one, selector, [click('navigate:f2'), click('back')])!
-    expect(two).not.toContain('data-doop-on=')
+    expect(two).not.toContain('data-doodle-on=')
     expect(elementInteractions(two, selector)).toHaveLength(2)
 
     const none = withElementInteractions(two, selector, [])!
-    expect(none).not.toContain('data-doop')
+    expect(none).not.toContain('data-doodle')
     expect(withElementInteractions(html, 'body > nav', [])).toBeNull()
   })
 })
@@ -420,8 +420,8 @@ describe('player helpers', () => {
   it('reads back only the history entries the player wrote', () => {
     expect(readProtoHistory(protoHistoryState('a', 0))).toEqual({ frameId: 'a', depth: 0 })
     expect(readProtoHistory(null)).toBeNull()
-    expect(readProtoHistory({ doopProto: true })).toBeNull()
-    expect(readProtoHistory({ doopProto: true, frameId: 'a', depth: -1 })).toBeNull()
+    expect(readProtoHistory({ doodleProto: true })).toBeNull()
+    expect(readProtoHistory({ doodleProto: true, frameId: 'a', depth: -1 })).toBeNull()
   })
 
   it('sizes a screen by the picked scaling', () => {
@@ -494,18 +494,18 @@ describe('remapFrameTargets', () => {
 
   it('rewrites frame targets in both interaction attribute forms', () => {
     const json = JSON.stringify([{ on: 'click', action: 'overlay:old' }]).replaceAll('"', '&quot;')
-    const html = `<a data-doop-on="click" data-doop-action="navigate:old">Go</a><b data-doop-interactions="${json}"></b><i data-doop-action='navigate:other'></i><u data-doop-action="swap-overlay:old"></u>`
+    const html = `<a data-doodle-on="click" data-doodle-action="navigate:old">Go</a><b data-doodle-interactions="${json}"></b><i data-doodle-action='navigate:other'></i><u data-doodle-action="swap-overlay:old"></u>`
     const out = remapFrameTargets(html, ids)
-    expect(out).toContain('data-doop-action="navigate:new"')
-    expect(out).toContain('data-doop-action="swap-overlay:new"')
+    expect(out).toContain('data-doodle-action="navigate:new"')
+    expect(out).toContain('data-doodle-action="swap-overlay:new"')
     expect(out).toContain('overlay:new')
-    expect(out).toContain("data-doop-action='navigate:other'")
+    expect(out).toContain("data-doodle-action='navigate:other'")
     expect(out).not.toContain(':old')
   })
 
   it('leaves text, URLs and longer ids alone', () => {
     const html =
-      '<p>Use navigate:old to link</p><a href="https://x.test/?q=overlay:old">x</a><a data-doop-action="navigate:old-two"></a>'
+      '<p>Use navigate:old to link</p><a href="https://x.test/?q=overlay:old">x</a><a data-doodle-action="navigate:old-two"></a>'
     expect(remapFrameTargets(html, ids)).toBe(html)
   })
 })

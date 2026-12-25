@@ -4,7 +4,7 @@
 
      1. The editor opens EDITOR_CONNECT_PATH in the system browser with a
         random `state` and the editor's own deep link as `redirect`
-        (`<uriScheme>://doop.doop/auth`, built by hand: `vscode.env.asExternalUri`
+        (`<uriScheme>://bongbetic.bong-doodle/auth`, built by hand: `vscode.env.asExternalUri`
         folds a `windowId` into the path, which editorRedirect then refuses).
      2. That page (src/pages/EditorConnect.tsx), signed in, asks the person to
         confirm, and the server mints a short-lived exchange code. The browser
@@ -18,6 +18,8 @@
 
    Pure functions, shared by the page and the server. */
 
+import { formerSpelling } from './formerNames.ts'
+
 export const EDITOR_CONNECT_PATH = '/editor/connect'
 export const EDITOR_EXCHANGE_PATH = '/editor/exchange'
 export const EDITOR_EMBED_TICKET_PATH = '/editor/embed-ticket'
@@ -26,7 +28,9 @@ export const EDITOR_SIGN_OUT_PATH = '/editor/sign-out'
 export const EDITOR_EMBED_PATH = '/editor/embed'
 
 /** The extension's id (`publisher.name` in vscode-extension/package.json), as an editor's deep link names it. */
-const EDITOR_EXTENSION_ID = 'doop.doop'
+const EDITOR_EXTENSION_ID = 'bongbetic.bong-doodle'
+/** The id an extension from before the rename is still installed under. */
+const FORMER_EXTENSION_ID = formerSpelling('doodle.doodle')
 
 /** URL schemes of the editors the extension runs in, with the name the key is given. */
 const EDITORS: Record<string, string> = {
@@ -64,7 +68,9 @@ export function editorRedirect(raw: string): { url: URL; editor: string } | null
   }
   const editor = EDITORS[url.protocol.replace(/:$/, '')]
   if (!editor) return null
-  if (url.hostname.toLowerCase() !== EDITOR_EXTENSION_ID || url.pathname !== '/auth') return null
+  const extension = url.hostname.toLowerCase()
+  if (extension !== EDITOR_EXTENSION_ID && extension !== FORMER_EXTENSION_ID) return null
+  if (url.pathname !== '/auth') return null
   if (url.username || url.password || url.port) return null
   return { url, editor }
 }
@@ -93,7 +99,7 @@ export function editorCallbackURL(request: EditorConnectRequest, code: string): 
 export function embedTarget(raw: unknown): string | null {
   if (typeof raw !== 'string' || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return null
   try {
-    const base = 'http://doop.invalid'
+    const base = 'http://doodle.invalid'
     const url = new URL(raw, base)
     return url.origin === base ? `${url.pathname}${url.search}${url.hash}` : null
   } catch {

@@ -3,8 +3,8 @@ import { existsSync } from 'node:fs'
 import { bundleCli, cliManifest } from './doodle-cli-bundle.mjs'
 import { fileURLToPath } from 'node:url'
 
-/* The doop CLI as the npm package `@bongbetic/doodle-cli`, written to cli/dist: the one-file bundle
-   (the same build Doodle serves at /cli/doop.mjs), its manifest (cli/package.json) and its
+/* The doodle CLI as the npm package `@bongbetic/doodle-cli`, written to cli/dist: the one-file bundle
+   (the same build Doodle serves at /cli/doodle.mjs), its manifest (cli/package.json) and its
    README. Published by .github/workflows/publish-cli.yml; see .context/RELEASE.md.
 
    The manifest's `repository.url` is the repository the package is published from. npm's
@@ -17,7 +17,7 @@ const { name, version } = await cliManifest()
 
 await rm(out, { recursive: true, force: true })
 await mkdir(out, { recursive: true })
-await bundleCli(fileURLToPath(new URL('doop.mjs', out)))
+await bundleCli(fileURLToPath(new URL('doodle.mjs', out)))
 await copyFile(new URL('cli/package.json', root), new URL('package.json', out))
 await copyFile(new URL('cli/README.md', root), new URL('README.md', out))
 /* the licence text ships with the package wherever the repository carries it */

@@ -25,7 +25,7 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
   beforeEach(async () => {
     page = await pages.open()
     await page.goto(fixtureUrl('frameReplay.html'))
-    await page.waitForFunction(() => window.testReady && window.messages.some((m) => m.type === 'doop:frame-ready'), {
+    await page.waitForFunction(() => window.testReady && window.messages.some((m) => m.type === 'doodle:frame-ready'), {
       timeout: 60_000,
     })
   }, 60_000)
@@ -37,7 +37,7 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
   async function render(html: string, index = 0) {
     await page.evaluate(
       (html, index) => {
-        document.querySelectorAll('iframe')[index]!.contentWindow!.postMessage({ type: 'doop:html', html }, '*')
+        document.querySelectorAll('iframe')[index]!.contentWindow!.postMessage({ type: 'doodle:html', html }, '*')
       },
       html,
       index,
@@ -49,11 +49,11 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
   async function saveDesign() {
     await page.evaluate(() => {
       const target = document.querySelector('iframe')!.contentWindow!
-      target.postMessage({ type: 'doop:style', selector: 'h1', styles: { color: 'red' } }, '*')
-      target.postMessage({ type: 'doop:settle', reqId: 'save' }, '*')
+      target.postMessage({ type: 'doodle:style', selector: 'h1', styles: { color: 'red' } }, '*')
+      target.postMessage({ type: 'doodle:settle', reqId: 'save' }, '*')
     })
-    await page.waitForFunction(() => window.messages.some((m) => m.type === 'doop:edited'))
-    return page.evaluate(() => window.messages.find((m) => m.type === 'doop:edited')!.html!)
+    await page.waitForFunction(() => window.messages.some((m) => m.type === 'doodle:edited'))
+    return page.evaluate(() => window.messages.find((m) => m.type === 'doodle:edited')!.html!)
   }
   /** A frame showing a design with the recorder running in it and the design captured. */
   async function recordDesign() {
@@ -89,20 +89,20 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
     // the same attribute must survive and retain its normal execution behavior.
     await child.evaluate(() => {
       const content = document.createElement('div')
-      content.setAttribute('data-doop-replay', '')
+      content.setAttribute('data-doodle-replay', '')
       content.textContent = 'Preserve design content'
       document.body.appendChild(content)
       const script = document.createElement('script')
-      script.setAttribute('data-doop-replay', '')
+      script.setAttribute('data-doodle-replay', '')
       script.textContent = 'window.designScriptRan = true'
       document.body.appendChild(script)
     })
     const saved = await saveDesign()
-    expect(saved).toContain('<div data-doop-replay="">Preserve design content</div>')
-    expect(saved).toContain('<script data-doop-replay="">window.designScriptRan = true</script>')
+    expect(saved).toContain('<div data-doodle-replay="">Preserve design content</div>')
+    expect(saved).toContain('<script data-doodle-replay="">window.designScriptRan = true</script>')
     expect(saved).not.toContain(new URL(request.url()).pathname)
     await page.evaluate(() => {
-      window.messages = window.messages.filter((m) => m.type !== 'doop:edited')
+      window.messages = window.messages.filter((m) => m.type !== 'doodle:edited')
     })
     await request.continue()
     await captured('Initial design while loading')
@@ -132,7 +132,7 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
     await replay.waitForFunction(() => {
       const outer = document.querySelector('iframe')?.contentDocument
       return outer
-        ?.querySelector<HTMLIFrameElement>('iframe[data-doop-frame]')
+        ?.querySelector<HTMLIFrameElement>('iframe[data-doodle-frame]')
         ?.contentDocument?.body.textContent?.includes('Streamed design')
     })
   })
@@ -158,7 +158,7 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
     await replay.waitForFunction(() => {
       const outer = document.querySelector('iframe')?.contentDocument
       return outer
-        ?.querySelector<HTMLIFrameElement>('iframe[data-doop-frame]')
+        ?.querySelector<HTMLIFrameElement>('iframe[data-doodle-frame]')
         ?.contentDocument?.body.textContent?.includes('Back from the park')
     })
   })
@@ -169,7 +169,7 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
     type Mover = { moveBefore(node: Node, child: Node | null): void }
     await page.evaluate(() => {
       const park = document.body.appendChild(document.createElement('div'))
-      park.setAttribute('data-doop-park', '')
+      park.setAttribute('data-doodle-park', '')
       ;(park.appendChild(document.createElement('div')) as unknown as Mover).moveBefore(
         document.querySelector('iframe')!,
         null,
@@ -196,7 +196,7 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
     await replay.waitForFunction(() => {
       const outer = document.querySelector('iframe')?.contentDocument
       return outer
-        ?.querySelector<HTMLIFrameElement>('iframe[data-doop-frame]')
+        ?.querySelector<HTMLIFrameElement>('iframe[data-doodle-frame]')
         ?.contentDocument?.body.textContent?.includes('Back from the park')
     })
   })
@@ -205,7 +205,7 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
     await recordDesign()
     const html = await saveDesign()
     expect(html).toContain('Streamed design')
-    expect(html).not.toContain('data-doop-replay')
+    expect(html).not.toContain('data-doodle-replay')
     expect(html).not.toContain('data-v-boot')
     expect(html).not.toContain('__PosthogExtensions__')
   })
@@ -218,19 +218,19 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
     })
     await captured('Streamed design')
     await page.evaluate(() => window.addFrame())
-    await page.waitForFunction(() => window.messages.filter((m) => m.type === 'doop:frame-ready').length === 2)
+    await page.waitForFunction(() => window.messages.filter((m) => m.type === 'doodle:frame-ready').length === 2)
     await render('<h1>Presentation frame</h1>', 1)
     await captured('Presentation frame')
   })
 
   it('records prototype player screens', async () => {
     await recordDesign()
-    await page.evaluate(() => window.addFrame('data-doop-proto-frame'))
-    await page.waitForFunction(() => window.messages.filter((m) => m.type === 'doop:frame-ready').length === 2)
+    await page.evaluate(() => window.addFrame('data-doodle-proto-frame'))
+    await page.waitForFunction(() => window.messages.filter((m) => m.type === 'doodle:frame-ready').length === 2)
     await render('<h1>Prototype screen</h1>', 1)
     await captured('Prototype screen')
     const frame = await page.evaluate(
-      () => JSON.stringify(window.events).match(/"data-doop-proto-frame":""[^}]*}/)?.[0],
+      () => JSON.stringify(window.events).match(/"data-doodle-proto-frame":""[^}]*}/)?.[0],
     )
     expect(frame).toContain('"sandbox":"allow-same-origin"')
     expect(frame).not.toContain('srcdoc')
@@ -301,7 +301,7 @@ describe.skipIf(!findBrowserPath())('sandboxed frame replay', () => {
       })
       await vi.waitFor(() => expect(attempts).toBe(4))
       await child.waitForFunction(
-        () => !document.querySelector('script[data-doop-replay]') && window.heldTimers.size === 1,
+        () => !document.querySelector('script[data-doodle-replay]') && window.heldTimers.size === 1,
       )
       await page.evaluate(() => window.stopReplay())
       await child.waitForFunction(() => window.heldTimers.size === 0)

@@ -12,7 +12,7 @@ const reportError = vi.hoisted(() => vi.fn())
 
 vi.mock('../server/env.ts', async (importOriginal) => {
   const original = await importOriginal<typeof import('../server/env.ts')>()
-  return { ...original, env: { ...original.env, DATABASE_URL: 'postgres://db.test/doop' } }
+  return { ...original, env: { ...original.env, DATABASE_URL: 'postgres://db.test/doodle' } }
 })
 vi.mock('drizzle-orm/node-postgres', () => ({
   drizzle: () => {

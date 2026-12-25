@@ -36,7 +36,7 @@ describe('authErrorMessage', () => {
   })
 
   it('replaces infrastructure wording a person cannot act on', () => {
-    expect(authErrorMessage(EDGE_ERROR, 'fallback', 'doop could not be reached')).toBe('doop could not be reached')
+    expect(authErrorMessage(EDGE_ERROR, 'fallback', 'doodle could not be reached')).toBe('doodle could not be reached')
   })
 
   it('falls back when there is no message', () => {

@@ -8,7 +8,7 @@ import { Client, startServer, type Server } from './harness.ts'
  * built with Stripe's own test-signature helper, so nothing touches the network.
  */
 
-const WEBHOOK_SECRET = 'whsec_test_doop'
+const WEBHOOK_SECRET = 'whsec_test_doodle'
 
 let server: Server
 let owner: Client
@@ -52,7 +52,7 @@ function subscription(id: string, created: number, status: 'active' | 'canceled'
       },
     },
   })
-  const signature = new Stripe('sk_test_doop_fake').webhooks.generateTestHeaderString({
+  const signature = new Stripe('sk_test_doodle_fake').webhooks.generateTestHeaderString({
     payload,
     secret: WEBHOOK_SECRET,
   })
@@ -79,7 +79,7 @@ const offered = async (id: string) =>
 
 beforeAll(async () => {
   server = await startServer({
-    STRIPE_SECRET_KEY: 'sk_test_doop_fake',
+    STRIPE_SECRET_KEY: 'sk_test_doodle_fake',
     STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
     STRIPE_PRICE_TEAM_MONTHLY: 'price_month',
     STRIPE_PRICE_TEAM_YEARLY: 'price_year',
@@ -140,7 +140,7 @@ describe('workspace library behind a plan', () => {
     expect(await offered(consumerId)).toEqual([])
     const fresh = await owner.post(`/api/canvases/${consumerId}/frames`, {
       name: 'Later',
-      html: '<!doctype html><html><head></head><body><doop-use component="Nope"></doop-use></body></html>',
+      html: '<!doctype html><html><head></head><body><doodle-use component="Nope"></doodle-use></body></html>',
     })
     expect(fresh.status).toBe(200)
     /* a canvas already using the component keeps it, instances and all */

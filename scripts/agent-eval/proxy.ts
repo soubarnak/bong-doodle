@@ -3,8 +3,8 @@
    for the Doodle Agent); the request goes on to the app unchanged and each tools/call is kept with its run: the tool,
    its arguments, whether it failed, and whether it wrote a copy out.
 
-   A write "writes a copy out" when it sends a component copy as markup rather than as <doop-use>: any argument holding
-   a data-doop-instance marker, or an edit_frame_html whose old_str is not in the frame's short form but is in its
+   A write "writes a copy out" when it sends a component copy as markup rather than as <doodle-use>: any argument holding
+   a data-doodle-instance marker, or an edit_frame_html whose old_str is not in the frame's short form but is in its
    written-out one (the edit lands inside a copy). */
 import { createServer, type IncomingMessage } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -18,7 +18,7 @@ export interface Call {
   writtenOut: boolean
 }
 
-const MARKER = /data-doop-instance\s*=/
+const MARKER = /data-doodle-instance\s*=/
 const NOT_OK = /^\s*\{\s*"ok"\s*:\s*false/
 /** The tools that write markup into a frame or a component, MCP's and the Doodle Agent's: the marker anywhere else (a
  *  search, a report quoting it) writes nothing. */

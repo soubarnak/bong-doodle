@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest'
 import { runCommand } from '../scripts/agent-eval/agents.ts'
 
 it('stops a CLI and its child process on cancellation', async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'doop-eval-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'doodle-eval-'))
   const controller = new AbortController()
   // The grandchild holds the output pipe open. If only its parent is killed, the command
   // won't close until the safety timeout, when the grandchild prints "survived".

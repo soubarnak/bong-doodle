@@ -43,7 +43,7 @@ export async function benchEnv(): Promise<Record<string, string>> {
     PORT: String(await freePort()),
     BENCH_PROBE_PORT: String(await freePort()),
     NODE_OPTIONS: `--expose-gc --import=${probe}`,
-    DOOP_WRITE_BOUNDARY: '',
+    DOODLE_WRITE_BOUNDARY: '',
     DURABLE_ACTORS_CONTROL_PLANE_URL: '',
   }
 }

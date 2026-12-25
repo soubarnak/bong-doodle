@@ -1,7 +1,7 @@
 /**
  * HTML read the way the browser's tokenizer splits it, at string level and in one pass: where
  * its tags, comments and raw text are, as offsets into the string itself. Code that edits a
- * frame's source as text (shared/htmlSlots.ts, the component engine's `<doop-use>` reader) asks
+ * frame's source as text (shared/htmlSlots.ts, the component engine's `<doodle-use>` reader) asks
  * this where the real tags are, so that a `<head>` written in a comment, a script's string or an
  * attribute's value is not taken for one, and a `<header>` is not a `<head>`.
  *

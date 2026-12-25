@@ -15,7 +15,7 @@ static char *utf8(JNIEnv *env, jbyteArray bytes) {
     return out;
 }
 static DoodleBlitzDoc *doc(jlong ptr) { return (DoodleBlitzDoc *)(uintptr_t)ptr; }
-#define JNI_METHOD(name) Java_design_doop_android_BlitzNative_##name
+#define JNI_METHOD(name) Java_design_doodle_android_BlitzNative_##name
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
     // The shared Rust HTTP client uses OpenSSL. Android's trust store is not in

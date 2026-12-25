@@ -199,7 +199,7 @@ describe('the element-id backfill command', () => {
     expect(store.getFrame(frame.id)?.html).toBe(page)
     expect(sent).toEqual([])
     /* the undo may store the frame again as it was, never with the stamp */
-    expect(rows.saved.filter((html) => html.includes('data-doop-id'))).toEqual([])
+    expect(rows.saved.filter((html) => html.includes('data-doodle-id'))).toEqual([])
   })
 
   it('refuses a frame that is being streamed into', async () => {

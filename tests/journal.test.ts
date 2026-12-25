@@ -358,18 +358,18 @@ describe('the write-boundary check', () => {
   })
 
   it('refuses a write outside any transaction when set to throw', () => {
-    stubEnv('DOOP_WRITE_BOUNDARY', 'throw')
+    stubEnv('DOODLE_WRITE_BOUNDARY', 'throw')
     expect(() => requireBoundary('store.saveComponent')).toThrow(WriteBoundaryError)
   })
 
   it('allows a write inside a transaction, and one marked as outside', () => {
-    stubEnv('DOOP_WRITE_BOUNDARY', 'throw')
+    stubEnv('DOODLE_WRITE_BOUNDARY', 'throw')
     expect(() => transaction(() => requireBoundary('store.saveComponent'))).not.toThrow()
     expect(() => outsideOperation('boot seeds the welcome canvas', () => requireBoundary('x'))).not.toThrow()
   })
 
   it('refuses a write after its transaction settled', () => {
-    stubEnv('DOOP_WRITE_BOUNDARY', 'throw')
+    stubEnv('DOODLE_WRITE_BOUNDARY', 'throw')
     const request = openTransaction()
     request.run(() => {
       request.commit()
@@ -378,7 +378,7 @@ describe('the write-boundary check', () => {
   })
 
   it('logs once per caller when set to warn', () => {
-    stubEnv('DOOP_WRITE_BOUNDARY', 'warn')
+    stubEnv('DOODLE_WRITE_BOUNDARY', 'warn')
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
     const write = () => requireBoundary('store.warnOnce')
     write()
@@ -387,7 +387,7 @@ describe('the write-boundary check', () => {
   })
 
   it('keeps the mark through a transaction opened inside it', () => {
-    stubEnv('DOOP_WRITE_BOUNDARY', 'throw')
+    stubEnv('DOODLE_WRITE_BOUNDARY', 'throw')
     outsideOperation('a job that commits each write by itself', () => {
       transaction(() => requireBoundary('a'))
       expect(() => requireBoundary('b')).not.toThrow()

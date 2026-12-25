@@ -77,7 +77,7 @@ describe('Find in the Layers tab', () => {
       ],
       frames: [
         frame('f1', 'Landing', '<h1>Pick a plan</h1><p>One plan or more plans</p>', 'p1'),
-        frame('f2', 'Footer', '<p data-doop-locked="true">Your plan</p><p>plan b</p>', 'p1', 200),
+        frame('f2', 'Footer', '<p data-doodle-locked="true">Your plan</p><p>plan b</p>', 'p1', 200),
         frame('f3', 'Plan details', '<p>plan</p>', 'p2'),
       ],
     } as Canvas)

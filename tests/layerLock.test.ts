@@ -44,7 +44,7 @@ function liveHtml(): string {
 }
 
 describe('the layer lock attribute', () => {
-  it('toggles data-doop-locked on the element and nothing else', () => {
+  it('toggles data-doodle-locked on the element and nothing else', () => {
     const html = page('<section><p>A</p></section><p>B</p>')
     const locked = setElementLocked(html, SECTION, true)
     expect(locked).toContain(`<section ${DOODLE_ATTR.locked}="true"><p>A</p></section>`)
@@ -118,14 +118,14 @@ describe('setLayerLocked', () => {
     expect(setLayerLocked(frame(liveHtml()), SECTION, true)).toBe(true)
     expect(isElementLocked(liveHtml(), SECTION, true)).toBe(true)
     expect(updateFrame).toHaveBeenCalledWith('f1', { html: liveHtml() })
-    expect(requestFrame).toHaveBeenCalledWith('f1', 'doop:lock', { selector: SECTION, locked: true })
+    expect(requestFrame).toHaveBeenCalledWith('f1', 'doodle:lock', { selector: SECTION, locked: true })
 
     expect(setLayerLocked(frame(liveHtml()), SECTION, false)).toBe(true)
-    expect(requestFrame).toHaveBeenLastCalledWith('f1', 'doop:lock', { selector: SECTION, locked: false })
+    expect(requestFrame).toHaveBeenLastCalledWith('f1', 'doodle:lock', { selector: SECTION, locked: false })
   })
 
   it('can clear a legacy child lock that prevents detach without allowing new child locks', () => {
-    const linked = frame(page('<section data-doop-instance="card"><p data-doop-locked="true">A</p></section>'))
+    const linked = frame(page('<section data-doodle-instance="card"><p data-doodle-locked="true">A</p></section>'))
     useStore.setState({ canvas: { ...useStore.getState().canvas!, propertyWriter: 'server', frames: [linked] } })
     expect(setLayerLocked(linked, INNER, false)).toBe(true)
     expect(liveHtml()).not.toContain(DOODLE_ATTR.locked)

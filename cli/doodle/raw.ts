@@ -3,11 +3,12 @@ import { dirname, join, resolve } from 'node:path'
 import { callTool, listTools } from './client.ts'
 import { need, type Context, type Outcome } from './context.ts'
 import { CliError, EXIT, usage } from './errors.ts'
+import { formerSpelling } from '../../shared/formerNames.ts'
 import { AGENTS_BLOCK, AGENTS_BLOCK_END, AGENTS_BLOCK_START, PRIMER, SKILL } from './primer.ts'
 
 /**
- * The whole MCP tool set from the shell: `doop call` runs any tool, `doop tools` describes them,
- * `doop guide` prints the agent guide. The commands with their own shape (pull, push, screenshot,
+ * The whole MCP tool set from the shell: `doodle call` runs any tool, `doodle tools` describes them,
+ * `doodle guide` prints the agent guide. The commands with their own shape (pull, push, screenshot,
  * wait) cover the design loop; this covers everything else without a command per tool.
  */
 
@@ -26,7 +27,7 @@ function parsePair(context: Context, pair: string): [string, unknown] {
   if (at < 1)
     throw usage(
       `"${pair}" is not key=value`,
-      'pass arguments as key=text, key:=json, key@=file, or one JSON object: doop call search_icons query=arrow',
+      'pass arguments as key=text, key:=json, key@=file, or one JSON object: doodle call search_icons query=arrow',
     )
   const kind = pair[at - 1] === ':' ? 'json' : pair[at - 1] === '@' ? 'file' : 'text'
   const key = pair.slice(0, kind === 'text' ? at : at - 1)
@@ -77,7 +78,7 @@ export async function call(context: Context): Promise<Outcome> {
   const name = need(
     tool,
     'a tool name',
-    'usage: doop call <tool> [key=text…] [key:=json…] [key@=file…] ; `doop tools` lists them',
+    'usage: doodle call <tool> [key=text…] [key:=json…] [key@=file…] ; `doodle tools` lists them',
   )
   const result = await callTool(context.connection, name, toolArguments(context, parts))
   context.heard(result)
@@ -114,7 +115,7 @@ export async function tools(context: Context): Promise<Outcome> {
       data: { tools: all.map((tool) => ({ name: tool.name, title: tool.title })) },
     }
   const tool = all.find((entry) => entry.name === wanted)
-  if (!tool) throw new CliError(`no tool named ${wanted}`, EXIT.notFound, '`doop tools` lists them')
+  if (!tool) throw new CliError(`no tool named ${wanted}`, EXIT.notFound, '`doodle tools` lists them')
   return {
     text: [
       `${tool.name}: ${tool.title ?? ''}`.trimEnd(),
@@ -130,18 +131,20 @@ export async function tools(context: Context): Promise<Outcome> {
 
 export async function guide(context: Context): Promise<Outcome> {
   const topic = context.args[0]
-  const result = await callTool(context.connection, 'get_guide', { topic: topic ?? 'doop-instructions' })
+  const result = await callTool(context.connection, 'get_guide', { topic: topic ?? 'doodle-instructions' })
   /* the main guide is read with the CLI's own primer ahead of it */
   const text = topic ? result.text : `${PRIMER}\n---\n\n${result.text}`
-  return { text, data: { topic: topic ?? 'doop-instructions', guide: text } }
+  return { text, data: { topic: topic ?? 'doodle-instructions', guide: text } }
 }
 
 /** Puts the block between its markers, replacing an earlier one. */
 function withAgentsBlock(existing: string): string {
-  const start = existing.indexOf(AGENTS_BLOCK_START)
-  const end = existing.indexOf(AGENTS_BLOCK_END)
-  if (start >= 0 && end > start)
-    return existing.slice(0, start) + AGENTS_BLOCK + existing.slice(end + AGENTS_BLOCK_END.length)
+  for (const spelled of [(mark: string) => mark, formerSpelling]) {
+    const start = existing.indexOf(spelled(AGENTS_BLOCK_START))
+    const closing = spelled(AGENTS_BLOCK_END)
+    const end = existing.indexOf(closing)
+    if (start >= 0 && end > start) return existing.slice(0, start) + AGENTS_BLOCK + existing.slice(end + closing.length)
+  }
   return `${existing.trimEnd()}${existing.trim() ? '\n\n' : ''}${AGENTS_BLOCK}\n`
 }
 
@@ -158,17 +161,17 @@ export function init(context: Context): Promise<Outcome> {
     written.push('AGENTS.md')
   }
   if (context.flags.skill || existsSync(join(root, '.claude')) || existsSync(join(root, 'CLAUDE.md'))) {
-    const skillPath = join(root, '.claude', 'skills', 'doop', 'SKILL.md')
+    const skillPath = join(root, '.claude', 'skills', 'doodle', 'SKILL.md')
     if (!existsSync(skillPath) || readFileSync(skillPath, 'utf8') !== SKILL) {
       mkdirSync(dirname(skillPath), { recursive: true })
       writeFileSync(skillPath, SKILL)
-      written.push('.claude/skills/doop/SKILL.md')
+      written.push('.claude/skills/doodle/SKILL.md')
     }
   }
   return Promise.resolve({
     text: [
       written.length ? `wrote ${written.join(' and ')}` : 'already set up: nothing to write',
-      ...(context.project ? [] : ['this directory is not linked yet: run `doop link <canvas id, name or URL>`']),
+      ...(context.project ? [] : ['this directory is not linked yet: run `doodle link <canvas id, name or URL>`']),
     ].join('\n'),
     data: { written },
   })

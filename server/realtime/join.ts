@@ -184,7 +184,7 @@ export async function joinRoom(
     // Guests use the existing room transport. The bounded REST endpoint
     // requires a session, so a guest could not retrieve a negotiated view.
     const frameViews =
-      session && msg.frameViews && (!msg.frameViews.ifEnabled || env.DOOP_COMPACT_FRAME_STORAGE)
+      session && msg.frameViews && (!msg.frameViews.ifEnabled || env.DOODLE_COMPACT_FRAME_STORAGE)
         ? deliveryMode(msg.frameViews)
         : undefined
     const onDemand = !!frameViews || msg.pagesOnDemand === true

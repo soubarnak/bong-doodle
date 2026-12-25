@@ -15,7 +15,7 @@ function expectTrue(map: FrameMap) {
   let viewAt = 0
   for (const span of map.spans) {
     expect(map.view.slice(viewAt, span.viewStart)).toBe(map.source.slice(at, span.start))
-    expect(map.source.slice(span.start, span.end)).toMatch(/^<doop-use [^]*<\/doop-use>$/)
+    expect(map.source.slice(span.start, span.end)).toMatch(/^<doodle-use [^]*<\/doodle-use>$/)
     at = span.end
     viewAt = span.viewEnd
   }
@@ -88,7 +88,7 @@ describe('references replaced in a map', () => {
   it('give nothing when one is not in the frame, or shows something else there', () => {
     const [before, first] = change(1, 'Card 1', 'New')
     expect(replaceReferences(map, new Map([[before, { ...first, shown: 'other' }]]), [])).toBeUndefined()
-    expect(replaceReferences(map, new Map([['<doop-use></doop-use>', first]]), [])).toBeUndefined()
+    expect(replaceReferences(map, new Map([['<doodle-use></doodle-use>', first]]), [])).toBeUndefined()
   })
 })
 

@@ -47,7 +47,7 @@ const frame = (id: string, name: string, html: string): Frame => ({
 const shot = frame(
   'shot',
   'Screenshot 2026-11-03.png',
-  '<!doctype html><html><body data-doop-canvas-element="true"><img data-doop-drawing="image" src="/a/pic1.png" alt="Screenshot 2026-11-03.png"></body></html>',
+  '<!doctype html><html><body data-doodle-canvas-element="true"><img data-doodle-drawing="image" src="/a/pic1.png" alt="Screenshot 2026-11-03.png"></body></html>',
 )
 const design = frame('design', 'Hero', '<!doctype html><html><body><h1>Hello</h1></body></html>')
 
@@ -129,9 +129,9 @@ it("reads one frame's images on demand in the resident", async () => {
 
 it.each([
   '<article><h1>Buy now</h1><img src="/a/pic1.png"></article>',
-  '<img data-doop-drawing="image" src="/a/pic1.png"><h1>Buy now</h1>',
-  'Buy now<img data-doop-drawing="image" src="/a/pic1.png">',
+  '<img data-doodle-drawing="image" src="/a/pic1.png"><h1>Buy now</h1>',
+  'Buy now<img data-doodle-drawing="image" src="/a/pic1.png">',
 ])('does not mark an editable design as a pasted reference: %s', (content) => {
-  const card = frame('card', 'Product card', `<html><body data-doop-canvas-element="true">${content}</body></html>`)
+  const card = frame('card', 'Product card', `<html><body data-doodle-canvas-element="true">${content}</body></html>`)
   expect(isStandaloneImage(card.html)).toBe(false)
 })

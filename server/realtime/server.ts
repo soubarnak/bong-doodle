@@ -12,6 +12,7 @@ import { send, messagesHeld, discardMessages } from './delivery.ts'
 import { broadcast } from './broadcast.ts'
 import { shownPages, sendPage } from './pages.ts'
 import { roomSession, joinRoom } from './join.ts'
+import { currentMarkup } from '../../shared/formerNames.ts'
 
 /** sockets already logged for a malformed message: one line per visit, however many follow.
  *  Node prints `console.debug` like `console.log`, and a client with a bad cursor sends one
@@ -24,7 +25,7 @@ const loggedMalformed = new WeakSet<WebSocket>()
 function clientMessage(ws: WebSocket, raw: WebSocket.RawData): ClientMessage | undefined {
   let data: unknown
   try {
-    data = JSON.parse(String(raw))
+    data = JSON.parse(currentMarkup(String(raw)))
   } catch {
     return undefined
   }

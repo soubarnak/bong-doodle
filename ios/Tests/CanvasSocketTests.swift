@@ -50,11 +50,11 @@ enum CanvasSocketChecks {
         precondition(CanvasSocket.failure(for: lost, closeCode: 1009) == .messageTooLarge)
         // A collaborator can replace an artboard with standalone artwork and back.
         var frame = event.canvas!.frames[0]
-        frame.html = #"<body style="margin:0" data-doop-canvas-element="true"><img></body>"#
+        frame.html = #"<body style="margin:0" data-doodle-canvas-element="true"><img></body>"#
         precondition(frame.isCanvasElement)
-        frame.html = #"<BODY DATA-DOOP-CANVAS-ELEMENT="true"><svg></svg></BODY>"#
+        frame.html = #"<BODY DATA-DOODLE-CANVAS-ELEMENT="true"><svg></svg></BODY>"#
         precondition(frame.isCanvasElement)
-        frame.html = #"<body><div data-doop-canvas-element="true"></div></body>"#
+        frame.html = #"<body><div data-doodle-canvas-element="true"></div></body>"#
         precondition(!frame.isCanvasElement)
 
         let oversized = NSError(domain: NSPOSIXErrorDomain, code: Int(POSIXErrorCode.EMSGSIZE.rawValue))

@@ -18,7 +18,7 @@ beforeEach(() => {
     windowsBrowserDirectories: () => config.directories,
   }))
   config.chromePath = undefined
-  root = fs.mkdtempSync(path.join(os.tmpdir(), 'doop-browser-test-'))
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'doodle-browser-test-'))
   config.directories = ['program-files', 'program-files-x86', 'local-app-data'].map((dir) => path.join(root, dir))
   Object.defineProperty(process, 'platform', { value: 'win32' })
 })

@@ -67,11 +67,11 @@ const doc = (body: string) => `<!doctype html>\n<html><head><style></style></hea
 /* attribute values of the kinds frames really hold: Tailwind child selectors and arbitrary
    variants in `class`, a comparison in an expression, JSON */
 const BUTTON =
-  '<button class="btn [&>svg]:size-4" data-rule=\'{"if":"a>b","then":"<i>"}\'><span data-doop-prop="label">Buy</span><svg viewBox="0 0 1 1"></svg></button>'
+  '<button class="btn [&>svg]:size-4" data-rule=\'{"if":"a>b","then":"<i>"}\'><span data-doodle-prop="label">Buy</span><svg viewBox="0 0 1 1"></svg></button>'
 const CARD =
-  '<div class="card group-data-[state=open]>p:block"><h2 data-doop-prop="title">Title</h2><div class="body [&>p]:m-0" data-doop-slot="body"><p>Default</p></div><doop-use component="Button" label="Inside"></doop-use></div>'
+  '<div class="card group-data-[state=open]>p:block"><h2 data-doodle-prop="title">Title</h2><div class="body [&>p]:m-0" data-doodle-slot="body"><p>Default</p></div><doodle-use component="Button" label="Inside"></doodle-use></div>'
 const PAGE =
-  '<main class="[&>section]:p-4" x-show="n > 1"><doop-use component="Button" label="One"></doop-use><doop-use component="Card" title="T"><p class="[&>b]:font-bold">Mine <b>x</b></p></doop-use></main>'
+  '<main class="[&>section]:p-4" x-show="n > 1"><doodle-use component="Button" label="One"></doodle-use><doodle-use component="Card" title="T"><p class="[&>b]:font-bold">Mine <b>x</b></p></doodle-use></main>'
 
 function setup() {
   const canvas = store.createCanvas('serializer forms', 'kevin')
@@ -159,7 +159,7 @@ describe('a canvas parse5 8.0.1 wrote', () => {
     expect(JSON.stringify(KEPT)).not.toContain('&amp;gt;svg')
     /* markup kept in an attribute, 8.0's way: a reference that is text, and a slot two levels down */
     expect(KEPT.frames.find((kept) => kept.name === 'Over')!.html).toMatch(
-      new RegExp(`${DOODLE_ATTR.overrides}="[^"]*<doop-use component=`),
+      new RegExp(`${DOODLE_ATTR.overrides}="[^"]*<doodle-use component=`),
     )
     expect(KEPT.components.find((kept) => kept.name === 'Rack')!.template).toContain('[&amp;amp;>b]:font-bold')
   })
@@ -198,7 +198,7 @@ describe('a canvas parse5 8.0.1 wrote', () => {
     for (const { kept, id } of frames) {
       const stored = atRest(canvas.id, kept.html)
       expect(sameMarkup(stored, kept.rest), kept.name).toBe(true)
-      expect(count(stored, '<doop-use'), kept.name).toBe(count(kept.rest, '<doop-use'))
+      expect(count(stored, '<doodle-use'), kept.name).toBe(count(kept.rest, '<doodle-use'))
       const back = awake(canvas.id, kept.rest)
       /* as elements: outside an instance a frame is its author's text (a bare `&`), which the
          row keeps and a rendered instance does not */
@@ -212,7 +212,7 @@ describe('a canvas parse5 8.0.1 wrote', () => {
     /* an instance whose component keeps a slot's markup two levels down is still a bare reference */
     const racks = frames.find((each) => each.kept.name === 'Racks')!
     expect(atRest(canvas.id, racks.kept.html)).toBe(racks.kept.rest)
-    expect(racks.kept.rest).toMatch(/<doop-use component="[a-z0-9]+" id="[a-z0-9]+"><\/doop-use>\n<\/body>/)
+    expect(racks.kept.rest).toMatch(/<doodle-use component="[a-z0-9]+" id="[a-z0-9]+"><\/doodle-use>\n<\/body>/)
   })
 
   it('edits it by text copied from it, > in an attribute included', () => {
@@ -320,18 +320,18 @@ describe('markup stored before parse5 8.1', () => {
   it('reads a nested instance’s slot, kept in a template as 8.0 wrote it, as the template’s own', () => {
     const { canvas, frame } = setup()
     /* Shelf holds a Card; Rack holds a Shelf, and in Rack's main that Card's slot is filled:
-       Rack's template keeps the content as JSON on its <doop-use>, markup and all */
+       Rack's template keeps the content as JSON on its <doodle-use>, markup and all */
     createComponentFromHtml(
       canvas.id,
       {
         name: 'Shelf',
-        html: '<section class="shelf"><doop-use component="Card" title="On shelf"></doop-use></section>',
+        html: '<section class="shelf"><doodle-use component="Card" title="On shelf"></doodle-use></section>',
       },
       human,
     )
     createComponentFromHtml(
       canvas.id,
-      { name: 'Rack', html: '<div class="rack"><doop-use component="Shelf"></doop-use></div>' },
+      { name: 'Rack', html: '<div class="rack"><doodle-use component="Shelf"></doodle-use></div>' },
       human,
     )
     const rackMain = store.getFrame(def(canvas.id, 'Rack').mainFrameId!)!
@@ -343,11 +343,11 @@ describe('markup stored before parse5 8.1', () => {
     const rack = def(canvas.id, 'Rack')
     expect(rack.template).toMatch(/overrides="[^"]*&quot;slot&quot;[^"]*\[&amp;amp;&amp;gt;b\]:font-bold/)
 
-    const page = frame('<doop-use component="Rack"></doop-use>')
+    const page = frame('<doodle-use component="Rack"></doodle-use>')
     const now = html(page.id)
     expect(now).toContain('<p class="[&amp;&gt;b]:font-bold">Filled <b>in</b></p>')
     const stored = atRest(canvas.id, now)
-    expect(stored).toMatch(new RegExp(`<doop-use component="${rack.id}" id="[a-z0-9]+"></doop-use>`))
+    expect(stored).toMatch(new RegExp(`<doodle-use component="${rack.id}" id="[a-z0-9]+"></doodle-use>`))
     const before = revs(canvas.id)
     asStoredBefore(canvas)
     expect(def(canvas.id, 'Rack').template).toMatch(/overrides="[^"]*&quot;slot&quot;[^"]*\[&amp;amp;>b\]:font-bold/)
@@ -359,7 +359,7 @@ describe('markup stored before parse5 8.1', () => {
     }
     actions.updateFrame(page.id, { html: now.replace('</body>', '<p>beside</p></body>') }, human)
     expect(html(page.id)).not.toContain(DOODLE_ATTR.overrides)
-    expect(atRest(canvas.id, html(page.id))).toContain(stored.match(/<doop-use[^>]*><\/doop-use>/)![0])
+    expect(atRest(canvas.id, html(page.id))).toContain(stored.match(/<doodle-use[^>]*><\/doodle-use>/)![0])
     /* nor does Rack's own main, written again, become a revision */
     actions.updateFrame(rackMain.id, { html: html(rackMain.id).replace('</body>', '<p>note</p></body>') }, human)
     expect(revs(canvas.id)).toEqual(before)
@@ -425,7 +425,7 @@ describe('edit_frame_html over both forms', () => {
     /* still an instance of Card, its slot filled */
     expect(after).not.toContain(DOODLE_ATTR.overrides)
     expect(atRest(canvas.id, after as string)).not.toContain(DOODLE_ATTR.instance)
-    expect(atRest(canvas.id, after as string)).toContain('Yours <b>x</b></p></template></doop-use>')
+    expect(atRest(canvas.id, after as string)).toContain('Yours <b>x</b></p></template></doodle-use>')
   })
 
   it('finds it in a frame still held as 8.0 wrote it, and leaves the instance linked', () => {
@@ -442,7 +442,7 @@ describe('edit_frame_html over both forms', () => {
   it('still says when the text stands in more than one place, or nowhere', () => {
     const { frame } = setup()
     const page = frame(
-      '<i class="a [&amp;&gt;b]:p-1">one</i><i class="b [&amp;&gt;b]:p-1">two</i><doop-use component="Button"></doop-use>',
+      '<i class="a [&amp;&gt;b]:p-1">one</i><i class="b [&amp;&gt;b]:p-1">two</i><doodle-use component="Button"></doodle-use>',
     )
     expect(edited(page.id, '[&amp;>b]:p-1', 'p-1')).toEqual({ problem: 'ambiguous', count: 2 })
     expect(edited(page.id, '[&amp;>nav]:p-1', 'p-1')).toEqual({ problem: 'not_found' })

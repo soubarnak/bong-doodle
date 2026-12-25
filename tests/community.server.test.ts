@@ -100,7 +100,7 @@ it('shares gallery markup without import identities, including live previews and
     replace: 'class="badge fresh"',
   })
   expect(edit.status).toBe(200)
-  const page = await author.patch(`/api/frames/${frame.id}`, { html: '<doop-use component="Badge"></doop-use>' })
+  const page = await author.patch(`/api/frames/${frame.id}`, { html: '<doodle-use component="Badge"></doodle-use>' })
   expect(page.status).toBe(200)
   const published = await author.req(`${root}/publish`, { method: 'PUT', body: JSON.stringify({ category: 'app' }) })
   expect(published.status).toBe(200)
@@ -189,7 +189,7 @@ it('copies a selection once, reuses edited children and never opens an upstream 
   })
   expect(imported.status).toBe(200)
   const parent = (name: string) =>
-    create(author, source.id, name, `<div>${name}<doop-use component="${button}"></doop-use></div>`)
+    create(author, source.id, name, `<div>${name}<doodle-use component="${button}"></doodle-use></div>`)
   const card = await parent('Card')
   const form = await parent('Form')
   const footer = await parent('Footer')

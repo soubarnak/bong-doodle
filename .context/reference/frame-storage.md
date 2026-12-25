@@ -18,8 +18,8 @@ page: [INDEX.md](INDEX.md).
 - Compact frame storage (`shared/frameRest.ts` and `shared/frameWake.ts`, the server's entry `server/frameRest.ts`; spec `.context/specs/components.md`, Model): the compatibility view
   holds each component instance written out. At rest
   (`frames.html`, `frame_versions.html`) an instance is a reference,
-  `<doop-use component="<id>" id="…" …>` with its props, overrides and slot content. The content of a slot is a
-  `<template slot="<name>" data-doop-slot-key="<part key>">`: read back it goes to the slot with that key, else to the
+  `<doodle-use component="<id>" id="…" …>` with its props, overrides and slot content. The content of a slot is a
+  `<template slot="<name>" data-doodle-slot-key="<part key>">`: read back it goes to the slot with that key, else to the
   one with that name, and is shown nowhere while the component has neither, so renaming, swapping or removing slots
   moves no content (`assignSlots` in `shared/componentEngine.ts`). Content stored before the keys goes by name, or to
   the first slot, until the frame is next saved: stored text is compared through `sameStored`
@@ -44,11 +44,11 @@ page: [INDEX.md](INDEX.md).
   (`server/pageFrameWorker.ts` for page loads, `store.wakeHtml` for `renderableFrame`, the version
   preview and restore), one frame per operation, and brings instances stored written out up to their
   components' current revision; a reference it cannot render is kept as a visible placeholder
-  (`data-doop-lost-use`) that the next save stores as the reference again, never dropped. So a change to
+  (`data-doodle-lost-use`) that the next save stores as the reference again, never dropped. So a change to
   a component's markup writes no frame: frames in memory are rendered again (`store.rerenderFrame`:
   `html` and `rendered` move, `updatedAt` does not; the room gets `frame:updated` with `rerender`), and
   the rest are rendered from the component when their page is read. Both forms are read under either
-  setting of `DOOP_COMPACT_FRAME_STORAGE` (false stores instances written out again); existing frames
+  setting of `DOODLE_COMPACT_FRAME_STORAGE` (false stores instances written out again); existing frames
   go compact on their next write. A canvas on an actor keeps its frames there by the same rule (Canvas
   actors). Rolling the code back past this needs the compact rows, and actor frames, written out first. Tests: `frameRest.test.ts`,
   `compactFrames.server.test.ts`, `frameRerenderStore.test.ts`, `frameRestBench.test.ts` (the round
@@ -74,8 +74,8 @@ page: [INDEX.md](INDEX.md).
   `htmlKey`. `standingMap(frame)` is the map while the HTML is written out from it: a save stores its source and
   a component change sends it to the worker, neither reading the HTML. A write puts plain HTML on the frame until
   its save lines it up again. A frame stored without element ids gets new ones on each rendering, so it holds
-  its HTML until its first save stores them (`WakeTrace.madeUp`). Both `DOOP_COMPACT_FRAME_STORAGE` and
-  `DOOP_LEAN_FRAME_STORAGE` must be on. Functions made in one call share what any of them uses, so a getter
+  its HTML until its first save stores them (`WakeTrace.madeUp`). Both `DOODLE_COMPACT_FRAME_STORAGE` and
+  `DOODLE_LEAN_FRAME_STORAGE` must be on. Functions made in one call share what any of them uses, so a getter
   built beside the HTML keeps it alive. What asks how a frame holds its HTML
   (`htmlLoaded`, `carriesHtml`) must know all three ways: plain, a small frame's getter and a large one's. Tests:
   `framesInMemory.test.ts` (one measures the heap), `largeFrameRoom.server.test.ts` (what open clients are sent),
@@ -90,16 +90,16 @@ page: [INDEX.md](INDEX.md).
   until the server records it. See `tests/componentTransaction.test.ts` and `tests/componentPropertyHistory.test.ts`.
 - Lean frame storage (`shared/frameCompose.ts`, `server/frameCompose.ts`, `src/lib/frameCompose.ts`): a
   frame's stored HTML is its source. What the canvas supplies to every frame is not in it: the
-  stylesheet of each component it uses (`<style data-doop-component-css>`), the head tags those
-  brought (`data-doop-component-head`) and the token block. `composeFrameHtml(source, { tokens,
+  stylesheet of each component it uses (`<style data-doodle-component-css>`), the head tags those
+  brought (`data-doodle-component-head`) and the token block. `composeFrameHtml(source, { tokens,
   themes, components })` puts them in (component blocks at the end of the head, token block first,
   as writes always placed them) and `stripSharedBlocks` / `sourceOf` take them out, both string
   level, idempotent, and the same for a frame stored before this with stale blocks in it, so
   nothing is backfilled: such a frame goes lean on its own next write. Font faces, the hosted-font
-  link, `data-doop-detached-css` and a hollow component's stylesheet stay in the frame. Writes
+  link, `data-doodle-detached-css` and a hollow component's stylesheet stay in the frame. Writes
   prepare the composed document as before (the font scan reads it) and store `storedHtml` of it.
   A token value change (`restyleTokenFrames`) and a revision of a component's rules alone
-  (`propagateIntoFrame`; an instance's `data-doop-rev` is its component's `renderRev`, which such
+  (`propagateIntoFrame`; an instance's `data-doodle-rev` is its component's `renderRev`, which such
   a revision leaves alone, see Components in [components-and-tokens.md](components-and-tokens.md)) write a frame only when its source changes.
   A token write that renames nothing reads no frame at all unless its values (or the values they alias) name a
   font family the canvas can load, since only a font face or hosted-font link can then change one
@@ -107,7 +107,7 @@ page: [INDEX.md](INDEX.md).
   (`mayRestyle`), on the server as in an actor. Large local passes run on a worker before the write. Every rename of
   one write (a `set_tokens` batch, a `set_token_themes` list) is applied in the same pass, so a batch reads each frame
   once, the values it set included. On the server each frame of the pass is charged to the operation's restyle budget (`restyleWork` in
-  `server/workBudget.ts`, `DOOP_WORK_BUDGET_RESTYLE_MS`, 20 s): a pass that goes over refuses the whole token write,
+  `server/workBudget.ts`, `DOODLE_WORK_BUDGET_RESTYLE_MS`, 20 s): a pass that goes over refuses the whole token write,
   nothing changed, long before the stall watchdog would kill the process. Composed on the way out: the renderer (`renderDocument` in
   `server/screenshot.ts`, the one place every screenshot, `/i/` image, thumbnail, inspection and PDF
   export passes. A print shell or preview sheet is marked
@@ -116,14 +116,14 @@ page: [INDEX.md](INDEX.md).
   source, token block gone; `edit_frame_html` (`editInForms` in `shared/frameCommands.ts`, MCP
   and resident) matches its text in the compact form, the stored source or the composed document,
   stores the result as source, and refuses an edit that only touched what the canvas supplies, or
-  one whose replacement opens or closes more `<doop-use>` / `<template>` tags than its find text,
+  one whose replacement opens or closes more `<doodle-use>` / `<template>` tags than its find text,
   or closes one ahead of its opening further than the find text does, so the tags around it would
   pair up wrongly (`tagBalance` in `shared/componentEngine.ts`, `unbalancedEdit`; it reads the
   command alone, so `runCanvasWrite` refuses it before any host, an actor's included;
   `tests/editFrameHtmlBalance.test.ts`).
   `asset_refs` are projected from the composed document (`persist.viewAssetsThrough`), so an asset
   a component's stylesheet names counts, as of the frame's own last write. The browser composes too: its join says `composesFrames` and its REST
-  requests carry `x-doop-composes-frames`, so it is sent sources; the store keeps sources
+  requests carry `x-doodle-composes-frames`, so it is sent sources; the store keeps sources
   (`asSource`), `FrameView`, the prototype player and the drag preview post
   `useComposedFrame` / `composeFrame` output, re-posted when the tokens or a used component's
   rules change (no `frame:updated` involved), and what the runtime serializes back is stripped
@@ -144,14 +144,14 @@ page: [INDEX.md](INDEX.md).
   so the in-memory `/i/` cache and thumbnails retire a render when one of those changes. Checking a
   stamp reads no frame HTML. [Public image links](fonts-and-assets.md) can also reuse the current
   UTC day's file in the bucket without a stamp.
-  `DOOP_LEAN_FRAME_STORAGE=false` is the temporary switch back to storing composed documents and
+  `DOODLE_LEAN_FRAME_STORAGE=false` is the temporary switch back to storing composed documents and
   rewriting frames on token changes; reads compose either way. Tests: `frameCompose.fast.test.ts`,
   `leanFrameStorage.test.ts`, `leanFrames.server.test.ts` (both settings, legacy and composing
   connections, renders), `legacyFrames.fast.test.ts`, `sharedStyles.browser.test.ts`, the source case in
   `canvasActors.server.test.ts`.
 - Full-canvas REST reads (`GET /api/canvases/:id`, `server/canvasJson.ts`) stream one JSON object
   for large answers and canvases with compact residents. A worker expands, composes for clients
-  without `x-doop-composes-frames`, and encodes frames in order from a single snapshot. Source batches
+  without `x-doodle-composes-frames`, and encodes frames in order from a single snapshot. Source batches
   stand alone. For composed frames, the worker caches the snapshot's shared styles. If another
   download times out and replaces the worker, the request resends those styles with the next
   unwritten batch. Batches target 524,288 characters, with one larger frame allowed alone.
@@ -180,13 +180,13 @@ page: [INDEX.md](INDEX.md).
   escapes of quoted attribute values as the characters, also in the markup an overrides attribute holds as JSON,
   whose escapes are one level down): a main against its stored template and head tags (`prepareMains` in `shared/framePipeline.ts`, so no
   revision), `rendersSame`, a definition against its published copy (`sameAsPublished`), a nested instance against
-  the template's own `<doop-use>` (`isTemplateUse`, so no `use` override), a regenerated `html` override against
+  the template's own `<doodle-use>` (`isTemplateUse`, so no `use` override), a regenerated `html` override against
   the one kept, the Storybook fingerprint (taken of the comparable form, so hashes kept from 8.0 still match) and
   the CLI's "did the canvas change" hash. `edit_frame_html` whose text is not found as written (`editInForms` in `shared/frameCommands.ts`) is looked for with
   the frame's attribute values unescaped (`findInComparable`). Read with `htmlTokens`, so markup inside an SVG
   `<title>` is not normalised. Tests: `attrAngles.fast.test.ts`, `serializerForms.test.ts` (fixture
   `tests/fixtures/parse5-8.0/canvas.json`, a canvas written with parse5 8.0.1), the hash cases in
-  `storybookKit.fast.test.ts` and `doopCli.server.test.ts`.
+  `storybookKit.fast.test.ts` and `doodleCli.server.test.ts`.
 - No files inside frames (`shared/inlineData.ts` finds it, `server/inlineData.ts` words it, `LEAN_FRAMES` in `server/guide.ts`): an agent
   write that adds a base64 `data:` URI of any kind is refused and nothing is written, with what to
   do per kind (font, picture, SVG, media). So is one that adds a block of 4,096 or more base64

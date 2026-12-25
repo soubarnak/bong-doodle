@@ -1,6 +1,6 @@
 # Outbound webhooks
 
-doop can POST a signed JSON event to URLs you register when something happens
+doodle can POST a signed JSON event to URLs you register when something happens
 on a canvas you can open. It is the push counterpart of polling `get_comments`
 over MCP: route comments to Slack, hand finished agent work to an issue
 tracker, trigger an n8n flow — anything with an HTTP endpoint.
@@ -9,7 +9,7 @@ tracker, trigger an n8n flow — anything with an HTTP endpoint.
 
 1. Open **Settings → Webhooks**, paste the URL and pick the events.
 2. Copy the signing secret. It is shown once; **Rotate secret** issues a new one.
-3. Click **Send test** — doop POSTs a `ping` and shows the HTTP status it got back.
+3. Click **Send test** — doodle POSTs a `ping` and shows the HTTP status it got back.
 
 A webhook belongs to your account and fires for every canvas you own, were
 invited to, or that lives in one of your workspaces. Canvases you only reach
@@ -35,11 +35,11 @@ over MCP.
 ```http
 POST /your/url HTTP/1.1
 Content-Type: application/json
-User-Agent: doop-webhooks/1
-X-Doop-Event: comment.created
-X-Doop-Delivery: evt_8f1Kq2pZ0mVt
-X-Doop-Timestamp: 1791216000000
-X-Doop-Signature: sha256=5d41402abc4b2a76b9719d911017c592…
+User-Agent: doodle-webhooks/1
+X-Doodle-Event: comment.created
+X-Doodle-Delivery: evt_8f1Kq2pZ0mVt
+X-Doodle-Timestamp: 1791216000000
+X-Doodle-Signature: sha256=5d41402abc4b2a76b9719d911017c592…
 ```
 
 ```json
@@ -78,7 +78,7 @@ that fails 100 deliveries in a row pauses itself — turn it back on in Settings
 
 ## Verifying the signature
 
-The signature is HMAC-SHA256 over `<X-Doop-Timestamp>.<raw request body>` with
+The signature is HMAC-SHA256 over `<X-Doodle-Timestamp>.<raw request body>` with
 the webhook's secret, hex-encoded and prefixed with `sha256=`. Verify against
 the raw bytes, before any JSON parsing, and reject timestamps older than a few
 minutes to shut out replays.
@@ -87,16 +87,16 @@ minutes to shut out replays.
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
 function verify(secret, headers, rawBody) {
-  const timestamp = headers['x-doop-timestamp']
+  const timestamp = headers['x-doodle-timestamp']
   if (Math.abs(Date.now() - Number(timestamp)) > 5 * 60_000) return false
   const expected = 'sha256=' + createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex')
-  const given = headers['x-doop-signature'] ?? ''
+  const given = headers['x-doodle-signature'] ?? ''
   return given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected))
 }
 ```
 
 In n8n, a **Webhook** node with _Raw body_ on, followed by a **Crypto** node
-(HMAC, SHA256, your secret, input `{{ $headers['x-doop-timestamp'] }}.{{ $rawBody }}`)
+(HMAC, SHA256, your secret, input `{{ $headers['x-doodle-timestamp'] }}.{{ $rawBody }}`)
 and an **IF** comparing it with the header, is the whole pipeline.
 
 ## Private addresses
@@ -106,4 +106,4 @@ its own network are refused by default: `localhost`, loopback, link-local and
 RFC 1918 / unique-local ranges, checked at registration and again at every
 delivery (DNS answers can change). A self-host whose n8n or Mattermost lives on
 the same Docker network opts in by setting `WEBHOOK_ALLOW_PRIVATE_URLS=true` on
-the doop server.
+the doodle server.

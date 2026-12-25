@@ -351,7 +351,7 @@ async function resolvePriority({ command, priority }: Pending): Promise<Pending>
   if (!priority || !('field' in command) || command.field === 'text' || command.next.kind !== 'literal')
     return { command }
   const value = command.next.value
-  const result = await requestFrame(command.frameId, 'doop:style-priority', {
+  const result = await requestFrame(command.frameId, 'doodle:style-priority', {
     selector: priority.selector,
     instanceId: command.instanceId,
     part: command.part,

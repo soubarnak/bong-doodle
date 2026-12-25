@@ -106,7 +106,7 @@ function installProbe(): void {
     for (const e of list.getEntries()) probe.longtasks.push({ t: origin + e.startTime, ms: e.duration })
   }).observe({ type: 'longtask', buffered: true })
   window.addEventListener('message', (e) => {
-    if ((e.data as { type?: string })?.type === 'doop:frame-updated' && e.source && !probe.updated.has(e.source))
+    if ((e.data as { type?: string })?.type === 'doodle:frame-updated' && e.source && !probe.updated.has(e.source))
       probe.updated.set(e.source, origin + performance.now())
   })
 }

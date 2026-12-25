@@ -236,7 +236,7 @@ export const automations: Catalog['automations'] = {
   linearConnectFailed: 'Não foi possível conectar o Linear.',
   linearKeyReplaced: 'Chave do Linear substituída.',
   linearConnected: 'Linear conectado.',
-  doopAgentIn: 'Agente do Doodle · {workspace}',
+  doodleAgentIn: 'Agente do Doodle · {workspace}',
   linearAccount: 'Conta do Linear',
   linearPitch: 'Delegue tickets ao agente de design do Doodle',
   automaticPickup: 'Captura automática de design',

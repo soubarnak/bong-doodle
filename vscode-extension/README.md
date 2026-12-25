@@ -13,7 +13,7 @@ Works in VS Code and its forks (Cursor, Windsurf, VSCodium, Positron, Kiro, Trae
   Reload, Open in Browser and Copy Prompt for Your Agent sit in the tab's title bar.
 - **Agents design on it.** The extension offers Doodle's MCP server to this editor's own agent mode (Copilot and
   any agent that reads VS Code's MCP servers), signed in as you. **Doodle: Connect Coding Agents…** adds it to Claude
-  Code, Codex, Cursor, Gemini CLI and Windsurf as well, touching only the `doop` entry in their config files.
+  Code, Codex, Cursor, Gemini CLI and Windsurf as well, touching only the `doodle` entry in their config files.
   **Copy Prompt for Your Agent** puts a prompt naming the canvas on your clipboard.
 
 Nothing is written to your workspace: canvases stay on your Doodle server.
@@ -26,7 +26,7 @@ in the editor's secret storage. **Doodle: Sign Out** deletes it on the server to
 and any agents you connected with it; removing it in Doodle under Settings → Connect AI does the same. **Sign In with
 an Agent Key** takes a key you created there yourself instead.
 
-A self-hosted Doodle: set `doop.serverUrl`, then sign in again. Open canvas tabs close when the server changes. The
+A self-hosted Doodle: set `doodle.serverUrl`, then sign in again. Open canvas tabs close when the server changes. The
 canvas view needs the server on https (or on this machine): its cookie is `Secure`.
 
 ## How the canvas view signs in
@@ -41,10 +41,10 @@ key share one session, which ends with the key. Server side: `server/editorConne
 
 ## Settings
 
-| Setting                  | Default                        | What it does                                               |
-| ------------------------ | ------------------------------ | ---------------------------------------------------------- |
-| `doop.serverUrl`         | `https://doodle.bongbetic.com` | The Doodle server; change it for a self-hosted Doodle.     |
-| `doop.registerMcpServer` | `true`                         | Offer Doodle's MCP server to this editor's own agent mode. |
+| Setting                    | Default                        | What it does                                               |
+| -------------------------- | ------------------------------ | ---------------------------------------------------------- |
+| `doodle.serverUrl`         | `https://doodle.bongbetic.com` | The Doodle server; change it for a self-hosted Doodle.     |
+| `doodle.registerMcpServer` | `true`                         | Offer Doodle's MCP server to this editor's own agent mode. |
 
 ## Building
 
@@ -52,8 +52,8 @@ From the repository root:
 
 ```bash
 bun run build:vscode-extension                    # vscode-extension/out/extension.js
-node scripts/build-vscode-extension.mjs --vsix    # also vscode-extension/dist/doop.vsix
-code --install-extension vscode-extension/dist/doop.vsix
+node scripts/build-vscode-extension.mjs --vsix    # also vscode-extension/dist/doodle.vsix
+code --install-extension vscode-extension/dist/doodle.vsix
 ```
 
 `bun run typecheck` checks the extension too. Tests: `tests/editorConnect.test.ts` (link rules) and

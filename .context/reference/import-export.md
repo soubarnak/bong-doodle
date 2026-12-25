@@ -8,7 +8,7 @@ page: [INDEX.md](INDEX.md).
 
 - Frame image export (`src/lib/frameRaster.ts`, `src/lib/frameExport.ts`): the PNG / JPG download
   and Copy as PNG are drawn by the browser showing the frame, not by the server's Chromium. The
-  runtime answers `doop:snapshot` with its live document (`exportSnapshot`: what an HTML copy
+  runtime answers `doodle:snapshot` with its live document (`exportSnapshot`: what an HTML copy
   loses is captured first, every `<canvas>` as its pixels, each `<img>` at the source the
   browser picked, a `blob:` image as its bytes (one still loading too), every stylesheet as the CSSOM holds it, adopted
   sheets included; an image still loading, lazy ones apart, is waited for first, since it has no picked source yet; `html: null` when a canvas is tainted, and the export goes to the server; `snapshotFrame` in
@@ -24,13 +24,13 @@ page: [INDEX.md](INDEX.md).
   person sees on the canvas is never the export's blocker. An element inside a frame exports
   too (the element menu's Export… dialog and Copy as PNG, `downloadElementExport` /
   `copyElementPng`): the frame is rendered whole and cut to the element's live box
-  (`doop:inspect` rect, `clipToFrame`, the raster's `clip` option), so every style it inherits
+  (`doodle:inspect` rect, `clipToFrame`, the raster's `clip` option), so every style it inherits
   and whatever paints behind it stay in the picture; a server render is cropped here the same
   way (`cropRaster`), unless a full screenshot would reduce a small layer’s density, in which case Chromium captures
   the layer by selector. A frame off screen says so. The element panel's Design tab ends with the same
   Export section (`LayerExportSection.tsx`: the shared scale and format, "Export <layer>", Copy as
   PNG), as Figma ends a layer's properties. Agents export a layer with `export_layer` (MCP and the
-  resident, `server/layerExport.ts`), named by `element_id` (its `data-doop-id`) or a CSS
+  resident, `server/layerExport.ts`), named by `element_id` (its `data-doodle-id`) or a CSS
   `selector`; it returns `/i/<frameId>.<ext>?scale=&element=` (or `&selector=`), which renders the
   frame whole and screenshots the first match's box clipped to the frame (`layer` in
   `renderFrame`; a missing, invalid or empty match is a 404). Tests: `layerExport.chrome.test.ts`, `layerExport.server.test.ts`,
@@ -40,7 +40,7 @@ page: [INDEX.md](INDEX.md).
   `ExportOptions.tsx`): the Inspector's Export group and the Export… dialog (frames, and elements
   from their menu) pick 0.5x / 1x / 2x / 3x / 4x or a typed multiplier (0.1-4, two decimals) and
   PNG / JPG / SVG (the frame Inspector adds PDF, the server's vector print of that frame; a layer
-  reads a PDF pick as PNG, `elementFormat`), remembered per browser under `doop:export-settings` (2x PNG by default) and
+  reads a PDF pick as PNG, `elementFormat`), remembered per browser under `doodle:export-settings` (2x PNG by default) and
   named `Name@2x.png` as Figma does. Up to 2x a scale is honoured as before; above it,
   `fitExportScale` brings a huge frame down to 16,384 px a side and 64 MP, the same limit
   for the browser render, `/i/<id>.png?scale=` (any parsed scale, 1x when unreadable) and MCP
@@ -89,7 +89,7 @@ page: [INDEX.md](INDEX.md).
   from its own `desc` tag (FOGRA39/51/52, eciCMYK, GRACoL, SWOP are recognised for the output intent's condition); the export picks one by
   id (`?profile=`, MCP `profile`). Preflight (images under 250 ppi measured in the
   page, used mappings over 300% total ink, a frame that is no paper size) comes back in
-  `X-Doop-Export-Warnings` and the toast, or `preflight` from MCP. Profile: `PRINT_CMYK_PROFILE` /
+  `X-Doodle-Export-Warnings` and the toast, or `preflight` from MCP. Profile: `PRINT_CMYK_PROFILE` /
   `PRINT_CMYK_PROFILE_NAME`, else Ghostscript's `default_cmyk.icc`; `GHOSTSCRIPT_PATH` names the binary
   (installed in the Docker image). Served by `GET /api/canvases/:id/export-print.pdf?frames=&bleed=&marks=&pdfx=x4|x1a&black=`
   (Export → Print PDF) and MCP `export_frame` `format: "print-pdf"` (`bleed_mm`, `crop_marks`, `pdfx`).
@@ -108,10 +108,10 @@ page: [INDEX.md](INDEX.md).
   markup lands as editable vector layers, not an `<img>`, preserving the geometry. Every
   `path`/`rect`/`circle`/`ellipse`/`line`/`polyline`/`polygon` is baked (transforms, nested
   `viewBox`es, `<use>` and `<symbol>` expanded, the whole `d` grammar including arcs and
-  quadratics turned into absolute cubics) into one `svg[data-doop-drawing="path"]` with a single
-  `path` child; `<g>` nesting becomes `div[data-doop-drawing="group"]` rows; text and images stay
-  as `svg[data-doop-drawing="svg"]` layers; gradients, clips, masks and filters ride in a
-  `[data-doop-defs]` host with the import's id prefix, user-space gradients and clips copied with
+  quadratics turned into absolute cubics) into one `svg[data-doodle-drawing="path"]` with a single
+  `path` child; `<g>` nesting becomes `div[data-doodle-drawing="group"]` rows; text and images stay
+  as `svg[data-doodle-drawing="svg"]` layers; gradients, clips, masks and filters ride in a
+  `[data-doodle-defs]` host with the import's id prefix, user-space gradients and clips copied with
   the shape's transform folded in. Paint comes from the browser's computed styles
   (`importSvgInBrowser` mounts the file in a closed shadow root, so `<style>` rules, classes and
   `currentColor` resolve and leak nowhere); `importSvgMarkup` reads attributes alone for tests.
@@ -138,7 +138,7 @@ page: [INDEX.md](INDEX.md).
   the box, since clipped backgrounds reach past it) and a raised layer budget, so paths, gradients,
   clips and images become the same editable layers an SVG gives; a CMYK JPEG is decoded through the
   page and re-encoded as RGB, and in the browser every picture becomes an `/a/` asset. The text comes
-  from MuPDF's structured text (ligatures kept), one `<p data-doop-drawing="text">` per run of one
+  from MuPDF's structured text (ligatures kept), one `<p data-doodle-drawing="text">` per run of one
   font, size and color, placed by the glyph box, rotated runs turned about their first glyph.
   Fonts are keyed by font object, not name: a producer embeds several subsets under one name
   (InDesign, per page), so a page's font resources (Form XObjects included) are paired with each
@@ -164,7 +164,7 @@ page: [INDEX.md](INDEX.md).
   story store (enum and boolean controls as enum props, shown string args as text props), each
   value re-rendered over the addons channel, CSS from the CSSOM, decorators stepped past, dark
   through a theme global or `prefers-color-scheme`. `buildKit` turns the class differences between
-  renders into `[data-<prop>]` rules, `.dark` into `[data-doop-theme="dark"]`, theme colors into
+  renders into `[data-<prop>]` rules, `.dark` into `[data-doodle-theme="dark"]`, theme colors into
   tokens; the importer writes fonts (`addCanvasFont`), tokens and components (`runComponentTool`,
   so every note an agent gets applies), checks each main against its story's pixels
   (`fidelity.ts`) and keeps the source in `storybook_sources` (migration 0066) for sync (a content

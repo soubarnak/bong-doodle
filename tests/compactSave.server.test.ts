@@ -17,10 +17,10 @@ beforeAll(async () => {
   server = await startServer()
   owner = await new Client(server).signUp('compact@test.dev', 'Ada')
   canvasId = ((await (await owner.post('/api/canvases', { name: 'Compact' })).json()) as Canvas).id
-  const html = '<b class="tag" data-doop-prop="label">New</b>'
+  const html = '<b class="tag" data-doodle-prop="label">New</b>'
   const made = await owner.post(`/api/canvases/${canvasId}/components`, { name: 'Tag', html, css: '' })
   componentId = ((await made.json()) as { component: { id: string } }).component.id
-  const rows = Array.from({ length: 400 }, (_, at) => `<doop-use component="Tag" label="Row ${at}"></doop-use>`)
+  const rows = Array.from({ length: 400 }, (_, at) => `<doodle-use component="Tag" label="Row ${at}"></doodle-use>`)
   const frame = await owner.post(`/api/canvases/${canvasId}/frames`, {
     name: 'Screen',
     html: `<!doctype html><html><head></head><body><p>before</p>${rows.join('')}</body></html>`,

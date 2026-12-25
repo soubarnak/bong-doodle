@@ -17,8 +17,8 @@ const PAIRS: [name: string, older: string, newer: string][] = [
   ],
   [
     'markup kept as JSON in an attribute',
-    '<div data-doop-overrides="{&quot;k&quot;:{&quot;html&quot;:&quot;<p class=\\&quot;a>b\\&quot;>x</p>&quot;}}"></div>',
-    '<div data-doop-overrides="{&quot;k&quot;:{&quot;html&quot;:&quot;&lt;p class=\\&quot;a&gt;b\\&quot;&gt;x&lt;/p&gt;&quot;}}"></div>',
+    '<div data-doodle-overrides="{&quot;k&quot;:{&quot;html&quot;:&quot;<p class=\\&quot;a>b\\&quot;>x</p>&quot;}}"></div>',
+    '<div data-doodle-overrides="{&quot;k&quot;:{&quot;html&quot;:&quot;&lt;p class=\\&quot;a&gt;b\\&quot;&gt;x&lt;/p&gt;&quot;}}"></div>',
   ],
   [
     'a document in srcdoc and an expression in an Alpine attribute',
@@ -62,10 +62,10 @@ describe('comparableMarkup', () => {
   })
 
   it('reads the markup an overrides attribute holds, whose own escapes are one level down', () => {
-    /* a slot's content kept on a template's <doop-use>, from a canvas each parse5 wrote
+    /* a slot's content kept on a template's <doodle-use>, from a canvas each parse5 wrote
        (tests/fixtures/parse5-8.0/canvas.json, and the same canvas made on 8.1) */
     const slot = (open: string, close: string, classAngle: string) =>
-      `<doop-use component="cyvbz6f87d" data-doop-part="daod" overrides="{&quot;zeke&quot;:{&quot;use&quot;:{&quot;parts&quot;:{&quot;xulr&quot;:{&quot;slot&quot;:&quot;${open}p class=\\&quot;[&amp;amp;${classAngle}b]:font-bold\\&quot; title=\\&quot;x &amp;amp; y\\&quot;${close}Filled ${open}b${close}in${open}/b${close} &amp;gt; &amp;amp;${open}/p${close}&quot;}},&quot;props&quot;:{&quot;title&quot;:&quot;On shelf&quot;}}}}"></doop-use>`
+      `<doodle-use component="cyvbz6f87d" data-doodle-part="daod" overrides="{&quot;zeke&quot;:{&quot;use&quot;:{&quot;parts&quot;:{&quot;xulr&quot;:{&quot;slot&quot;:&quot;${open}p class=\\&quot;[&amp;amp;${classAngle}b]:font-bold\\&quot; title=\\&quot;x &amp;amp; y\\&quot;${close}Filled ${open}b${close}in${open}/b${close} &amp;gt; &amp;amp;${open}/p${close}&quot;}},&quot;props&quot;:{&quot;title&quot;:&quot;On shelf&quot;}}}}"></doodle-use>`
     const older = slot('<', '>', '>')
     const newer = slot('&lt;', '&gt;', '&amp;gt;')
     /* the engine's own writer of a reference (a frame at rest, what agents read): `<` escaped, `>` not */
@@ -80,16 +80,16 @@ describe('comparableMarkup', () => {
 
   it('reads an instance’s marker the same way, and no other attribute', () => {
     const value = '{&quot;k&quot;:{&quot;html&quot;:&quot;&lt;i title=\\&quot;a&amp;gt;b\\&quot;&gt;&lt;/i&gt;&quot;}}'
-    expect(comparableMarkup(`<div data-doop-overrides="${value}">`)).toBe(
-      '<div data-doop-overrides="{&quot;k&quot;:{&quot;html&quot;:&quot;<i title=\\&quot;a>b\\&quot;></i>&quot;}}">',
+    expect(comparableMarkup(`<div data-doodle-overrides="${value}">`)).toBe(
+      '<div data-doodle-overrides="{&quot;k&quot;:{&quot;html&quot;:&quot;<i title=\\&quot;a>b\\&quot;></i>&quot;}}">',
     )
-    /* on anything but a <doop-use>, `overrides` is an attribute like any other */
+    /* on anything but a <doodle-use>, `overrides` is an attribute like any other */
     expect(comparableMarkup(`<div overrides="${value}">`)).toBe(
       '<div overrides="{&quot;k&quot;:{&quot;html&quot;:&quot;<i title=\\&quot;a&amp;gt;b\\&quot;></i>&quot;}}">',
     )
     /* not JSON (written by hand, cut off): its own escapes only */
-    expect(comparableMarkup('<doop-use overrides="{&quot;k&quot;: &amp;gt; &lt;">')).toBe(
-      '<doop-use overrides="{&quot;k&quot;: &amp;gt; <">',
+    expect(comparableMarkup('<doodle-use overrides="{&quot;k&quot;: &amp;gt; &lt;">')).toBe(
+      '<doodle-use overrides="{&quot;k&quot;: &amp;gt; <">',
     )
   })
 

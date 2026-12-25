@@ -6,7 +6,7 @@ import { canvasFrame, openCanvasPage } from './canvasPageFixture'
 
 const shape = (id: string, x: number, width: number, color: string) => ({
   ...canvasFrame({ id, name: id, x, y: 40, width, height: 80 }),
-  html: `<!doctype html><html style="width:100%;height:100%;margin:0"><body data-doop-canvas-element="true" style="width:100%;height:100%;margin:0"><div data-doop-drawing="rect" data-name="${id}" style="position:absolute;inset:0;background:${color}"></div></body></html>`,
+  html: `<!doctype html><html style="width:100%;height:100%;margin:0"><body data-doodle-canvas-element="true" style="width:100%;height:100%;margin:0"><div data-doodle-drawing="rect" data-name="${id}" style="position:absolute;inset:0;background:${color}"></div></body></html>`,
 })
 
 /* Standalone shapes sit at the Layers root, each the one layer of a frame of

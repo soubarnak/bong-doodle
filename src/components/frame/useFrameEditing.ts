@@ -77,8 +77,8 @@ export function useFrameEditing({
     return onFrameMessage(
       () => iframeRef.current?.contentWindow,
       (message) => {
-        if (message.type === 'doop:text-state') setTextFormat(message.state ?? {})
-        if (message.type !== 'doop:active') return
+        if (message.type === 'doodle:text-state') setTextFormat(message.state ?? {})
+        if (message.type !== 'doodle:active') return
         const hit = message.hit ?? null
         /* rect refreshes for the same element keep the composer open;
            switching elements (or deselecting) closes it */
@@ -109,7 +109,7 @@ export function useFrameEditing({
     if (!selected.length) return false
     /* the double-click's own second press; a press started while the frame answers is another */
     const press = elementMove.press()
-    const reply = await requestFrame(frame.id, 'doop:enter-group', { ...at, selected })
+    const reply = await requestFrame(frame.id, 'doodle:enter-group', { ...at, selected })
     const hit = reply?.hit
     if (!hit || typeof hit.selector !== 'string') return false
     /* the pending single-click probe would put the group back */
@@ -259,7 +259,7 @@ export function useFrameEditing({
     /* the point goes along so the runtime edits the text under it straight
        away, all of it selected, as a double-click does in Figma */
     postToFrame(iframeRef.current?.contentWindow, {
-      type: 'doop:edit',
+      type: 'doodle:edit',
       on: true,
       x: at?.x,
       y: at?.y,
@@ -280,12 +280,12 @@ export function useFrameEditing({
   const settleEdit = useCallback(() => {
     const exit = ++latestExit.current
     setSuspendPost(true)
-    void requestFrame(frame.id, 'doop:settle', {}).then(() => {
+    void requestFrame(frame.id, 'doodle:settle', {}).then(() => {
       if (latestExit.current === exit) setSuspendPost(false)
     })
   }, [frame.id, setSuspendPost])
   function exitEdit() {
-    postToFrame(iframeRef.current?.contentWindow, { type: 'doop:edit', on: false })
+    postToFrame(iframeRef.current?.contentWindow, { type: 'doodle:edit', on: false })
     reclaimFocus()
     setEditing(false)
     if (useStore.getState().tool === 'text') useStore.getState().setTool('select')
@@ -307,7 +307,7 @@ export function useFrameEditing({
     return onFrameMessage(
       () => iframeRef.current?.contentWindow,
       (message) => {
-        if (message.type === 'doop:edit-esc') {
+        if (message.type === 'doodle:edit-esc') {
           setEditing(false)
           if (useStore.getState().tool === 'text') useStore.getState().setTool('select')
           /* the keyboard was in the frame's document while the text was being
@@ -317,7 +317,7 @@ export function useFrameEditing({
           reclaimFocus()
           settleEdit()
         }
-        if (message.type === 'doop:context-menu') {
+        if (message.type === 'doodle:context-menu') {
           const { x, y } = message
           // Let the final text save and edit-mode exit render before opening.
           window.requestAnimationFrame(() => {

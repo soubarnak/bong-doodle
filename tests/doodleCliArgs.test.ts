@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseCommandLine } from '../cli/doodle/args.ts'
 
 /* nanoid ids may start with a dash (about one in 64): the CLI reads them as ids, not options */
-describe('the doop command line', () => {
+describe('the doodle command line', () => {
   it('takes an id that starts with a dash as an argument', () => {
     expect(parseCommandLine(['link', '-AbCdEfGhI']).positionals).toEqual(['link', '-AbCdEfGhI'])
     expect(parseCommandLine(['expand', 'x1x2x3x4x5', '--AbCdEfGh', '--json']).positionals).toEqual([

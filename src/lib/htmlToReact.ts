@@ -198,7 +198,7 @@ function serializeAttributes(el: Element, options?: ConvertOptions): string {
 
   for (const attr of Array.from(el.attributes)) {
     const lower = attr.name.toLowerCase()
-    if (lower.startsWith('data-doop')) continue
+    if (lower.startsWith('data-doodle')) continue
     if (lower === 'style') {
       styleEntries = parseInlineStyle(attr.value)
       continue

@@ -42,9 +42,9 @@ function frameWith(id: string, createdAt: number, html = page('<p>x</p>')): Fram
   }
 }
 
-const shape = page('<div data-doop-drawing="rect" style="position:absolute">x</div>').replace(
+const shape = page('<div data-doodle-drawing="rect" style="position:absolute">x</div>').replace(
   '<body>',
-  '<body data-doop-canvas-element="true">',
+  '<body data-doodle-canvas-element="true">',
 )
 
 const DIV = 'body:nth-of-type(1) > div:nth-of-type(1)'

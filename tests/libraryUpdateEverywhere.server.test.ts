@@ -70,7 +70,7 @@ describe('update everywhere', () => {
       const id = await create(name)
       const frame = await owner.post(`/api/canvases/${id}/frames`, {
         name: 'Hero',
-        html: doc('<doop-use component="Button"></doop-use>'),
+        html: doc('<doodle-use component="Button"></doodle-use>'),
       })
       expect(frame.status).toBe(200)
       consumers.push({ id, name })

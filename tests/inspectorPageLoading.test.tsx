@@ -52,7 +52,7 @@ function Panel() {
 
 beforeEach(() => {
   vi.useFakeTimers()
-  localStorage.setItem('doop:inspector-html', '1')
+  localStorage.setItem('doodle:inspector-html', '1')
   /* the room's init carried the first page only */
   useStore.getState().setCanvas(null)
   useStore.getState().setCanvas(wire, ['first'])

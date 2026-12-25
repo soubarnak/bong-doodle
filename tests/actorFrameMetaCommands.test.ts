@@ -159,7 +159,7 @@ const MINTED = 'mint01'
 const MINTED_IDS = ['mint02', 'mint03', 'mint04']
 
 const page = (body: string) => `<!doctype html><html><head><style></style></head><body>${body}</body></html>`
-const BADGE = '<span class="badge"><b class="badge-label" data-doop-prop="label">New</b></span>'
+const BADGE = '<span class="badge"><b class="badge-label" data-doodle-prop="label">New</b></span>'
 
 describe.skipIf(!!sqliteUnavailable)('a frame command run by the server and as a canvas actor’s dry run', () => {
   let screen: string
@@ -170,7 +170,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame command run by the server and as a
     createComponentFromHtml(canvas.id, { name: 'Badge', html: BADGE, css: '.badge { padding: 4px }' }, human)
     screen = actions.createFrame(
       canvas.id,
-      { name: 'Screen', html: page('<main><h1>Hi</h1><doop-use component="Badge" label="One"></doop-use></main>') },
+      { name: 'Screen', html: page('<main><h1>Hi</h1><doodle-use component="Badge" label="One"></doodle-use></main>') },
       human,
     )!.id
     other = actions.createFrame(canvas.id, { name: 'Other', html: page('<p>Other</p>') }, human)!.id
@@ -481,7 +481,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame command run by the server and as a
 
   describe('restore-version', () => {
     it('puts a version back, rendered from the components as they are now', async () => {
-      const old = page('<main><h2>Before</h2><doop-use component="Badge" label="Old"></doop-use></main>')
+      const old = page('<main><h2>Before</h2><doodle-use component="Badge" label="Old"></doodle-use></main>')
       const prepared = await runCanvasWrite(canvas.id, {
         type: 'create-frame',
         input: { name: 'Scratch', html: old },
@@ -547,7 +547,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame command run by the server and as a
       const mains = tag.mainFrameId!
       /* a frame that carries the main's marker too (as a pasted copy of the main would) */
       const holder = actions.createFrame(canvas.id, { name: 'Holder', html: page('<p>Holder</p>') }, human)!.id
-      store.getFrame(holder)!.html = page(`<u class="tag" data-doop-component="${tag.id}">Tag</u>`)
+      store.getFrame(holder)!.html = page(`<u class="tag" data-doodle-component="${tag.id}">Tag</u>`)
       const run = await bothHosts(
         { type: 'delete-frame', frameId: mains, by: human.name },
         { type: 'delete-frame', frameId: mains, actor: human },
@@ -661,7 +661,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame command run by the server and as a
     const { html: _html, rendered: _rendered, ...fields } = frameOf(screen)
     insertFrameRow(db, {
       ...frameRowOf({ ...fields, id: 'lost' }),
-      html: page('<main><h1>Hi</h1><doop-use component="cmp-nowhere" id="u1"></doop-use></main>'),
+      html: page('<main><h1>Hi</h1><doodle-use component="cmp-nowhere" id="u1"></doodle-use></main>'),
     })
     const before = dump(db)
     const actorStore = new ActorCommandStore(db, canvas.id, dryRunSettingsFor(store.getCanvas(canvas.id)!))
@@ -673,7 +673,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame command run by the server and as a
       streaming: false,
       elementId: MINTED,
     }
-    expect(actorStore.readHtml('lost')).toContain('data-doop-lost-use')
+    expect(actorStore.readHtml('lost')).toContain('data-doodle-lost-use')
     expect(() => runFrameMetaCommand(actorStore, stamp)).toThrow(UnrenderableFrameError)
     const many: FrameMetaCommand = {
       type: 'stamp-element-ids',

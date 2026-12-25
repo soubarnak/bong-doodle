@@ -114,16 +114,16 @@ export const auth: Catalog['auth'] = {
     'Este link está incompleto ou não veio de uma extensão do Doodle. Comece de novo pelo seu editor.',
   cliConnectTitle: 'Conectar a CLI do Doodle',
   cliConnectBody:
-    'A CLI do Doodle em {name} vai abrir seus canvases e desenhar neles, como {email}. Continue só se você acabou de rodar doop login lá. Você pode desconectá-la quando quiser em Configurações → Conectar IA.',
+    'A CLI do Doodle em {name} vai abrir seus canvases e desenhar neles, como {email}. Continue só se você acabou de rodar doodle login lá. Você pode desconectá-la quando quiser em Configurações → Conectar IA.',
   cliConnectAllow: 'Conectar a CLI',
   cliConnectSentTitle: 'De volta ao seu terminal.',
   cliConnectSentBody: 'A CLI conclui o acesso. Você pode fechar esta aba depois.',
   cliConnectOpen: 'Concluir no terminal',
   cliConnectCodeTitle: 'Cole este código no seu terminal',
   cliConnectCodeBody: 'Ele funciona uma vez, por dois minutos, e só no terminal que o pediu.',
-  cliConnectFailed: 'Não foi possível conectar a CLI. Rode doop login de novo.',
-  cliConnectBadLink: 'Este link está incompleto ou não veio da CLI do Doodle. Rode doop login de novo.',
-  cliDeviceEnterBody: 'Digite o código que seu terminal mostra depois de doop login --device.',
+  cliConnectFailed: 'Não foi possível conectar a CLI. Rode doodle login de novo.',
+  cliConnectBadLink: 'Este link está incompleto ou não veio da CLI do Doodle. Rode doodle login de novo.',
+  cliDeviceEnterBody: 'Digite o código que seu terminal mostra depois de doodle login --device.',
   cliDeviceCodeLabel: 'Código',
   cliDeviceContinue: 'Continuar',
   cliDeviceConfirmBody:
@@ -134,6 +134,6 @@ export const auth: Catalog['auth'] = {
   cliDeviceDeniedTitle: 'Acesso cancelado.',
   cliDeviceDeniedBody: 'A CLI não foi conectada. Você pode fechar esta aba.',
   cliDeviceUnknown:
-    'Nenhum acesso está esperando por esse código. Confira com o seu terminal, ou rode doop login --device de novo.',
+    'Nenhum acesso está esperando por esse código. Confira com o seu terminal, ou rode doodle login --device de novo.',
   cliDeviceTooMany: 'Muitos códigos que não conferem. Espere alguns minutos e tente de novo.',
 }

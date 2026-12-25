@@ -193,7 +193,7 @@ function customOf(row: typeof modelAccounts.$inferSelect): Pick<ModelAccount, 'c
   if (!customProvidersEnabled()) return null
   const config = parseCustomProviderConfig(row.custom, { stored: true })
   if (!config.ok) {
-    console.warn(`[doop-agent] ignoring custom provider ${row.kind} for user ${row.userId}: ${config.error}`)
+    console.warn(`[doodle-agent] ignoring custom provider ${row.kind} for user ${row.userId}: ${config.error}`)
     return null
   }
   let stored: unknown = {}
@@ -204,7 +204,7 @@ function customOf(row: typeof modelAccounts.$inferSelect): Pick<ModelAccount, 'c
   }
   const headers = parseCustomHeaders(stored)
   if (!headers.ok) {
-    console.warn(`[doop-agent] ignoring custom provider ${row.kind} for user ${row.userId}: unreadable headers`)
+    console.warn(`[doodle-agent] ignoring custom provider ${row.kind} for user ${row.userId}: unreadable headers`)
     return null
   }
   return { custom: config.value, ...(Object.keys(headers.value).length ? { headers: headers.value } : {}) }
@@ -220,7 +220,7 @@ function toAccount(row: typeof modelAccounts.$inferSelect): ModelAccount | null 
   if (!isBuiltinAccountKind(row.kind)) {
     /* a kind this build doesn't know (a rollback after an upgrade, say) —
        treating it as disconnected beats running it as the wrong provider */
-    console.warn(`[doop-agent] ignoring model account with unknown kind "${row.kind}" for user ${row.userId}`)
+    console.warn(`[doodle-agent] ignoring model account with unknown kind "${row.kind}" for user ${row.userId}`)
     return null
   }
   return baseAccount(row, row.kind)
@@ -294,12 +294,12 @@ export function statusOf(account: ModelAccount): AccountStatus {
   }
 }
 
-const DEFAULT_OPENROUTER = env.DOOP_AGENT_OPENROUTER_MODEL
-const DEFAULT_GEMINI = env.DOOP_AGENT_GEMINI_MODEL
-const DEFAULT_DEEPSEEK = env.DOOP_AGENT_DEEPSEEK_MODEL
-const DEFAULT_KIMI = env.DOOP_AGENT_KIMI_MODEL
-const DEFAULT_KIMI_CODE = env.DOOP_AGENT_KIMI_CODE_MODEL
-const DEFAULT_MISTRAL = env.DOOP_AGENT_MISTRAL_MODEL
+const DEFAULT_OPENROUTER = env.DOODLE_AGENT_OPENROUTER_MODEL
+const DEFAULT_GEMINI = env.DOODLE_AGENT_GEMINI_MODEL
+const DEFAULT_DEEPSEEK = env.DOODLE_AGENT_DEEPSEEK_MODEL
+const DEFAULT_KIMI = env.DOODLE_AGENT_KIMI_MODEL
+const DEFAULT_KIMI_CODE = env.DOODLE_AGENT_KIMI_CODE_MODEL
+const DEFAULT_MISTRAL = env.DOODLE_AGENT_MISTRAL_MODEL
 
 /* the kinds whose menu is a hand-checked roster and nothing else: the roster's
    vision flags are all the run-time check knows about their models */

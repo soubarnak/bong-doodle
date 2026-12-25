@@ -4,7 +4,7 @@ import { agentLaunch, agentLaunchKind } from '../shared/agentLaunch.ts'
 /* The client names agents reach Doodle with (oauth_application.name). */
 describe('agentLaunchKind', () => {
   it('tells Claude Code, the desktop extension and the Claude connector apart', () => {
-    expect(agentLaunchKind('Claude Code (doop)')).toBe('claude-code')
+    expect(agentLaunchKind('Claude Code (doodle)')).toBe('claude-code')
     expect(agentLaunchKind('Doodle for Claude Desktop')).toBe('claude-desktop')
     expect(agentLaunchKind('Claude')).toBe('claude')
     expect(agentLaunchKind('ChatGPT')).toBe('chatgpt')
@@ -22,7 +22,7 @@ describe('agentLaunch', () => {
 
   it('fills the prompt in, encoded, wherever a link exists', () => {
     const encoded = encodeURIComponent(prompt)
-    expect(agentLaunch('Claude Code (doop)', prompt).url).toBe(`claude-cli://open?q=${encoded}`)
+    expect(agentLaunch('Claude Code (doodle)', prompt).url).toBe(`claude-cli://open?q=${encoded}`)
     expect(agentLaunch('Doodle for Claude Desktop', prompt).url).toBe(`claude://claude.ai/new?q=${encoded}`)
     expect(agentLaunch('Claude', prompt).url).toBe(`https://claude.ai/new?q=${encoded}`)
     expect(agentLaunch('ChatGPT', prompt).url).toBe(`https://chatgpt.com/?q=${encoded}`)
@@ -35,7 +35,7 @@ describe('agentLaunch', () => {
       label: 'Codex',
       command: `codex 'Build Ana'\\''s cards & go'`,
     })
-    expect(agentLaunch('Claude Code (doop)', prompt).command).toBe(`claude 'Build Ana'\\''s cards & go'`)
+    expect(agentLaunch('Claude Code (doodle)', prompt).command).toBe(`claude 'Build Ana'\\''s cards & go'`)
     expect(agentLaunch('Mistral Vibe', prompt)).toEqual({
       kind: 'vibe',
       label: 'Mistral Vibe',

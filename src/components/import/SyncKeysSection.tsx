@@ -39,7 +39,7 @@ export function SyncKeysSection({ canvasId, onBack }: { canvasId: string; onBack
 
   /* key in the src query string — the one attribute tag managers never strip */
   const snippetFor = (secret: string) =>
-    `<script async src="${location.origin}/doop-sync.js?key=${secret}"></` + `script>`
+    `<script async src="${location.origin}/doodle-sync.js?key=${secret}"></` + `script>`
 
   async function create() {
     if (busy || !name.trim()) return

@@ -77,7 +77,7 @@ async function rpc(key: string, name: string, args: Record<string, unknown>) {
       jsonrpc: '2.0',
       id: 1,
       method: 'tools/call',
-      params: { name, arguments: { agent_name: 'doop-storybook', ...args } },
+      params: { name, arguments: { agent_name: 'doodle-storybook', ...args } },
     }),
   })
   expect(res.status).toBe(200)

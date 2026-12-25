@@ -25,8 +25,8 @@ it('keeps historical nested instance IDs byte-identical for workers, actors and 
 it('round trips historical missing uses without a Node buffer in the renderer', () => {
   for (const use of [
     '',
-    '\ufeff<doop-use component="a"/>',
-    '<doop-use component="🧩"></doop-use>',
+    '\ufeff<doodle-use component="a"/>',
+    '<doodle-use component="🧩"></doodle-use>',
     '日ä😀'.repeat(30000),
   ]) {
     const placeholder = lostUsePlaceholder(use, 'Missing')

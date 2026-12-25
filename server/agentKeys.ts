@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { and, desc, eq, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, sql } from 'drizzle-orm'
+import { formerSpelling } from '../shared/formerNames.ts'
 import { nanoid } from 'nanoid'
 import { db } from './db/index.ts'
 import { capture } from './analytics.ts'
@@ -91,7 +92,7 @@ export function listAgentKeys(userId: string): Promise<AgentKeyInfo[]> {
 /** The `userAgent` of the browser sessions a key's editor extension opened for its
  *  canvas views (server/editorConnect.ts): they end with the key. */
 export function embedSessionAgent(keyId: string): string {
-  return `doop-editor-embed:${keyId}`
+  return `doodle-editor-embed:${keyId}`
 }
 
 /** Revocation is deletion: the next MCP request with the secret gets a 401, and
@@ -104,7 +105,12 @@ export async function deleteAgentKey(userId: string, id: string): Promise<boolea
   if (gone.length)
     await db
       .delete(authSession)
-      .where(and(eq(authSession.userId, userId), eq(authSession.userAgent, embedSessionAgent(id))))
+      .where(
+        and(
+          eq(authSession.userId, userId),
+          inArray(authSession.userAgent, [embedSessionAgent(id), formerSpelling(embedSessionAgent(id))]),
+        ),
+      )
   return gone.length > 0
 }
 

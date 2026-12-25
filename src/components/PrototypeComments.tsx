@@ -23,7 +23,7 @@ import { CommentThreadLayer } from './FrameLabelLayer'
 import { isResidentLimit } from './TeamAllowance'
 import { askFrameWindow } from '../lib/frameBridge'
 
-/** What the frame runtime answers a `doop:probe` with, as far as a comment needs. */
+/** What the frame runtime answers a `doodle:probe` with, as far as a comment needs. */
 interface ProbeHit {
   selector: string
   elementId?: string
@@ -117,7 +117,7 @@ export function PrototypeComments({
     if (!win || !rendered || !commenting) return
     for (const c of rootsRef.current) {
       if (!isElementComment(c)) continue
-      void askFrameWindow(win, 'doop:locate', { selector: elementIdSelector(c.elementId) }).then((reply) => {
+      void askFrameWindow(win, 'doodle:locate', { selector: elementIdSelector(c.elementId) }).then((reply) => {
         if (!reply) return
         const { rect } = reply
         setPinPos((m) => ({ ...m, [c.id]: rect ? { x: rect.x, y: rect.y } : null }))
@@ -139,7 +139,7 @@ export function PrototypeComments({
     const asked = { point, client: { x: e.clientX, y: e.clientY } }
     pending.current = asked
     /* not grouped: a comment pins to what is under the pointer */
-    void askFrameWindow(win, 'doop:probe', { x: point.x, y: point.y, grouped: false, selected: [] }).then((reply) => {
+    void askFrameWindow(win, 'doodle:probe', { x: point.x, y: point.y, grouped: false, selected: [] }).then((reply) => {
       if (!reply || pending.current !== asked) return
       pending.current = null
       /* comment mode ended while the screen looked: the click lands nowhere */
@@ -157,7 +157,7 @@ export function PrototypeComments({
   function scrollScreen(dx: number, dy: number) {
     const win = iframeRef.current?.contentWindow
     if (!win) return
-    void askFrameWindow(win, 'doop:scroll-by', { dx, dy }).then((reply) => {
+    void askFrameWindow(win, 'doodle:scroll-by', { dx, dy }).then((reply) => {
       if (reply) setScrolls((n) => n + 1)
     })
   }

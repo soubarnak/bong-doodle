@@ -29,10 +29,10 @@ export function mountHealthRoutes(app: express.Express): void {
     })
   })
 
-  /* for tests only (tests/harness.ts sets DOOP_TEST_HOOKS): answers once the database writes the
+  /* for tests only (tests/harness.ts sets DOODLE_TEST_HOOKS): answers once the database writes the
      server has waiting have landed, so a test restarts on stored state instead of guessing how long
      the frame debounce and the writes behind it take (persist.settleWrites) */
-  if (env.DOOP_TEST_HOOKS) {
+  if (env.DOODLE_TEST_HOOKS) {
     app.post('/test/settle-writes', async (_req, res) => {
       await persist.settleWrites((id) => store.getFrame(id))
       res.json({ ok: true })

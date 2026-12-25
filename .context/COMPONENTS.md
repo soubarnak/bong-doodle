@@ -1,4 +1,4 @@
-# COMPONENTS - doop
+# COMPONENTS - doodle
 
 What each primitive in `src/components/ui` is for, with its variants and sizes. Read on demand (not auto-imported):
 open it before building or changing a screen. The rule that screens compose these, and the tokens, type scale and
@@ -55,7 +55,7 @@ shapes they use, are in [DESIGN.md](DESIGN.md#components). Each primitive has a 
   the same parts: `DashSidebar variant="rail"` (borderless, `bg-sub`, 236px), `DashSidebarBrand`
   (the Disc-D home button, with the rail's own controls as children), `DashSection` (a group
   that folds under its caption, the chevron turning aside; folded groups are kept per browser under
-  `doop-rail-sections`, `src/lib/railSections.ts`), `DashSectionLabel density="rail"` (a static group caption, no chevron) and `DashNavItem density="rail"` (the 31px
+  `doodle-rail-sections`, `src/lib/railSections.ts`), `DashSectionLabel density="rail"` (a static group caption, no chevron) and `DashNavItem density="rail"` (the 31px
   row; `as="div"` for a static row such as an agent, `count` for a mono number, `trailing` for
   anything else). `DashHeader variant="bare"` drops the fill and the rule on the rail pages.
   Home, Automations, Integrations, Community and Workspace all mount `AppRail`; Settings and Admin

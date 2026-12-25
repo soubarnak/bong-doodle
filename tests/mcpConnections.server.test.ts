@@ -103,7 +103,7 @@ async function connections(person: Client): Promise<Connection[]> {
 describe('connected agents', () => {
   it('lists the clients a person approved, with when each last called /mcp', async () => {
     const person = await new Client(server).signUp('connected-list@test.dev', 'Lister')
-    const claude = await register('Claude Code (doop)')
+    const claude = await register('Claude Code (doodle)')
     const cursor = await register('Cursor')
     const tokens = await connect(person, claude)
     await connect(person, cursor)

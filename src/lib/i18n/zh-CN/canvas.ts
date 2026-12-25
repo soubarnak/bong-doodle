@@ -253,7 +253,7 @@ export const canvas: Catalog['canvas'] = {
   syncStep2Detail: '将一段 script 标签放入应用布局中，无需安装其他依赖。',
   syncStep3Title: '浏览你的应用',
   syncStep3Detail: '访问到的每个新界面都会自动生成画框。删除画框后再次访问即可重新导入。',
-  syncNote: '可见页面内容会以静态 HTML 上传至 Doodle。输入框的值会被丢弃；敏感内容可使用 data-doop-mask 标记脱敏。',
+  syncNote: '可见页面内容会以静态 HTML 上传至 Doodle。输入框的值会被丢弃；敏感内容可使用 data-doodle-mask 标记脱敏。',
 
   /* import: GitHub */
   githubTitle: '连接 GitHub 仓库',

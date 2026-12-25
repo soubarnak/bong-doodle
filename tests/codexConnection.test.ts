@@ -35,16 +35,16 @@ it('accepts the production www alias and strips unsupported handoff parameters',
 
 it.each([
   'https://connect/codex?origin=https://doodle.bongbetic.com',
-  'doop://connect/other?origin=https://doodle.bongbetic.com',
-  'doop://auth?origin=https://doodle.bongbetic.com',
-  'doop://connect:123/codex?origin=https://doodle.bongbetic.com',
-  'doop://user@connect/codex?origin=https://doodle.bongbetic.com',
-  'doop://connect/codex?origin=https://doodle.bongbetic.com#fragment',
-  'doop://connect/codex',
-  'doop://connect/codex?origin=file:///tmp',
-  'doop://connect/codex?origin=https://doodle.bongbetic.com/mcp',
-  'doop://connect/codex?origin=https://user:secret@doodle.bongbetic.com',
-  'doop://connect/codex?origin=https://doodle.bongbetic.com?token=secret',
+  'doodle://connect/other?origin=https://doodle.bongbetic.com',
+  'doodle://auth?origin=https://doodle.bongbetic.com',
+  'doodle://connect:123/codex?origin=https://doodle.bongbetic.com',
+  'doodle://user@connect/codex?origin=https://doodle.bongbetic.com',
+  'doodle://connect/codex?origin=https://doodle.bongbetic.com#fragment',
+  'doodle://connect/codex',
+  'doodle://connect/codex?origin=file:///tmp',
+  'doodle://connect/codex?origin=https://doodle.bongbetic.com/mcp',
+  'doodle://connect/codex?origin=https://user:secret@doodle.bongbetic.com',
+  'doodle://connect/codex?origin=https://doodle.bongbetic.com?token=secret',
   'not a url',
 ])('ignores malformed or unrelated deep links: %s', (link) => {
   expect(codexSetupTarget(link)).toBeNull()
@@ -52,7 +52,7 @@ it.each([
 
 it('only calls the native installer with no externally selected server or command', async () => {
   const invoke = vi.fn().mockResolvedValue(undefined)
-  vi.stubGlobal('__DOOP_CODEX_SETUP__', true)
+  vi.stubGlobal('__DOODLE_CODEX_SETUP__', true)
   vi.stubGlobal('__TAURI__', { core: { invoke } })
   expect(canAddToCodex()).toBe(true)
   await addToCodex()

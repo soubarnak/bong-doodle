@@ -84,7 +84,7 @@ const { execTool, newRunState } = await import('../server/resident.ts')
 
 const ACTORS = !!process.env.DURABLE_ACTORS_CONTROL_PLANE_URL
 const ada: Actor = { name: 'Ada', kind: 'user', color: '#2743ee' }
-const doop: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
+const doodle: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
 const user = { id: 'u1', name: 'Ada' }
 
 type Sent = { canvasId: string; type: string }
@@ -262,7 +262,7 @@ describe.skipIf(!ACTORS)('the actor host of an actor canvas', { timeout: 120_000
       frameId: ids.Other!,
       status: 'ready_for_dev',
       user,
-      actor: doop,
+      actor: doodle,
     }))
     expect(agentSigned.actor.result?.ok).toBe(true)
     expect(shape(agentSigned.actor.result?.frame)).toEqual(shape(agentSigned.local.result?.frame))
@@ -317,17 +317,17 @@ describe.skipIf(!ACTORS)('the actor host of an actor canvas', { timeout: 120_000
           html: '<!doctype html><html><body><section><h2>After</h2><p>the agent’s redesign</p></section></body></html>',
         }),
         canvasId,
-        doop,
+        doodle,
         newRunState(),
       )
       expect(redesign.is_error).toBeUndefined()
-      const listed = await execTool(call('list_frame_versions', { frame_id: frameId }), canvasId, doop, newRunState())
+      const listed = await execTool(call('list_frame_versions', { frame_id: frameId }), canvasId, doodle, newRunState())
       const [before] = (JSON.parse(String(listed.content)) as { versions: { id: string; savedBy: string }[] }).versions
       expect(before!.savedBy).toBe('Ada')
       const restored = await execTool(
         call('restore_frame_version', { frame_id: frameId, version_id: before!.id }),
         canvasId,
-        doop,
+        doodle,
         newRunState(),
       )
       expect(restored.is_error).toBeUndefined()
@@ -437,7 +437,7 @@ describe.skipIf(!ACTORS)('every command family on the actor host', { timeout: 24
     for (const [name, id] of Object.entries(pair[side].frames)) text = text.replaceAll(id, `<${name}>`)
     for (const def of store.getComponents(pair[side].canvasId))
       if (!def.id.startsWith('cmp-')) text = text.replaceAll(def.id, `<${def.name}>`)
-    text = text.replace(/(data-doop-(?:id|part))=\\"[^"\\]*\\"/g, '$1=\\"\\"')
+    text = text.replace(/(data-doodle-(?:id|part))=\\"[^"\\]*\\"/g, '$1=\\"\\"')
     return JSON.parse(text)
   }
 
@@ -675,12 +675,12 @@ describe.skipIf(!ACTORS)('every command family on the actor host', { timeout: 24
     )
     alike(await both(() => ({ type: 'set-tokens', edits: [{ name: 'primary', newName: 'tone' }], actor: ada })))
     expect(store.getComponents(claimed.id).find((def) => def.name === 'Badge')!.css).toContain('var(--tone)')
-    expect(store.getFrame(pair.actor.frames.Other!)!.html).not.toContain('data-doop-overrides')
+    expect(store.getFrame(pair.actor.frames.Other!)!.html).not.toContain('data-doodle-overrides')
     await same()
     alike(await both(() => ({ type: 'set-tokens', edits: [{ name: 'tone', newName: 'primary' }], actor: ada })))
 
     const instance = (side: Side) =>
-      /data-doop-instance="cmp-Badge-0"[^>]*data-doop-id="([^"]+)"|data-doop-id="([^"]+)"[^>]*data-doop-instance="cmp-Badge-0"/.exec(
+      /data-doodle-instance="cmp-Badge-0"[^>]*data-doodle-id="([^"]+)"|data-doodle-id="([^"]+)"[^>]*data-doodle-instance="cmp-Badge-0"/.exec(
         store.getFrame(pair[side].frames.Screen!)!.html,
       )
     const change = (override: boolean) =>
@@ -743,10 +743,10 @@ describe.skipIf(!ACTORS)('every command family on the actor host', { timeout: 24
       const { canvasId, frames } = pair[side]
       for (const name of ['Screen', 'Other']) {
         const html = store.getFrame(frames[name]!)!.html
-        const use = /<span class="badge"[^>]*data-doop-instance="cmp-Badge-0"[^>]*>[^<]*<\/span>/.exec(html)![0]
+        const use = /<span class="badge"[^>]*data-doodle-instance="cmp-Badge-0"[^>]*>[^<]*<\/span>/.exec(html)![0]
         const edited =
           name === 'Other'
-            ? html.replace(use, use.replace(/ data-doop-id="[^"]*"/, ''))
+            ? html.replace(use, use.replace(/ data-doodle-id="[^"]*"/, ''))
             : html.replace(use, `${use}${use}`)
         await runOperation('test', canvasId, () =>
           runCanvasWrite(canvasId, {
@@ -763,7 +763,7 @@ describe.skipIf(!ACTORS)('every command family on the actor host', { timeout: 24
     alike(await both(() => ({ type: 'detach-instances', component: 'Badge', actor: ada, frames: true })))
     for (const side of sides)
       for (const name of ['Screen', 'Other'])
-        expect(store.getFrame(pair[side].frames[name]!)!.html).not.toContain('data-doop-instance="cmp-Badge-0"')
+        expect(store.getFrame(pair[side].frames[name]!)!.html).not.toContain('data-doodle-instance="cmp-Badge-0"')
     await same()
   })
 
@@ -774,7 +774,7 @@ describe.skipIf(!ACTORS)('every command family on the actor host', { timeout: 24
         type: 'edit-frame-html',
         frameId: frames.Other!,
         find: '<h1>Other</h1>',
-        replace: '<h1>Other</h1><doop-use component="LibButton"></doop-use>',
+        replace: '<h1>Other</h1><doodle-use component="LibButton"></doodle-use>',
         actor: ada,
         inline: 'mcp',
       })),
@@ -831,7 +831,7 @@ describe.skipIf(!ACTORS)('every command family on the actor host', { timeout: 24
           type: 'append-frame-html',
           frameId: frames.Other!,
           chunk,
-          actor: doop,
+          actor: doodle,
           ...(at === 0 ? { start: true } : {}),
           ...(at === chunks.length - 1 ? { done: true } : {}),
           inline: 'mcp',
@@ -844,7 +844,7 @@ describe.skipIf(!ACTORS)('every command family on the actor host', { timeout: 24
         type: 'append-frame-html',
         frameId: frames.Other!,
         chunk: '<!doctype html><html><head></head><body><main><h1>Left open',
-        actor: doop,
+        actor: doodle,
         start: true,
         inline: 'mcp',
       })),

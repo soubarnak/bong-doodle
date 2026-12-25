@@ -28,7 +28,7 @@ let stillHolds = 0
    sits under a shield that takes the pointer, but the browser can still
    show the cursor the document asks for (a link's hand, a design's
    cursor:pointer) instead of the canvas's. So the editor sends the cursor it
-   wants here (doop:cursor) and the document wears it; while text is edited
+   wants here (doodle:cursor) and the document wears it; while text is edited
    the document's own cursors apply. The prototype player never sends one,
    so a played design keeps its cursors. */
 export let vCursorSheet: CSSStyleSheet | null = null
@@ -55,7 +55,7 @@ export function installSheets(): void {
   }
   try {
     stillSheet = new CSSStyleSheet()
-    stillSheet.replaceSync('@layer doop-still{*,*::before,*::after{transition:none!important}}')
+    stillSheet.replaceSync('@layer doodle-still{*,*::before,*::after{transition:none!important}}')
   } catch {
     /* transitions run during edits */
   }

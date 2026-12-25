@@ -245,7 +245,7 @@
       "files": ["server/**/*.ts", "shared/**/*.ts", "cli/**/*.ts"],
       "jsPlugins": ["./scripts/lint-isolated-functions.mjs"],
       "rules": {
-        "doop/isolated-functions": "error"
+        "doodle/isolated-functions": "error"
       }
     },
     {

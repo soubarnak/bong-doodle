@@ -48,8 +48,8 @@ const def = {
   updatedAt: 1,
   updatedBy: 'Ada',
 } satisfies ComponentDef
-const STORED = '<main><doop-use component="cbadge0000" id="abc123"></doop-use><p>Beside it</p></main>'
-const UNKNOWN = '<main><doop-use component="cgone00000" id="def456"></doop-use></main>'
+const STORED = '<main><doodle-use component="cbadge0000" id="abc123"></doodle-use><p>Beside it</p></main>'
+const UNKNOWN = '<main><doodle-use component="cgone00000" id="def456"></doodle-use></main>'
 
 const budget = parseBudget()
 setEngineParsers(budget.parsers)
@@ -67,10 +67,10 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('a stored frame read on a parse budget', () => {
   it('recovers 84 expanded instances within a single large document parse', () => {
-    const large = { ...def, template: '<b data-doop-part="root">' + 'x'.repeat(16384) + '</b>' }
+    const large = { ...def, template: '<b data-doodle-part="root">' + 'x'.repeat(16384) + '</b>' }
     const source = Array.from(
       { length: 84 },
-      (_, n) => '<doop-use component="cbadge0000" id="' + String(n).padStart(6, '0') + '"></doop-use>',
+      (_, n) => '<doodle-use component="cbadge0000" id="' + String(n).padStart(6, '0') + '"></doodle-use>',
     ).join('')
     const { html } = readStored(source, [large], 'test', { budget, limits: PARSE_LIMITS })
     expect(html.length).toBeGreaterThan(1_000_000)
@@ -87,7 +87,7 @@ describe('a stored frame read on a parse budget', () => {
     const { html, failure } = read(STORED)
     expect(failure).toBeUndefined()
     expect(html).toContain('class="badge"')
-    expect(html).not.toContain('<doop-use')
+    expect(html).not.toContain('<doodle-use')
     expect(notices).toEqual([])
   })
 
@@ -96,7 +96,7 @@ describe('a stored frame read on a parse budget', () => {
     const { html, failure } = read(STORED)
     expect(failure).toBe(new ParseBudgetError('chars').message)
     expect(html).toBe(placeholdUses(STORED))
-    expect(html).toContain('data-doop-lost-use')
+    expect(html).toContain('data-doodle-lost-use')
     expect(html).toContain('Beside it')
     expect(notices.map((notice) => notice.kind)).toEqual(['failed', 'placeheld'])
   })
@@ -124,7 +124,7 @@ describe('a stored frame read on a parse budget', () => {
     /* a reference to no component is a placeholder, not a failure, and is counted */
     expect(failure).toBeUndefined()
     expect(lost).toBe(1)
-    expect(html).toContain('data-doop-lost-use')
+    expect(html).toContain('data-doodle-lost-use')
     expect(notices).toEqual([{ kind: 'lost', id: 'cgone00000', name: 'cgone00000', why: expect.any(String) }])
     expect(logged).not.toHaveBeenCalled()
   })
@@ -271,8 +271,8 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s stores, on a parse budg
   /* Badge at its second revision, the first kept, and a frame holding a reference to it, an
      instance written out at the first revision, and plain markup enough to matter */
   const filler = '<p>Plain copy of no component.</p>'.repeat(200)
-  const behind = `<span class="badge" data-doop-instance="${def.id}" data-doop-rev="1" data-doop-id="def456"><b class="badge-label">Old</b></span>`
-  const STORED_BEHIND = `<main><doop-use component="${def.id}" id="abc123"></doop-use>${behind}${filler}</main>`
+  const behind = `<span class="badge" data-doodle-instance="${def.id}" data-doodle-rev="1" data-doodle-id="def456"><b class="badge-label">Old</b></span>`
+  const STORED_BEHIND = `<main><doodle-use component="${def.id}" id="abc123"></doodle-use>${behind}${filler}</main>`
   function database() {
     const db = actorDatabase()
     const { history: _history, ...definition } = { ...def, rev: 2 }
@@ -322,8 +322,8 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s stores, on a parse budg
       limits: forTheFirstStepOnly,
       notify: () => {},
     })
-    expect(read.html).not.toContain('<doop-use')
-    expect(read.html).toContain('data-doop-rev="1"')
+    expect(read.html).not.toContain('<doodle-use')
+    expect(read.html).toContain('data-doodle-rev="1"')
     expect(read.failure).toBe(new ParseBudgetError('chars').message)
     /* a write is not compared with it, nor derives anything from it */
     forgetKeptTemplates()
@@ -334,7 +334,7 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s stores, on a parse budg
     /* another write, with room, reads it brought up to date, both ways */
     const roomy = new ActorWriteStore(database(), 'canvas', SETTINGS)
     const whole = budget.run(() => roomy.readHtml('frame'))!
-    expect(whole).not.toContain('data-doop-rev="1"')
+    expect(whole).not.toContain('data-doodle-rev="1"')
     expect(budget.run(() => roomy.frameHtml('frame'))).toBe(whole)
   })
 
@@ -344,7 +344,7 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s stores, on a parse budg
     /* a frame that may hold Badge's main: its marker is there, beside a reference */
     db.exec(
       'UPDATE frames SET html = ? WHERE id = ?',
-      `<main><b data-doop-component="${def.id}">x</b>${STORED_BEHIND}</main>`,
+      `<main><b data-doodle-component="${def.id}">x</b>${STORED_BEHIND}</main>`,
       'frame',
     )
     const tight: ParseLimits = { maxChars: 10, maxMs: 0 }
@@ -370,7 +370,7 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s stores, on a parse budg
 
   it('renders every frame a write looks into on one budget between them', () => {
     const db = database()
-    const looked = `<main><b data-doop-component="${def.id}">x</b>${STORED_BEHIND}</main>`
+    const looked = `<main><b data-doodle-component="${def.id}">x</b>${STORED_BEHIND}</main>`
     db.exec('UPDATE frames SET html = ? WHERE id = ?', looked, 'frame')
     for (const id of ['second', 'third'])
       db.exec(

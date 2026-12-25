@@ -308,7 +308,7 @@ async function fetchFile(
     if (!res.ok) return { ok: false, message: await failureOf(res, label) }
     let warnings: string[] = []
     try {
-      const parsed: unknown = JSON.parse(decodeURIComponent(res.headers.get('X-Doop-Export-Warnings') ?? '[]'))
+      const parsed: unknown = JSON.parse(decodeURIComponent(res.headers.get('X-Doodle-Export-Warnings') ?? '[]'))
       if (Array.isArray(parsed)) warnings = parsed.filter((value): value is string => typeof value === 'string')
     } catch {
       /* a missing or malformed optional header must not lose a download */

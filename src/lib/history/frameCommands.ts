@@ -23,7 +23,7 @@ import {
 
 /** A name is metadata, not an HTML snapshot. Undo and rollback must update
  *  the live attribute even while the frame is being text-edited.
- *  `stamp` is the `data-doop-id` the first rename gives the element it
+ *  `stamp` is the `data-doodle-id` the first rename gives the element it
  *  reaches by position; undo and redo pass the id's own selector and no
  *  stamp, so a layer whose id is gone is refused, never a neighbour renamed. */
 export async function saveLayerName(frameId: string, selector: string, name: string | null, stamp?: string) {
@@ -36,7 +36,7 @@ export async function saveLayerName(frameId: string, selector: string, name: str
   if (html === null) throw new Error('Layer removed')
   const session = editorSession()
   store.patchFrameLocal(frameId, { html })
-  const mirrored = requestFrame(frameId, 'doop:rename', { selector, name, ...(stamping ? { elementId: stamp } : {}) })
+  const mirrored = requestFrame(frameId, 'doodle:rename', { selector, name, ...(stamping ? { elementId: stamp } : {}) })
   try {
     await api.updateFrame(frameId, { html })
     await mirrored
@@ -54,7 +54,11 @@ export async function saveLayerName(frameId: string, selector: string, name: str
       const rollback = named !== null && stamping ? clearElementId(named, selector) : named
       if (rollback !== null) {
         s.patchFrameLocal(frameId, { html: rollback })
-        await requestFrame(frameId, 'doop:rename', { selector, name: before, ...(stamping ? { elementId: null } : {}) })
+        await requestFrame(frameId, 'doodle:rename', {
+          selector,
+          name: before,
+          ...(stamping ? { elementId: null } : {}),
+        })
       }
     }
     throw err

@@ -16,10 +16,10 @@ page: [INDEX.md](INDEX.md).
   Tests: `zoomTool.fast.test.ts`, the Zoom cases in `tools.fast.test.ts`.
 - `src/lib/drawing.ts` creates rectangles, circles, straight and cubic Bézier SVG paths, text and empty
   frames through the existing frame API. Drawing inside a frame appends a positioned HTML/SVG
-  layer. Standalone elements use frame persistence with a `data-doop-canvas-element` body marker
+  layer. Standalone elements use frame persistence with a `data-doodle-canvas-element` body marker
   for transparent canvas chrome; no separate shape schema or protocol is required. Pasted and
   dropped images (`src/lib/frameClipboard.ts`) are standalone elements too: one
-  `<img data-doop-drawing="image">` named after its file. A standalone text or path takes its ink
+  `<img data-doodle-drawing="image">` named after its file. A standalone text or path takes its ink
   from the theme the person drew under (`drawingInk`: the dark theme's `--ink`, else `DRAWING_INK`),
   since it sits on the canvas paper; inside a frame the dark ink stays. The Layers
   panel shows one as a single layer at the root (no frame row, no name label on the canvas) and
@@ -30,8 +30,8 @@ page: [INDEX.md](INDEX.md).
   through the frame drag (live, snapping, one undo step) and, let go over a frame, goes into it
   through `moveDrawing`. A layer leaving its frame takes the CSS it
   relies on along (`src/lib/styleCarry.ts`: the matching rules, their keyframes, font faces and
-  custom properties, as one `<style data-doop-carried>`, every rule scoped through a
-  `data-doop-carried-scope` mark on the moved root so the destination's own layers keep their
+  custom properties, as one `<style data-doodle-carried>`, every rule scoped through a
+  `data-doodle-carried-scope` mark on the moved root so the destination's own layers keep their
   look); copy/paste across frames carries it the same way. Pasting standalone shapes into a selected
   editable frame centres them together, keeping their sizes, spacing and stacking order in one undo step.
   The clipboard keeps the standalone versions for later pastes on empty canvas. A cropped picture keeps
@@ -48,14 +48,14 @@ page: [INDEX.md](INDEX.md).
   `position:absolute; left; top; width; height`, and moving an absolute layer (drag, nudge, X/Y)
   rewrites its `left`/`top` (`moveByOffsets` in the runtime) instead of adding a `translate`;
   layers in flow still move by `translate`. ⌘G / ⌥⌘G / ⇧A on layers that all sit absolute make one
-  absolute group marked `data-doop-drawing="group"` where they were: a flex row or column
+  absolute group marked `data-doodle-drawing="group"` where they were: a flex row or column
   (`planGroup`: direction from the wider run, gap the mean space, `align-items` the shared edge,
   children reordered to the flow and given `flex-shrink:0`) when they do not overlap along it, else
   pinned (an absolute box of their bounds, children re-based). Layers in flow keep the
   flow-carrying group. ⇧⌘G on an absolute group puts its layers back absolute where they show. Shapes on the canvas
   (`src/lib/canvasGroups.ts`): ⌘G on two or more unlocked, unturned standalone shapes of one page keeps the
   frontmost one's frame (its id, comments, versions and stack place) and moves the others' layers into it,
-  inside one `data-doop-drawing="group"` layer placed by percentages so the frame's grips scale them; the
+  inside one `data-doodle-drawing="group"` layer placed by percentages so the frame's grips scale them; the
   others' frames go, all as one undo step (`recordShellRewrite`). A shape whose frame would go is refused
   when it carries comments or a component main. ⇧⌘G on such a group gives each layer a frame of its own
   just behind, the group's frame keeping the frontmost. Every write is conditional: a shape a teammate edited
@@ -77,9 +77,9 @@ page: [INDEX.md](INDEX.md).
 - A vector's stroke spills past its box, as in Figma (`src/lib/frameBleed.ts`,
   `src/frame-runtime/bleed.ts`): a drawn path's `<svg>` paints its overflow (a runtime sheet), and a standalone
   shape's iframe, which can paint nothing past its own edge, reaches a margin past the frame on every
-  side. The runtime asks for it (`doop:bleed-want`, half of the widest stroke past the box through the
+  side. The runtime asks for it (`doodle:bleed-want`, half of the widest stroke past the box through the
   shape's transform, a miter join or square cap further, in 16px steps up to 1024) and insets its body
-  once `FrameView` has grown the iframe (`doop:bleed`); the surface stops clipping a standalone, and the
+  once `FrameView` has grown the iframe (`doodle:bleed`); the surface stops clipping a standalone, and the
   margin takes no pointer events. Everything the runtime says or hears stays in the frame's design px:
   only its viewport calls (`elementsFromPoint`, `caretRangeFromPoint`, `getBoundingClientRect`, event
   `clientX`, `innerWidth`) see the margin, and editor code measuring the iframe element takes it off
@@ -112,7 +112,7 @@ page: [INDEX.md](INDEX.md).
   compound paths included (`EditablePath.subpaths`; anchors are numbered flat across strokes);
   clicking the outline splits the segment there (`splitSegment`, a line stays linear in `t`);
   deleting the last-but-one anchor of a stroke removes the stroke when others remain. The runtime's
-  `doop:path` probe finds a shape inside an imported group (no standalone-root collapse) and
+  `doodle:path` probe finds a shape inside an imported group (no standalone-root collapse) and
   reports `parentBox`; `updatePathFrame` keeps a grouped shape in percentages of its group and
   grows the group (the standalone's frame, or the root's px box inside a frame) around a point
   dragged past its edge, re-placing the sibling shapes. Cursors follow Figma's (`cursor-pen*`,
@@ -132,7 +132,7 @@ page: [INDEX.md](INDEX.md).
   place in the stacking (`leaving` in the gesture); only once the pointer
   leaves the frame does it travel as an unclipped copy under the pointer, highlighting the
   destination frame, and a release there lands it through `moveDrawing`. The original is hidden
-  in its frame (`doop:drawing-moving`) once the copy paints, and the copy stays until the frames
+  in its frame (`doodle:drawing-moving`) once the copy paints, and the copy stays until the frames
   show the save, so the shape itself follows the drag. Snap guides (`SnapGuides.tsx`) paint above
   that copy. While anything moves (a drawing, a layer, a standalone shape) its outline,
   grips and size badge stay hidden. Drawings and layers snap to their frame's edges and centre,
@@ -183,7 +183,7 @@ page: [INDEX.md](INDEX.md).
   1×1 (`MIN_FRAME_SIZE`, also the Inspector's floor). `tests/frameResize.fast.test.ts` covers the
   geometry, `tests/frameResize.browser.test.ts` drags the grips in Chromium.
   ⌥ on a frame's grip resizes it from its centre (no snapping while held), and an edge grip with the ratio kept (Shift, or an image's locked one) grows the other axis about the opposite edge's centre. A pasted image
-  (a standalone `<img data-doop-drawing="image">` shell) resizes in three ways (`src/lib/imageCrop.ts`): a
+  (a standalone `<img data-doodle-drawing="image">` shell) resizes in three ways (`src/lib/imageCrop.ts`): a
   plain drag keeps its proportions and scales the whole picture, ⌃ on a Mac squishes it (`object-fit: fill`,
   from any grip; the grips swallow ⌃-click's context menu), ⌘ (Ctrl elsewhere) crops it, the picture keeping
   its size and place on the canvas (in the frame's own axes when it is turned) while the edges cut it or uncover
@@ -214,7 +214,7 @@ page: [INDEX.md](INDEX.md).
 - Frame fill (`FrameFillSection` in `Inspector.tsx`, `rootFill` in `src/frame-runtime/inspect.ts`): the frame
   Inspector has a Fill section, as a Figma frame does, and it is the element panel's own
   (`FillSection` in `ElementPanel.tsx`: color, opacity, token binding, image fill). It edits the
-  background of the root element that paints the frame, read live through `doop:root-fill`:
+  background of the root element that paints the frame, read live through `doodle:root-fill`:
   `<body>`, whose paint covers the whole frame while `<html>` has none, unless `<html>` is painted
   and the body is not, or covers under half the frame (a centred column). Reads take a ticket so
   only the newest answer lands. Until the frame answers the section says so. Writes are ordinary runtime
@@ -272,7 +272,7 @@ page: [INDEX.md](INDEX.md).
   Rotation field sets it. The runtime reports an element's own turn (`ownRotation`: its `rotate`
   plus a plain 2D `transform` angle; skew, flip and 3D stay out) and its box before that turn
   (`box`, via a uniform render scale read off the turned bounds) in hit info, `inspect` and
-  `doop:locate`; `selectionBox` draws the outline, grips and zones on that box, centred on the
+  `doodle:locate`; `selectionBox` draws the outline, grips and zones on that box, centred on the
   bounds and turned with it, so a turned layer keeps its grips and resizes along its own axes
   (`derotateDelta`; no guide snapping while turned). `sizable` now admits the element's own turn
   and still refuses a turned, skewed, 3D or nonuniformly scaled ancestor; unsupported transforms

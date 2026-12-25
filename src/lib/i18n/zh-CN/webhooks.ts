@@ -40,7 +40,7 @@ export const webhooks: Catalog['webhooks'] = {
   signingSecretRow: '签名密钥',
   copyNow: '请立即复制——密钥仅显示一次。请在接收端使用它验证推送签名。',
   signatureFormula:
-    'signature = "sha256=" + HMAC-SHA256(secret, X-bong-doodle-Timestamp + "." + raw body)。文档中提供现成的验签示例。',
+    'signature = "sha256=" + HMAC-SHA256(secret, X-Doodle-Timestamp + "." + raw body)。文档中提供现成的验签示例。',
 
   sendTest: '发送测试',
   rotateSecret: '轮换密钥',

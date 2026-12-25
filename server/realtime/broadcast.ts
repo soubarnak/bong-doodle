@@ -130,7 +130,7 @@ export function canvasForInit(
   const frames = canvas.frames.map((frame) =>
     loaded.has(framePageId(canvas, frame)) ? frameFor(conn, frame, composed) : frameMeta(frame),
   )
-  const propertyWriter = env.DOOP_COMPACT_FRAME_STORAGE ? (canvas.frameStore ?? 'server') : undefined
+  const propertyWriter = env.DOODLE_COMPACT_FRAME_STORAGE ? (canvas.frameStore ?? 'server') : undefined
   if (conn.frameViews && conn.frameViews !== 'source') {
     const { components: _defs, tokens: _tokens, tokenThemes: _themes, ...metadata } = canvas
     return { canvas: { ...metadata, frames }, loadedPageIds: [] }

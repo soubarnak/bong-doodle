@@ -37,13 +37,13 @@ page: [INDEX.md](INDEX.md).
   comments in memory (`comments`). Tests: `commentsOnDemand.server.test.ts`, the cold read in
   `commentHandBack.test.ts`.
 - Comment anchors (`shared/comments.ts`): an element comment is `frameId` + `elementId` (the
-  element's `data-doop-id`) + `snippet`; a frame comment is `frameId` + design-px `x`/`y` and no
+  element's `data-doodle-id`) + `snippet`; a frame comment is `frameId` + design-px `x`/`y` and no
   `elementId` (the Comment tool makes one on the frame's background, or from its name, which
   outlines the whole frame on hover and pins the comment just inside its top-left corner); a canvas comment is `pageId` + world `x`/`y`. One whose element is gone keeps the
   frame and snippet only and is listed without a pin. The browser still sends the runtime's
   positional selector (plus `elementId` when the element already wears one, and always the
   point); the server stamps and stores the id. `frame/FrameComments.tsx` places pins by
-  `doop:locate` on `[data-doop-id="…"]`. Comments stored before element ids carry their old
+  `doodle:locate` on `[data-doodle-id="…"]`. Comments stored before element ids carry their old
   selector in the `selector` column, which `actions.backfillElementIds` resolves once after the
   server starts listening (reading each one's canvas's comments for it), frame by frame with awaited, ordered writes (the stamped frame, then
   the comments naming its ids); unresolvable paths become lost anchors, a row that throws or a
@@ -75,7 +75,7 @@ page: [INDEX.md](INDEX.md).
   people plus the thread's authors) before any filtering: a name several people share reaches
   only the picked ones, and nobody when none was picked. The result's `roleText` (people
   blanked out) is what the agent matcher, the edit-access check and the meter read, so
-  `@Doodle Fan` is not `@doop`; the resident strips agent mentions only outside people's
+  `@Doodle Fan` is not `@doodle`; the resident strips agent mentions only outside people's
   (`withoutAgentMentions`). The ids ride the `comment.created` / `comment.replied` event, and
   `commentNotifications.ts` emails each at once (`mentionEmail`) and leaves them out of that
   comment's digest. The author, someone who switched comment emails off, a banned account or
@@ -90,7 +90,7 @@ page: [INDEX.md](INDEX.md).
   comment drags a thread's root pin; a ghost rides the pointer in the world layer
   (`CanvasComments`), above every frame, since the pin itself sits inside a clipped frame surface.
   On release the drop point is resolved in order: the topmost visible frame under it is probed
-  (`doop:probe`) for an element, else the frame as a whole at that design point, else the canvas
+  (`doodle:probe`) for an element, else the frame as a whole at that design point, else the canvas
   at that world point, so a thread changes kind either way (element → canvas comment and back).
   `PATCH /api/comments/:id/anchor` (comment role; `CommentAnchorInput` in `shared/comments.ts`)
   re-anchors the root and its replies together and broadcasts each; a drop on the same anchor

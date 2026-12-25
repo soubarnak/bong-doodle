@@ -400,7 +400,7 @@
 				DEVELOPMENT_TEAM = N29YR8ZK97;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Doodle/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = doop;
+				INFOPLIST_KEY_CFBundleDisplayName = doodle;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -456,7 +456,7 @@
 				DEVELOPMENT_TEAM = N29YR8ZK97;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Doodle/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = doop;
+				INFOPLIST_KEY_CFBundleDisplayName = doodle;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;

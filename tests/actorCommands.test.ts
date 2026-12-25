@@ -191,7 +191,7 @@ function expectSameFrame(run: { actor: FrameCommandOutcome; saved: ComponentDef[
 const page = (body: string, css = '') =>
   `<!doctype html><html><head><style>${css}</style></head><body>${body}</body></html>`
 const BADGE =
-  '<span class="badge"><i class="badge-dot"></i><b class="badge-label" data-doop-prop="label">New</b></span>'
+  '<span class="badge"><i class="badge-dot"></i><b class="badge-label" data-doodle-prop="label">New</b></span>'
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk'
 
 describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and as a canvas actor’s dry run', () => {
@@ -231,8 +231,8 @@ describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and
     expectSameFrame(run, screen)
   })
 
-  it('refuses an agent’s write that leaves a <doop-use> open on both hosts alike, and takes a person’s', async () => {
-    const html = page('<main><doop-use component="Badge" label="Open"><h1>after</h1></main>')
+  it('refuses an agent’s write that leaves a <doodle-use> open on both hosts alike, and takes a person’s', async () => {
+    const html = page('<main><doodle-use component="Badge" label="Open"><h1>after</h1></main>')
     await propagation.whenIdle()
     const before = frameOf(screen).html
     const db = mirrored()
@@ -263,7 +263,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and
     expect(actorRefusal).toBeInstanceOf(WriteRefusedError)
     expect(serverRefusal).toBeInstanceOf(WriteRefusedError)
     expect((actorRefusal as Error).message).toBe((serverRefusal as Error).message)
-    expect((serverRefusal as Error).message).toContain('<doop-use component="Badge"> is opened and never closed')
+    expect((serverRefusal as Error).message).toContain('<doodle-use component="Badge"> is opened and never closed')
     expect(frameOf(screen).html).toBe(before)
 
     /* a person's write of the same HTML is kept, the tag placed empty, with a note on both hosts */
@@ -279,14 +279,14 @@ describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and
 
   it('writes instances out, and stores them as references', async () => {
     const html = page(
-      '<main><doop-use component="Badge" label="One"></doop-use><doop-use component="Badge" label="Two"></doop-use></main>',
+      '<main><doodle-use component="Badge" label="One"></doodle-use><doodle-use component="Badge" label="Two"></doodle-use></main>',
     )
     const run = await bothHosts(
       () => ({ type: 'write-frame', frameId: screen, patch: { html }, by: human.name, replace: true }),
       { type: 'write-frame', frameId: screen, patch: { html }, actor: human, replace: true },
     )
     expectSameFrame(run, screen)
-    expect(run.actor.ok && run.actor.stored).toContain('<doop-use')
+    expect(run.actor.ok && run.actor.stored).toContain('<doodle-use')
   })
 
   it('folds a changed main into its component, a new revision', async () => {
@@ -304,7 +304,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and
 
   it('finishes a write with the tokens it names, a library font and a hosted one', async () => {
     const html = page(
-      '<main style="color: var(--brand); font-family: &quot;Brand Sans&quot;"><h1 style="font-family: Inter">Type</h1><doop-use component="Badge" label="Three"></doop-use></main>',
+      '<main style="color: var(--brand); font-family: &quot;Brand Sans&quot;"><h1 style="font-family: Inter">Type</h1><doodle-use component="Badge" label="Three"></doodle-use></main>',
     )
     const run = await bothHosts(() => ({ type: 'write-frame', frameId: screen, patch: { html }, by: human.name }), {
       type: 'write-frame',
@@ -314,10 +314,10 @@ describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and
     })
     expectSameFrame(run, screen)
     const written = frameOf(screen).html
-    expect(written).toContain('data-doop-fonts')
+    expect(written).toContain('data-doodle-fonts')
     expect(written).toContain('fonts.googleapis.com')
     /* lean storage: the token block is composed in where the frame is rendered */
-    expect(written).not.toContain('data-doop-tokens')
+    expect(written).not.toContain('data-doodle-tokens')
   })
 
   it('decodes escaped HTML', async () => {
@@ -360,9 +360,9 @@ describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and
   it('refuses inline data as each surface counts what the frame holds', async () => {
     /* the picture is in the stylesheet of the Badge the frame uses: in the composed form an
        agent reads over MCP, not in the frame as held, which is all the resident counts */
-    const uses = page('<main><doop-use component="Badge" label="Four"></doop-use></main>')
+    const uses = page('<main><doodle-use component="Badge" label="Four"></doodle-use></main>')
     await runCanvasWrite(canvas.id, { type: 'write-frame', frameId: screen, patch: { html: uses }, actor: human })
-    const html = page(`<main><img src="${PNG}"><doop-use component="Badge" label="Four"></doop-use></main>`)
+    const html = page(`<main><img src="${PNG}"><doodle-use component="Badge" label="Four"></doodle-use></main>`)
     for (const inline of ['resident', 'mcp'] as const) {
       const run = await bothHosts(
         () => ({ type: 'write-frame', frameId: screen, patch: { html }, by: agent.name, inline }),
@@ -413,7 +413,9 @@ describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and
   })
 
   it('creates a frame, placed and stacked on its page', async () => {
-    const html = page('<main style="padding: var(--space)"><doop-use component="Badge" label="New"></doop-use></main>')
+    const html = page(
+      '<main style="padding: var(--space)"><doodle-use component="Badge" label="New"></doodle-use></main>',
+    )
     let created = ''
     const run = await bothHosts(
       () => ({
@@ -539,7 +541,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and
 
     beforeAll(async () => {
       const html = page(
-        '<main style="color: var(--brand)"><h1>Edit me</h1><doop-use component="Badge" label="Alone"></doop-use></main>',
+        '<main style="color: var(--brand)"><h1>Edit me</h1><doodle-use component="Badge" label="Alone"></doodle-use></main>',
       )
       await runCanvasWrite(canvas.id, { type: 'write-frame', frameId: screen, patch: { html }, actor: human })
     })
@@ -567,7 +569,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame HTML command run by the server and
       const { composed, stored, compact } = serverFrameForms(frameOf(screen))
       /* the end of the token block and the first of the design after it: only the composed
          document has the two side by side */
-      const end = composed.indexOf('</style>', composed.indexOf('data-doop-tokens'))
+      const end = composed.indexOf('</style>', composed.indexOf('data-doodle-tokens'))
       const find = composed.slice(end, end + 40)
       expect(stored).not.toContain(find)
       expect(compact).not.toContain(find)

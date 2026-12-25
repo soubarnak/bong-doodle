@@ -218,7 +218,7 @@ function expectSameWrites(run: Run, canvasId = canvas.id) {
 const page = (body: string, css = '') =>
   `<!doctype html><html><head><style>${css}</style></head><body>${body}</body></html>`
 const BADGE =
-  '<span class="badge"><i class="badge-dot"></i><b class="badge-label" data-doop-prop="label">New</b></span>'
+  '<span class="badge"><i class="badge-dot"></i><b class="badge-label" data-doodle-prop="label">New</b></span>'
 const CARD = '<article class="card"><h3 class="card-title">Plans</h3><p class="card-copy">Pick one</p></article>'
 const TILE = '<div class="tile"><h4 class="tile-head">Alpha</h4><p class="tile-body">First of three</p></div>'
 
@@ -247,7 +247,7 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
       {
         name: 'Screen',
         html: page(
-          `<main><doop-use component="Badge" label="One"></doop-use><doop-use component="Badge" label="Two"></doop-use>${CARD}<section>${TILE}${TILE.replace('Alpha', 'Beta')}</section></main>`,
+          `<main><doodle-use component="Badge" label="One"></doodle-use><doodle-use component="Badge" label="Two"></doodle-use>${CARD}<section>${TILE}${TILE.replace('Alpha', 'Beta')}</section></main>`,
         ),
       },
       human,
@@ -290,14 +290,14 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
     ).toThrow('rollback')
     query(2, [])
     // Every edit below reuses the exact same frame timestamp.
-    const use = '<doop-use component="badge"></doop-use>'
+    const use = '<doodle-use component="badge"></doodle-use>'
     commit(use)
     query(1, [screen])
-    commit(`<doop-use component="Other" overrides='{"icon":{"swap":"${badge.id}"}}'></doop-use>`)
+    commit(`<doodle-use component="Other" overrides='{"icon":{"swap":"${badge.id}"}}'></doodle-use>`)
     query(1, [screen])
-    commit('<doop-use component="Other"></doop-use>')
+    commit('<doodle-use component="Other"></doodle-use>')
     query(0, [screen])
-    commit(use + `<span data-doop-instance="${badge.id}"></span>`)
+    commit(use + `<span data-doodle-instance="${badge.id}"></span>`)
     query(2, [screen])
     commit('<p>Detached</p>')
     query(0, [screen])
@@ -311,7 +311,7 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
     const index = new ActorUsage()
     const read = vi.fn(
       () =>
-        `<span data-doop-instance="${badge.id}"></span><doop-use component="Next"></doop-use><doop-use component="Next"></doop-use>`,
+        `<span data-doodle-instance="${badge.id}"></span><doodle-use component="Next"></doodle-use><doodle-use component="Next"></doodle-use>`,
     )
     const lookup = (def: ComponentDef) => index.counts(['f'], [def], badge.id, new Set(), read).get('f')
     expect(lookup(badge)).toBe(1)
@@ -329,13 +329,13 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
 
   it('rechecks nesting on warm rows even when the same frame also uses the child directly', () => {
     const index = new ActorUsage()
-    const read = vi.fn(() => '<doop-use component="Card"></doop-use><doop-use component="Badge"></doop-use>')
+    const read = vi.fn(() => '<doodle-use component="Card"></doodle-use><doodle-use component="Badge"></doodle-use>')
     const count = (template: string) =>
       index
         .counts(['f'], [badge, { ...badge, id: 'ccard', name: 'Card', template }], badge.id, new Set(), read)
         .get('f')
     expect(count('<div>Plain</div>')).toBe(1)
-    expect(count('<div><doop-use component="Badge"></doop-use></div>')).toBeNull()
+    expect(count('<div><doodle-use component="Badge"></doodle-use></div>')).toBeNull()
     expect(count('<div>Plain again</div>')).toBe(1)
     expect(read).toHaveBeenCalledTimes(1)
   })
@@ -497,8 +497,8 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
       type: 'create-component',
       created: { component: plain((run.server as { component: ComponentDef }).component) },
     })
-    expect(frameOf(screen).html).toContain('data-doop-component="ctile00001"')
-    expect(frameOf(screen).html).not.toContain('data-doop-instance="ctile00001"')
+    expect(frameOf(screen).html).toContain('data-doodle-component="ctile00001"')
+    expect(frameOf(screen).html).not.toContain('data-doodle-instance="ctile00001"')
   })
 
   it('mints the same ids from an element of a frame holding an instance of a component nesting another', async () => {
@@ -509,7 +509,10 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
     createComponentFromHtml(nesting.id, { name: 'Button', html: '<button class="btn">Go</button>' }, human)
     createComponentFromHtml(
       nesting.id,
-      { name: 'Card', html: '<article class="card"><h3>Plans</h3><doop-use component="Button"></doop-use></article>' },
+      {
+        name: 'Card',
+        html: '<article class="card"><h3>Plans</h3><doodle-use component="Button"></doodle-use></article>',
+      },
       human,
     )
     const frameId = actions.createFrame(
@@ -517,7 +520,7 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
       {
         name: 'Screen',
         html: page(
-          '<main><doop-use component="Card"></doop-use><section class="row"><h2>Hi</h2><p>x</p></section></main>',
+          '<main><doodle-use component="Card"></doodle-use><section class="row"><h2>Hi</h2><p>x</p></section></main>',
         ),
       },
       human,
@@ -536,26 +539,29 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
   })
 
   it('keeps the legacy nested override checks in sync for expanded storage', async ({ onTestFinished }) => {
-    stubEnv('DOOP_COMPACT_FRAME_STORAGE', 'false')
+    stubEnv('DOODLE_COMPACT_FRAME_STORAGE', 'false')
     onTestFinished(unstubAllEnvs)
     const nesting = store.createCanvas('nested part override', 'ada')
     createComponentFromHtml(nesting.id, { name: 'Button', html: '<button class="btn">Go</button>' }, human)
     const card = createComponentFromHtml(
       nesting.id,
-      { name: 'Card', html: '<article class="card"><h3>Plans</h3><doop-use component="Button"></doop-use></article>' },
+      {
+        name: 'Card',
+        html: '<article class="card"><h3>Plans</h3><doodle-use component="Button"></doodle-use></article>',
+      },
       human,
     ).component
     const frameId = actions.createFrame(
       nesting.id,
-      { name: 'Screen', html: page('<main><doop-use component="Card" id="card01"></doop-use></main>') },
+      { name: 'Screen', html: page('<main><doodle-use component="Card" id="card01"></doodle-use></main>') },
       human,
     )!.id
     await propagation.whenIdle()
-    const buttonKey = /<doop-use[^>]*data-doop-part="([a-z]+)"/.exec(card.template)![1]!
+    const buttonKey = /<doodle-use[^>]*data-doodle-part="([a-z]+)"/.exec(card.template)![1]!
     const changes = [
       {
         instanceId: 'card01',
-        overrides: { [buttonKey]: { attrs: { 'data-doop-on': 'click', 'data-doop-action': 'back' } } },
+        overrides: { [buttonKey]: { attrs: { 'data-doodle-on': 'click', 'data-doodle-action': 'back' } } },
       },
     ]
     const run = await bothHosts(
@@ -564,8 +570,8 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
       nesting.id,
     )
     expectSameWrites(run, nesting.id)
-    expect(frameOf(frameId).html).toMatch(/<button class="btn"[^>]*data-doop-action="back"/)
-    expect(run.rows.get(frameId)!.html).toContain('data-doop-action')
+    expect(frameOf(frameId).html).toMatch(/<button class="btn"[^>]*data-doodle-action="back"/)
+    expect(run.rows.get(frameId)!.html).toContain('data-doodle-action')
 
     const text = [{ instanceId: 'card01', overrides: { [buttonKey]: { text: 'Hi' } } }]
     const refused = await bothHosts(
@@ -580,8 +586,8 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
   it('makes several components, each its own unit: one nesting nothing is refused and leaves nothing', async () => {
     const entries = [
       { name: 'Pill', html: '<span class="pill">On</span>' },
-      { name: 'Broken', html: '<div class="broken"><doop-use component="Nowhere"></doop-use></div>' },
-      { name: 'Row', html: '<div class="row"><doop-use component="Pill"></doop-use><b>x</b></div>' },
+      { name: 'Broken', html: '<div class="broken"><doodle-use component="Nowhere"></doodle-use></div>' },
+      { name: 'Row', html: '<div class="row"><doodle-use component="Pill"></doodle-use><b>x</b></div>' },
     ]
     const ids = {
       components: ['cpill00001', 'cbroken001', 'crow000001'],
@@ -709,7 +715,7 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
     ).component
     const frameId = actions.createFrame(
       local.id,
-      { name: 'Pins', html: page('<doop-use component="PinBadge" id="pin123"></doop-use>') },
+      { name: 'Pins', html: page('<doodle-use component="PinBadge" id="pin123"></doodle-use>') },
       human,
     )!.id
     const run = async (props: Record<string, string>) => {
@@ -798,17 +804,19 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
     const own = store.createCanvas('put in', 'ada')
     const make = (name: string, html: string) => createComponentFromHtml(own.id, { name, html }, human).component
     const star = make('Star', '<b class="star">*</b>')
-    make('Panel', '<section class="panel"><div data-doop-slot="body">Empty</div></section>')
-    make('Shell', '<main class="shell"><h2>Title</h2><doop-use component="Panel"></doop-use></main>')
+    make('Panel', '<section class="panel"><div data-doodle-slot="body">Empty</div></section>')
+    make('Shell', '<main class="shell"><h2>Title</h2><doodle-use component="Panel"></doodle-use></main>')
     const frameId = actions.createFrame(
       own.id,
-      { name: 'Screen', html: page('<doop-use component="Shell" id="shell1"></doop-use>') },
+      { name: 'Screen', html: page('<doodle-use component="Shell" id="shell1"></doodle-use>') },
       human,
     )!.id
     /* a Star in the slot of the Panel that Shell brings: in the frame's text it is only in Shell's overrides */
-    const filled = frameOf(frameId).html.replace('Empty', '<doop-use component="Star"></doop-use>')
+    const filled = frameOf(frameId).html.replace('Empty', '<doodle-use component="Star"></doodle-use>')
     actions.updateFrame(frameId, { html: filled }, human)
-    expect(restingHtml(frameOf(frameId).html, defs(own.id))).not.toMatch(/<doop-use component="[^"]*"[^>]*><doop-use/)
+    expect(restingHtml(frameOf(frameId).html, defs(own.id))).not.toMatch(
+      /<doodle-use component="[^"]*"[^>]*><doodle-use/,
+    )
 
     const run = await bothHosts(
       { type: 'delete-component', component: star.id, by: human.name, libraryChecked: true },
@@ -862,8 +870,8 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
   })
 
   it('writes the same where frames are stored written out and with their blocks', async () => {
-    stubEnv('DOOP_COMPACT_FRAME_STORAGE', 'false')
-    stubEnv('DOOP_LEAN_FRAME_STORAGE', 'false')
+    stubEnv('DOODLE_COMPACT_FRAME_STORAGE', 'false')
+    stubEnv('DOODLE_LEAN_FRAME_STORAGE', 'false')
     try {
       const ids = { components: ['cflag00001'], frames: ['flagmain01'] }
       const from = {
@@ -883,7 +891,7 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
         { type: 'insert-instance', input, actor: human },
       )
       expectSameWrites(placed)
-      expect(placed.rows.get(screen)!.html).toContain('data-doop-instance="cflag00001"')
+      expect(placed.rows.get(screen)!.html).toContain('data-doodle-instance="cflag00001"')
     } finally {
       unstubAllEnvs()
     }
@@ -895,18 +903,18 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
       (_, n) =>
         actions.createFrame(
           canvas.id,
-          { name: `Uses ${n}`, html: page(`<doop-use component="${badge.id}" label="n${n}"></doop-use>`) },
+          { name: `Uses ${n}`, html: page(`<doodle-use component="${badge.id}" label="n${n}"></doodle-use>`) },
           human,
         )!.id,
     )
     createComponentFromHtml(
       canvas.id,
-      { name: 'Panel', html: `<div class="panel"><doop-use component="${badge.id}" label="In"></doop-use></div>` },
+      { name: 'Panel', html: `<div class="panel"><doodle-use component="${badge.id}" label="In"></doodle-use></div>` },
       human,
     )
     const panelled = actions.createFrame(
       canvas.id,
-      { name: 'Panelled', html: page('<doop-use component="Panel"></doop-use>') },
+      { name: 'Panelled', html: page('<doodle-use component="Panel"></doodle-use>') },
       human,
     )!.id
     const input = { html: '<span class="badge">Only</span>' }
@@ -957,7 +965,7 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
     await runCanvasWrite(canvas.id, { type: 'delete-component', component: card.id, actor: human })
     const elsewhere = store.createCanvas('elsewhere', 'ada')
     const away = actions.createFrame(elsewhere.id, { name: 'Away', html: '' }, human)!.id
-    store.getFrame(away)!.html = page(`<article data-doop-component="${card.id}">x</article>`)
+    store.getFrame(away)!.html = page(`<article data-doodle-component="${card.id}">x</article>`)
     const deleted = defs().find((def) => def.id === card.id)!
     store.saveComponent(canvas.id, { ...deleted, mainFrameId: away })
     const before = store.getCanvas(canvas.id)!.frames.map((frame) => [frame.id, frame.updatedAt])
@@ -966,7 +974,7 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
     ).rejects.toThrow(/cannot be read on this canvas/)
     expect(defs().find((def) => def.id === card.id)!.status).toBe('deleted')
     expect(store.getCanvas(canvas.id)!.frames.map((frame) => [frame.id, frame.updatedAt])).toEqual(before)
-    expect(frameOf(away).html).toContain('data-doop-component')
+    expect(frameOf(away).html).toContain('data-doodle-component')
   })
 
   it('answers what it needs where a library may publish a name the canvas lacks', () => {
@@ -977,7 +985,7 @@ describe.skipIf(!!sqliteUnavailable)('a component command run by the server and 
       from: {
         kind: 'html',
         name: 'Nest',
-        html: '<div class="nest"><doop-use component="Library Button"></doop-use></div>',
+        html: '<div class="nest"><doodle-use component="Library Button"></doodle-use></div>',
       },
       by: human.name,
     }

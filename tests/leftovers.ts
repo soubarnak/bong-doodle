@@ -13,11 +13,11 @@ import { promisify } from 'node:util'
      Every Chromium the suite or the app launches is launched by node, and keeps that parent while the
      launcher lives; once it dies the parent is gone (Windows) or whatever took the orphan in: pid 1,
      or a subreaper such as a user's systemd or a container's tini (Linux, macOS);
-   - a `doop-test-*` folder in the temp directory older than FOLDER_MIN_AGE_MS is deleted: no run
+   - a `doodle-test-*` folder in the temp directory older than FOLDER_MIN_AGE_MS is deleted: no run
      lasts that long, so a live run's server data, template, compile cache or fixtures are never hit.
-     The builds kept between runs (`doop-test-cache-*`, tests/globalSetup.server.ts) are touched by
+     The builds kept between runs (`doodle-test-cache-*`, tests/globalSetup.server.ts) are touched by
      every run that uses one, so they go once no run has used them for that long;
-   - a pre-migrated PGlite dump of the unit tests (`doop-pglite-unit-*.tar`, and a `.tmp` a killed
+   - a pre-migrated PGlite dump of the unit tests (`doodle-pglite-unit-*.tar`, and a `.tmp` a killed
      write left) unchanged for SNAPSHOT_MIN_AGE_MS is deleted; one still in use is made again;
    - a puppeteer profile no running process names is deleted once it is PROFILE_MIN_AGE_MS old (the
      age covers a Chromium that is being launched and has not shown up in the process list yet).
@@ -29,8 +29,8 @@ import { promisify } from 'node:util'
 const FOLDER_MIN_AGE_MS = 3 * 60 * 60_000
 const SNAPSHOT_MIN_AGE_MS = 24 * 60 * 60_000
 const PROFILE_MIN_AGE_MS = 10 * 60_000
-const TEST_FOLDER = /^doop-test-/
-const PGLITE_SNAPSHOT = /^doop-pglite-unit-[0-9a-f]+\.tar(\.[0-9a-f-]+\.tmp)?$/
+const TEST_FOLDER = /^doodle-test-/
+const PGLITE_SNAPSHOT = /^doodle-pglite-unit-[0-9a-f]+\.tar(\.[0-9a-f-]+\.tmp)?$/
 const PROFILE = /puppeteer_dev_chrome_profile-[A-Za-z0-9]+/
 /* the runtimes that launch Chromium for the suite and the app (`nodejs` is Debian's name for node) */
 const LAUNCHERS = new Set(['node', 'nodejs', 'bun'])
@@ -197,11 +197,11 @@ function isRunning(pid: number): boolean {
 }
 
 const NO_PROFILES = new Set<string>()
-const KEPT_BUILD = /^doop-test-cache-/
+const KEPT_BUILD = /^doodle-test-cache-/
 
 /* renamed to a name no run looks for, which the next sweep still deletes if this one cannot */
 async function moveAside(dir: string, name: string): Promise<string> {
-  const aside = `doop-test-removing-${Math.random().toString(36).slice(2)}`
+  const aside = `doodle-test-removing-${Math.random().toString(36).slice(2)}`
   await rename(path.join(dir, name), path.join(dir, aside))
   return aside
 }

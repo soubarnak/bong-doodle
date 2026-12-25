@@ -94,7 +94,7 @@ function loadNaturalSize(src: string, fallback: Size): Promise<Size> {
 
 /** Query the live frame for an image crop target (at a double-click point or selector). */
 export async function loadImageCrop(frame: Frame, where: ImageCropQuery): Promise<ImageCropSource | null> {
-  const reply = await requestFrame(frame.id, 'doop:image-crop-target', where)
+  const reply = await requestFrame(frame.id, 'doodle:image-crop-target', where)
   const hit = reply?.hit
   if (!hit || !hit.src) return null
 
@@ -251,8 +251,8 @@ export function ImageCropEditor({
         )
       } else {
         // Restore any temporarily hidden inline background before inspecting/editing styles.
-        await requestFrame(frame.id, 'doop:crop-editing', { selector: null })
-        const live = await requestFrame(frame.id, 'doop:image-crop-target', { selector: initial.selector })
+        await requestFrame(frame.id, 'doodle:crop-editing', { selector: null })
+        const live = await requestFrame(frame.id, 'doodle:image-crop-target', { selector: initial.selector })
         const hit = live?.hit
         if (!hit || hit.kind !== initial.runtimeKind || hit.src !== initial.src) {
           useStore.getState().pushNotice(t('inspector.imageDesignChanged'))
@@ -272,17 +272,17 @@ export function ImageCropEditor({
       console.error(err)
       useStore.getState().pushNotice(t('stage.cropSaveFailed'))
     } finally {
-      await requestFrame(frame.id, 'doop:crop-editing', { selector: null })
+      await requestFrame(frame.id, 'doodle:crop-editing', { selector: null })
       onClose()
     }
   }, [frame, initial, onClose, t])
 
   useEffect(() => {
-    void requestFrame(frame.id, 'doop:crop-editing', { selector: initial.selector, kind: initial.runtimeKind })
+    void requestFrame(frame.id, 'doodle:crop-editing', { selector: initial.selector, kind: initial.runtimeKind })
     return () => {
       cleanupDragRef.current?.()
       cleanupDragRef.current = null
-      void requestFrame(frame.id, 'doop:crop-editing', { selector: null })
+      void requestFrame(frame.id, 'doodle:crop-editing', { selector: null })
     }
   }, [frame.id, initial.selector, initial.runtimeKind])
 

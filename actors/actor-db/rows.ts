@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { and, asc, desc, eq, gt, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/sqlite-proxy'
 import { HostFault } from '../../shared/components.ts'
+import { currentMarkup, currentMarkupIn } from '../../shared/formerNames.ts'
 import { frameRowFields, type FrameRowSource } from '../../shared/frameFields.ts'
 import {
   canvasSettings,
@@ -47,13 +48,11 @@ const build = drizzle(async () => ({ rows: [] }))
 
 type Statement = { toSQL(): { sql: string; params: unknown[] } }
 
+/** Nothing maps these rows' columns, so what the schema does for a stored design is done here: one saved
+ *  under the product's former name is read under the current one. */
 function run<Row extends object>(db: SqlDatabase, statement: Statement): Row[] {
   const { sql, params } = statement.toSQL()
-  try {
-    return db.exec<Row>(sql, ...(params as (string | number | null)[]))
-  } catch (error) {
-    throw new StorageError(error)
-  }
+  return raw<Row>(db, sql, ...(params as (string | number | null)[])).map(currentMarkupIn)
 }
 
 /** rows or values bound in one statement: well under any SQLite's limit on bound parameters */
@@ -549,10 +548,11 @@ function captureStreamEnd(db: SqlDatabase, frameId: string) {
     frameId,
   )[0]
   if (!found) return
-  const base =
+  const stored =
     found.baseLength <= capture.closing.room
       ? raw<{ base: string }>(db, 'SELECT "base" FROM streams WHERE "frameId" = ?', frameId)[0]?.base
       : undefined
+  const base = stored === undefined ? undefined : currentMarkup(stored)
   capture.ended = base === undefined ? { baseLength: found.baseLength } : { baseLength: base.length, base }
 }
 

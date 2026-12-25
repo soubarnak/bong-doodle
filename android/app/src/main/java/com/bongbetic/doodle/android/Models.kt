@@ -81,7 +81,7 @@ data class ElementSelection(val frameId: String, val html: String, val selector:
 
 data class AuthAttempt(val challenge: String, val origin: String, val started: Long) {
     fun token(callback: java.net.URI, now: Long = System.currentTimeMillis()): String? {
-        if (callback.scheme != "doop" || callback.host != "auth" || now - started !in 0..600000) return null
+        if (callback.scheme != "doodle" || callback.host != "auth" || now - started !in 0..600000) return null
         val parts = callback.rawQuery.orEmpty().split('&').mapNotNull {
             val p = it.split('=', limit = 2)
             if (p.size != 2) null else java.net.URLDecoder.decode(p[0], "UTF-8") to java.net.URLDecoder.decode(p[1], "UTF-8")

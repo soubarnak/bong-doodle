@@ -16,8 +16,8 @@ for (const mode of ['section', 'page']) {
       const [page] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
         func: async (mode) => {
-          if (window.__doopCaptureCleanup) {
-            window.__doopCaptureCleanup()
+          if (window.__doodleCaptureCleanup) {
+            window.__doodleCaptureCleanup()
             await new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve)))
           }
           return mode === 'page' && document.documentElement.scrollHeight > window.innerHeight
@@ -32,7 +32,7 @@ for (const mode of ['section', 'page']) {
       }
       await chrome.scripting.executeScript({
         target: { tabId: tab.id, documentIds: [page.documentId] },
-        func: (mode, frozenView) => window.__doopCapture(mode, frozenView),
+        func: (mode, frozenView) => window.__doodleCapture(mode, frozenView),
         args: [mode, frozenView],
       })
       window.close()

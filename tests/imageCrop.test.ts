@@ -30,8 +30,8 @@ import { resizeFrameRect } from '../src/lib/frameResize'
 
 const shell = (imgStyle: string) =>
   '<!doctype html>\n<html style="width:100%;height:100%;margin:0;"><head></head>' +
-  '<body style="width:100%;height:100%;margin:0;" data-doop-canvas-element="true">' +
-  `<img data-doop-drawing="image" data-name="shot" src="/a/x.png" alt="shot" style="${imgStyle}"></body></html>`
+  '<body style="width:100%;height:100%;margin:0;" data-doodle-canvas-element="true">' +
+  `<img data-doodle-drawing="image" data-name="shot" src="/a/x.png" alt="shot" style="${imgStyle}"></body></html>`
 
 const PASTED =
   'position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;margin:0;display:block;object-fit:contain;'
@@ -60,9 +60,9 @@ describe('imageShellBox', () => {
     })
   })
   it('is null for anything but an image shell', () => {
-    const rect = '<!doctype html><html><head></head><body data-doop-canvas-element="true"><div></div></body></html>'
+    const rect = '<!doctype html><html><head></head><body data-doodle-canvas-element="true"><div></div></body></html>'
     expect(imageShellBox(rect, { width: 10, height: 10 })).toBeNull()
-    const loose = '<!doctype html><html><body><img data-doop-drawing="image"></body></html>'
+    const loose = '<!doctype html><html><body><img data-doodle-drawing="image"></body></html>'
     expect(imageShellBox(loose, { width: 1, height: 1 })).toBeNull()
   })
 })

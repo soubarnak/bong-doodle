@@ -225,7 +225,7 @@ describe('app jwt', () => {
 
   it('signs a verifiable RS256 token when configured', () => {
     stubEnv('GITHUB_APP_ID', '123')
-    stubEnv('GITHUB_APP_SLUG', 'doop-import')
+    stubEnv('GITHUB_APP_SLUG', 'doodle-import')
     stubEnv(
       'GITHUB_APP_PRIVATE_KEY',
       Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' }) as string).toString('base64'),
@@ -247,7 +247,7 @@ describe('app jwt', () => {
         .update(`${header}.${payload}`)
         .verify(publicKey, Buffer.from(signature!, 'base64url'))
       expect(ok).toBe(true)
-      expect(installUrl('s1')).toBe('https://github.com/apps/doop-import/installations/new?state=s1')
+      expect(installUrl('s1')).toBe('https://github.com/apps/doodle-import/installations/new?state=s1')
     } finally {
       unstubAllEnvs()
     }
@@ -308,7 +308,7 @@ describe('app REST when configured', () => {
       GITHUB_API_URL: fakeBase,
       GITHUB_OAUTH_TOKEN_URL: `${fakeBase}/login/oauth/access_token`,
       GITHUB_APP_ID: '123',
-      GITHUB_APP_SLUG: 'doop-import',
+      GITHUB_APP_SLUG: 'doodle-import',
       GITHUB_APP_CLIENT_ID: 'Iv1.test',
       GITHUB_APP_CLIENT_SECRET: 'shh',
       GITHUB_APP_PRIVATE_KEY: Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' }) as string).toString(
@@ -366,7 +366,7 @@ describe('app REST when configured', () => {
     )
     expect(setup.status).toBe(302)
     const install = new URL(setup.headers.get('location')!)
-    expect(install.pathname).toBe('/apps/doop-import/installations/new')
+    expect(install.pathname).toBe('/apps/doodle-import/installations/new')
     expect(verifyInstallState(install.searchParams.get('state') ?? '')?.canvasId).toBe(canvasId)
   })
 
@@ -396,7 +396,7 @@ describe('app REST when configured', () => {
     const res = await owner.req(`/api/canvases/${canvasId}/github/app/install`)
     expect(res.status).toBe(302)
     const install = new URL(res.headers.get('location')!)
-    expect(install.pathname).toBe('/apps/doop-import/installations/new')
+    expect(install.pathname).toBe('/apps/doodle-import/installations/new')
     expect(verifyInstallState(install.searchParams.get('state') ?? '')?.canvasId).toBe(canvasId)
   })
 })

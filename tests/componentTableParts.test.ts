@@ -35,7 +35,7 @@ describe('a component made from a table part', () => {
       canvas.id,
       {
         name: 'Cell',
-        html: '<td class="cell"><span data-doop-prop="label">x</span></td>',
+        html: '<td class="cell"><span data-doodle-prop="label">x</span></td>',
         css: '.cell { padding: 4px }',
         props: [{ name: 'tone', type: 'enum', options: ['plain', 'loud'], default: 'plain' }],
       },
@@ -44,14 +44,14 @@ describe('a component made from a table part', () => {
     expect(component.template).toMatch(/^<td/)
     expect(component.mainFrameId).toBeTruthy()
     expect(component.css).toContain('padding: 4px')
-    expect(store.getFrame(component.mainFrameId!)!.html).toMatch(/<tr><td[^>]*data-doop-component/)
+    expect(store.getFrame(component.mainFrameId!)!.html).toMatch(/<tr><td[^>]*data-doodle-component/)
 
     const page = actions.createFrame(
       canvas.id,
       {
         name: 'Grid',
         html: doc(
-          '<table><tbody><tr><doop-use component="Cell" label="A" tone="loud"></doop-use></tr></tbody></table>',
+          '<table><tbody><tr><doodle-use component="Cell" label="A" tone="loud"></doodle-use></tr></tbody></table>',
         ),
       },
       actor,
@@ -59,7 +59,7 @@ describe('a component made from a table part', () => {
     const html = store.getFrame(page.id)!.html
     expect(html).toMatch(new RegExp(`<tr><td[^>]*${DOODLE_ATTR.instance}="${component.id}"[^>]*>`))
     expect(html).toContain('>A<')
-    expect(compactFrameHtml(store.getFrame(page.id)!)).toContain('<doop-use component="Cell"')
+    expect(compactFrameHtml(store.getFrame(page.id)!)).toContain('<doodle-use component="Cell"')
 
     updateComponent(canvas.id, 'Cell', { find: 'class="cell"', replace: 'class="cell wide"' }, actor)
     await propagation.whenIdle()
@@ -93,7 +93,7 @@ describe('a component made from a table part', () => {
     createComponentFromHtml(canvas.id, { name: 'Becomes', html: '<div class="was">Value</div>' }, actor)
     const { component } = updateComponent(canvas.id, 'Becomes', { html: '<td class="now">Value</td>' }, actor)
     expect(component.template).toMatch(/^<td[^>]*class="now"/)
-    expect(store.getFrame(component.mainFrameId!)!.html).toMatch(/<tr><td[^>]*data-doop-component/)
+    expect(store.getFrame(component.mainFrameId!)!.html).toMatch(/<tr><td[^>]*data-doodle-component/)
   })
 
   it('refuses to turn a main that sits in a row into something a row cannot hold', () => {
@@ -113,14 +113,14 @@ describe('a component made from a table part', () => {
       {
         html: main.html.replace(
           '</body>',
-          `<table><thead><tr class="h" data-doop-component="${head.id}"><th>Name</th></tr></thead><tbody><tr><td>a</td></tr></tbody></table></body>`,
+          `<table><thead><tr class="h" data-doodle-component="${head.id}"><th>Name</th></tr></thead><tbody><tr><td>a</td></tr></tbody></table></body>`,
         ),
       },
       actor,
     )
     updateComponent(canvas.id, 'Head row', { css: '.h { font-weight: 600 }' }, actor)
     const html = store.getFrame(main.id)!.html
-    expect(html).toMatch(/<thead><tr[^>]*data-doop-component[^>]*><th[^>]*>Name<\/th><\/tr><\/thead>/)
+    expect(html).toMatch(/<thead><tr[^>]*data-doodle-component[^>]*><th[^>]*>Name<\/th><\/tr><\/thead>/)
     expect(html.match(/<table>/g)).toHaveLength(1)
   })
 

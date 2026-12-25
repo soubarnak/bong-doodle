@@ -2,7 +2,7 @@
    to Doodle on a few different days, never on a first visit, and never again
    once they starred or said no. Kept per browser, like the native-app promo. */
 
-const STORAGE_KEY = 'doop:github-star'
+const STORAGE_KEY = 'doodle:github-star'
 /** Distinct days of use before the card is offered. */
 const STAR_MIN_ACTIVE_DAYS = 3
 /** How long "Later" keeps the card away. */

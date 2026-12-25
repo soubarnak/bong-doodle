@@ -34,7 +34,7 @@ const REQUEST_TIMEOUT_MS = 60_000
 const HELLO = {
   protocolVersion: '2025-06-18',
   capabilities: {},
-  clientInfo: { name: 'doop-cli', version: '1' },
+  clientInfo: { name: 'doodle-cli', version: '1' },
 }
 
 // Streamable HTTP peers can negotiate the original desktop revision too.

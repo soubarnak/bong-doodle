@@ -36,7 +36,7 @@ const UA = {
 
 describe('nativeAppPlatform', () => {
   afterEach(() => {
-    delete (globalThis as { __DOOP_DESKTOP__?: unknown }).__DOOP_DESKTOP__
+    delete (globalThis as { __DOODLE_DESKTOP__?: unknown }).__DOODLE_DESKTOP__
   })
 
   it('names the desktop platform from the user agent', () => {
@@ -53,7 +53,7 @@ describe('nativeAppPlatform', () => {
   it('offers nothing on Android, ChromeOS or inside the desktop app', () => {
     expect(nativeAppPlatform({ userAgent: UA.android })).toBeNull()
     expect(nativeAppPlatform({ userAgent: UA.chromebook })).toBeNull()
-    ;(globalThis as { __DOOP_DESKTOP__?: unknown }).__DOOP_DESKTOP__ = '0.12.0'
+    ;(globalThis as { __DOODLE_DESKTOP__?: unknown }).__DOODLE_DESKTOP__ = '0.12.0'
     expect(nativeAppPlatform({ userAgent: UA.mac })).toBeNull()
   })
 
@@ -84,7 +84,7 @@ describe('dismissals', () => {
   })
 
   it('reads a corrupt record as nothing dismissed', () => {
-    localStorage.setItem('doop:native-app-promo', '{nope')
+    localStorage.setItem('doodle:native-app-promo', '{nope')
     expect(desktopCardDismissed()).toBe(false)
     expect(iosPromptSnoozed()).toBe(false)
   })

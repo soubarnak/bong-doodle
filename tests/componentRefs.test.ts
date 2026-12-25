@@ -36,28 +36,28 @@ const component = (id: string, name: string, template: string): ComponentDef => 
   ...blankComponent(() => id, { name, by: 'owner', now: 1 }),
   template,
 })
-const icon = component('cicon00001', 'Icon', '<i data-doop-part="root" style="color:#0a0b0c">*</i>')
-const star = component('cstar00001', 'Star', '<b data-doop-part="root">+</b>')
+const icon = component('cicon00001', 'Icon', '<i data-doodle-part="root" style="color:#0a0b0c">*</i>')
+const star = component('cstar00001', 'Star', '<b data-doodle-part="root">+</b>')
 const panel = component(
   'cpanel0001',
   'Panel',
-  '<section data-doop-part="root"><div data-doop-part="body" data-doop-slot="body">Empty</div></section>',
+  '<section data-doodle-part="root"><div data-doodle-part="body" data-doodle-slot="body">Empty</div></section>',
 )
 const button = component(
   'cbutton001',
   'Button',
-  '<button data-doop-part="root">Buy<doop-use component="cicon00001" data-doop-part="ic"></doop-use></button>',
+  '<button data-doodle-part="root">Buy<doodle-use component="cicon00001" data-doodle-part="ic"></doodle-use></button>',
 )
 const DEFS = [icon, star, panel, button]
 
 const HTML = {
   Plain: `<!doctype html><html><head><style>h1 { color: #1A1A1A; font-family: 'Brand Sans', serif }</style></head><body><h1>Hi 🦖</h1></body></html>`,
   Buttons:
-    '<main style="background:#fafafa"><doop-use component="cbutton001"></doop-use><doop-use component="cbutton001"></doop-use></main>',
-  Icon: '<p style="color:#1a1a1a">One <doop-use component="cicon00001"></doop-use></p>',
-  Swapped: `<div><doop-use component="cbutton001" overrides='{"ic":{"swap":"cstar00001"}}'></doop-use></div>`,
-  Filled: '<div><doop-use component="cpanel0001"><doop-use component="cstar00001"></doop-use></doop-use></div>',
-  Synced: '<html><head><meta name="doop-sync-page" content="key%2Fpricing"></head><body>Pricing</body></html>',
+    '<main style="background:#fafafa"><doodle-use component="cbutton001"></doodle-use><doodle-use component="cbutton001"></doodle-use></main>',
+  Icon: '<p style="color:#1a1a1a">One <doodle-use component="cicon00001"></doodle-use></p>',
+  Swapped: `<div><doodle-use component="cbutton001" overrides='{"ic":{"swap":"cstar00001"}}'></doodle-use></div>`,
+  Filled: '<div><doodle-use component="cpanel0001"><doodle-use component="cstar00001"></doodle-use></doodle-use></div>',
+  Synced: '<html><head><meta name="doodle-sync-page" content="key%2Fpricing"></head><body>Pricing</body></html>',
   Empty: '',
 }
 type Name = keyof typeof HTML
@@ -130,7 +130,7 @@ const save = async (id: string, patch: Parameters<typeof store.updateFrame>[1]) 
 it('writes which components a frame places, a swapped one and one in a slot as well', async () => {
   const { canvasId, ids } = await coldCanvas()
   const [stored] = await db.select({ html: frames.html }).from(frames).where(eq(frames.id, ids.Swapped))
-  expect(stored?.html).toContain('<doop-use')
+  expect(stored?.html).toContain('<doodle-use')
   expect(await refsOf(canvasId)).toEqual({
     Buttons: { cbutton001: 2 },
     Icon: { cicon00001: 1 },
@@ -164,7 +164,7 @@ it('follows a component that is built from another one, with no frame read or ro
   const before = await refsOf(canvasId)
   const starred = {
     ...panel,
-    template: panel.template.replace('Empty', '<doop-use component="cstar00001"></doop-use>'),
+    template: panel.template.replace('Empty', '<doodle-use component="cstar00001"></doodle-use>'),
   }
   const recolored = { ...icon, template: icon.template.replace('#0a0b0c', '#d0d0d0') }
   await restart(canvasId, [recolored, star, starred, button])
@@ -190,7 +190,7 @@ it('changes the rows of what an edit changed, and touches no other', async () =>
   }
   const panelAt = await written('cpanel0001')
   await save(ids.Filled, {
-    html: '<div><doop-use component="cpanel0001"></doop-use><doop-use component="cicon00001"></doop-use></div>',
+    html: '<div><doodle-use component="cpanel0001"></doodle-use><doodle-use component="cicon00001"></doodle-use></div>',
   })
   expect((await refsOf(canvasId)).Filled).toEqual({ cpanel0001: 1, cicon00001: 1 })
   expect(await written('cpanel0001')).toBe(panelAt)
@@ -205,7 +205,7 @@ it('writes a frame and what it uses together or not at all', async () => {
   const before = await html()
   await db.execute(sql`ALTER TABLE component_refs ADD CONSTRAINT refused CHECK (placed < 3)`)
   try {
-    const use = '<doop-use component="cicon00001"></doop-use>'
+    const use = '<doodle-use component="cicon00001"></doodle-use>'
     await expect(save(ids.Icon, { html: `<p>${use.repeat(3)}</p>` })).rejects.toThrow()
     expect(await html()).toBe(before)
   } finally {
@@ -290,17 +290,17 @@ it('has the colors and fonts set on the instances themselves', async () => {
     ...component(
       'cbadge0001',
       'Badge',
-      '<div data-doop-part="root" data-doop-prop="style.border-color:tint"><doop-use component="cbutton001" data-doop-part="go" overrides="{&quot;ic&quot;:{&quot;style&quot;:{&quot;color&quot;:&quot;#a10001&quot;}}}"></doop-use></div>',
+      '<div data-doodle-part="root" data-doodle-prop="style.border-color:tint"><doodle-use component="cbutton001" data-doodle-part="go" overrides="{&quot;ic&quot;:{&quot;style&quot;:{&quot;color&quot;:&quot;#a10001&quot;}}}"></doodle-use></div>',
     ),
     props: [{ name: 'tint', type: 'text' as const }],
   }
   const { canvasId, ids } = await coldCanvas(
     {
-      Styled: `<p><doop-use component="cbutton001" overrides='{"root":{"style":{"background":"#A10002","font-family":"\\"Set Sans\\", serif"}}}'></doop-use></p>`,
-      Nested: `<p><doop-use component="cbadge0001" overrides='{"go":{"use":{"parts":{"ic":{"use":{"parts":{"root":{"style":{"color":"#a10003"}}}}}}}}}'></doop-use></p>`,
-      Filled: `<p><doop-use component="cpanel0001"><b style="color:#a10004">x</b><doop-use component="cbutton001" overrides='{"root":{"style":{"color":"#a10005"}}}'></doop-use></doop-use></p>`,
-      Rewritten: `<p><doop-use component="cpanel0001" overrides='{"body":{"html":"<i style=\\"color:#a10006;font-family:Inner Sans\\">x</i>"}}'></doop-use></p>`,
-      Tinted: '<p><doop-use component="cbadge0001" tint="#a10007"></doop-use></p>',
+      Styled: `<p><doodle-use component="cbutton001" overrides='{"root":{"style":{"background":"#A10002","font-family":"\\"Set Sans\\", serif"}}}'></doodle-use></p>`,
+      Nested: `<p><doodle-use component="cbadge0001" overrides='{"go":{"use":{"parts":{"ic":{"use":{"parts":{"root":{"style":{"color":"#a10003"}}}}}}}}}'></doodle-use></p>`,
+      Filled: `<p><doodle-use component="cpanel0001"><b style="color:#a10004">x</b><doodle-use component="cbutton001" overrides='{"root":{"style":{"color":"#a10005"}}}'></doodle-use></doodle-use></p>`,
+      Rewritten: `<p><doodle-use component="cpanel0001" overrides='{"body":{"html":"<i style=\\"color:#a10006;font-family:Inner Sans\\">x</i>"}}'></doodle-use></p>`,
+      Tinted: '<p><doodle-use component="cbadge0001" tint="#a10007"></doodle-use></p>',
     },
     [icon, star, panel, button, badge],
   )
@@ -342,11 +342,11 @@ it('has the colors at hand when the tokens that stood for them are gone', async 
 it('saves a frame whatever its text holds', async () => {
   const many = Array.from({ length: 3000 }, (_, i) => `.c${i}{color:#${i.toString(16).padStart(6, '0')}}`).join('')
   const { canvasId } = await coldCanvas({
-    Marker: '<html><head><meta name="doop-sync-page" content="key%2Fa%00b"></head><body>x</body></html>',
+    Marker: '<html><head><meta name="doodle-sync-page" content="key%2Fa%00b"></head><body>x</body></html>',
     Font: `<style>h1{font-family:'Half\ud83d Sans'}</style><h1>x</h1>`,
-    Escaped: `<p><doop-use component="cbutton001" overrides='{"root":{"style":{"font-family":"Set\\u0000 Sans"}}}'></doop-use></p>`,
+    Escaped: `<p><doodle-use component="cbutton001" overrides='{"root":{"style":{"font-family":"Set\\u0000 Sans"}}}'></doodle-use></p>`,
     Colorful: `<style>${many}</style>`,
-    Unknown: '<p><doop-use component="cnothere01"></doop-use></p>',
+    Unknown: '<p><doodle-use component="cnothere01"></doodle-use></p>',
   })
   const rows = await db.select().from(frames).where(eq(frames.canvasId, canvasId))
   expect(rows.every((row) => row.outlineAt === row.updatedAt)).toBe(true)
@@ -379,7 +379,7 @@ it('keeps what an actor’s frame out of memory uses through a move, and not thr
     await persist.saveFrameNow(frame)
     expect((await row()).outlineAt).not.toBe(frame.updatedAt)
 
-    const text = '<p><doop-use component="cicon00001"></doop-use></p>'
+    const text = '<p><doodle-use component="cicon00001"></doodle-use></p>'
     await persist.writeAssetRefs(frame, text)
     expect(await row()).toMatchObject({ outlineAt: frame.updatedAt, htmlLength: text.length })
     expect((await refsOf(canvasId)).Buttons).toEqual({ cicon00001: 1 })

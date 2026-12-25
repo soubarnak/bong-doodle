@@ -51,7 +51,7 @@
         }),
         interact: (frameId) => useStore.getState().setLiveFrame(frameId),
         scenes: () => frameScenes(),
-        snapshot: async (frameId) => (await requestFrame(frameId, 'doop:snapshot'))?.html ?? null,
+        snapshot: async (frameId) => (await requestFrame(frameId, 'doodle:snapshot'))?.html ?? null,
         undo,
         redo,
       }

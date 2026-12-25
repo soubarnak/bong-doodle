@@ -160,7 +160,7 @@ export function FrameComments({
                   state={textFormat}
                   onFormat={(command) => {
                     posthog.capture('text_formatted', { command })
-                    postToFrame(iframeRef.current?.contentWindow, { type: 'doop:text-format', command })
+                    postToFrame(iframeRef.current?.contentWindow, { type: 'doodle:text-format', command })
                   }}
                 />
               </div>

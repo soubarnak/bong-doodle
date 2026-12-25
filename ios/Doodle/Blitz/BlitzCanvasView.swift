@@ -1551,7 +1551,7 @@ private final class FrameLayer {
         }
     }
 
-    /// The top-left of each element carrying one of these `data-doop-id`s, in the
+    /// The top-left of each element carrying one of these `data-doodle-id`s, in the
     /// frame's design px (nil for one not in the document), with the HTML hash read.
     /// Asked only of a frame that has its document: locating never builds one.
     func locateElements(_ ids: [String], completion: @escaping ([String: CGPoint?], Int) -> Void) {
@@ -1561,7 +1561,7 @@ private final class FrameLayer {
             var origins: [String: CGPoint?] = [:]
             for id in ids {
                 let escaped = id.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-                let rect = document.element(matching: "[data-doop-id=\"\(escaped)\"]").flatMap { document.info(for: $0)?.frameRect }
+                let rect = document.element(matching: "[data-doodle-id=\"\(escaped)\"]").flatMap { document.info(for: $0)?.frameRect }
                 origins[id] = rect?.origin
             }
             DispatchQueue.main.async { completion(origins, htmlHash) }

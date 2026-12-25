@@ -35,7 +35,7 @@ async function send(path: string, code: string): Promise<Response | null> {
   }
 }
 
-/* The approval half of `doop login --device` (shared/cliConnect.ts): the person, signed in,
+/* The approval half of `doodle login --device` (shared/cliConnect.ts): the person, signed in,
    types the code their terminal shows, sees which machine it is for, and approves or cancels.
    The code is typed, never taken from the link, so a link sent by someone else cannot lead to
    approving their terminal; and the machine is named before anything is approved. */

@@ -42,7 +42,7 @@ export function offeredNativeApp(nav?: NavigatorLike): NativeAppPlatform | null 
 
 /* dismissals per browser, by surface: "Not now" on the sheet asks again
    after a while, the card's dismiss is for good */
-const STORAGE_KEY = 'doop:native-app-promo'
+const STORAGE_KEY = 'doodle:native-app-promo'
 export const IOS_PROMPT_SNOOZE_MS = 14 * 24 * 60 * 60 * 1000
 
 type Dismissals = { card?: number; ios?: number }

@@ -100,7 +100,7 @@ async function chromeMask(page: Page): Promise<Mask> {
   })
 }
 
-/** Wait until every frame document mounted has said it is ready (doop:frame-updated), with no new one for a
+/** Wait until every frame document mounted has said it is ready (doodle:frame-updated), with no new one for a
  *  second, and return when the last one was; null when `capMs` ran out first. */
 async function waitDocs(page: Page, since: number, capMs: number): Promise<number | null> {
   const deadline = Date.now() + capMs
@@ -110,7 +110,7 @@ async function waitDocs(page: Page, since: number, capMs: number): Promise<numbe
     const s = await page.evaluate(() => {
       const probe = (window as unknown as { __bench: { updated: Map<unknown, number> } }).__bench
       /* every frame document, parked ones (useParkedFrames) included */
-      const frames = [...document.querySelectorAll('iframe[data-doop-frame]')] as HTMLIFrameElement[]
+      const frames = [...document.querySelectorAll('iframe[data-doodle-frame]')] as HTMLIFrameElement[]
       const times = frames.map((f) => (f.contentWindow ? probe.updated.get(f.contentWindow) : undefined))
       return {
         count: frames.length,

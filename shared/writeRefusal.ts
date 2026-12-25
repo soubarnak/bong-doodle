@@ -13,7 +13,7 @@ export class WriteRefusedError extends Error {
   override name = 'WriteRefusedError'
 }
 
-/** What a `<doop-use>` left open does once saved, by where it is written: `subject` is "it" or
+/** What a `<doodle-use>` left open does once saved, by where it is written: `subject` is "it" or
  *  "each". */
 const UNCLOSED_CONSEQUENCE = {
   /* the engine reads it as self-closing (a frame, and an instance override's markup) */
@@ -24,7 +24,7 @@ const UNCLOSED_CONSEQUENCE = {
     `Saved, ${subject} would be closed where its parent ends, taking whatever follows it into its slots.`,
 }
 
-/** What to tell an agent whose whole write leaves these `<doop-use>` open (their components, as
+/** What to tell an agent whose whole write leaves these `<doodle-use>` open (their components, as
  *  written): a breakage that would otherwise only show in a screenshot. */
 export function unclosedUseRefusal(refs: readonly string[], target: keyof typeof UNCLOSED_CONSEQUENCE): string {
   const tags = refs.map((ref) => (ref ? `<${USE_TAG} component="${ref}">` : `a <${USE_TAG}>`))
@@ -35,13 +35,13 @@ export function unclosedUseRefusal(refs: readonly string[], target: keyof typeof
   ].join('\n')
 }
 
-/** Refuse the write whose expansion reported a `<doop-use>` left open (`unclosed_use`). */
+/** Refuse the write whose expansion reported a `<doodle-use>` left open (`unclosed_use`). */
 export function refuseUnclosedUses(issues: readonly ComponentIssue[]): void {
   const refs = issues.filter((issue) => issue.code === 'unclosed_use').map((issue) => issue.component ?? '')
   if (refs.length) throw new WriteRefusedError(unclosedUseRefusal(refs, 'frame'))
 }
 
-/** Refuse a component template that leaves a `<doop-use>` open. It is parsed before it is kept,
+/** Refuse a component template that leaves a `<doodle-use>` open. It is parsed before it is kept,
  *  which closes the tag at its parent's end, and every instance would inherit that guess. */
 export function refuseUnclosedTemplate(template: string): void {
   const refs = unclosedUses(template)

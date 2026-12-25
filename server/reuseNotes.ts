@@ -145,8 +145,8 @@ function namedComponents(defs: readonly ComponentDef[]): string {
 export function componentSystemPlan(canvas: Canvas): string {
   const defs = activeComponents(canvas.components)
   if (!defs.length)
-    return 'COMPONENT SYSTEM: this canvas has no components yet. Before you write this screen, set up its component system the way a designer sets up a Figma file: create_components with the primitives and patterns it is built from (a Button with its variants, inputs, a badge; the nav, a card, a list row), styled with the canvas tokens. Then compose the screen from them with <doop-use>. One-off layout (a hero composition, section wrappers) stays plain HTML.'
-  return `COMPONENT SYSTEM: compose this screen from the canvas's components (${namedComponents(defs)}; list_components shows their props) with <doop-use>. When it needs a reusable piece the system lacks, add it to the system first (create_component) rather than drawing it inline.`
+    return 'COMPONENT SYSTEM: this canvas has no components yet. Before you write this screen, set up its component system the way a designer sets up a Figma file: create_components with the primitives and patterns it is built from (a Button with its variants, inputs, a badge; the nav, a card, a list row), styled with the canvas tokens. Then compose the screen from them with <doodle-use>. One-off layout (a hero composition, section wrappers) stays plain HTML.'
+  return `COMPONENT SYSTEM: compose this screen from the canvas's components (${namedComponents(defs)}; list_components shows their props) with <doodle-use>. When it needs a reusable piece the system lacks, add it to the system first (create_component) rather than drawing it inline.`
 }
 
 /** After a screen is written: built without any component, on a canvas with or without a system. */
@@ -155,10 +155,10 @@ export function componentSystemNotes(canvas: Canvas, frame: Frame): string[] {
   const defs = activeComponents(canvas.components)
   if (!defs.length)
     return [
-      `COMPONENT SYSTEM: this screen is built without components, and the canvas has no component system yet. Set one up the way a designer would in Figma: make the screen's reusable parts (buttons, inputs, nav, cards, rows) components, with create_components, or create_component with frame_id "${frame.id}" and an element's data-doop-id to turn one in place. Then use them through <doop-use>. One-off layout stays plain HTML.`,
+      `COMPONENT SYSTEM: this screen is built without components, and the canvas has no component system yet. Set one up the way a designer would in Figma: make the screen's reusable parts (buttons, inputs, nav, cards, rows) components, with create_components, or create_component with frame_id "${frame.id}" and an element's data-doodle-id to turn one in place. Then use them through <doodle-use>. One-off layout stays plain HTML.`,
     ]
   return [
-    `COMPONENT SYSTEM: this canvas's components are ${namedComponents(defs)}, and this screen uses none of them. Where it draws one of those, write <doop-use> instead; where it needs a reusable piece the system lacks, add it (create_component) and use that.`,
+    `COMPONENT SYSTEM: this canvas's components are ${namedComponents(defs)}, and this screen uses none of them. Where it draws one of those, write <doodle-use> instead; where it needs a reusable piece the system lacks, add it (create_component) and use that.`,
   ]
 }
 
@@ -168,7 +168,7 @@ export function frameReuseNotes(canvas: Canvas, frame: Frame): string[] {
   const notes = componentSystemNotes(canvas, frame)
   const repeats = repeatsIn(canvas, frame).map(
     (repeat) =>
-      `REUSE: ${repeat.occurrences} blocks in this frame share one structure (“${repeat.suggested_name}”${repeat.sample_text ? `, e.g. “${repeat.sample_text.slice(0, 40)}”` : ''}). Make it a component: create_component with frame_id "${frame.id}" and element "${repeat.example.element}", then replace each other copy with <doop-use component="${repeat.suggested_name}" …> in edit_frame_html, its own text and links as props.`,
+      `REUSE: ${repeat.occurrences} blocks in this frame share one structure (“${repeat.suggested_name}”${repeat.sample_text ? `, e.g. “${repeat.sample_text.slice(0, 40)}”` : ''}). Make it a component: create_component with frame_id "${frame.id}" and element "${repeat.example.element}", then replace each other copy with <doodle-use component="${repeat.suggested_name}" …> in edit_frame_html, its own text and links as props.`,
   )
   return [...notes, ...repeats, ...tokenNotes(canvas, frame)]
 }
@@ -180,7 +180,7 @@ export function componentReuseNotes(canvas: Canvas, def: ComponentDef, autoProps
   const repeats = repeatsIn(canvas, { ...main, html: def.template })
   const notes = repeats.map(
     (repeat) =>
-      `REUSE: ${repeat.occurrences} elements inside “${def.name}” share one structure (“${repeat.suggested_name}”${repeat.sample_text ? `, e.g. “${repeat.sample_text.slice(0, 40)}”` : ''}). Make one of them a component of its own (create_component with its html and css), then update_component “${def.name}” with a <doop-use> for each: components nest, and a change to the inner one reaches every main and instance using it.`,
+      `REUSE: ${repeat.occurrences} elements inside “${def.name}” share one structure (“${repeat.suggested_name}”${repeat.sample_text ? `, e.g. “${repeat.sample_text.slice(0, 40)}”` : ''}). Make one of them a component of its own (create_component with its html and css), then update_component “${def.name}” with a <doodle-use> for each: components nest, and a change to the inner one reaches every main and instance using it.`,
   )
   if (repeats.length && autoProps === false)
     notes.push(

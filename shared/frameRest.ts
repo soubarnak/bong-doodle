@@ -27,7 +27,7 @@ import { DOODLE_ATTR } from './doodleAttrs.ts'
  * its rendered source: every component instance written out in full, which is what
  * the room, comments, element ids, exports and the engine read. At rest (the
  * `frames.html` and `frame_versions.html` columns) an instance is a reference,
- * `<doop-use component="<id>" id="…" …>` with its props, overrides and slot content,
+ * `<doodle-use component="<id>" id="…" …>` with its props, overrides and slot content,
  * and is rendered from its component when the frame is read. So a change to a
  * component's markup rewrites no frame: a frame on a page nobody has open is
  * rendered at the component's current markup when the page is next read.
@@ -46,7 +46,7 @@ import { DOODLE_ATTR } from './doodleAttrs.ts'
  *    before this, and the ones kept back above) are brought up to their component's
  *    current revision, as the propagation queue used to do by rewriting them.
  *
- * Both read a mix of the two forms. `DOOP_COMPACT_FRAME_STORAGE=false` is the
+ * Both read a mix of the two forms. `DOODLE_COMPACT_FRAME_STORAGE=false` is the
  * temporary switch back to storing rendered HTML (the server's `restingHtml`,
  * server/frameRest.ts, is this one behind that switch); reading is the same either way.
  * A canvas on an actor keeps its frames' HTML there in the same two forms: the server

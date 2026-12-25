@@ -163,7 +163,7 @@ describe('list_backgrounds MCP tool', () => {
   it('is registered, filters by enum, and returns css with the results', async () => {
     setCatalogForTests(CATALOG)
     const server = buildMcpServer('Test Owner', 'test-owner-id')
-    const client = new Client({ name: 'doop-backgrounds-test', version: '1.0.0' })
+    const client = new Client({ name: 'doodle-backgrounds-test', version: '1.0.0' })
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     await server.connect(serverTransport)
     await client.connect(clientTransport)
@@ -176,7 +176,7 @@ describe('list_backgrounds MCP tool', () => {
       expect(schema.properties?.slot?.enum).toEqual(['hero', 'section', 'card'])
       /* integration and library lines live in the main guide, not the handshake's short instructions */
       const guide = (
-        (await client.callTool({ name: 'get_guide', arguments: { topic: 'doop-instructions' } })) as {
+        (await client.callTool({ name: 'get_guide', arguments: { topic: 'doodle-instructions' } })) as {
           content: { text: string }[]
         }
       ).content[0]!.text
@@ -202,7 +202,7 @@ describe('list_backgrounds MCP tool', () => {
   it('tells the agent to draw CSS when the library is empty', async () => {
     setCatalogForTests([])
     const server = buildMcpServer('Test Owner', 'test-owner-id')
-    const client = new Client({ name: 'doop-backgrounds-test', version: '1.0.0' })
+    const client = new Client({ name: 'doodle-backgrounds-test', version: '1.0.0' })
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     await server.connect(serverTransport)
     await client.connect(clientTransport)
@@ -254,19 +254,19 @@ describe('fetchThumb', () => {
   })
 
   it('reads thumbnails over HTTP from BACKGROUNDS_ORIGIN when set', async () => {
-    stubEnv('BACKGROUNDS_ORIGIN', 'https://doop.example/')
+    stubEnv('BACKGROUNDS_ORIGIN', 'https://doodle.example/')
     const seen: string[] = []
     globalThis.fetch = (async (input: string | URL | Request) => {
       seen.push(String(input))
       return new Response(Buffer.from('webp-bytes'), { status: 200 })
     }) as typeof fetch
     const thumb = await fetchThumb('abc')
-    expect(seen).toEqual(['https://doop.example/bg/abc-t.webp'])
+    expect(seen).toEqual(['https://doodle.example/bg/abc-t.webp'])
     expect(thumb).toEqual({ data: Buffer.from('webp-bytes').toString('base64'), mime: 'image/webp' })
   })
 
   it('returns null rather than throwing when the remote origin fails', async () => {
-    stubEnv('BACKGROUNDS_ORIGIN', 'https://doop.example')
+    stubEnv('BACKGROUNDS_ORIGIN', 'https://doodle.example')
     globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch
     expect(await fetchThumb('abc')).toBeNull()
   })

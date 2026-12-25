@@ -106,7 +106,7 @@ function expand(source: string, defs: readonly ComponentDef[], frameId: string) 
  * before comparison. Validate every anchor on the tree used to recover references.
  * Exact re-expansion proves the next compaction would have the same input. */
 export function verifiedExpandedSource(frameId: string, html: string, defs: readonly ComponentDef[]) {
-  if (html.includes(attr.lostUse) || /<doop-use\b/i.test(html)) return null
+  if (html.includes(attr.lostUse) || /<doodle-use\b/i.test(html)) return null
   const byId = new Map(defs.map((def) => [def.id, def]))
   if (byId.size !== defs.length) return null
   try {
@@ -125,7 +125,7 @@ export function verifiedExpandedSource(frameId: string, html: string, defs: read
         return true
       },
     })
-    if (source === html || !source.includes('<doop-use ')) return null
+    if (source === html || !source.includes('<doodle-use ')) return null
     if (source.includes(attr.instance) && findAllMarked(source, attr.instance).length) return null
     const report = { lost: 0, revived: [] }
     const view = wakingHtml(source, defs, frameId, report, () => {}, { maxExpansionChars: html.length })
@@ -141,7 +141,7 @@ export function verifiedExpandedSource(frameId: string, html: string, defs: read
  * maintenance, and the writer still guards the exact original row. */
 export function propertyEditSource(frameId: string, source: SourceHtml, defs: readonly ComponentDef[]) {
   if (!source.includes(attr.instance)) return source
-  if (!/<doop-use\b/i.test(source)) return verifiedExpandedSource(frameId, source, defs)
+  if (!/<doodle-use\b/i.test(source)) return verifiedExpandedSource(frameId, source, defs)
   const result = planComponentConversion(frameId, source, defs)
   if (result.kind === 'repair' || result.remapped.length || result.detached.length) return null
   return result.kind === 'unchanged' ? source : result.source
@@ -157,7 +157,7 @@ export function planComponentConversion(frameId: string, original: string, defs:
 }
 function plan(frameId: string, original: string, defs: readonly ComponentDef[]) {
   try {
-    if (!/<doop-use\b|data-doop-(?:instance|lost-use)\b/i.test(original))
+    if (!/<doodle-use\b|data-doodle-(?:instance|lost-use)\b/i.test(original))
       return { kind: 'unchanged', source: original, remapped: [], detached: [] } as const
     if (new Set(defs.map((def) => def.id)).size !== defs.length) throw new Repair('duplicate-definitions')
     if (original.includes(attr.lostUse)) throw new Repair('unresolved-reference')

@@ -5,7 +5,7 @@ import type { Context, Outcome } from './context.ts'
 import { CliError, EXIT, usage } from './errors.ts'
 
 /**
- * `doop asset upload`: a file on this machine, or a public URL, into Doodle's asset store. Frames
+ * `doodle asset upload`: a file on this machine, or a public URL, into Doodle's asset store. Frames
  * carry markup and never files, so an image goes up first and the frame references the URL that
  * comes back. A local file takes the server's one-time upload ticket, which this fills itself.
  */
@@ -43,7 +43,7 @@ export async function asset(context: Context): Promise<Outcome> {
   const [action, ...sources] = context.args
   if (action !== 'upload' || !sources.length) {
     const hint = action && action !== 'upload' ? 'put the `upload` subcommand before the file or URL' : undefined
-    throw usage('usage: doop asset upload <file or URL>…', hint)
+    throw usage('usage: doodle asset upload <file or URL>…', hint)
   }
   const canvasId = context.canvasId()
   const uploaded: (Uploaded & { source: string })[] = []

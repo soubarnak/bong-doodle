@@ -155,7 +155,7 @@ export function useFrameDocument({
         shownShared.current = shared
         const request = ++htmlRequest.current
         noteFrameDocument(frame.id, null)
-        return requestFrame(frame.id, 'doop:html', { html: composed, basis }).then((reply) => {
+        return requestFrame(frame.id, 'doodle:html', { html: composed, basis }).then((reply) => {
           /* outdated: the runtime has edited since; that edit's save comes back instead */
           if (!reply || reply.outdated) return
           /* stale: the frame is about to start a fresh document, which this effect then posts to */

@@ -118,7 +118,7 @@ export async function serveMcpRequest(
        rather than retry. Both the header and `_meta` carry the challenge —
        ChatGPT offers Connect only when it finds it in both. */
     const challenge = [
-      'Bearer realm="doop"',
+      'Bearer realm="doodle"',
       `resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp"`,
       `scope="${MCP_SCOPES.join(' ')}"`,
       ...(bearer ? ['error="invalid_token"', 'error_description="The access token is expired or not valid"'] : []),

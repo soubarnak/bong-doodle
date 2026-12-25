@@ -22,7 +22,7 @@ const shape: Frame = {
   y: 0,
   width: 120,
   height: 80,
-  html: '<!doctype html>\n<html><head></head><body data-doop-canvas-element="true"><div data-doop-drawing="rect"></div></body></html>',
+  html: '<!doctype html>\n<html><head></head><body data-doodle-canvas-element="true"><div data-doodle-drawing="rect"></div></body></html>',
   createdAt: 1,
   updatedAt: 1,
   updatedBy: 'Ada',

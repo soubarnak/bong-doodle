@@ -3,7 +3,7 @@
   "version": "0.16.0",
   "description": "Design on a Doodle canvas from a shell: frames and components as local files, for coding agents and CI.",
   "keywords": [
-    "doop",
+    "doodle",
     "design",
     "canvas",
     "cli",
@@ -21,10 +21,10 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "bin": {
-    "doop": "doop.mjs"
+    "doodle": "doodle.mjs"
   },
   "files": [
-    "doop.mjs",
+    "doodle.mjs",
     "README.md",
     "LICENSE"
   ],

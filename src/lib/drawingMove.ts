@@ -245,7 +245,7 @@ export function moveDrawing(
     /* an element with an id of its own keeps it (its carried rules name it)
        unless the destination already uses it; then it, and any descendant
        id the destination uses, take a fresh name, references included */
-    if (!el.id) el.id = `doop-drawing-${crypto.randomUUID()}`
+    if (!el.id) el.id = `doodle-drawing-${crypto.randomUUID()}`
     css = renameInCss(css, uniqueIdsIn(destinationDoc, el))
     destinationDoc.body.append(el)
     const html = withCarriedCss(serialize(destinationDoc), css, scope)

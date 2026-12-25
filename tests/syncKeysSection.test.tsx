@@ -45,7 +45,7 @@ it('keeps the snippet selectable after denial and clears the error on a successf
   expect(button.getAttribute('aria-label')).toBe('Could not copy')
   const snippet = document.querySelector('textarea')!
   snippet.focus()
-  expect(snippet.value).toContain('/doop-sync.js?key=demo')
+  expect(snippet.value).toContain('/doodle-sync.js?key=demo')
   expect(snippet.value.slice(snippet.selectionStart, snippet.selectionEnd)).toBe(snippet.value)
 
   write.mockResolvedValue()

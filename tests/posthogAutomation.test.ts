@@ -101,7 +101,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   stubEnv('POSTHOG_ALLOW_PRIVATE_HOSTS', 'true')
-  stubEnv('BETTER_AUTH_URL', 'https://doop.example')
+  stubEnv('BETTER_AUTH_URL', 'https://doodle.example')
   await db.delete(tasks)
   await db.delete(automationRuns)
   await db.delete(automations)
@@ -126,7 +126,7 @@ function importedFrame() {
       name: 'shop.example/pricing',
       width: 1440,
       height: 3000,
-      html: `<!doctype html><html><head><meta name="doop-import-source" content="${encodeURIComponent(`${PAGE}?utm=x`)}"></head><body>Pricing</body></html>`,
+      html: `<!doctype html><html><head><meta name="doodle-import-source" content="${encodeURIComponent(`${PAGE}?utm=x`)}"></head><body>Pricing</body></html>`,
     },
     owner.name,
   )!
@@ -164,7 +164,7 @@ describe('the PostHog pull step', () => {
     await advanceRun(run!.id)
     const brief = await agentBrief()
     expect(brief).toContain(`PostHog reading for ${PAGE}`)
-    expect(brief).toContain(`Imported source frame: https://doop.example/c/${canvas.id}?frame=${frame.id}`)
+    expect(brief).toContain(`Imported source frame: https://doodle.example/c/${canvas.id}?frame=${frame.id}`)
     expect(brief).toContain('Frustration: 9 rage clicks, 3 dead clicks in all.')
     expect(brief).toContain('Rage clicks (frustration):\n- "Plan toggle": 7')
     expect(brief).toContain('Fix what the data says.')

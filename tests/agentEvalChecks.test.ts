@@ -32,7 +32,7 @@ function added(components: ComponentState[], composed: string, instances: Instan
 
 /** A copy of the component `id` written out as the composed form does: the component's id on its root. */
 const copy = (id: string, n: number, inner: string, tag = 'div') =>
-  `<${tag} data-doop-instance="${id}" data-doop-id="${id}${n}">${inner}</${tag}>`
+  `<${tag} data-doodle-instance="${id}" data-doodle-id="${id}${n}">${inner}</${tag}>`
 
 const ACTIONS = 'New Open Save Share Export Print Copy Paste Undo Redo Delete Archive'.split(' ')
 
@@ -112,7 +112,7 @@ it('rejects an otherwise correct button rename that also resizes the screen', as
         {
           id: 'home',
           name: 'Home',
-          html: `<doop-use component="Button" id="cbtn1" label="${label}"></doop-use>`,
+          html: `<doodle-use component="Button" id="cbtn1" label="${label}"></doodle-use>`,
           composed: copy('cbtn', 1, label, 'button'),
           box: JSON.stringify({ width }),
           instances: [
@@ -132,7 +132,7 @@ describe('deleting Icon', () => {
   const icon = component('icon', 'Icon')
   const card = component('card', 'Card')
   const before = added([icon, card], '<h1>Home</h1><svg class="icon"></svg><p>Card text</p>')
-  before.frames[0]!.html = '<h1>Home</h1><doop-use component="Icon"></doop-use><p>Card text</p>'
+  before.frames[0]!.html = '<h1>Home</h1><doodle-use component="Icon"></doodle-use><p>Card text</p>'
   const after = () => {
     const deleted = structuredClone(before)
     deleted.components.shift()

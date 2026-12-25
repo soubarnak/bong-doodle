@@ -192,7 +192,7 @@ export function visibleFrameZoom() {
       visible.map(async (frame) => {
         const win = frame.contentWindow
         if (!win) return null
-        return askFrameWindow(win, 'doop:zoom-ready', { since, timeout: READY_TIMEOUT_MS }, READY_TIMEOUT_MS)
+        return askFrameWindow(win, 'doodle:zoom-ready', { since, timeout: READY_TIMEOUT_MS }, READY_TIMEOUT_MS)
       }),
     )
     if (current !== generation) return

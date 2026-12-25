@@ -74,10 +74,10 @@ function restKept(
   return undefined
 }
 
-/** A screen's short form with what its copies carry left out (each `<doop-use>`'s attributes, which copiesKept
+/** A screen's short form with what its copies carry left out (each `<doodle-use>`'s attributes, which copiesKept
  *  checks), and the space between tags; `styles` leaves out its stylesheets too. */
 function shell(html: string, styles = false): string {
-  const bare = html.replace(/<doop-use\b[^>]*>/g, '<doop-use>').replace(/>\s+</g, '><')
+  const bare = html.replace(/<doodle-use\b[^>]*>/g, '<doodle-use>').replace(/>\s+</g, '><')
   return styles ? bare.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '<style></style>') : bare
 }
 
@@ -101,7 +101,7 @@ function shellKept(
 
 /** `html` with an element that holds nothing but the copy `id` replaced by the copy. */
 const unwrap = (id: string) => (html: string) =>
-  html.replace(new RegExp(`<(\\w+)\\b[^>]*>\\s*(<doop-use\\b[^>]*\\bid="${id}"[^>]*></doop-use>)\\s*</\\1>`), '$2')
+  html.replace(new RegExp(`<(\\w+)\\b[^>]*>\\s*(<doodle-use\\b[^>]*\\bid="${id}"[^>]*></doodle-use>)\\s*</\\1>`), '$2')
 
 const first = (...reasons: (string | undefined | (() => string | undefined))[]) => {
   for (const reason of reasons) {
@@ -377,8 +377,9 @@ export const TASKS: Task[] = [
           : 'it is not beside the two buttons',
         copiesKept(frame(before, 'Home'), home),
         /* the new copy taken out, the screen is as it was */
-        shell(home.html.replace(new RegExp(`<doop-use\\b[^>]*\\bid="${target.instance_id}"[^>]*></doop-use>`), '')) ===
-          shell(frame(before, 'Home').html)
+        shell(
+          home.html.replace(new RegExp(`<doodle-use\\b[^>]*\\bid="${target.instance_id}"[^>]*></doodle-use>`), ''),
+        ) === shell(frame(before, 'Home').html)
           ? undefined
           : 'Home changed outside what was asked',
         restKept(before, after, { screens: ['Home'] }),

@@ -71,7 +71,7 @@ const def = (over: Partial<ComponentDef> = {}): ComponentDef => ({
   id: 'cbutton',
   name: 'Button',
   description: '',
-  template: '<button data-doop-part="r"><span data-doop-part="l" data-doop-prop="label">Buy</span></button>',
+  template: '<button data-doodle-part="r"><span data-doodle-part="l" data-doodle-prop="label">Buy</span></button>',
   css: '',
   rawCss: '',
   head: [],
@@ -90,7 +90,7 @@ const frame = {
   id: 'frame1',
   canvasId: 'canvas1',
   name: 'Page',
-  html: '<!doctype html><html><head></head><body><button data-doop-part="r" data-doop-instance="cbutton" data-doop-rev="1" data-doop-id="inst01"><span data-doop-part="l">Buy</span></button></body></html>',
+  html: '<!doctype html><html><head></head><body><button data-doodle-part="r" data-doodle-instance="cbutton" data-doodle-rev="1" data-doodle-id="inst01"><span data-doodle-part="l">Buy</span></button></body></html>',
 } as unknown as Frame
 
 const button = (label: string) =>
@@ -103,7 +103,7 @@ function render() {
     root.render(
       <ComponentSection
         frame={frame}
-        context={componentContextOf(frame.html, "[data-doop-id='inst01']", mocks.components)}
+        context={componentContextOf(frame.html, "[data-doodle-id='inst01']", mocks.components)}
       />,
     ),
   )
@@ -198,9 +198,9 @@ it('only guards choices with a valid default and reversible prior assignment', (
 })
 
 it('only chooses an unambiguous text binding for guarded labels', () => {
-  const text = '<span data-doop-prop="label">One</span>'
-  const attr = '<a data-doop-prop="title:label">Two</a>'
-  const sibling = '<span data-doop-prop="label">Three</span>'
+  const text = '<span data-doodle-prop="label">One</span>'
+  const attr = '<a data-doodle-prop="title:label">Two</a>'
+  const sibling = '<span data-doodle-prop="label">Three</span>'
   expect(bindingDefaults(def({ template: text })).get('label')).toBe('One')
   for (const template of [text + sibling, attr + text, text + attr, text + attr + sibling])
     expect(bindingDefaults(def({ template })).has('label')).toBe(false)
@@ -217,18 +217,20 @@ it('reads one raw URL per property and distinguishes missing attributes from emp
         ],
       }),
     )
-  expect(read('<a href="/one?x=1&amp;y=2" data-doop-prop="href:url"><img src="" data-doop-prop="art"></a>')).toEqual(
+  expect(
+    read('<a href="/one?x=1&amp;y=2" data-doodle-prop="href:url"><img src="" data-doodle-prop="art"></a>'),
+  ).toEqual(
     new Map([
       ['url', '/one?x=1&y=2'],
       ['art', ''],
     ]),
   )
-  expect(read('<img data-doop-prop="src:art">').get('art')).toBeNull()
+  expect(read('<img data-doodle-prop="src:art">').get('art')).toBeNull()
   for (const template of [
-    '<iframe src="/one" data-doop-prop="art"></iframe>',
-    '<img data-doop-prop="art"><img data-doop-prop="src:art">',
-    '<img data-doop-prop="src:art,src:other">',
-    '<a data-doop-prop="title:url"></a>',
+    '<iframe src="/one" data-doodle-prop="art"></iframe>',
+    '<img data-doodle-prop="art"><img data-doodle-prop="src:art">',
+    '<img data-doodle-prop="src:art,src:other">',
+    '<a data-doodle-prop="title:url"></a>',
   ])
     expect(read(template).size).toBe(0)
 })
@@ -236,8 +238,9 @@ it('reads one raw URL per property and distinguishes missing attributes from emp
 it('limits a missing declared slot to its own instance', () => {
   const badge = def({ id: 'badge', rev: 1 })
   const card = def({ id: 'card', rev: 1, slots: [{ name: 'body', suggested: [] }] })
-  const label = '<button data-doop-instance="badge" data-doop-id="abc123" data-doop-rev="1">Buy</button>'
-  const sibling = '<section data-doop-instance="card" data-doop-id="def456" data-doop-rev="1"><p>Slotted</p></section>'
+  const label = '<button data-doodle-instance="badge" data-doodle-id="abc123" data-doodle-rev="1">Buy</button>'
+  const sibling =
+    '<section data-doodle-instance="card" data-doodle-id="def456" data-doodle-rev="1"><p>Slotted</p></section>'
   expect(simplePropertyTarget(label, [badge, card], 'abc123')).toEqual({})
   expect(simplePropertyTarget(label + sibling, [badge, card], 'abc123')).toEqual({})
   expect(simplePropertyTarget(label + sibling, [badge, card], 'def456')).toBeUndefined()
@@ -245,14 +248,14 @@ it('limits a missing declared slot to its own instance', () => {
 })
 
 it('accepts a matching standalone root key next to a main with slots and rejects a different key', () => {
-  const badge = def({ id: 'badge', rev: 1, template: '<button data-doop-part="root">Buy</button>' })
+  const badge = def({ id: 'badge', rev: 1, template: '<button data-doodle-part="root">Buy</button>' })
   const label =
-    '<button data-doop-instance="badge" data-doop-id="abc123" data-doop-rev="1" data-doop-part="root">Buy</button>'
-  const main = '<section data-doop-component="card"><div data-doop-slot="body"></div></section>'
+    '<button data-doodle-instance="badge" data-doodle-id="abc123" data-doodle-rev="1" data-doodle-part="root">Buy</button>'
+  const main = '<section data-doodle-component="card"><div data-doodle-slot="body"></div></section>'
   expect(simplePropertyTarget(main + label, [badge], 'abc123')).toEqual({})
   const renamed = label.replace(
     '>Buy',
-    ` data-doop-overrides='{"root":{"attrs":{"data-doop-name":"Custom"}}}' data-doop-name="Custom">Buy`,
+    ` data-doodle-overrides='{"root":{"attrs":{"data-doodle-name":"Custom"}}}' data-doodle-name="Custom">Buy`,
   )
   expect(simplePropertyTarget(renamed, [badge], 'abc123')).toEqual({})
   expect(simplePropertyTarget(label.replace('root', 'wrong'), [badge], 'abc123')).toBeUndefined()
@@ -261,28 +264,28 @@ it('accepts a matching standalone root key next to a main with slots and rejects
 
 it('recognizes a current outer instance with attribute overrides independently of field editing', () => {
   const badge = def({ id: 'badge', rev: 1 })
-  const edited = `<button data-doop-instance="badge" data-doop-id="abc123" data-doop-rev="1" data-doop-overrides='{"hint":{"attrs":{"title":"mine"}}}'><b data-doop-part="hint" title="mine">Tip</b></button>`
+  const edited = `<button data-doodle-instance="badge" data-doodle-id="abc123" data-doodle-rev="1" data-doodle-overrides='{"hint":{"attrs":{"title":"mine"}}}'><b data-doodle-part="hint" title="mine">Tip</b></button>`
   expect(simplePropertyTarget(edited, [badge], 'abc123')).toBeUndefined()
   expect(isOuterInstance(edited, badge, 'abc123')).toBe(true)
   expect(isOuterInstance(edited + edited, badge, 'abc123')).toBe(false)
   expect(isOuterInstance(edited, { ...badge, rev: 2 }, 'abc123')).toBe(false)
-  expect(isOuterInstance('<div data-doop-instance="card">' + edited + '</div>', badge, 'abc123')).toBe(false)
+  expect(isOuterInstance('<div data-doodle-instance="card">' + edited + '</div>', badge, 'abc123')).toBe(false)
 })
 
 it('recognizes static HTML slots only when their owner, name and part match the template', () => {
   const badge = def({ id: 'badge', rev: 1 })
-  const slot = '<i data-doop-slot="body" data-doop-part="note"><b>My note</b></i>'
-  const template = `<section data-doop-part="root"><b data-doop-part="title" data-doop-prop="label">Title</b>${slot}</section>`
+  const slot = '<i data-doodle-slot="body" data-doodle-part="note"><b>My note</b></i>'
+  const template = `<section data-doodle-part="root"><b data-doodle-part="title" data-doodle-prop="label">Title</b>${slot}</section>`
   const card = def({ id: 'card', rev: 1, slots: [{ name: 'body', suggested: [] }], template })
-  const label = '<button data-doop-instance="badge" data-doop-id="abc123" data-doop-rev="1">Buy</button>'
+  const label = '<button data-doodle-instance="badge" data-doodle-id="abc123" data-doodle-rev="1">Buy</button>'
   const wrap = (content: string) =>
-    `<section data-doop-instance="card" data-doop-id="def456" data-doop-rev="1">${content}</section>`
+    `<section data-doodle-instance="card" data-doodle-id="def456" data-doodle-rev="1">${content}</section>`
   const direct = (html: string, owner = card) => simplePropertyTarget(html, [badge, owner], 'def456')
   expect(direct(wrap(slot))).toEqual({})
-  const fallback = '<doop-use component="badge" data-doop-part="defaultBadge"></doop-use>'
+  const fallback = '<doodle-use component="badge" data-doodle-part="defaultBadge"></doodle-use>'
   const row = { ...card, template: template.replace('<b>My note</b>', fallback) }
   const other = label.replace('abc123', 'ghi789')
-  const keyed = label.replace('<button', '<button data-doop-part="defaultBadge"')
+  const keyed = label.replace('<button', '<button data-doodle-part="defaultBadge"')
   for (const content of [keyed, label]) {
     const html = wrap(slot.replace('<b>My note</b>', content)) + other
     expect(direct(html, row)).toEqual({})
@@ -292,8 +295,8 @@ it('recognizes static HTML slots only when their owner, name and part match the 
     else expect(target?.parent?.slotName).toBe('body')
   }
   expect(direct(wrap(slot.replace('<b>My note</b>', keyed.replace('defaultBadge', 'title'))), row)).toBeUndefined()
-  for (const attr of ['id="abc123"', 'data-doop-if="show"', 'data-doop-prop="title"', 'overrides="{}"']) {
-    const unsafe = row.template.replace('<doop-use ', `<doop-use ${attr} `)
+  for (const attr of ['id="abc123"', 'data-doodle-if="show"', 'data-doodle-prop="title"', 'overrides="{}"']) {
+    const unsafe = row.template.replace('<doodle-use ', `<doodle-use ${attr} `)
     expect(direct(wrap(slot.replace('<b>My note</b>', label)), { ...row, template: unsafe })).toBeUndefined()
   }
   const withChildren = wrap(slot.replace('My note', label + label.replace('abc123', 'ghi789')))
@@ -316,39 +319,39 @@ it('recognizes static HTML slots only when their owner, name and part match the 
     wrap(slot.replace('note"', 'other"')),
     wrap(slot.replace('body', 'unknown')),
     wrap('') + slot,
-    wrap(slot.replace('<b>My note</b>', label.replace('<button', '<button data-doop-part="fake"'))),
-    wrap(slot.replace('<b>My note</b>', '<doop-use component="badge"></doop-use>')),
+    wrap(slot.replace('<b>My note</b>', label.replace('<button', '<button data-doodle-part="fake"'))),
+    wrap(slot.replace('<b>My note</b>', '<doodle-use component="badge"></doodle-use>')),
   ])
     expect(direct(html)).toBeUndefined()
   for (const inner of [
-    `<div data-doop-if="visible">${slot}</div>`,
-    slot.replace('<b>', '<b data-doop-prop="label">'),
+    `<div data-doodle-if="visible">${slot}</div>`,
+    slot.replace('<b>', '<b data-doodle-prop="label">'),
   ]) {
     expect(direct(wrap(slot), { ...card, template: template.replace(slot, inner) })).toBeUndefined()
   }
 })
 
 it('isolates nested slots from standalone and directly placed edit targets, including after a style edit', () => {
-  const badge = def({ id: 'badge', rev: 1, template: '<button data-doop-part="root">Buy</button>' })
+  const badge = def({ id: 'badge', rev: 1, template: '<button data-doodle-part="root">Buy</button>' })
   const owner = (id: string, name: string) =>
     def({
       id,
       rev: 1,
       slots: [{ name, suggested: [] }],
-      template: `<section data-doop-part="root"><div data-doop-slot="${name}" data-doop-part="part"></div></section>`,
+      template: `<section data-doodle-part="root"><div data-doodle-slot="${name}" data-doodle-part="part"></div></section>`,
     })
   const defs = [badge, owner('card', 'body'), owner('row', 'accessory')]
-  const item = '<button data-doop-instance="badge" data-doop-id="abc123" data-doop-rev="1">Buy</button>'
+  const item = '<button data-doodle-instance="badge" data-doodle-id="abc123" data-doodle-rev="1">Buy</button>'
   const accessory = item
     .replace('abc123', 'xyz789')
-    .replace('<button', `<button data-doop-overrides='{"root":{"style":{"opacity":"0.5"}}}'`)
-  const nested = `<section data-doop-instance="row" data-doop-id="row123" data-doop-rev="1">
-    <div data-doop-slot="accessory" data-doop-part="part">${accessory}</div></section>`
-  for (const marker of ['', ` data-doop-overrides='{"root":{"style":{"opacity":"0.8"}}}'`]) {
+    .replace('<button', `<button data-doodle-overrides='{"root":{"style":{"opacity":"0.5"}}}'`)
+  const nested = `<section data-doodle-instance="row" data-doodle-id="row123" data-doodle-rev="1">
+    <div data-doodle-slot="accessory" data-doodle-part="part">${accessory}</div></section>`
+  for (const marker of ['', ` data-doodle-overrides='{"root":{"style":{"opacity":"0.8"}}}'`]) {
     const placed = item.replace('<button', '<button' + marker)
     const html =
-      `<section data-doop-instance="card" data-doop-id="def456" data-doop-rev="1">
-      <div data-doop-slot="body" data-doop-part="part">${nested}${placed}</div></section>` +
+      `<section data-doodle-instance="card" data-doodle-id="def456" data-doodle-rev="1">
+      <div data-doodle-slot="body" data-doodle-part="part">${nested}${placed}</div></section>` +
       item.replace('abc123', 'ghi789')
     expect(simplePropertyTarget(html, defs, 'ghi789')).toEqual({})
     expect(simplePropertyTarget(html, defs, 'abc123')?.parent?.slotName).toBe('body')
@@ -366,10 +369,10 @@ it('resolves a slot on the instance root without caching a previous definition o
     id: 'row',
     rev: 1,
     slots: [{ name: 'body', suggested: [] }],
-    template: '<div data-doop-part="root" data-doop-slot="body"></div>',
+    template: '<div data-doodle-part="root" data-doodle-slot="body"></div>',
   })
   const html =
-    '<div data-doop-instance="row" data-doop-slot="body" data-doop-id="abc123" data-doop-rev="1"><span data-doop-instance="badge" data-doop-rev="1" data-doop-id="def456"></span></div>'
+    '<div data-doodle-instance="row" data-doodle-slot="body" data-doodle-id="abc123" data-doodle-rev="1"><span data-doodle-instance="badge" data-doodle-rev="1" data-doodle-id="def456"></span></div>'
   const defs = [row, badge]
   expect(simplePropertyTarget(html, defs, 'def456')).toEqual({
     parent: { componentId: 'row', instanceId: 'abc123', revision: 1, part: 'root', slotName: 'body' },
@@ -386,12 +389,12 @@ it('distinguishes inherited properties from local pins when editing or resetting
   const card = def({
     id: 'card',
     template:
-      '<section data-doop-part="root"><doop-use component="badge" data-doop-part="icon" label="Fixed"></doop-use></section>',
+      '<section data-doodle-part="root"><doodle-use component="badge" data-doodle-part="icon" label="Fixed"></doodle-use></section>',
   })
-  const child = `<button data-doop-instance="badge" data-doop-id="def456" data-doop-rev="1" data-doop-part="icon" data-doop-props='{"label":"Fixed"}'>Fixed</button>`
-  const sibling = '<button data-doop-instance="badge" data-doop-id="ghi789" data-doop-rev="1">Buy</button>'
-  for (const marker of ['', ` data-doop-overrides='{"root":{"style":{"opacity":"0.8"}}}'`]) {
-    const html = `<section data-doop-instance="card" data-doop-id="abc123" data-doop-rev="1"${marker}>${child}</section>${sibling}`
+  const child = `<button data-doodle-instance="badge" data-doodle-id="def456" data-doodle-rev="1" data-doodle-part="icon" data-doodle-props='{"label":"Fixed"}'>Fixed</button>`
+  const sibling = '<button data-doodle-instance="badge" data-doodle-id="ghi789" data-doodle-rev="1">Buy</button>'
+  for (const marker of ['', ` data-doodle-overrides='{"root":{"style":{"opacity":"0.8"}}}'`]) {
+    const html = `<section data-doodle-instance="card" data-doodle-id="abc123" data-doodle-rev="1"${marker}>${child}</section>${sibling}`
     expect(simplePropertyTarget(html, [card, badge], 'abc123')).toEqual({})
     expect(simplePropertyTarget(html, [card, badge], 'ghi789')).toEqual({})
     const defs = [card, badge]
@@ -404,9 +407,9 @@ it('distinguishes inherited properties from local pins when editing or resetting
     expect(instanceResetTarget(html, defs, 'abc123')?.expectedInstance).toBe(
       marker ? '{"parts":{"root":{"style":{"opacity":"0.8"}}}}' : '{}',
     )
-    const stale = html.replace('<button', `<button data-doop-inherited='["label"]'`).replace('Fixed', 'Old')
+    const stale = html.replace('<button', `<button data-doodle-inherited='["label"]'`).replace('Fixed', 'Old')
     expect(simplePropertyTarget(stale, defs, 'def456')).toBeUndefined()
-    const pinned = html.replace('<button', '<button data-doop-inherited="[]"')
+    const pinned = html.replace('<button', '<button data-doodle-inherited="[]"')
     expect(instanceResetTarget(pinned, defs, 'def456')).toEqual({
       parent,
       expectedInstance: '{"props":{"label":"Fixed"}}',
@@ -417,32 +420,32 @@ it('distinguishes inherited properties from local pins when editing or resetting
     expect(instanceResetTarget(html, [card, badge], 'ghi789')).toEqual({ expectedInstance: '{}' })
   }
   const other = def({ id: 'other' })
-  const swapped = `<section data-doop-instance="card" data-doop-id="abc123" data-doop-rev="1" data-doop-overrides='{"icon":{"swap":"other"}}'>${child.replace('"badge"', '"other"')}</section>`
+  const swapped = `<section data-doodle-instance="card" data-doodle-id="abc123" data-doodle-rev="1" data-doodle-overrides='{"icon":{"swap":"other"}}'>${child.replace('"badge"', '"other"')}</section>`
   expect(simplePropertyTarget(swapped, [card, badge, other], 'abc123')).toBeUndefined()
 })
 
 it('guards the parent and each distinct keyed child', () => {
   const badge = def({ id: 'badge', rev: 1 })
   const other = def({ id: 'other', rev: 1 })
-  const use = '<doop-use data-doop-part="icon" component="badge"></doop-use>'
+  const use = '<doodle-use data-doodle-part="icon" component="badge"></doodle-use>'
   const card = def({ id: 'card', rev: 1, template: `<section>${use}</section>` })
   const child =
-    '<span data-doop-instance="badge" data-doop-part="icon" data-doop-id="def456" data-doop-rev="1">Buy</span>'
+    '<span data-doodle-instance="badge" data-doodle-part="icon" data-doodle-id="def456" data-doodle-rev="1">Buy</span>'
   const parent = (body: string) =>
-    `<section data-doop-instance="card" data-doop-id="abc123" data-doop-rev="1">${body}</section>`
+    `<section data-doodle-instance="card" data-doodle-id="abc123" data-doodle-rev="1">${body}</section>`
   const direct = (body: string, target = 'abc123', owner = card) =>
     simplePropertyTarget(parent(body), [owner, badge, other], target)
   expect(direct(child)).toEqual({})
   const target = { parent: { instanceId: 'abc123', componentId: card.id, revision: 1, part: 'icon' } }
   expect(direct(child, 'def456')).toEqual(target)
-  const pinned = child.replace('<span', `<span data-doop-props='{"label":""}'`)
+  const pinned = child.replace('<span', `<span data-doodle-props='{"label":""}'`)
   expect(direct(pinned, 'def456')).toEqual(target)
   expect(direct(pinned)).toEqual({})
   const replacement = child.replace('"badge"', '"other"')
   const marker = '{"icon":{"swap":"other"}}'
   const swapped = (body: string, raw = marker, id = 'def456') =>
     simplePropertyTarget(
-      parent(body).replace('<section', `<section data-doop-overrides='${raw}'`),
+      parent(body).replace('<section', `<section data-doodle-overrides='${raw}'`),
       [card, badge, other],
       id,
     )
@@ -461,29 +464,29 @@ it('guards the parent and each distinct keyed child', () => {
     expect(swapped(replacement, raw)).toBeUndefined()
   for (const template of [
     `<section>${use.replace('component=', 'label="fixed" component=')}</section>`,
-    `<section><i data-doop-if="active">${use}</i></section>`,
-    `<section><span data-doop-part="icon"></span>${use}</section>`,
-    `<section data-doop-prop="label">${use}</section>`,
+    `<section><i data-doodle-if="active">${use}</i></section>`,
+    `<section><span data-doodle-part="icon"></span>${use}</section>`,
+    `<section data-doodle-prop="label">${use}</section>`,
   ])
     expect(direct(child, 'def456', { ...card, template })).toBeUndefined()
   expect(direct(child, 'absent')).toBeUndefined()
-  const malformed = child.replace('<span', '<span data-doop-overrides="{}"')
+  const malformed = child.replace('<span', '<span data-doodle-overrides="{}"')
   expect(direct(malformed)).toEqual({})
   expect(direct(malformed, 'def456')).toBeUndefined()
   for (const body of [
     child.replace('"badge"', '"other"'),
     child.replace('"icon"', '"unknown"'),
-    child.replace('data-doop-part="icon"', ''),
-    child.replace('data-doop-rev="1"', 'data-doop-rev="2"'),
-    child.replace('<span', '<span data-doop-props="{}"'),
+    child.replace('data-doodle-part="icon"', ''),
+    child.replace('data-doodle-rev="1"', 'data-doodle-rev="2"'),
+    child.replace('<span', '<span data-doodle-props="{}"'),
     child + child.replace('def456', 'ghi789'),
     child.replace('def456', 'abc123'),
   ])
     expect(direct(body)).toBeUndefined()
   for (const nested of [
     use + use,
-    use.replace('<doop-use', '<doop-use overrides="{}"'),
-    use.replace('</doop-use>', 'Filled</doop-use>'),
+    use.replace('<doodle-use', '<doodle-use overrides="{}"'),
+    use.replace('</doodle-use>', 'Filled</doodle-use>'),
   ])
     expect(direct(child, 'abc123', { ...card, template: `<section>${nested}</section>` })).toBeUndefined()
 })
@@ -494,15 +497,15 @@ it('traces every intermediate owner in order and refuses stale or hidden positio
   const owner = (id: string, child: string) =>
     def({
       id,
-      template: `<div><doop-use component="${child}" data-doop-part="${child}"></doop-use></div>`,
+      template: `<div><doodle-use component="${child}" data-doodle-part="${child}"></doodle-use></div>`,
     })
   const shelf = owner('shelf', 'card')
   const card = owner('card', 'item')
   const item = owner('item', 'badge')
-  const html = `<div data-doop-instance="shelf" data-doop-id="abc123" data-doop-rev="1">
-    <div data-doop-instance="card" data-doop-id="def456" data-doop-part="card" data-doop-rev="1">
-      <div data-doop-instance="item" data-doop-id="ghi789" data-doop-part="item" data-doop-rev="1" data-doop-overrides='{"badge":{"swap":"seal"}}'>
-        <button data-doop-instance="seal" data-doop-id="jkl012" data-doop-part="badge" data-doop-rev="1" data-doop-props='{"label":"Hi"}'>Hi</button>
+  const html = `<div data-doodle-instance="shelf" data-doodle-id="abc123" data-doodle-rev="1">
+    <div data-doodle-instance="card" data-doodle-id="def456" data-doodle-part="card" data-doodle-rev="1">
+      <div data-doodle-instance="item" data-doodle-id="ghi789" data-doodle-part="item" data-doodle-rev="1" data-doodle-overrides='{"badge":{"swap":"seal"}}'>
+        <button data-doodle-instance="seal" data-doodle-id="jkl012" data-doodle-part="badge" data-doodle-rev="1" data-doodle-props='{"label":"Hi"}'>Hi</button>
       </div>
     </div>
   </div>`
@@ -523,7 +526,7 @@ it('traces every intermediate owner in order and refuses stale or hidden positio
   const reset = (id: string, markup = html) => instanceResetTarget(markup, [shelf, card, item, leaf, replacement], id)
   expect(reset('jkl012')).toEqual({ ...read(html), expectedInstance: '{"props":{"label":"Hi"}}' })
   expect(reset('ghi789')?.expectedInstance).toBe('{"parts":{"badge":{"swap":"seal","use":{"props":{"label":"Hi"}}}}}')
-  expect(reset('ghi789', html.replace(` data-doop-props='{"label":"Hi"}'`, ''))?.expectedInstance).toBe(
+  expect(reset('ghi789', html.replace(` data-doodle-props='{"label":"Hi"}'`, ''))?.expectedInstance).toBe(
     '{"parts":{"badge":{"swap":"seal","use":{}}}}',
   )
   expect(reset('def456')?.expectedInstance).toBe(
@@ -531,21 +534,21 @@ it('traces every intermediate owner in order and refuses stale or hidden positio
   )
   expect(read(html, { ...card, rev: 2 })).toBeUndefined()
   expect(
-    read(html, { ...card, template: card.template.replace('<div>', '<div data-doop-if="visible">') }),
+    read(html, { ...card, template: card.template.replace('<div>', '<div data-doodle-if="visible">') }),
   ).toBeUndefined()
   expect(read(html.replace('def456', 'ghi789'))).toBeUndefined()
   expect(read(html.replace('"swap":"seal"', '"swap":"badge"'))).toBeUndefined()
-  expect(read(html.replace('data-doop-part="item"', 'data-doop-part="unknown"'))).toBeUndefined()
+  expect(read(html.replace('data-doodle-part="item"', 'data-doodle-part="unknown"'))).toBeUndefined()
 })
 
 it('keeps custom text and style alongside a guarded property only on independent parts', () => {
   const badge = def({
     template:
-      '<button data-doop-part="root"><span data-doop-part="title" data-doop-prop="label">Buy</span><small data-doop-part="note" style="color: red">More   info</small></button>',
+      '<button data-doodle-part="root"><span data-doodle-part="title" data-doodle-prop="label">Buy</span><small data-doodle-part="note" style="color: red">More   info</small></button>',
   })
   const read = (marker: string) =>
     simplePropertyTarget(
-      `<button data-doop-instance="${badge.id}" data-doop-id="abc123" data-doop-rev="1" data-doop-overrides='${marker}'><span data-doop-part="title">Buy</span><small data-doop-part="note">Local</small></button>`,
+      `<button data-doodle-instance="${badge.id}" data-doodle-id="abc123" data-doodle-rev="1" data-doodle-overrides='${marker}'><span data-doodle-part="title">Buy</span><small data-doodle-part="note">Local</small></button>`,
       [badge],
       'abc123',
     )
@@ -572,13 +575,13 @@ it('lets the active field blur before a local style reset', () => {
 it('offers local text on a linked part and keeps its saved overrides', () => {
   mocks.writer = 'server'
   const current = def({
-    template: '<button data-doop-part="r"><span data-doop-part="l">Buy</span></button>',
+    template: '<button data-doodle-part="r"><span data-doodle-part="l">Buy</span></button>',
     props: [],
   })
   const view = {
     ...frame,
     html: frame.html
-      .replace(' data-doop-part="r"', ` data-doop-overrides='{"l":{"text":"Custom"}}'`)
+      .replace(' data-doodle-part="r"', ` data-doodle-overrides='{"l":{"text":"Custom"}}'`)
       .replace('Buy', 'Custom'),
   }
   mocks.components = [current]
@@ -604,14 +607,15 @@ it('offers local text on a linked part and keeps its saved overrides', () => {
 it('retains the slot gesture and empty draft when a collaborator inserts rich children', async () => {
   mocks.writer = 'server'
   const session = editorSession()
-  const template = '<button data-doop-part="r"><span data-doop-part="l" data-doop-slot="message">Hello</span></button>'
+  const template =
+    '<button data-doodle-part="r"><span data-doodle-part="l" data-doodle-slot="message">Hello</span></button>'
   const current = def({ template, props: [], slots: [{ name: 'message', suggested: [] }] })
   const draw = (content: string) => {
     const view = {
       ...frame,
       html: frame.html
-        .replace(' data-doop-part="r"', '')
-        .replace('data-doop-part="l">Buy', 'data-doop-part="l" data-doop-slot="message">' + content),
+        .replace(' data-doodle-part="r"', '')
+        .replace('data-doodle-part="l">Buy', 'data-doodle-part="l" data-doodle-slot="message">' + content),
     }
     mocks.components = [current]
     mocks.frames = [view]

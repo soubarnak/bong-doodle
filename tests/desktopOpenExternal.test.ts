@@ -7,12 +7,12 @@ vi.mock('../src/lib/shell', () => ({ isDesktopShell: () => true }))
 import { beginBrowserSignIn, openExternal } from '../src/lib/desktop'
 import { isPendingSignIn } from '../src/lib/desktopAuth'
 
-type Shell = { __TAURI__?: unknown; __DOOP_OPEN_EXTERNAL__?: boolean }
+type Shell = { __TAURI__?: unknown; __DOODLE_OPEN_EXTERNAL__?: boolean }
 const shell = window as Window & Shell
 
 afterEach(() => {
   delete shell.__TAURI__
-  delete shell.__DOOP_OPEN_EXTERNAL__
+  delete shell.__DOODLE_OPEN_EXTERNAL__
   localStorage.clear()
 })
 
@@ -20,7 +20,7 @@ function stubShell({ openExternalCommand }: { openExternalCommand: boolean }) {
   const invoke = vi.fn(async () => undefined)
   const openUrl = vi.fn(async () => undefined)
   shell.__TAURI__ = { core: { invoke }, opener: { openUrl } }
-  if (openExternalCommand) shell.__DOOP_OPEN_EXTERNAL__ = true
+  if (openExternalCommand) shell.__DOODLE_OPEN_EXTERNAL__ = true
   return { invoke, openUrl }
 }
 

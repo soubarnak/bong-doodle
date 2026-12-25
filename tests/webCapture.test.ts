@@ -8,7 +8,7 @@ import { api } from '../src/lib/api'
 import { useStore } from '../src/lib/store'
 import { recordCreate } from '../src/lib/history'
 import { frameCenterPosition, stageViewportSize } from '../src/lib/framePlacement'
-import { CAPTURE_PREFIX, parseWebCapture, pasteWebCapture } from '../src/lib/webCapture'
+import { CAPTURE_PREFIX, isWebCapture, parseWebCapture, pasteWebCapture } from '../src/lib/webCapture'
 const payload = (html: string, width = 800) =>
   CAPTURE_PREFIX + JSON.stringify({ name: 'Example', html, width, height: 600 })
 describe('Doodle capture clipboard', () => {
@@ -17,6 +17,13 @@ describe('Doodle capture clipboard', () => {
     expect(capture.width).toBe(800)
     expect(capture.html).toContain('<h1>Hello</h1>')
     expect(capture.html).toContain('color:red')
+  })
+  it('reads what a browser extension from before the rename copied', () => {
+    const copied = payload('<h1>Hello</h1>').replace('DOODLE_CAPTURE', 'DOOP_CAPTURE')
+    expect(copied).toMatch(/^DOOP_CAPTURE_V1/)
+    expect(isWebCapture(copied)).toBe(true)
+    expect(parseWebCapture(copied).html).toContain('<h1>Hello</h1>')
+    expect(isWebCapture('DOOP notes')).toBe(false)
   })
   it('removes active content and inserts restrictive CSP', () => {
     const capture = parseWebCapture(
@@ -67,7 +74,7 @@ describe('capture import', () => {
   it('stores the large stylesheet separately and admits only the uploaded sheet in the frame policy', async () => {
     const css = 'p{color:red}\n'.repeat(240_000)
     const capture =
-      'DOOP_CAPTURE_V2\n' +
+      'DOODLE_CAPTURE_V2\n' +
       JSON.stringify({ html: '<p>Hello</p>', stylesheet: css, name: 'Large', width: 800, height: 600 })
     vi.mocked(useStore.getState).mockReturnValue({
       selectMany: vi.fn(),
@@ -92,7 +99,7 @@ describe('capture import', () => {
     vi.mocked(api.createFrame).mockClear()
     vi.mocked(api.uploadAsset).mockRejectedValueOnce(new Error('Upload failed'))
     const text =
-      'DOOP_CAPTURE_V2\n' +
+      'DOODLE_CAPTURE_V2\n' +
       JSON.stringify({
         html: '<p>Hello</p>',
         stylesheet: 'p{color:red}',

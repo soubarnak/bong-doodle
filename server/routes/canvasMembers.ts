@@ -15,7 +15,7 @@ import { loadCanvas, loadCanvasContent } from '../middleware/canvasLoading.ts'
 
 export function mountCanvasMemberRoutes(app: express.Express): void {
   /* ------------------------------------------------------------------ */
-  /* Collaborators: Figma-style invites. The owner invites existing doop */
+  /* Collaborators: Figma-style invites. The owner invites existing doodle */
   /* accounts by email; members get full edit access regardless of the   */
   /* link setting. Management is owner-only (members may remove          */
   /* themselves); the people list is visible to anyone with access.      */
@@ -80,7 +80,7 @@ export function mountCanvasMemberRoutes(app: express.Express): void {
       })
       .from(authSchema.user)
       .where(eq(authSchema.user.email, email))
-    if (!row) return res.status(404).json({ error: 'no doop account with that email — ask them to sign up first' })
+    if (!row) return res.status(404).json({ error: 'no Doodle account with that email — ask them to sign up first' })
     if (row.id === c.ownerId) return res.status(400).json({ error: 'the owner already has access' })
     const isNew = !c.memberIds?.includes(row.id)
     if (isNew) {

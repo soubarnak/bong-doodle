@@ -45,6 +45,8 @@ jobs:
       - run: bun run lint
       - run: bun run format:check
       - run: bun run doc-lint
+      # the product's former name, in text and file names
+      - run: bun run check:name
       # unused files, exports and dependencies (knip.jsonc)
       - run: bun run knip
 
@@ -55,6 +57,7 @@ jobs:
       - uses: ./.github/actions/setup
       # The Docker build stage uses Bun even for commands named `node`.
       - run: bun run --bun build
+      - run: bun run check:name dist
 
   # Booting a server per integration file is CPU-bound, so spread the work across runners.
   test:
@@ -71,11 +74,11 @@ jobs:
       # change what the suite runs on without a commit here.
       - uses: actions/cache@v6
         with:
-          path: ~/.cache/doop-chrome
+          path: ~/.cache/doodle-chrome
           key: chrome-${{ runner.os }}-${{ hashFiles('.chrome-version') }}
       - name: Install the pinned Chrome
         run: |
-          ./node_modules/.bin/browsers install "chrome@$(cat .chrome-version)" --path ~/.cache/doop-chrome > "$RUNNER_TEMP/chrome-install"
+          ./node_modules/.bin/browsers install "chrome@$(cat .chrome-version)" --path ~/.cache/doodle-chrome > "$RUNNER_TEMP/chrome-install"
           path=$(awk '{ print $2 }' "$RUNNER_TEMP/chrome-install")
           "$path" --version
           echo "CHROME_PATH=$path" >> "$GITHUB_ENV"

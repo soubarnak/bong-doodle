@@ -13,7 +13,7 @@ of it in frames). Editing the main edits the definition, and every instance foll
 
 ```mermaid
 flowchart LR
-  main["Main<br/>element with data-doop-component<br/>on the Components page"]
+  main["Main<br/>element with data-doodle-component<br/>on the Components page"]
   def[("Definition<br/>template · props · slots<br/>css · head · rev / renderRev")]
   i1["Instance in frame A<br/>label=&quot;Start free&quot;"]
   i2["Instance in frame B<br/>tone=&quot;ghost&quot;"]
@@ -25,13 +25,13 @@ flowchart LR
   def -- "rendered into" --> i3
 ```
 
-| Term       | What it is                                                                                    | In the markup                                           |
-| ---------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Main       | The element you edit to change the component                                                  | `data-doop-component="<id>"`                            |
-| Definition | The server's record: `template`, `props`, `slots`, scoped `css`, `head`, `rev`, `renderRev`   | `components` table (or the canvas actor)                |
-| Instance   | One use, expanded for rendering and linked to its definition                                  | `data-doop-instance`, `data-doop-rev`, `data-doop-id`   |
-| Short form | How agents write and read an instance, and how a frame stores one at rest                     | `<doop-use component="Button" label="Save"></doop-use>` |
-| Part       | Every element inside a component has a stable key, which is where per-instance overrides hang | `data-doop-part`                                        |
+| Term       | What it is                                                                                    | In the markup                                               |
+| ---------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Main       | The element you edit to change the component                                                  | `data-doodle-component="<id>"`                              |
+| Definition | The server's record: `template`, `props`, `slots`, scoped `css`, `head`, `rev`, `renderRev`   | `components` table (or the canvas actor)                    |
+| Instance   | One use, expanded for rendering and linked to its definition                                  | `data-doodle-instance`, `data-doodle-rev`, `data-doodle-id` |
+| Short form | How agents write and read an instance, and how a frame stores one at rest                     | `<doodle-use component="Button" label="Save"></doodle-use>` |
+| Part       | Every element inside a component has a stable key, which is where per-instance overrides hang | `data-doodle-part`                                          |
 
 ### Short form and full form
 
@@ -40,8 +40,8 @@ everything that reads markup see the **full form**, so comments, Layers and elem
 
 ```mermaid
 flowchart LR
-  short["Short form<br/>&lt;doop-use component=&quot;Button&quot; label=&quot;Save&quot;&gt;"]
-  full["Full form<br/>&lt;button class=&quot;btn&quot; data-doop-instance=… data-doop-rev=…&gt;<br/>&lt;span data-doop-part=…&gt;Save&lt;/span&gt;&lt;/button&gt;"]
+  short["Short form<br/>&lt;doodle-use component=&quot;Button&quot; label=&quot;Save&quot;&gt;"]
+  full["Full form<br/>&lt;button class=&quot;btn&quot; data-doodle-instance=… data-doodle-rev=…&gt;<br/>&lt;span data-doodle-part=…&gt;Save&lt;/span&gt;&lt;/button&gt;"]
   short -- "expanded on write and on read" --> full
   full -- "reconciled and compacted<br/>when stored or read by an agent" --> short
 ```
@@ -57,8 +57,8 @@ Write the main as ordinary HTML and mark what can change.
 
 ```html
 <button class="btn">
-  <span class="icon" data-doop-if="icon">★</span>
-  <span class="label" data-doop-prop="label">Buy now</span>
+  <span class="icon" data-doodle-if="icon">★</span>
+  <span class="label" data-doodle-prop="label">Buy now</span>
 </button>
 ```
 
@@ -89,20 +89,20 @@ Created with `create_component` (`name: "Button"`, the HTML and the CSS above, a
 Used in a frame:
 
 ```html
-<doop-use component="Button" label="Start free"></doop-use>
-<doop-use component="Button" label="Learn more" tone="ghost" size="sm" icon="false"></doop-use>
+<doodle-use component="Button" label="Start free"></doodle-use>
+<doodle-use component="Button" label="Learn more" tone="ghost" size="sm" icon="false"></doodle-use>
 ```
 
 ### 2. A Card that nests the Button and has a slot
 
 ```html
 <article class="card">
-  <img class="card-cover" data-doop-prop="src:image" src="/a/cover.png" alt="" />
-  <h3 class="card-title" data-doop-prop="title">Pro</h3>
-  <p class="card-meta" data-doop-prop="meta">For growing teams</p>
-  <div class="card-body" data-doop-slot="body"><p>Body copy goes here.</p></div>
-  <footer class="card-actions" data-doop-slot="actions">
-    <doop-use component="Button" label="Open"></doop-use>
+  <img class="card-cover" data-doodle-prop="src:image" src="/a/cover.png" alt="" />
+  <h3 class="card-title" data-doodle-prop="title">Pro</h3>
+  <p class="card-meta" data-doodle-prop="meta">For growing teams</p>
+  <div class="card-body" data-doodle-slot="body"><p>Body copy goes here.</p></div>
+  <footer class="card-actions" data-doodle-slot="actions">
+    <doodle-use component="Button" label="Open"></doodle-use>
   </footer>
 </article>
 ```
@@ -123,8 +123,8 @@ Used in a frame:
 
 ```html
 <section class="pricing">
-  <doop-use component="Card" title="Starter" meta="For one person"></doop-use>
-  <doop-use component="Card" title="Pro" meta="For growing teams">
+  <doodle-use component="Card" title="Starter" meta="For one person"></doodle-use>
+  <doodle-use component="Card" title="Pro" meta="For growing teams">
     <template slot="body"
       ><ul>
         <li>Unlimited canvases</li>
@@ -132,10 +132,10 @@ Used in a frame:
       </ul></template
     >
     <template slot="actions">
-      <doop-use component="Button" label="Upgrade"></doop-use>
-      <doop-use component="Button" label="Compare plans" tone="ghost"></doop-use>
+      <doodle-use component="Button" label="Upgrade"></doodle-use>
+      <doodle-use component="Button" label="Compare plans" tone="ghost"></doodle-use>
     </template>
-  </doop-use>
+  </doodle-use>
 </section>
 ```
 
@@ -162,51 +162,51 @@ flowchart TB
 ```
 
 Change the Button's main (say, its radius) and all four buttons follow, including the one fixed inside the Card's
-template, because the Card's main nests it as `<doop-use>`.
+template, because the Card's main nests it as `<doodle-use>`.
 
 ## Props
 
-Props are declared in the template with `data-doop-prop`, or inferred, and set on an instance as attributes.
+Props are declared in the template with `data-doodle-prop`, or inferred, and set on an instance as attributes.
 
-| Template markup                               | What the prop fills                                               |
-| --------------------------------------------- | ----------------------------------------------------------------- |
-| `data-doop-prop="label"`                      | The element's text                                                |
-| `data-doop-prop="photo"` on `img`, `video`, … | `src` (on `input`: `value`), since those have no text             |
-| `data-doop-prop="src:image"`                  | An attribute (`href:link`, `aria-expanded:open`, …)               |
-| `data-doop-prop="style.color:accent"`         | One style property                                                |
-| `data-doop-prop="--card-accent:accent"`       | A custom property, for CSS to read                                |
-| `data-doop-prop="title, href:link"`           | Two bindings separated by a comma, for the text and `href`        |
-| `data-doop-if="icon"`                         | A boolean prop: the element is shown only when it is on           |
-| An **enum** prop in the definition            | No markup: it sets `data-<name>` on the root, so a variant is CSS |
+| Template markup                                 | What the prop fills                                               |
+| ----------------------------------------------- | ----------------------------------------------------------------- |
+| `data-doodle-prop="label"`                      | The element's text                                                |
+| `data-doodle-prop="photo"` on `img`, `video`, … | `src` (on `input`: `value`), since those have no text             |
+| `data-doodle-prop="src:image"`                  | An attribute (`href:link`, `aria-expanded:open`, …)               |
+| `data-doodle-prop="style.color:accent"`         | One style property                                                |
+| `data-doodle-prop="--card-accent:accent"`       | A custom property, for CSS to read                                |
+| `data-doodle-prop="title, href:link"`           | Two bindings separated by a comma, for the text and `href`        |
+| `data-doodle-if="icon"`                         | A boolean prop: the element is shown only when it is on           |
+| An **enum** prop in the definition              | No markup: it sets `data-<name>` on the root, so a variant is CSS |
 
 Prop types: `text`, `image`, `link`, `enum`, `boolean`. A prop left off an instance keeps its default. A bad name or
 value comes back in the write's result as a `COMPONENT` note listing what is allowed.
 
-**Inferred props.** Markup with no `data-doop-prop` of its own gets props for its leaf text, image sources and link
+**Inferred props.** Markup with no `data-doodle-prop` of its own gets props for its leaf text, image sources and link
 targets, named by what the element is (`data-name`, else its last non-utility class, else `title` for a heading,
 `label` for a button or link, `image`, `item`, `text`). `create_component` lists them as `inferred_props`;
 `auto_props=false` turns this off.
 
 ## Slots
 
-A slot is a spot each instance fills with its own markup. Mark it with `data-doop-slot="<name>"` (and optionally
-`data-doop-slot-suggest` to suggest components for it). What the main holds there is the default.
+A slot is a spot each instance fills with its own markup. Mark it with `data-doodle-slot="<name>"` (and optionally
+`data-doodle-slot-suggest` to suggest components for it). What the main holds there is the default.
 
 - `<template slot="actions">…</template>` fills a named slot.
-- A plain child of `<doop-use>` goes to the first slot; `<doop-use slot="actions" …>` names one directly.
+- A plain child of `<doodle-use>` goes to the first slot; `<doodle-use slot="actions" …>` names one directly.
 - Slot content is part of the instance, not the definition: changing the main never touches it.
 - It is stored under the slot's part key as well as its name, so it stays in its slot when slots are renamed or
   swapped, and is not shown while its slot is gone.
 
 ## Nesting
 
-A main can hold `<doop-use>`, and a change to the inner component reaches every main that uses it and every instance
+A main can hold `<doodle-use>`, and a change to the inner component reaches every main that uses it and every instance
 of those. Build from the smallest piece up: Button and NavItem first, then the Sidebar and Card that hold them.
 `create_components` makes up to 12 in one call, in order, so a later entry can nest an earlier one.
 
-**Props do not pass through.** A component cannot hand its own props on to one nested in it: `data-doop-prop` on a
-`<doop-use>` is dropped with a note. Give the nested one fixed values, or make that spot a slot so each instance
-supplies its own `<doop-use>` (the `actions` slot above).
+**Props do not pass through.** A component cannot hand its own props on to one nested in it: `data-doodle-prop` on a
+`<doodle-use>` is dropped with a note. Give the nested one fixed values, or make that spot a slot so each instance
+supplies its own `<doodle-use>` (the `actions` slot above).
 
 A **state belongs to the item** as a prop (`active="true"`, `state="selected"`), not to a parent rule that picks one
 child out.
@@ -218,7 +218,7 @@ flowchart LR
   css["CSS passed to create_component / update_component<br/>(or the main's frame stylesheet)"]
   match{"Does the rule name<br/>something in the main?"}
   anch{"Anchored to the component?<br/>state, script-added element,<br/>theme class"}
-  kept["Kept, scoped to instances<br/>:where([data-doop-instance=…])"]
+  kept["Kept, scoped to instances<br/>:where([data-doodle-instance=…])"]
   unm["Kept, scoped by its subject<br/>noted as css_unmatched"]
   drop["Left out<br/>noted as css_not_kept"]
   frame["Composed into each frame<br/>that uses the component,<br/>never stored in it"]
@@ -232,7 +232,7 @@ flowchart LR
   unm --> frame
 ```
 
-- **Scoping.** A component's rules are wrapped in `:where([data-doop-instance="<id>"])`, which adds no specificity: they
+- **Scoping.** A component's rules are wrapped in `:where([data-doodle-instance="<id>"])`, which adds no specificity: they
   style only that component's instances, at the specificity the selector had in the main.
 - **Not isolated.** There is no `@scope` or shadow DOM: a frame's own rule for the same class still applies to an
   instance.
@@ -265,15 +265,15 @@ The compact frame stores each difference in the existing `overrides` attribute. 
 placement sets its label, changes the width and customizes a hint. Other fields still follow the main.
 
 ```html
-<doop-use
+<doodle-use
   component="cbutton001"
   id="abc123"
   label="Save"
   overrides='{"hint":{"style":{"color":"purple"},"text":"Only here"},"root":{"style":{"width":"160px"}}}'
-></doop-use>
+></doodle-use>
 ```
 
-The keys `root` and `hint` come from `data-doop-part` in this definition. A nested child's
+The keys `root` and `hint` come from `data-doodle-part` in this definition. A nested child's
 assignments live under the parent's keyed `use` entry. A compatible child swap records `swap` there
 and starts the replacement at its defaults. **Reset** beside a local style removes that assignment
 and resumes inheritance. A stored `null` style suppresses the main's inline declaration.
@@ -297,9 +297,9 @@ reconciles it using the following rules.
 | Children moved or added               | An `html` override on that one element |
 | A value set back to the template's    | The override is removed                |
 
-Expanded HTML carries the local markers in `data-doop-overrides`. Compact storage uses the same
+Expanded HTML carries the local markers in `data-doodle-overrides`. Compact storage uses the same
 part keys and values as previous canvases. A main change can still remove or replace a keyed part.
-Detaching (`data-doop-detached-from`) freezes a copy.
+Detaching (`data-doodle-detached-from`) freezes a copy.
 
 ## Guarded instance edits
 
@@ -334,7 +334,7 @@ sequenceDiagram
   participant F as Other frames in memory
 
   W->>P: frame HTML (short or full form)
-  P->>P: 1. expand <doop-use> (at string level)
+  P->>P: 1. expand <doodle-use> (at string level)
   P->>D: 2. a changed main becomes a new revision
   P->>P: 3. reconcile each instance against the revision it was rendered from;<br/>differences become overrides, then render at the current revision
   P->>P: 4. compose component CSS and tokens for rendering;<br/>store the source with instances as references
@@ -354,7 +354,7 @@ not with today's template.
 | Server side                 | `server/components.ts`, `server/propagation.ts`, `server/componentLibrary.ts`                 |
 | Agent tools (MCP, resident) | `server/componentTools.ts`; agent guidance is `COMPONENTS` in `server/guide.ts`               |
 | Editor                      | `src/lib/components.ts`, `ComponentsPanel.tsx`, `ComponentSection.tsx`, `LibrarySection.tsx`  |
-| CLI                         | `designs/components/` after `doop pull` ([docs/cli.md](../cli.md#components))                 |
+| CLI                         | `designs/components/` after `doodle pull` ([docs/cli.md](../cli.md#components))               |
 
 Workspace libraries (publish once, use on every canvas of a workspace) are in
 [.context/specs/workspace-component-library.md](../../.context/specs/workspace-component-library.md).

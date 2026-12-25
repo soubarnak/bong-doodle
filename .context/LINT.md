@@ -1,4 +1,4 @@
-# LINT - doop
+# LINT - doodle
 
 How lint is put together and tested: the rule set, the rules ported from ESLint, the JS plugins and the tests that
 hold them. Read on demand (not auto-imported): open it before changing `.oxlintrc.json`, a lint plugin in `scripts/`
@@ -26,7 +26,7 @@ or a lint test. The rules code has to follow are in [CODESTYLE.md](CODESTYLE.md#
     `font-black` / `font-[…]`, and no hex colours in `bg-[#…]` / `text-[#…]` / `border-[#…]` (compose
     `src/components/ui`, the named scale and the colour tokens instead; `src/components/ui/**` is exempt, and
     nothing else is).
-  - `doop/isolated-functions` on `server/`, `shared/` and `cli/`
+  - `doodle/isolated-functions` on `server/`, `shared/` and `cli/`
     ([CODESTYLE.md](CODESTYLE.md#isolated-functions)).
 - `public/**/*.js` (the embeddable snippet) is treated as plain, unbundled, ES5-flavoured browser
   JS on purpose - it ships as-is to run wherever the host page runs. It gets a relaxed rule set
@@ -35,14 +35,14 @@ or a lint test. The rules code has to follow are in [CODESTYLE.md](CODESTYLE.md#
 ## JS plugins
 
 - `eslint-js` is `oxlint-plugin-eslint`, the Oxc team's build of ESLint's own rules as an oxlint JS plugin, kept at
-  oxlint's version; `no-restricted-syntax` is the one rule used from it, since oxlint has no native one. `doop`,
+  oxlint's version; `no-restricted-syntax` is the one rule used from it, since oxlint has no native one. `doodle`,
   `boundaries` and `fast-tests` are this repo's own JS plugins (`scripts/lint-isolated-functions.mjs`,
   `scripts/lint-import-boundaries.mjs`, `scripts/lint-fast-tests.mjs`). None of them loads type information.
 - `fast-tests/no-isolated-apis` holds a `tests/**/*.fast.test.{ts,tsx}` file, which runs without isolation
   ([TESTING.md](TESTING.md)), to what is safe there: no `vi.mock`, `vi.doMock`, `vi.hoisted`, `vi.resetModules`,
   `vi.stubGlobal`, `vi.stubEnv` or `vi.useFakeTimers`, and no `@vitest-environment` (found anywhere in the file's
   text, with vitest's own pattern). Its message says the fix: drop `.fast` from the file name.
-- `doop/isolated-functions` is eslint-plugin-unicorn's rule of that name, written out as an oxlint JS plugin with its
+- `doodle/isolated-functions` is eslint-plugin-unicorn's rule of that name, written out as an oxlint JS plugin with its
   messages kept: the package itself needs ESLint beside it.
 
 ## Tests that hold the rules

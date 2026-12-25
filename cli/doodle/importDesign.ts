@@ -12,7 +12,7 @@ import { readPaperCache, writePaperCache, type PaperArtboard, type PaperCache, t
 import { slugOf } from './project.ts'
 
 /**
- * `doop import`: designs made elsewhere onto the canvas as frames, converted by rule and not by
+ * `doodle import`: designs made elsewhere onto the canvas as frames, converted by rule and not by
  * a model. `import jsx` takes files of static JSX; `import paper` reads the artboards of a Paper
  * file through Paper's own MCP server (`get_basic_info`, then `get_jsx` per artboard, then
  * `get_tokens` for the tokens they name). Either way the JSX becomes the HTML React would render
@@ -26,12 +26,12 @@ import { slugOf } from './project.ts'
  */
 
 const USAGE = [
-  'doop import paper --id <artboard id>… --file <name, id or link> [--name "Hero"] [--page <page>] [-o <dir>]',
-  'doop import paper <artboard name>… --file <…>    by name, which takes the artboard list first',
-  'doop import paper --all --file <…>     every artboard of the file (one Paper call each)',
-  "doop import paper list --file <…>      the file's artboards with their ids; imports nothing",
-  "doop import paper login | logout       sign in to Paper's remote server (no desktop app needed)",
-  'doop import jsx <file.jsx>… [--name "Hero"] [--width 1440] [--height 900] [--page <page>] [-o <dir>]',
+  'doodle import paper --id <artboard id>… --file <name, id or link> [--name "Hero"] [--page <page>] [-o <dir>]',
+  'doodle import paper <artboard name>… --file <…>    by name, which takes the artboard list first',
+  'doodle import paper --all --file <…>     every artboard of the file (one Paper call each)',
+  "doodle import paper list --file <…>      the file's artboards with their ids; imports nothing",
+  "doodle import paper login | logout       sign in to Paper's remote server (no desktop app needed)",
+  'doodle import jsx <file.jsx>… [--name "Hero"] [--width 1440] [--height 900] [--page <page>] [-o <dir>]',
   '',
   'Options',
   '  --file <name, id or link>  the Paper file, needed when none is open (also PAPER_FILE)',
@@ -298,7 +298,7 @@ function artboardNamed(artboards: PaperArtboard[], ref: string): PaperArtboard |
   if (named.length > 1)
     throw usage(
       `${named.length} artboards are named "${ref}": pass the one you mean as --id`,
-      `${artboardTable(named.slice(0, 12)).join('\n')}${named.length > 12 ? '\n…' : ''}\n\`doop import paper list\` shows them all`,
+      `${artboardTable(named.slice(0, 12)).join('\n')}${named.length > 12 ? '\n…' : ''}\n\`doodle import paper list\` shows them all`,
     )
   return named[0]
 }
@@ -325,7 +325,7 @@ async function listArtboards(
   return { fileId, artboards }
 }
 
-/** `doop import paper list`: the file's artboards, from memory when it has them, so that one of several of a
+/** `doodle import paper list`: the file's artboards, from memory when it has them, so that one of several of a
  *  name can be imported by its id. */
 async function paperArtboards(context: Context, peer: Peer, cache: PaperCache): Promise<PaperArtboard[]> {
   const ref = (context.flags.file ?? context.env.PAPER_FILE)?.trim()
@@ -393,7 +393,7 @@ async function paperDesigns(context: Context, peer: Peer, cache: PaperCache, wan
             throw new CliError(
               `no artboard "${name}" in the Paper file`,
               EXIT.notFound,
-              `it has: ${[...new Set(listed.artboards.map((artboard) => artboard.name))].slice(0, 20).join(', ')}\n\`doop import paper list\` shows them with their ids`,
+              `it has: ${[...new Set(listed.artboards.map((artboard) => artboard.name))].slice(0, 20).join(', ')}\n\`doodle import paper list\` shows them with their ids`,
             )
           return found
         })
@@ -495,7 +495,7 @@ async function landTokens(context: Context, tokens: Token[], current: Map<string
 }
 
 function fileDesigns(context: Context, files: string[]): Design[] {
-  if (!files.length) throw usage('usage: doop import jsx <file.jsx>…')
+  if (!files.length) throw usage('usage: doodle import jsx <file.jsx>…')
   if (context.flags.name && files.length > 1) throw usage('--name names one frame: pass one file with it')
   return files.map((file) => {
     const path = resolve(context.cwd, file)
@@ -580,7 +580,7 @@ export async function importDesign(context: Context): Promise<Outcome> {
     if (!listing && !rest.length && !ids.length && !context.flags.all)
       throw usage(
         'say which artboards to import with --id (or by name), or pass --all for every one in the file',
-        '`doop import paper list` shows them with their ids',
+        '`doodle import paper list` shows them with their ids',
       )
     if (context.flags.all && rest.length) throw usage('--all takes no artboard names')
     /* Paper's desktop app unless this machine signed in to its remote server */
@@ -597,14 +597,14 @@ export async function importDesign(context: Context): Promise<Outcome> {
       })
       .catch((error: unknown) => {
         if (refused(error) && error instanceof CliError && target.startsWith('http'))
-          throw new CliError(error.message, EXIT.auth, 'run `doop import paper login` to sign in to Paper')
+          throw new CliError(error.message, EXIT.auth, 'run `doodle import paper login` to sign in to Paper')
         /* nothing was set up: the fallback is the desktop app's command, which may not be there,
            or may be another program of that name */
         if (target === PAPER_DEFAULT)
           throw new CliError(
             'not connected to Paper',
             EXIT.auth,
-            'run `doop import paper login` to sign in, or open the Paper desktop app (its `paper mcp` did not answer)',
+            'run `doodle import paper login` to sign in, or open the Paper desktop app (its `paper mcp` did not answer)',
           )
         throw error
       })

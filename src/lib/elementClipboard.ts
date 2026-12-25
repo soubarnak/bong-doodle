@@ -40,7 +40,7 @@ export function writePickedClipboard(
       if (isStandalonePick(frame, selectors)) return
       // Measure before a cut removes the originals. An immediate paste waits on this same copy.
       const measure = selectors.map(async (selector) => {
-        const hit = await requestFrame(frame.id, 'doop:locate', { selector }).catch(() => null)
+        const hit = await requestFrame(frame.id, 'doodle:locate', { selector }).catch(() => null)
         if (!hit?.rect) return
         const { rect, rotation } = hit
         const { width, height } = rotation && hit.box ? hit.box : rect

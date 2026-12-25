@@ -19,20 +19,20 @@ enum AgentMark {
         switch key {
         case "claude": path = SVGPath.parse(claude)
         case "openai": path = SVGPath.parse(openai)
-        default: path = doopMark()
+        default: path = doodleMark()
         }
         cache[key] = path
         return path
     }
 
-    /// Which mark an agent name gets: "claude", "openai", or "doop".
+    /// Which mark an agent name gets: "claude", "openai", or "doodle".
     static func brand(for name: String) -> String {
         let n = name.lowercased()
-        return n.contains("claude") ? "claude" : (n.contains("codex") || n.contains("gpt")) ? "openai" : "doop"
+        return n.contains("claude") ? "claude" : (n.contains("codex") || n.contains("gpt")) ? "openai" : "doodle"
     }
 
     /// The Doodle mark: a half disc with a dot at its foot (viewBox 42 32 118 137, translated by 14).
-    static func doopMark() -> CGPath {
+    static func doodleMark() -> CGPath {
         let p = CGMutablePath()
         p.move(to: CGPoint(x: 92, y: 36))
         p.addArc(center: CGPoint(x: 92, y: 100), radius: 64, startAngle: -.pi / 2, endAngle: .pi / 2, clockwise: false)

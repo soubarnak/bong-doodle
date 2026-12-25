@@ -12,8 +12,8 @@ describe.skipIf(!findBrowserPath())('design-sync stylesheet urls', () => {
     const page = await pages.open()
     const upload = page.waitForRequest((request) => request.url().includes('/ingest/') && request.method() === 'POST')
     await page.goto(fixtureUrl('syncCss.html'))
-    await page.waitForFunction(() => 'doopSync' in window)
-    await page.evaluate(() => (window as unknown as { doopSync: { capture(): void } }).doopSync.capture())
+    await page.waitForFunction(() => 'doodleSync' in window)
+    await page.evaluate(() => (window as unknown as { doodleSync: { capture(): void } }).doodleSync.capture())
 
     const { html } = JSON.parse((await upload).postData()!) as { html: string }
     expect(html).toContain('url("data:font/woff2;base64,')

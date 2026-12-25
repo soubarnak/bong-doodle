@@ -182,11 +182,11 @@ page: [INDEX.md](INDEX.md).
   `canvasListIndexes.test.ts` (the canvas lists find their rows by index).
 - Local apps (`bun run local`, `scripts/local/index.ts`): a
   running copy of a checkout to try a change in, signed in and seeded, several at once. `up [name]` starts it at
-  `http://<name>.doop.localhost:<port>` (the name defaults to the branch; web ports from 4301, the API 100 above),
+  `http://<name>.doodle.localhost:<port>` (the name defaults to the branch; web ports from 4301, the API 100 above),
   `sign-in` opens a new link, `status` lists the apps, `down [name] [--all] [--delete]` stops them.
   - Names, not ports, keep apps apart: Chrome resolves every `*.localhost` name to this machine and keeps cookies
     per host, while `localhost:4301` and `localhost:4302` would share one sign-in.
-  - Each app's database, uploads and logs are in `~/.doop-local/<name>/`, the server's working directory, never
+  - Each app's database, uploads and logs are in `~/.doodle-local/<name>/`, the server's working directory, never
     the checkout's `data/`. `down` keeps them for the next `up`; `--fresh` starts over and seeds again.
   - Dev mode runs the checkout's server under `--watch` and its Vite, as `bun run dev`; `--prod` builds the web
     app and serves it from the server with `NODE_ENV=production`, for performance work. Both build the downloads
@@ -215,7 +215,7 @@ page: [INDEX.md](INDEX.md).
   component rows), and about a minute and a half more the first time, to build the seed.
   - `--scale` (or `BENCH_SCALE`, default 0.1) sets the size of the sample data.
     Other options include `--boots` (default 3) and `--fresh` (rebuild the seed). The seed is cached in the temp
-    directory per scale and schema (`doop-bench-seed-*`); bump `SEED_VERSION` when its shape
+    directory per scale and schema (`doodle-bench-seed-*`); bump `SEED_VERSION` when its shape
     changes.
   - The seed: a server on an empty database, where the bench account and an agent key build a
     model canvas over MCP (40 tokens, 20 components of about 6 KB, 60 frames at typical HTML
@@ -275,7 +275,7 @@ page: [INDEX.md](INDEX.md).
     `--quick` (the first canvas, three rounds, about 4 minutes) while working on one. `--canvas`, `--gestures` and
     `--rounds` narrow either. Rounds alternate the two builds (base, branch, then branch, base), so a busy machine
     slows both alike.
-  - The builds: the ref is checked out once per commit into the temp directory (`doop-bench-canvas/builds/`,
+  - The builds: the ref is checked out once per commit into the temp directory (`doodle-bench-canvas/builds/`,
     borrowing the working tree's `node_modules`, with a warning when its lockfile differs) and built with
     `vite build`; the working tree is built on every run. Each build's own server runs with
     `NODE_ENV=production` on a copy of the seed, on a free port.
@@ -287,9 +287,9 @@ page: [INDEX.md](INDEX.md).
     views do (open the 84-icon frame and the first screen, edit a Card copy's title) with Web Inspector's Timelines
     recording, against main.
   - The benchmark includes `synthetic-60` and `synthetic-400`, landing pages, cards and phone screens on one
-    page (`synthetic.ts`, photos generated into the temp directory). To add a local sample, set `DOOP_AGENT_KEY`
+    page (`synthetic.ts`, photos generated into the temp directory). To add a local sample, set `DOODLE_AGENT_KEY`
     to an agent key for your instance and run `node scripts/bench-canvas/capture.ts --canvas=<id> --base=<origin>`.
-    The script reads the canvas and downloads its assets into the ignored `fixtures/doop-site/` directory.
+    The script reads the canvas and downloads its assets into the ignored `fixtures/doodle-site/` directory.
     Use the same sample throughout a comparison. The asset
     server on port 4499 (`BENCH_ASSET_PORT`) serves both. The component-heavy canvas the server bench also
     measures (`scripts/bench/componentCanvas.ts`: an `Icon` sprite of 105 glyphs, a `Button`, a `Card` nesting
@@ -310,7 +310,7 @@ page: [INDEX.md](INDEX.md).
     covers the middle of the canvas.
   - The rows: per gesture, fps while the input runs, the worst frame, how long the camera kept moving after the
     last input, and blank frames on screen (frame-seconds); for the open, every frame document in
-    (`doop:frame-updated`; all of the page's frames, on screen or not), the screen complete, the longest task and
+    (`doodle:frame-updated`; all of the page's frames, on screen or not), the screen complete, the longest task and
     Chrome's memory once settled; for the edit in a copy, from the Escape until the answer to its
     `PATCH /api/frames/:id` is in (the run fails when that answer lacks the typed text); Chrome's CPU while idle
     (all its processes) and its memory at the end. Memory is the operating system's count for all of Chrome's
@@ -321,7 +321,7 @@ page: [INDEX.md](INDEX.md).
     parent's process, since Chrome 158 dies of one written into a blank tab otherwise; one that brings Chrome down
     anyway gets none and is not judged),
     and a frame on screen counts as blank when half the cells where its reference has texture are flat. Raw results, with every run's camera log, are saved in
-    `doop-bench-canvas/results/`.
+    `doodle-bench-canvas/results/`.
   - Reading it: each cell is the median of the rounds with their range. A branch row is marked better or worse
     when every branch run is outside the range the base showed against itself (the two ranges do not meet) and
     the medians differ by at least a floor (a frame at 60 Hz, two for the camera stopping, 3 fps, 0.2

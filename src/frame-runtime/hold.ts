@@ -1,4 +1,4 @@
-/* The design's animations held still while the canvas zooms (doop:hold). A
+/* The design's animations held still while the canvas zooms (doodle:hold). A
    frame whose animations run draws itself again on every step of a zoom, at
    the canvas's pixel density; held, it is drawn once per step like a still
    page, and it goes on from where it stopped once the zoom rests.
@@ -14,7 +14,7 @@
 
    Only a frame that animates is told to hold: a message wakes a frame, and
    on a canvas of hundreds the messages alone made a zoom lag. So the runtime
-   says once that its document animates (doop:animates), on the browser's own
+   says once that its document animates (doodle:animates), on the browser's own
    event when a CSS animation or an SVG <animate> starts. A frame whose only
    animations are a script's Web Animations goes unheld. */
 
@@ -35,7 +35,7 @@ let unseen = false
 function tellAnimates(): void {
   if (told) return
   told = true
-  postToEditor({ type: 'doop:animates' })
+  postToEditor({ type: 'doodle:animates' })
 }
 
 export function installHold(): void {

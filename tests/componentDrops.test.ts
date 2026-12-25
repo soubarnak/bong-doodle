@@ -28,7 +28,7 @@ const { componentWriteNotes, runComponentTool } = await import('../server/compon
 
 /**
  * Two ways a component went missing in agents' frames with nothing said: an image prop bound
- * by a bare name filled the <img>'s text instead of its src, and a <doop-use> that rendered
+ * by a bare name filled the <img>'s text instead of its src, and a <doodle-use> that rendered
  * nothing (an unclosed one, which also swallowed every one after it, or an empty main).
  */
 
@@ -72,44 +72,47 @@ describe('an image prop bound by a bare name', () => {
   it('fills the image’s src, and is typed as an image', async () => {
     const canvasId = await canvasWith({
       Cover:
-        '<figure class="cover"><img data-doop-prop="artwork" src="/a/one.png" alt=""><figcaption data-doop-prop="title">One</figcaption></figure>',
+        '<figure class="cover"><img data-doodle-prop="artwork" src="/a/one.png" alt=""><figcaption data-doodle-prop="title">One</figcaption></figure>',
     })
     const def = store.getComponents(canvasId).find((component) => component.name === 'Cover')!
     expect(def.props.find((prop) => prop.name === 'artwork')?.type).toBe('image')
-    const { html, notes } = write(canvasId, '<doop-use component="Cover" artwork="/a/two.png" title="Two"></doop-use>')
+    const { html, notes } = write(
+      canvasId,
+      '<doodle-use component="Cover" artwork="/a/two.png" title="Two"></doodle-use>',
+    )
     expect(notes).toEqual([])
     expect(html).toMatch(/<img[^>]*src="\/a\/two\.png"/)
     expect(html).toContain('>Two</figcaption>')
   })
 })
 
-describe('a <doop-use> that would render nothing', () => {
+describe('a <doodle-use> that would render nothing', () => {
   it('takes an unclosed one from a person as empty, says so, and still expands the ones after it', async () => {
     const canvasId = await canvasWith({
-      Header: '<header class="hd"><b data-doop-prop="brand">Keep</b></header>',
-      Footer: '<footer class="ft"><small data-doop-prop="note">© Keep</small></footer>',
+      Header: '<header class="hd"><b data-doodle-prop="brand">Keep</b></header>',
+      Footer: '<footer class="ft"><small data-doodle-prop="note">© Keep</small></footer>',
     })
     const { html, notes } = write(
       canvasId,
-      '<doop-use component="Header" brand="Acme"><main>Body</main><doop-use component="Footer" note="© Acme"></doop-use>',
+      '<doodle-use component="Header" brand="Acme"><main>Body</main><doodle-use component="Footer" note="© Acme"></doodle-use>',
       person,
     )
     expect(html).toContain('>Acme</b>')
     expect(html).toContain('>© Acme</small>')
     expect(html).toContain('<main>Body</main>')
-    expect(html).not.toContain('<doop-use')
-    expect(notes).toEqual([expect.stringContaining('<doop-use component="Header"> was never closed')])
+    expect(html).not.toContain('<doodle-use')
+    expect(notes).toEqual([expect.stringContaining('<doodle-use component="Header"> was never closed')])
   })
 
   it('leaves an open one alone mid-stream, until the stream is done', async () => {
-    const canvasId = await canvasWith({ Header: '<header class="hd"><b data-doop-prop="brand">Keep</b></header>' })
+    const canvasId = await canvasWith({ Header: '<header class="hd"><b data-doodle-prop="brand">Keep</b></header>' })
     const frame = actions.createFrame(canvasId, { name: 'Stream' }, agent)!
-    actions.appendFrameHtml(frame.id, '<html><head></head><body><doop-use component="Header" brand="Acme">', agent, {
+    actions.appendFrameHtml(frame.id, '<html><head></head><body><doodle-use component="Header" brand="Acme">', agent, {
       start: true,
     })
-    expect(store.getFrame(frame.id)!.html).toContain('<doop-use component="Header"')
+    expect(store.getFrame(frame.id)!.html).toContain('<doodle-use component="Header"')
     expect(componentWriteNotes(store.getFrame(frame.id)!)).toEqual([])
-    actions.appendFrameHtml(frame.id, '</doop-use></body></html>', agent, { done: true })
+    actions.appendFrameHtml(frame.id, '</doodle-use></body></html>', agent, { done: true })
     expect(store.getFrame(frame.id)!.html).toContain('>Acme</b>')
     expect(componentWriteNotes(store.getFrame(frame.id)!)).toEqual([])
   })
@@ -118,17 +121,17 @@ describe('a <doop-use> that would render nothing', () => {
     const { contextFor } = await import('../server/components.ts')
     const { renderInstance } = await import('../server/componentEngine.ts')
     const canvasId = await canvasWith({
-      Card: '<article class="card"><div data-doop-slot="body"></div></article>',
-      Badge: '<span class="badge" data-doop-prop="label">New</span>',
+      Card: '<article class="card"><div data-doodle-slot="body"></div></article>',
+      Badge: '<span class="badge" data-doodle-prop="label">New</span>',
     })
     const card = store.getComponents(canvasId).find((component) => component.name === 'Card')!
     const slotKey =
-      /data-doop-slot="body"[^>]*data-doop-part="([^"]+)"|data-doop-part="([^"]+)"[^>]*data-doop-slot="body"/.exec(
+      /data-doodle-slot="body"[^>]*data-doodle-part="([^"]+)"|data-doodle-part="([^"]+)"[^>]*data-doodle-slot="body"/.exec(
         card.template,
       )!
     const key = slotKey[1] ?? slotKey[2]!
     /* override html is stored as written, so an unclosed tag in it survives to the render */
-    const html = '<doop-use component="Badge" label="One"><doop-use component="Badge" label="Two"></doop-use>'
+    const html = '<doodle-use component="Badge" label="One"><doodle-use component="Badge" label="Two"></doodle-use>'
     const ctx = contextFor(canvasId)
     const rendered = renderInstance(card, card, { parts: { [key]: { html } } }, 'x1', { ctx, stack: [] })!
     const { serializeOuter } = await import('parse5')
@@ -136,16 +139,16 @@ describe('a <doop-use> that would render nothing', () => {
     expect(out).toContain('>One</span>')
     expect(out).toContain('>Two</span>')
     /* the stored override keeps its source in the marker; what renders in the slot is two badges */
-    expect(out.split('data-doop-slot="body"')[1]).not.toContain('<doop-use')
+    expect(out.split('data-doodle-slot="body"')[1]).not.toContain('<doodle-use')
     expect(ctx.issues.some((issue) => issue.code === 'unclosed_use')).toBe(true)
   })
 
   it('reports an empty main that a stream chunk expanded before the stream ended', async () => {
-    const canvasId = await canvasWith({ Badge: '<span class="badge" data-doop-prop="label">New</span>' })
+    const canvasId = await canvasWith({ Badge: '<span class="badge" data-doodle-prop="label">New</span>' })
     const def = store.getComponents(canvasId).find((component) => component.name === 'Badge')!
     store.saveComponent(canvasId, { ...def, template: '' })
     const frame = actions.createFrame(canvasId, { name: 'Stream' }, agent)!
-    actions.appendFrameHtml(frame.id, '<html><head></head><body><doop-use component="Badge"></doop-use>', agent, {
+    actions.appendFrameHtml(frame.id, '<html><head></head><body><doodle-use component="Badge"></doodle-use>', agent, {
       start: true,
     })
     actions.appendFrameHtml(frame.id, '</body></html>', agent, { done: true })
@@ -155,15 +158,15 @@ describe('a <doop-use> that would render nothing', () => {
   })
 
   it('says so when the component’s main has no markup', async () => {
-    const canvasId = await canvasWith({ Badge: '<span class="badge" data-doop-prop="label">New</span>' })
+    const canvasId = await canvasWith({ Badge: '<span class="badge" data-doodle-prop="label">New</span>' })
     const def = store.getComponents(canvasId).find((component) => component.name === 'Badge')!
     store.saveComponent(canvasId, { ...def, template: '' })
-    const { notes } = write(canvasId, '<p>Hi <doop-use component="Badge"></doop-use></p>')
+    const { notes } = write(canvasId, '<p>Hi <doodle-use component="Badge"></doodle-use></p>')
     expect(notes).toEqual([expect.stringContaining('component “Badge” has no markup in its main')])
   })
 })
 
-describe('an agent write that leaves a <doop-use> open (#528)', () => {
+describe('an agent write that leaves a <doodle-use> open (#528)', () => {
   const refusal = async (run: () => unknown) => {
     const { WriteRefusedError } = await import('../server/writeRefusal.ts')
     try {
@@ -176,119 +179,119 @@ describe('an agent write that leaves a <doop-use> open (#528)', () => {
   }
   const partKey = (template: string) => {
     const slot =
-      /data-doop-slot="body"[^>]*data-doop-part="([^"]+)"|data-doop-part="([^"]+)"[^>]*data-doop-slot="body"/.exec(
+      /data-doodle-slot="body"[^>]*data-doodle-part="([^"]+)"|data-doodle-part="([^"]+)"[^>]*data-doodle-slot="body"/.exec(
         template,
       )!
     return slot[1] ?? slot[2]!
   }
 
-  it('names each <doop-use> a whole write would leave open, and only those', async () => {
+  it('names each <doodle-use> a whole write would leave open, and only those', async () => {
     const { unclosedUses } = await import('../server/componentEngine.ts')
     expect(
       unclosedUses(
-        '<doop-use component="Card"><p>a</p><doop-use component="Badge" label="x"></doop-use><doop-use component="Nav" />',
+        '<doodle-use component="Card"><p>a</p><doodle-use component="Badge" label="x"></doodle-use><doodle-use component="Nav" />',
       ),
     ).toEqual(['Card'])
     /* a tag in a script, a style or a comment is not a tag, nor is one inside a closed use's slot,
        nor a custom element whose name starts the same */
     expect(
-      unclosedUses('<script>const t = "<doop-use component=\'Card\'>"</script><!-- <doop-use component="Nav"> -->'),
+      unclosedUses('<script>const t = "<doodle-use component=\'Card\'>"</script><!-- <doodle-use component="Nav"> -->'),
     ).toEqual([])
     expect(
       unclosedUses(
-        '<doop-use component="Card"><p>x</p><!-- <doop-use component="Nav"> --><textarea><doop-use component="Nav"></textarea><doop-user-chip></doop-user-chip></doop-use>',
+        '<doodle-use component="Card"><p>x</p><!-- <doodle-use component="Nav"> --><textarea><doodle-use component="Nav"></textarea><doodle-user-chip></doodle-user-chip></doodle-use>',
       ),
     ).toEqual([])
     /* a custom element named like a stylesheet is not one: what follows it is read */
-    expect(unclosedUses('<style-chip>x</style-chip><doop-use component="Card"></doop-use>')).toEqual([])
-    expect(unclosedUses('<style-chip>x</style-chip><doop-use component="Card"><p>y</p>')).toEqual(['Card'])
+    expect(unclosedUses('<style-chip>x</style-chip><doodle-use component="Card"></doodle-use>')).toEqual([])
+    expect(unclosedUses('<style-chip>x</style-chip><doodle-use component="Card"><p>y</p>')).toEqual(['Card'])
     /* a tag whose end cannot be read (a quote never closed) stops the reader: it counts as open */
     expect(
       unclosedUses(
-        '<doop-use component="A"><doop-use component=B label=it\'s>x</doop-use><doop-use component="C"><p>y</p>',
+        '<doodle-use component="A"><doodle-use component=B label=it\'s>x</doodle-use><doodle-use component="C"><p>y</p>',
       ),
     ).toEqual(['A'])
     /* the component attribute itself, quoted or not */
-    expect(unclosedUses('<doop-use data-component="x" component="Card">')).toEqual(['Card'])
-    expect(unclosedUses('<doop-use component=Card>')).toEqual(['Card'])
+    expect(unclosedUses('<doodle-use data-component="x" component="Card">')).toEqual(['Card'])
+    expect(unclosedUses('<doodle-use component=Card>')).toEqual(['Card'])
   })
 
   it('words the refusal by where the tag is written', async () => {
     const { unclosedUseRefusal } = await import('../server/writeRefusal.ts')
     const two = unclosedUseRefusal(['Card', 'Hero'], 'frame')
     expect(two).toContain(
-      'Refused, nothing was written: <doop-use component="Card">, <doop-use component="Hero"> are opened and never closed',
+      'Refused, nothing was written: <doodle-use component="Card">, <doodle-use component="Hero"> are opened and never closed',
     )
     expect(two).toContain('Saved, each would be placed with no slot content')
-    expect(two).toContain('Close each with </doop-use> where its content ends')
+    expect(two).toContain('Close each with </doodle-use> where its content ends')
     expect(unclosedUseRefusal(['Card'], 'frame')).toContain('Saved, it would be placed')
-    expect(unclosedUseRefusal([''], 'frame')).toContain('a <doop-use> is opened')
+    expect(unclosedUseRefusal([''], 'frame')).toContain('a <doodle-use> is opened')
     expect(unclosedUseRefusal(['Card'], 'template')).toContain('Saved, it would be closed where its parent ends')
   })
 
   it('refuses an agent’s frame write and writes nothing; closed or self-closing it goes through', async () => {
-    const canvasId = await canvasWith({ Card: '<article class="card"><div data-doop-slot="body"></div></article>' })
+    const canvasId = await canvasWith({ Card: '<article class="card"><div data-doodle-slot="body"></div></article>' })
     const screens = () => store.getCanvas(canvasId)!.frames.filter((frame) => frame.name === 'Screen')
-    expect(await refusal(() => write(canvasId, '<doop-use component="Card"><p>Slot copy</p>'))).toContain(
-      '<doop-use component="Card"> is opened and never closed',
+    expect(await refusal(() => write(canvasId, '<doodle-use component="Card"><p>Slot copy</p>'))).toContain(
+      '<doodle-use component="Card"> is opened and never closed',
     )
     /* an escaped write is read as it is saved, decoded */
-    const escaped = page('<doop-use component="Card"><p>x</p>').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    const escaped = page('<doodle-use component="Card"><p>x</p>').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     expect(await refusal(() => actions.createFrame(canvasId, { name: 'Screen', html: escaped }, agent))).toContain(
       'never closed',
     )
     /* a tag that cannot be read to its end would be saved as text */
-    expect(await refusal(() => write(canvasId, '<doop-use component="Card" label="x>'))).toContain('never closed')
+    expect(await refusal(() => write(canvasId, '<doodle-use component="Card" label="x>'))).toContain('never closed')
     expect(screens()).toHaveLength(0)
 
     const { html, notes } = write(
       canvasId,
-      '<doop-use component="Card"><p>x</p></doop-use><doop-use component="Card" />',
+      '<doodle-use component="Card"><p>x</p></doodle-use><doodle-use component="Card" />',
     )
     expect(notes).toEqual([])
-    expect(html).not.toMatch(/<doop-use[\s/>]/)
+    expect(html).not.toMatch(/<doodle-use[\s/>]/)
   })
 
   it('reads the markup a use’s overrides carry, which renders on its own', async () => {
     const canvasId = await canvasWith({
-      Card: '<article class="card"><div data-doop-slot="body"></div></article>',
-      Badge: '<span class="badge" data-doop-prop="label">New</span>',
+      Card: '<article class="card"><div data-doodle-slot="body"></div></article>',
+      Badge: '<span class="badge" data-doodle-prop="label">New</span>',
     })
     const key = partKey(store.getComponents(canvasId).find((component) => component.name === 'Card')!.template)
-    const open = JSON.stringify({ [key]: { slot: '<doop-use component="Badge"><p>x</p>' } })
+    const open = JSON.stringify({ [key]: { slot: '<doodle-use component="Badge"><p>x</p>' } })
     /* single-quoted JSON, and the double-quoted form get_frame writes, its quotes as &quot; */
     for (const attr of [`'${open}'`, `"${open.replaceAll('"', '&quot;')}"`]) {
       expect(
-        await refusal(() => write(canvasId, `<doop-use component="Card" overrides=${attr}></doop-use>`)),
-      ).toContain('<doop-use component="Badge"> is opened and never closed')
+        await refusal(() => write(canvasId, `<doodle-use component="Card" overrides=${attr}></doodle-use>`)),
+      ).toContain('<doodle-use component="Badge"> is opened and never closed')
     }
     /* inside another use's slot too */
-    const nested = `<doop-use component="Card"><doop-use component="Card" overrides='${open}'></doop-use></doop-use>`
-    expect(await refusal(() => write(canvasId, nested))).toContain('<doop-use component="Badge">')
-    const closed = JSON.stringify({ [key]: { slot: '<doop-use component="Badge"></doop-use>' } })
-    expect(await refusal(() => write(canvasId, `<doop-use component="Card" overrides='${closed}'></doop-use>`))).toBe(
-      null,
-    )
+    const nested = `<doodle-use component="Card"><doodle-use component="Card" overrides='${open}'></doodle-use></doodle-use>`
+    expect(await refusal(() => write(canvasId, nested))).toContain('<doodle-use component="Badge">')
+    const closed = JSON.stringify({ [key]: { slot: '<doodle-use component="Badge"></doodle-use>' } })
+    expect(
+      await refusal(() => write(canvasId, `<doodle-use component="Card" overrides='${closed}'></doodle-use>`)),
+    ).toBe(null)
   })
 
   it('expands a use whose slot holds a tag that only looks like one, its content inside it', async () => {
-    const canvasId = await canvasWith({ Card: '<article class="card"><div data-doop-slot="body"></div></article>' })
+    const canvasId = await canvasWith({ Card: '<article class="card"><div data-doodle-slot="body"></div></article>' })
     const { html, notes } = write(
       canvasId,
-      '<doop-use component="Card"><p>One</p><!-- </doop-use> --><script>const t = "</doop-use>"</script><style-chip>s</style-chip><doop-user-chip>Two</doop-user-chip></doop-use><h4>after</h4>',
+      '<doodle-use component="Card"><p>One</p><!-- </doodle-use> --><script>const t = "</doodle-use>"</script><style-chip>s</style-chip><doodle-user-chip>Two</doodle-user-chip></doodle-use><h4>after</h4>',
     )
     expect(notes).toEqual([])
     const card = html.slice(html.indexOf('<article'), html.indexOf('</article>'))
     expect(card).toContain('<p>One</p>')
-    expect(card).toContain('<doop-user-chip>Two</doop-user-chip>')
+    expect(card).toContain('<doodle-user-chip>Two</doodle-user-chip>')
     expect(html.indexOf('<h4>after</h4>')).toBeGreaterThan(html.indexOf('</article>'))
-    expect(html).not.toMatch(/<doop-use[\s/>]/)
+    expect(html).not.toMatch(/<doodle-use[\s/>]/)
   })
 
-  it('refuses a component whose template leaves a <doop-use> open, made or updated, and an override', async ({
+  it('refuses a component whose template leaves a <doodle-use> open, made or updated, and an override', async ({
     onTestFinished,
   }) => {
-    const canvasId = await canvasWith({ Card: '<article class="card"><div data-doop-slot="body"></div></article>' })
+    const canvasId = await canvasWith({ Card: '<article class="card"><div data-doodle-slot="body"></div></article>' })
     const context = {
       canvas: store.getCanvas(canvasId)!,
       actor: agent,
@@ -299,12 +302,12 @@ describe('an agent write that leaves a <doop-use> open (#528)', () => {
     }
     const made = await runComponentTool(
       'create_component',
-      { name: 'Panel', html: '<section><doop-use component="Card"><p>slot</p><h3>after</h3></section>', css: '' },
+      { name: 'Panel', html: '<section><doodle-use component="Card"><p>slot</p><h3>after</h3></section>', css: '' },
       context,
     )
     expect(made).toMatchObject({
       ok: false,
-      error: expect.stringContaining('<doop-use component="Card"> is opened and never closed'),
+      error: expect.stringContaining('<doodle-use component="Card"> is opened and never closed'),
     })
     expect(store.getComponents(canvasId).map((component) => component.name)).toEqual(['Card'])
 
@@ -313,8 +316,8 @@ describe('an agent write that leaves a <doop-use> open (#528)', () => {
       'create_components',
       {
         components: [
-          { name: 'Open', html: '<div><doop-use component="Card"><p>x</p></div>' },
-          { name: 'Closed', html: '<div><doop-use component="Card"><p>x</p></doop-use></div>' },
+          { name: 'Open', html: '<div><doodle-use component="Card"><p>x</p></div>' },
+          { name: 'Closed', html: '<div><doodle-use component="Card"><p>x</p></doodle-use></div>' },
         ],
       },
       context,
@@ -324,13 +327,13 @@ describe('an agent write that leaves a <doop-use> open (#528)', () => {
     expect(store.getComponents(canvasId).map((component) => component.name)).toEqual(['Card', 'Closed'])
 
     const closed = store.getComponents(canvasId).find((component) => component.name === 'Closed')!
-    const close = closed.template.lastIndexOf('</doop-use>')
+    const close = closed.template.lastIndexOf('</doodle-use>')
     expect(close).toBeGreaterThan(-1)
     /* the edit drops the close: checked on the template as it would stand, a dry run included */
     const dropClose = {
       component: 'Closed',
       find: closed.template.slice(close),
-      replace: closed.template.slice(close + '</doop-use>'.length),
+      replace: closed.template.slice(close + '</doodle-use>'.length),
     }
     for (const input of [{ ...dropClose, dry_run: true }, dropClose]) {
       const updated = await runComponentTool('update_component', input, context)
@@ -340,12 +343,12 @@ describe('an agent write that leaves a <doop-use> open (#528)', () => {
     /* an instance override's markup expands on its own: a slot left open is refused too */
     const frame = actions.createFrame(
       canvasId,
-      { name: 'Screen', html: page('<doop-use component="Card"><p>x</p></doop-use>') },
+      { name: 'Screen', html: page('<doodle-use component="Card"><p>x</p></doodle-use>') },
       agent,
     )!
     const key = partKey(store.getComponents(canvasId).find((component) => component.name === 'Card')!.template)
     const instanceId =
-      /data-doop-instance="[^"]+"[^>]*data-doop-id="([^"]+)"|data-doop-id="([^"]+)"[^>]*data-doop-instance=/.exec(
+      /data-doodle-instance="[^"]+"[^>]*data-doodle-id="([^"]+)"|data-doodle-id="([^"]+)"[^>]*data-doodle-instance=/.exec(
         store.getFrame(frame.id)!.html,
       )!
     const before = store.getFrame(frame.id)!.html
@@ -357,7 +360,7 @@ describe('an agent write that leaves a <doop-use> open (#528)', () => {
           instances: [
             {
               instance_id: instanceId[1] ?? instanceId[2],
-              overrides: { [key]: { slot: '<doop-use component="Card"><p>nested</p>' } },
+              overrides: { [key]: { slot: '<doodle-use component="Card"><p>nested</p>' } },
             },
           ],
         },
@@ -365,7 +368,7 @@ describe('an agent write that leaves a <doop-use> open (#528)', () => {
       )
     expect(await change()).toMatchObject({ ok: false, error: expect.stringContaining('named slot') })
     expect(store.getFrame(frame.id)!.html).toBe(before)
-    stubEnv('DOOP_COMPACT_FRAME_STORAGE', 'false')
+    stubEnv('DOODLE_COMPACT_FRAME_STORAGE', 'false')
     onTestFinished(unstubAllEnvs)
     expect(await change()).toMatchObject({ ok: false, error: expect.stringContaining('Saved, it would be placed') })
     expect(store.getFrame(frame.id)!.html).toBe(before)

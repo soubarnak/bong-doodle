@@ -129,7 +129,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     await expect.poll(() => page.evaluate(() => window.drawingHarness.state().selectedElements)).toEqual(['#second'])
   })
 
-  it.each(['doop:move-hit-result', 'doop:probe-result'] as const)(
+  it.each(['doodle:move-hit-result', 'doodle:probe-result'] as const)(
     'keeps a newer frame selection when a click receives a late %s',
     async (reply) => {
       const source = layerFrame(rectangle)
@@ -155,7 +155,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     const content =
       kind === 'svg'
         ? '<svg id="rect" style="position:absolute;left:50px;top:60px" width="100" height="80"><rect width="100" height="80" fill="coral"/></svg>'
-        : rectangle.replace('id="rect"', 'id="rect" data-doop-drawing="rectangle"')
+        : rectangle.replace('id="rect"', 'id="rect" data-doodle-drawing="rectangle"')
     const source = layerFrame(content)
     await seedFrames([source])
     await page.evaluate(() => window.drawingHarness.viewport({ x: 40, y: 20, zoom: 1 }))
@@ -184,7 +184,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     await page.mouse.click(first.x + 40, first.y + 40)
     await page.waitForFunction(() => window.drawingHarness.state().selectedElement?.selector === '#rect')
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 350)))
-    await holdReplies('doop:probe-result')
+    await holdReplies('doodle:probe-result')
     await page.mouse.click(first.x + 40, first.y + 40)
     if (pending === 'reply') await page.waitForFunction(() => !!window.heldReplies?.events.length)
     await page.mouse.move(second.x + 40, second.y + 40)
@@ -218,7 +218,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 350)))
     /* a loaded machine: the frame answers the next press only after the
        button is up and the pointer is on its way to another element */
-    await holdReplies('doop:move-hit-result')
+    await holdReplies('doodle:move-hit-result')
     await page.mouse.click(first.x + 40, first.y + 40)
     await page.waitForFunction(() => !!window.heldReplies?.events.length)
     /* the travel reaches the canvas while the frame is slow to route input;
@@ -261,7 +261,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     expect(saved[0]).toMatchObject({ x: source.x, y: source.y, width: source.width, height: source.height })
     expect(saved[0]!.html).toContain('<p id="sibling" style="margin:0">Keep me</p>')
     expect(await page.evaluate(() => window.drawingHarness.state().selectedElement?.selector)).toBe('#rect')
-    if (zoom === 1) await page.screenshot({ path: screenshotPath('doop-layer-drag.png') })
+    if (zoom === 1) await page.screenshot({ path: screenshotPath('doodle-layer-drag.png') })
     await page.evaluate(() => window.drawingHarness.undo())
     await expect.poll(async () => (await visibleDrawing('Layers', '#rect')).x).toBeCloseTo(before.x, 0)
     await page.evaluate(() => window.drawingHarness.redo())
@@ -308,7 +308,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
   it('drags a drawing picked with other layers together with them', async () => {
     const source = layerFrame(
       rectangle +
-        '<div id="shape" data-doop-drawing="rectangle" data-name="Rectangle" style="position:absolute;left:300px;top:60px;width:60px;height:40px;background:red"></div>',
+        '<div id="shape" data-doodle-drawing="rectangle" data-name="Rectangle" style="position:absolute;left:300px;top:60px;width:60px;height:40px;background:red"></div>',
     )
     await seedFrames([source])
     await page.evaluate(() => {
@@ -452,7 +452,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
 
   it('⌥-drags a copy of the picked layer, leaving the original, as one undo step', async () => {
     const source = layerFrame(
-      '<div id="rect" data-doop-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
+      '<div id="rect" data-doodle-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
     )
     await seedFrames([source])
     await page.evaluate(() => window.drawingHarness.viewport({ x: 40, y: 20, zoom: 1 }))
@@ -466,11 +466,15 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     expect(saved).toHaveLength(1)
     const [original, copy] = await page.evaluate((html) => {
       const divs = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('div')]
-      return divs.map((el) => ({ id: el.id, doopId: el.getAttribute('data-doop-id'), style: el.getAttribute('style') }))
+      return divs.map((el) => ({
+        id: el.id,
+        doodleId: el.getAttribute('data-doodle-id'),
+        style: el.getAttribute('style'),
+      }))
     }, saved[0]!.html)
-    expect(original).toMatchObject({ id: 'rect', doopId: 'keep' })
+    expect(original).toMatchObject({ id: 'rect', doodleId: 'keep' })
     expect(original!.style).toMatch(/left:\s*40px/)
-    expect(copy).toMatchObject({ id: 'rect-copy', doopId: null })
+    expect(copy).toMatchObject({ id: 'rect-copy', doodleId: null })
     const moved = await visibleDrawing('Layers', '#rect-copy')
     expect(moved.x - before.x).toBeCloseTo(260, 0)
     expect(moved.y - before.y).toBeCloseTo(100, 0)
@@ -484,7 +488,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
 
   it('⌥⇧-drags a copy of the picked layer too, Shift adding nothing to the chord', async () => {
     const source = layerFrame(
-      '<div id="rect" data-doop-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
+      '<div id="rect" data-doodle-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
     )
     await seedFrames([source])
     await page.evaluate(() => window.drawingHarness.viewport({ x: 40, y: 20, zoom: 1 }))
@@ -497,8 +501,8 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     await page.keyboard.up('Alt')
     await expect.poll(() => patchRequests).toBe(1)
     expect(saved).toHaveLength(1)
-    expect(saved[0]!.html).toContain('data-doop-id="keep"')
-    expect(saved[0]!.html.match(/data-doop-id/g)).toHaveLength(1)
+    expect(saved[0]!.html).toContain('data-doodle-id="keep"')
+    expect(saved[0]!.html.match(/data-doodle-id/g)).toHaveLength(1)
     /* the original never moved; the copy took the drag's travel */
     expect(await visibleDrawing('Layers', '#rect')).toEqual(before)
     const moved = await visibleDrawing('Layers', '#rect-copy')
@@ -507,7 +511,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
 
   it('copies when ⌥ is pressed mid-drag, the copy at the origin before the release and nothing saved yet', async () => {
     const source = layerFrame(
-      '<div id="rect" data-doop-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
+      '<div id="rect" data-doodle-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
     )
     await seedFrames([source])
     await page.evaluate(() => window.drawingHarness.viewport({ x: 40, y: 20, zoom: 1 }))
@@ -526,8 +530,8 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     await page.keyboard.up('Alt')
     await expect.poll(() => patchRequests).toBe(patches + 1)
     expect(saved).toHaveLength(1)
-    expect(saved[0]!.html).toContain('data-doop-id="keep"')
-    expect(saved[0]!.html.match(/data-doop-id/g)).toHaveLength(1)
+    expect(saved[0]!.html).toContain('data-doodle-id="keep"')
+    expect(saved[0]!.html.match(/data-doodle-id/g)).toHaveLength(1)
     expect(await visibleDrawing('Layers', '#rect')).toEqual(before)
     const moved = await visibleDrawing('Layers', '#rect-copy')
     expect(moved.x).not.toBeCloseTo(before.x, 0)
@@ -535,7 +539,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
 
   it('is a plain move when ⌥ is let go before the release, leaving no copy in the document', async () => {
     const source = layerFrame(
-      '<div id="rect" data-doop-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
+      '<div id="rect" data-doodle-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
     )
     await seedFrames([source])
     await page.evaluate(() => window.drawingHarness.viewport({ x: 40, y: 20, zoom: 1 }))
@@ -560,14 +564,14 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
       saved[0]!.html,
     )
     expect(ids).toEqual(['rect'])
-    expect(saved[0]!.html).toContain('data-doop-id="keep"')
+    expect(saved[0]!.html).toContain('data-doodle-id="keep"')
     const moved = await visibleDrawing('Layers', '#rect')
     expect(moved.x).not.toBeCloseTo(before.x, 0)
   })
 
   it('leaves nothing behind when Escape ends an ⌥ layer drag', async () => {
     const source = layerFrame(
-      '<div id="rect" data-doop-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
+      '<div id="rect" data-doodle-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
     )
     await seedFrames([source])
     await page.evaluate(() => window.drawingHarness.viewport({ x: 40, y: 20, zoom: 1 }))
@@ -590,7 +594,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
 
   it('⌥-drags a copy of every picked layer together, leaving the originals, as one undo step', async () => {
     const source = layerFrame(
-      '<div id="rect" data-doop-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>' +
+      '<div id="rect" data-doodle-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>' +
         '<div id="box" style="position:absolute;left:300px;top:60px;width:120px;height:90px;background:teal"></div>',
     )
     await seedFrames([source])
@@ -623,8 +627,8 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     }
     expect(await visibleDrawing('Layers', '#rect')).toEqual(rect)
     expect(await visibleDrawing('Layers', '#box')).toEqual(box)
-    expect(saved[0]!.html).toContain('data-doop-id="keep"')
-    expect(saved[0]!.html.match(/data-doop-id/g)).toHaveLength(1)
+    expect(saved[0]!.html).toContain('data-doodle-id="keep"')
+    expect(saved[0]!.html.match(/data-doodle-id/g)).toHaveLength(1)
     /* the copies are the pick, the pressed layer's copy its primary */
     const state = await page.evaluate(() => window.drawingHarness.state())
     expect(state.selectedElement?.selector).toBe('#box-copy')
@@ -726,7 +730,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     await page.keyboard.up('Alt')
     await expect.poll(() => saved.length).toBe(2)
     expect(saved.find((f) => f.id === 'layers')!.html).toBe(source.html)
-    expect(saved[1]!.html).toContain('data-doop-canvas-element')
+    expect(saved[1]!.html).toContain('data-doodle-canvas-element')
   })
 
   it('⌥-drags a copy of a flow layer into a group that places its layers by hand, where it was dropped', async () => {
@@ -763,7 +767,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
   it.each(['frame', 'canvas'])(
     'copies an unpicked drawing when ⌥ is pressed mid-drag, landing on the %s',
     async (onto) => {
-      const source = layerFrame(rectangle.replace('id="rect"', 'id="rect" data-doop-drawing="rectangle"'))
+      const source = layerFrame(rectangle.replace('id="rect"', 'id="rect" data-doodle-drawing="rectangle"'))
       await seedFrames([source])
       await page.evaluate(() => window.drawingHarness.viewport({ x: 40, y: 20, zoom: 1 }))
       const before = await visibleDrawing('Layers', '#rect')
@@ -782,7 +786,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
         await expect.poll(() => patchRequests).toBe(1)
         const rects = await page.evaluate(
           (html) =>
-            [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('[data-doop-drawing]')].length,
+            [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('[data-doodle-drawing]')].length,
           saved[0]!.html,
         )
         expect(rects).toBe(2)
@@ -797,7 +801,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
   it('copies an unpicked drawing from a turned frame onto the canvas where the pointer drops it', async () => {
     const source: Frame = {
       ...layerFrame(
-        '<div id="rect" data-doop-drawing="rectangle" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
+        '<div id="rect" data-doodle-drawing="rectangle" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
       ),
       rotation: 90,
     }
@@ -821,7 +825,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
 
   it('copies an unpicked drawing into a later id-less same-tag sibling box', async () => {
     const source = layerFrame(
-      `<div data-doop-drawing="rectangle" data-role="orig" style="position:absolute;left:20px;top:20px;width:80px;height:60px;background:coral"></div>
+      `<div data-doodle-drawing="rectangle" data-role="orig" style="position:absolute;left:20px;top:20px;width:80px;height:60px;background:coral"></div>
       <div data-role="middle" style="position:absolute;left:20px;top:140px;width:120px;height:60px;background:#ddd"></div>
       <div data-role="target" style="position:absolute;left:240px;top:20px;display:flex;flex-direction:column;padding:20px;width:200px;height:140px;background:#eef">
         <span style="display:block;height:30px">Inside</span>
@@ -841,15 +845,15 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     await page.keyboard.up('Alt')
     await expect.poll(() => patchRequests).toBe(1)
     const iframe = (await (await page.$('iframe[title="Layers"]'))!.contentFrame())!
-    await iframe.waitForSelector('[data-role="target"] > [data-doop-drawing]')
-    expect(await iframe.$$eval('[data-role="target"] > [data-doop-drawing]', (els) => els.length)).toBe(1)
-    expect(await iframe.$$eval('[data-role="middle"] [data-doop-drawing]', (els) => els.length)).toBe(0)
-    expect(await iframe.$$eval('[data-doop-drawing]', (els) => els.length)).toBe(2)
+    await iframe.waitForSelector('[data-role="target"] > [data-doodle-drawing]')
+    expect(await iframe.$$eval('[data-role="target"] > [data-doodle-drawing]', (els) => els.length)).toBe(1)
+    expect(await iframe.$$eval('[data-role="middle"] [data-doodle-drawing]', (els) => els.length)).toBe(0)
+    expect(await iframe.$$eval('[data-doodle-drawing]', (els) => els.length)).toBe(2)
   })
 
   it('restores the saved document when a tool switch aborts a drawing flow copy, so later drags still work', async () => {
     const source = layerFrame(
-      `<div data-doop-drawing="rectangle" data-role="orig" style="position:absolute;left:20px;top:20px;width:80px;height:60px;background:coral"></div>
+      `<div data-doodle-drawing="rectangle" data-role="orig" style="position:absolute;left:20px;top:20px;width:80px;height:60px;background:coral"></div>
       <div data-role="target" style="position:absolute;left:240px;top:20px;display:flex;flex-direction:column;padding:20px;width:200px;height:140px;background:#eef">
         <span style="display:block;height:30px">Inside</span>
       </div>`,
@@ -867,7 +871,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     /* switch to Hand right as the temporary copy finishes painting in the iframe */
     await page.evaluate(() => {
       const onMessage = (ev: MessageEvent) => {
-        if (ev.data?.type !== 'doop:html-result') return
+        if (ev.data?.type !== 'doodle:html-result') return
         window.removeEventListener('message', onMessage)
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true }))
       }
@@ -878,7 +882,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     await expect.poll(() => page.evaluate(() => window.drawingHarness.state().tool)).toBe('hand')
     const iframe = (await (await page.$('iframe[title="Layers"]'))!.contentFrame())!
     /* the temporary copy is cleared and nothing was saved */
-    await expect.poll(() => iframe.$$eval('[data-doop-drawing]', (els) => els.length)).toBe(1)
+    await expect.poll(() => iframe.$$eval('[data-doodle-drawing]', (els) => els.length)).toBe(1)
     expect(patchRequests).toBe(0)
     /* switching back to Select allows a later drag without frameShows blocking */
     await page.keyboard.press('v')
@@ -916,15 +920,15 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     expect(await background('#rect-copy')).toBe('rgb(255, 127, 80)')
     expect(await background('#box-copy')).toBe('rgb(0, 128, 128)')
     /* one scope per copy */
-    const scopes = await iframe.$$eval('[data-doop-carried-scope]', (els) =>
-      els.map((el) => el.getAttribute('data-doop-carried-scope')),
+    const scopes = await iframe.$$eval('[data-doodle-carried-scope]', (els) =>
+      els.map((el) => el.getAttribute('data-doodle-carried-scope')),
     )
     expect(new Set(scopes).size).toBe(2)
   })
 
   it('⌥-drags no copy of a pick that holds a locked layer', async () => {
     const source = layerFrame(
-      '<div id="rect" data-doop-locked style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>' +
+      '<div id="rect" data-doodle-locked style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>' +
         '<div id="box" style="position:absolute;left:300px;top:60px;width:120px;height:90px;background:teal"></div>',
     )
     await seedFrames([source])
@@ -974,7 +978,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
   it.each(['canvas', 'frame'])('⌥-drags a copy of the picked layer off its frame onto the %s', async (onto) => {
     /* a source rule with !important, carried along, must not beat the drop's placement */
     const source = layerFrame(
-      '<style>.card { position:absolute !important; left:40px !important }</style><div id="rect" class="card" data-doop-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
+      '<style>.card { position:absolute !important; left:40px !important }</style><div id="rect" class="card" data-doodle-id="keep" style="position:absolute;left:40px;top:40px;width:100px;height:80px;background:coral"></div>',
     )
     /* a positioned, margined body must not shift a copy dropped into it */
     const other: Frame = {
@@ -1004,11 +1008,11 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
       await expect.poll(() => saved.length).toBe(2)
       const copy = saved[1]!
       expect(copy).toMatchObject({ x: 863, y: 120, width: 100, height: 80, pageId: 'first' })
-      expect(copy.html).toContain('data-doop-canvas-element')
-      expect(copy.html).not.toContain('data-doop-id')
+      expect(copy.html).toContain('data-doodle-canvas-element')
+      expect(copy.html).not.toContain('data-doodle-id')
     } else {
       await expect.poll(() => patchRequests).toBe(1)
-      expect(saved.find((f) => f.id === 'other')!.html).not.toContain('data-doop-id')
+      expect(saved.find((f) => f.id === 'other')!.html).not.toContain('data-doodle-id')
       const dest = (await (await page.$('iframe[title="Other"]'))!.contentFrame())!
       await dest.waitForSelector('#rect')
       expect(
@@ -1075,7 +1079,7 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
 
   it('⌥-drags a copy of a flow layer onto the room it takes below the original', async () => {
     const source = layerFrame(`<style>body { display:flex; flex-direction:column; padding:40px }</style>
-      <h1 data-doop-id="keep" style="margin:0;font-size:40px">Title</h1><p style="margin:0">Lede</p>`)
+      <h1 data-doodle-id="keep" style="margin:0;font-size:40px">Title</h1><p style="margin:0">Lede</p>`)
     await seedFrames([source])
     await page.evaluate(() => window.drawingHarness.viewport({ x: 40, y: 20, zoom: 1 }))
     await page.evaluate(() => window.drawingHarness.pick({ frameId: 'layers', selector: 'body > h1' }))
@@ -1086,10 +1090,10 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     await expect.poll(() => patchRequests).toBe(1)
     const [original, copy] = await page.evaluate((html) => {
       const h1s = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('h1')]
-      return h1s.map((el) => ({ doopId: el.getAttribute('data-doop-id'), next: el.nextElementSibling?.tagName }))
+      return h1s.map((el) => ({ doodleId: el.getAttribute('data-doodle-id'), next: el.nextElementSibling?.tagName }))
     }, saved[0]!.html)
-    expect(original).toEqual({ doopId: 'keep', next: 'H1' })
-    expect(copy).toEqual({ doopId: null, next: 'P' })
+    expect(original).toEqual({ doodleId: 'keep', next: 'H1' })
+    expect(copy).toEqual({ doodleId: null, next: 'P' })
     expect((await page.evaluate(() => window.drawingHarness.state())).selectedElement?.selector).toMatch(
       /h1:nth-of-type\(2\)$/,
     )

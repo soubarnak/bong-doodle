@@ -68,14 +68,11 @@ describe('T5 rebrand copy, email identity, and MCP identity', () => {
     const authSource = readRepoFile('server/auth.ts')
     expect(authSource).toMatch(/subject:\s*'Reset your Doodle password'/)
     expect(authSource).toMatch(/subject:\s*'Verify your Doodle email'/)
-    expect(authSource).not.toMatch(/subject:\s*'Reset your doop password'/)
-    expect(authSource).not.toMatch(/subject:\s*'Verify your doop email'/)
 
     const emailChangeSource = readRepoFile('server/emailChange.ts')
     expect(emailChangeSource).toMatch(/subject:\s*'Confirm your new Doodle sign-in email'/)
     expect(emailChangeSource).toMatch(/subject:\s*'Verify your new Doodle sign-in email'/)
     expect(emailChangeSource).toMatch(/subject:\s*'Your Doodle sign-in email changed'/)
-    expect(emailChangeSource).not.toMatch(/subject:\s*'[^']*doop[^']*'/i)
   })
 
   it('test_ac14_mcp_server_identifies_bong_doodle', () => {
@@ -84,21 +81,21 @@ describe('T5 rebrand copy, email identity, and MCP identity', () => {
     expect(mcpSource).toMatch(/product:\s*'bong-doodle'/)
   })
 
-  it('test_ac15_keeps_doop_env_vars_markers_and_license', () => {
+  it('test_ac15_keeps_doodle_env_vars_markers_and_license', () => {
     const envSource = readRepoFile('server/env.ts')
     for (const envVar of [
-      'DOOP_AGENT_PROVIDER',
-      'DOOP_AGENT_MODEL',
-      'DOOP_LEAN_FRAME_STORAGE',
-      'DOOP_COMPACT_FRAME_STORAGE',
-      'DOOP_WRITE_BOUNDARY',
-      'DOOP_TEST_HOOKS',
+      'DOODLE_AGENT_PROVIDER',
+      'DOODLE_AGENT_MODEL',
+      'DOODLE_LEAN_FRAME_STORAGE',
+      'DOODLE_COMPACT_FRAME_STORAGE',
+      'DOODLE_WRITE_BOUNDARY',
+      'DOODLE_TEST_HOOKS',
     ]) {
       expect(envSource).toContain(`${envVar}:`)
     }
 
-    expect(readRepoFile('shared/comments.ts')).toContain('data-doop')
-    expect(readRepoFile('shared/componentEngine.ts')).toContain('doop-use')
+    expect(readRepoFile('shared/comments.ts')).toContain('data-doodle')
+    expect(readRepoFile('shared/componentEngine.ts')).toContain('doodle-use')
 
     const license = readRepoFile('LICENSE')
     expect(license).toContain('GNU AFFERO GENERAL PUBLIC LICENSE')

@@ -75,7 +75,7 @@ it.each([true, false])('continues an open stream after another download times ou
     template: '<button>Save</button>',
     css,
   }
-  const html = '<button data-doop-instance="cbutton001">Save</button>'
+  const html = '<button data-doodle-instance="cbutton001">Save</button>'
   const canvas = {
     id: 'first',
     components: [button],

@@ -233,6 +233,6 @@ const isolatedFunctions = {
 }
 
 export default {
-  meta: { name: 'doop' },
+  meta: { name: 'doodle' },
   rules: { 'isolated-functions': isolatedFunctions },
 }

@@ -44,7 +44,7 @@ const FRAME: Frame = {
 /* These tests go through the real system clipboard. On macOS headless Chromium
    shares the OS pasteboard with everything else on the machine and its reads
    race its writes, so the file is skipped there unless asked for. */
-const CLIPBOARD_IS_RELIABLE = process.platform !== 'darwin' || !!process.env.DOOP_CLIPBOARD_TESTS
+const CLIPBOARD_IS_RELIABLE = process.platform !== 'darwin' || !!process.env.DOODLE_CLIPBOARD_TESTS
 
 describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard shortcuts', { timeout: 20_000 }, () => {
   const pages = pagePerTest({ permissions: ['clipboard-read', 'clipboard-sanitized-write'] })
@@ -114,9 +114,9 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
 
   /* a double-click on text opens it for editing */
   async function editText() {
-    const doc = (await (await page.$('iframe[data-doop-frame]'))!.contentFrame())!
+    const doc = (await (await page.$('iframe[data-doodle-frame]'))!.contentFrame())!
     const inner = await doc.$eval('h1', (el) => el.getBoundingClientRect().toJSON())
-    const outer = await page.$eval('iframe[data-doop-frame]', (el) => el.getBoundingClientRect().toJSON())
+    const outer = await page.$eval('iframe[data-doodle-frame]', (el) => el.getBoundingClientRect().toJSON())
     const zoom = outer.width / FRAME.width
     await page.mouse.click(outer.x + (inner.x + 5) * zoom, outer.y + (inner.y + 5) * zoom, { count: 2 })
     await doc.waitForSelector('[contenteditable]')
@@ -176,8 +176,8 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
       localStorage.clear()
       window.canvasClipboardHarness.seed([frame])
     }, FRAME)
-    await page.waitForSelector('iframe[data-doop-frame]')
-    const doc = (await (await page.$('iframe[data-doop-frame]'))!.contentFrame())!
+    await page.waitForSelector('iframe[data-doodle-frame]')
+    const doc = (await (await page.$('iframe[data-doodle-frame]'))!.contentFrame())!
     await doc.waitForSelector('#card')
     await page.evaluate(() => navigator.clipboard.writeText('external text'))
   })
@@ -192,7 +192,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
     await chord('c')
     await chord('v')
     await expect.poll(() => count('section')).toBe(2)
-    const doc = (await (await page.$('iframe[data-doop-frame]'))!.contentFrame())!
+    const doc = (await (await page.$('iframe[data-doodle-frame]'))!.contentFrame())!
     await doc.waitForSelector('#card-copy')
     expect(await count('#card-copy h1, #card-copy button')).toBe(2)
     expect(uploads).toBe(0)
@@ -207,7 +207,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
     await chord('v')
     await expect.poll(() => created.length).toBe(1)
     expect(created[0]).toMatchObject({ width: 200, height: 100 })
-    expect(created[0]!.html).toContain('data-doop-canvas-element="true"')
+    expect(created[0]!.html).toContain('data-doodle-canvas-element="true"')
     expect(created[0]!.html).toContain('<button>Action</button>')
     expect(await count('section')).toBe(1)
     await page.evaluate(() => window.canvasClipboardHarness.pick('#other'))
@@ -226,7 +226,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
         x: 470,
         width: 110,
         height: 70,
-        html: '<body data-doop-canvas-element="true"><div data-doop-drawing="rectangle" style="position:absolute;left:0;top:0;width:100%;height:100%;background:red"></div></body>',
+        html: '<body data-doodle-canvas-element="true"><div data-doodle-drawing="rectangle" style="position:absolute;left:0;top:0;width:100%;height:100%;background:red"></div></body>',
       }
       const target =
         via === 'keyboard'
@@ -242,7 +242,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
       const doc = (await (await page.$('iframe[title="Frame"]'))!.contentFrame())!
       if (via === 'frame menu') await doc.waitForFunction(() => document.body.style.margin === '20px')
       const rectangle = await page.waitForSelector('iframe[title="Rectangle"]')
-      await (await rectangle!.contentFrame())!.waitForSelector('[data-doop-drawing]')
+      await (await rectangle!.contentFrame())!.waitForSelector('[data-doodle-drawing]')
       const box = (await rectangle!.boundingBox())!
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
       // The click picks the shape after the double-click window. Let it finish before changing targets.
@@ -255,7 +255,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
         await clickFrameTitle('right')
         await choose('Paste')
       }
-      const selector = '[data-doop-drawing="rectangle"]'
+      const selector = '[data-doodle-drawing="rectangle"]'
       await expect.poll(() => count(selector)).toBe(1)
       expect(created).toHaveLength(0)
       expect(await page.evaluate(() => window.canvasClipboardHarness.frames()[1]!.html)).toBe(shape.html)
@@ -285,7 +285,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
       y: 30,
       width: 80,
       height: 60,
-      html: '<body data-doop-canvas-element="true"><div data-doop-drawing="rectangle"></div></body>',
+      html: '<body data-doodle-canvas-element="true"><div data-doodle-drawing="rectangle"></div></body>',
     }
     const other = { ...shape, id: 'b', name: 'Second', x: 470, y: 110, width: 40, height: 40 }
     await seedShapes([FRAME, shape, other])
@@ -300,7 +300,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
     await clickFrameTitle()
     expect(await page.evaluate(() => window.canvasClipboardHarness.selectedIds())).toEqual([FRAME.id])
     await chord('v')
-    const selector = '[data-doop-drawing]'
+    const selector = '[data-doodle-drawing]'
     await expect.poll(() => count(selector)).toBe(2)
     expect(created).toHaveLength(0)
     expect(await page.evaluate(() => window.canvasClipboardHarness.picked())).toHaveLength(2)
@@ -321,7 +321,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
     await page.evaluate(() => window.canvasClipboardHarness.pick('#other', '#empty', '#card'))
     await chord('x')
     await expect.poll(() => count('section, p')).toBe(0)
-    const origin = await page.$eval('iframe[data-doop-frame]', (el) => el.getBoundingClientRect().toJSON())
+    const origin = await page.$eval('iframe[data-doodle-frame]', (el) => el.getBoundingClientRect().toJSON())
     const zoom = origin.width / FRAME.width
     await page.mouse.click(75, 825, { button: 'right' })
     await choose('Paste')
@@ -424,11 +424,11 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
 
   it('copies through the element menu and pastes with the keyboard', async () => {
     await copyImage()
-    const doc = (await (await page.$('iframe[data-doop-frame]'))!.contentFrame())!
+    const doc = (await (await page.$('iframe[data-doodle-frame]'))!.contentFrame())!
     await doc.click('h1', { button: 'right' })
     await choose('Copy')
     // The menu writes asynchronously. Wait for the system clipboard to replace the screenshot.
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('doop:clipboard:')
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('doodle:clipboard:')
     await chord('v')
     await expect.poll(() => count('h1')).toBe(2)
     expect(uploads).toBe(0)
@@ -467,7 +467,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
       window.dispatchEvent(new ClipboardEvent('paste', { clipboardData, cancelable: true }))
       resolveStyles(new Response('[data-capture-style="a"]{color:tomato}', { headers: { 'content-type': 'text/css' } }))
     }, FRAME)
-    await expect.poll(() => count('section[data-doop-carried-scope]')).toBe(1)
+    await expect.poll(() => count('section[data-doodle-carried-scope]')).toBe(1)
     expect(await count('#other')).toBe(1)
     expect(await count('section')).toBe(1)
   })
@@ -482,12 +482,12 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
         x: i * 180,
         width: 100,
         height: 100,
-        html: `<body data-doop-canvas-element="true" style="margin:0"><div data-doop-drawing="rect" style="width:100px;height:100px;background:${name}"></div></body>`,
+        html: `<body data-doodle-canvas-element="true" style="margin:0"><div data-doodle-drawing="rect" style="width:100px;height:100px;background:${name}"></div></body>`,
       }))
       await seedShapes(shapes)
       const click = async (name: string) => {
         const frame = await page.waitForSelector(`iframe[title="${name}"]`)
-        await (await frame!.contentFrame())!.waitForSelector('[data-doop-drawing]')
+        await (await frame!.contentFrame())!.waitForSelector('[data-doodle-drawing]')
         const box = (await frame!.boundingBox())!
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
       }
@@ -518,17 +518,17 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
   it('copies a locked element on cut and leaves it in place', async () => {
     await page.evaluate((frame) => {
       window.canvasClipboardHarness.seed([
-        { ...frame, html: frame.html.replace('id="card"', 'id="card" data-doop-locked="true"') },
+        { ...frame, html: frame.html.replace('id="card"', 'id="card" data-doodle-locked="true"') },
       ])
       window.canvasClipboardHarness.pick('#card')
     }, FRAME)
     await chord('x')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('doop:clipboard:')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('doodle:clipboard:')
     expect(await count('section')).toBe(1)
   })
 
   it('cuts through the element menu', async () => {
-    const doc = (await (await page.$('iframe[data-doop-frame]'))!.contentFrame())!
+    const doc = (await (await page.$('iframe[data-doodle-frame]'))!.contentFrame())!
     await doc.click('h1', { button: 'right' })
     await choose('Cut')
     await expect.poll(() => count('h1')).toBe(0)
@@ -556,7 +556,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
         value: () => Promise.reject(new DOMException('Clipboard denied', 'NotAllowedError')),
       }),
     )
-    const doc = (await (await page.$('iframe[data-doop-frame]'))!.contentFrame())!
+    const doc = (await (await page.$('iframe[data-doodle-frame]'))!.contentFrame())!
     await doc.click('h1', { button: 'right' })
     await choose('Cut')
     await page.waitForFunction(() => window.canvasClipboardHarness.notice()?.includes('Couldn’t copy'))
@@ -569,7 +569,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
     await choose('Copy')
     /* the menu's copy writes the clipboard asynchronously: paste once the
        token has replaced the image, or the paste lands the image instead */
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('doop:clipboard:')
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('doodle:clipboard:')
     await chord('v')
     await expect.poll(() => created.length).toBe(1)
     expect(created[0]).toMatchObject({ html: HTML, width: 400, height: 300 })
@@ -598,7 +598,7 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
     )
     if (kind === 'frame') await clickFrameTitle('right')
     else {
-      const doc = (await (await page.$('iframe[data-doop-frame]'))!.contentFrame())!
+      const doc = (await (await page.$('iframe[data-doodle-frame]'))!.contentFrame())!
       await doc.click('#other', { button: 'right' })
     }
     await choose('Copy')
@@ -675,7 +675,9 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
               ...frame,
               locked: lock === 'frame',
               html:
-                lock === 'element' ? frame.html.replace('id="card"', 'id="card" data-doop-locked="true"') : frame.html,
+                lock === 'element'
+                  ? frame.html.replace('id="card"', 'id="card" data-doodle-locked="true"')
+                  : frame.html,
             },
           ],
           lock === 'view' ? 'view' : 'edit',

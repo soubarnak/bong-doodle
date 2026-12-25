@@ -66,7 +66,7 @@ async function request(
       headers: {
         Authorization: `Bearer ${connection.key}`,
         /* a header value is Latin-1: a name outside it is sent encoded */
-        'Doop-Agent': encodeURIComponent(connection.agentName),
+        'Doodle-Agent': encodeURIComponent(connection.agentName),
         ...(init.body === undefined ? {} : { 'Content-Type': 'text/html; charset=utf-8' }),
         ...init.headers,
       },
@@ -76,7 +76,7 @@ async function request(
     throw new CliError(
       `could not reach ${connection.server}: ${error instanceof Error ? error.message : String(error)}`,
       EXIT.error,
-      'check the network, or point at another server with --server or DOOP_SERVER',
+      'check the network, or point at another server with --server or DOODLE_SERVER',
     )
   }
   if (response.ok) return response
@@ -87,7 +87,7 @@ async function request(
       throw new CliError(
         `${connection.server} has no agent API`,
         EXIT.error,
-        'update the server, or use the CLI it serves at /cli/doop.mjs',
+        'update the server, or use the CLI it serves at /cli/doodle.mjs',
       )
     /* the server's own refusals (a write over its work budget, a canvas being handed to its
        actor) and a proxy's error page: said as they are, with the status */
@@ -104,21 +104,21 @@ async function request(
     throw new CliError(
       `${connection.server} refused the agent key`,
       EXIT.auth,
-      'run `doop login` again, or set DOOP_API_KEY to an agent key from Settings → Agent keys',
+      'run `doodle login` again, or set DOODLE_API_KEY to an agent key from Settings → Agent keys',
     )
   if (code === 'not_found')
-    throw new CliError(message, EXIT.notFound, '`doop canvases` and `doop frames` list what this key can open')
+    throw new CliError(message, EXIT.notFound, '`doodle canvases` and `doodle frames` list what this key can open')
   /* the refusal is worded for an MCP agent: name the command this client has for it */
   if (code === 'refused' && message.includes('data:'))
-    throw new CliError(message, EXIT.error, 'here that is `doop asset upload <file>`: reference the URL it prints')
+    throw new CliError(message, EXIT.error, 'here that is `doodle asset upload <file>`: reference the URL it prints')
   throw new CliError(message)
 }
 
 function metaOf(response: Response): FrameMeta {
-  return JSON.parse(decodeURIComponent(response.headers.get('doop-frame') ?? '{}')) as FrameMeta
+  return JSON.parse(decodeURIComponent(response.headers.get('doodle-frame') ?? '{}')) as FrameMeta
 }
 
-/** A frame's HTML as agents edit it (component instances as `<doop-use>`), or `rendered`: the
+/** A frame's HTML as agents edit it (component instances as `<doodle-use>`), or `rendered`: the
  *  document as it renders, with components and token values written out. */
 export async function readFrameHtml(
   connection: Connection,

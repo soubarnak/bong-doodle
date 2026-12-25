@@ -17,8 +17,8 @@ type Fixture = {
 
 /* A drawn path, as `drawingElement` writes one on a standalone element. */
 const PATH_HTML =
-  '<body data-doop-canvas-element="true" style="width:100%;height:100%;margin:0">' +
-  '<svg id="vec" data-doop-drawing="path" viewBox="0 0 100 100" preserveAspectRatio="none" ' +
+  '<body data-doodle-canvas-element="true" style="width:100%;height:100%;margin:0">' +
+  '<svg id="vec" data-doodle-drawing="path" viewBox="0 0 100 100" preserveAspectRatio="none" ' +
   'style="position:absolute;left:0;top:0;width:100%;height:100%;margin:0">' +
   '<path d="M10 10 C 40 90, 60 90, 90 10" fill="none" stroke="#ffffff" stroke-width="2"></path></svg></body>'
 
@@ -31,11 +31,11 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
     page = await pages.open()
     await page.goto(fixtureUrl('frameReplay.html'))
     await page.waitForFunction(() =>
-      (window as unknown as Fixture).messages?.some((m) => m.type === 'doop:frame-ready'),
+      (window as unknown as Fixture).messages?.some((m) => m.type === 'doodle:frame-ready'),
     )
     frame = page.frames().find((f) => f !== page.mainFrame())!
     await page.evaluate(
-      (html) => document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doop:html', html }, '*'),
+      (html) => document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doodle:html', html }, '*'),
       PATH_HTML,
     )
     await frame.waitForSelector('#vec path')
@@ -56,8 +56,8 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
     )
     return page.evaluate((reqId) => (window as unknown as Fixture).messages.find((m) => m.reqId === reqId)!.info, reqId)
   }
-  const style = (styles: StylePatch) => ask('doop:style', { selector: '#vec', styles })
-  const gesture = (phase: 'begin' | 'commit' | 'cancel') => ask('doop:style-gesture', { selector: '#vec', phase })
+  const style = (styles: StylePatch) => ask('doodle:style', { selector: '#vec', styles })
+  const gesture = (phase: 'begin' | 'commit' | 'cancel') => ask('doodle:style-gesture', { selector: '#vec', phase })
   const paint = () =>
     frame.$eval('#vec', (svg) => {
       const path = getComputedStyle(svg.querySelector('path')!)
@@ -66,24 +66,24 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
     })
   async function savedHtml() {
     return page.evaluate(
-      () => (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:edited').at(-1)?.html ?? '',
+      () => (window as unknown as Fixture).messages.filter((m) => m.type === 'doodle:edited').at(-1)?.html ?? '',
     )
   }
 
   it('reports the path paint, not the box border', async () => {
-    const info = await ask('doop:inspect', { selector: '#vec' })
+    const info = await ask('doodle:inspect', { selector: '#vec' })
     expect(info?.vector).toMatchObject({ stroke: 'rgb(255, 255, 255)', strokeWidth: 2, fill: 'none' })
   })
 
   it('previews linked paint on the shape and returns the patch without saving the document', async () => {
     const preview = (phase: string, styles?: StylePatch) =>
-      ask('doop:part-preview', { phase, targets: [{ selector: '#vec', styles }] })
+      ask('doodle:part-preview', { phase, targets: [{ selector: '#vec', styles }] })
     await preview('begin')
     await preview('preview', { stroke: '#123456', 'stroke-width': '6px' })
     expect(await paint()).toMatchObject({ stroke: 'rgb(18, 52, 86)', strokeWidth: '6px' })
     await preview('commit')
     const result = await page.evaluate(() =>
-      (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:part-preview-result').at(-1),
+      (window as unknown as Fixture).messages.filter((m) => m.type === 'doodle:part-preview-result').at(-1),
     )
     expect(result).toMatchObject({ patches: [{ stroke: '#123456', 'stroke-width': '6px' }] })
     expect(await paint()).toMatchObject({ stroke: 'rgb(255, 255, 255)', strokeWidth: '2px' })
@@ -125,7 +125,7 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
     await gesture('begin')
     await style({ 'stroke-width': '9px' })
     await page.evaluate(
-      (html) => document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doop:html', html }, '*'),
+      (html) => document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doodle:html', html }, '*'),
       PATH_HTML.replace('stroke="#ffffff"', 'stroke="#0000ff"'),
     )
     await frame.waitForFunction(() => document.querySelector('#vec path')!.getAttribute('stroke') === '#0000ff')
@@ -136,11 +136,11 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
 
   it('reports an imported fill-opacity apart from the fill color', async () => {
     await page.evaluate(
-      (html) => document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doop:html', html }, '*'),
+      (html) => document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doodle:html', html }, '*'),
       PATH_HTML.replace('fill="none"', 'fill="red" fill-opacity="0.5"'),
     )
     await frame.waitForFunction(() => document.querySelector('#vec path')!.getAttribute('fill') === 'red')
-    expect((await ask('doop:inspect', { selector: '#vec' }))?.vector).toMatchObject({
+    expect((await ask('doodle:inspect', { selector: '#vec' }))?.vector).toMatchObject({
       fill: 'rgb(255, 0, 0)',
       fillOpacity: 0.5,
     })
@@ -155,7 +155,7 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
         (width, height, margin) => {
           const iframe = document.querySelector('iframe')!
           iframe.style.cssText = `border:0;width:${width + 2 * margin}px;height:${height + 2 * margin}px`
-          iframe.contentWindow!.postMessage({ type: 'doop:bleed', px: margin }, '*')
+          iframe.contentWindow!.postMessage({ type: 'doodle:bleed', px: margin }, '*')
         },
         width,
         height,
@@ -165,7 +165,7 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
     }
     const wanted = () =>
       page.evaluate(
-        () => (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:bleed-want').at(-1)?.px,
+        () => (window as unknown as Fixture).messages.filter((m) => m.type === 'doodle:bleed-want').at(-1)?.px,
       )
 
     beforeEach(() => sizeFrame(100, 100, 0))
@@ -198,7 +198,7 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
       await expect.poll(wanted).toBeGreaterThan(0)
       const margin = (await wanted())!
       await sizeFrame(100, 100, margin)
-      const info = await ask('doop:inspect', { selector: '#vec' })
+      const info = await ask('doodle:inspect', { selector: '#vec' })
       expect(info?.rect).toMatchObject({ x: 0, y: 0, width: 100, height: 100 })
       /* a point in the frame's own px still finds the shape */
       const reqId = 'probe-bleed'
@@ -206,7 +206,7 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
         (reqId) =>
           document
             .querySelector('iframe')!
-            .contentWindow!.postMessage({ type: 'doop:probe', reqId, x: 50, y: 72, grouped: false }, '*'),
+            .contentWindow!.postMessage({ type: 'doodle:probe', reqId, x: 50, y: 72, grouped: false }, '*'),
         reqId,
       )
       await page.waitForFunction(
@@ -233,11 +233,11 @@ describe.skipIf(!findBrowserPath())('vector paint in the Design panel', { timeou
       document
         .querySelector('iframe')!
         .contentWindow!.postMessage(
-          { type: 'doop:html', html: '<div id="vec" style="width:50px;height:50px"></div>' },
+          { type: 'doodle:html', html: '<div id="vec" style="width:50px;height:50px"></div>' },
           '*',
         ),
     )
     await frame.waitForFunction(() => !document.querySelector('#vec path'))
-    expect((await ask('doop:inspect', { selector: '#vec' }))?.vector).toBeNull()
+    expect((await ask('doodle:inspect', { selector: '#vec' }))?.vector).toBeNull()
   })
 })

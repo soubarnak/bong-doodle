@@ -2,9 +2,9 @@
 # publishes it to both stores:
 # - Visual Studio Marketplace (VS Code itself), with the VSCE_PAT secret: an
 #   Azure DevOps personal access token with the Marketplace → Manage scope,
-#   "All accessible organizations", for the `doop` publisher.
+#   "All accessible organizations", for the `doodle` publisher.
 # - Open VSX (Cursor, Windsurf, VSCodium, …), with the OVSX_PAT secret: an
-#   open-vsx.org access token of an account that owns the `doop` namespace.
+#   open-vsx.org access token of an account that owns the `doodle` namespace.
 #
 # - Tag `vscode-v<version>` → checks the tag matches vscode-extension/
 #   package.json's version, builds the VSIX, publishes it to every store whose
@@ -58,8 +58,8 @@ jobs:
         run: node scripts/build-vscode-extension.mjs --vsix
       - uses: actions/upload-artifact@v7
         with:
-          name: doop-vsix
-          path: vscode-extension/dist/doop.vsix
+          name: doodle-vsix
+          path: vscode-extension/dist/doodle.vsix
           if-no-files-found: error
 
   publish:
@@ -71,7 +71,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: doop-vsix
+          name: doodle-vsix
       - uses: oven-sh/setup-bun@v2
       - name: Publish to the Visual Studio Marketplace
         env:
@@ -81,7 +81,7 @@ jobs:
             echo "::warning::VSCE_PAT is not set: skipped the Visual Studio Marketplace"
             exit 0
           fi
-          bunx @vscode/vsce@3.6.0 publish --packagePath doop.vsix --pat "$VSCE_PAT" --skip-duplicate
+          bunx @vscode/vsce@3.6.0 publish --packagePath doodle.vsix --pat "$VSCE_PAT" --skip-duplicate
       - name: Publish to Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
@@ -90,13 +90,13 @@ jobs:
             echo "::warning::OVSX_PAT is not set: skipped Open VSX"
             exit 0
           fi
-          bunx ovsx@0.10.6 publish doop.vsix --pat "$OVSX_PAT" --skip-duplicate
+          bunx ovsx@0.10.6 publish doodle.vsix --pat "$OVSX_PAT" --skip-duplicate
       - name: Attach the VSIX to a GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp doop.vsix "doop-${GITHUB_REF_NAME#vscode-v}.vsix"
+          cp doodle.vsix "doodle-${GITHUB_REF_NAME#vscode-v}.vsix"
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && { echo "release exists"; exit 0; }
-          gh release create "$GITHUB_REF_NAME" "doop-${GITHUB_REF_NAME#vscode-v}.vsix" \
+          gh release create "$GITHUB_REF_NAME" "doodle-${GITHUB_REF_NAME#vscode-v}.vsix" \
             --repo "$GITHUB_REPOSITORY" --title "VS Code extension ${GITHUB_REF_NAME#vscode-v}" \
             --notes "The Doodle extension for VS Code, Cursor, Windsurf and VSCodium. Install from the Visual Studio Marketplace or Open VSX, or download the VSIX below and run \`code --install-extension\` on it."

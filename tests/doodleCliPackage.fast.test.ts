@@ -6,13 +6,13 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 
 /*
- * The doop CLI as an npm package (scripts/pack-doodle-cli.mjs): what `npm publish` would send,
- * and that installing it puts a working `doop` on the PATH.
+ * The doodle CLI as an npm package (scripts/pack-doodle-cli.mjs): what `npm publish` would send,
+ * and that installing it puts a working `doodle` on the PATH.
  */
 
 const run = promisify(execFile)
 
-/* On Windows `npm`, and the `doop` a global install makes, are `.cmd` shims, which only a shell
+/* On Windows `npm`, and the `doodle` a global install makes, are `.cmd` shims, which only a shell
    runs (Node refuses to spawn one without), and a global install puts its shims in the prefix
    itself rather than in `prefix/bin`. The shell gets one command line, so a word with a space
    is quoted; only such a word: a quoted bare `npm` makes cmd look for the shim's own files
@@ -34,7 +34,7 @@ interface Manifest {
   engines: { node: string }
 }
 
-describe('the doop CLI package', () => {
+describe('the doodle CLI package', () => {
   let manifest: Manifest
 
   beforeAll(async () => {
@@ -44,7 +44,11 @@ describe('the doop CLI package', () => {
 
   it('carries its own version and one dependency-free file', async () => {
     const own = JSON.parse(readFileSync('cli/package.json', 'utf8')) as { version: string }
-    expect(manifest).toMatchObject({ name: '@bongbetic/doodle-cli', version: own.version, bin: { doop: 'doop.mjs' } })
+    expect(manifest).toMatchObject({
+      name: '@bongbetic/doodle-cli',
+      version: own.version,
+      bin: { doodle: 'doodle.mjs' },
+    })
     expect(own.version).toMatch(/^\d+\.\d+\.\d+$/)
     expect(manifest.dependencies).toBeUndefined()
     expect(manifest.engines.node).toBe('>=20')
@@ -53,18 +57,18 @@ describe('the doop CLI package', () => {
 
     const { stdout } = await npm(['pack', '--dry-run', '--json'], { cwd: 'cli/dist' })
     const [packed] = JSON.parse(stdout) as [{ files: { path: string }[] }]
-    const expected = ['README.md', 'doop.mjs', 'package.json', ...(existsSync('LICENSE') ? ['LICENSE'] : [])]
+    const expected = ['README.md', 'doodle.mjs', 'package.json', ...(existsSync('LICENSE') ? ['LICENSE'] : [])]
     expect(packed.files.map((file) => file.path).sort()).toEqual(expected.sort())
   })
 
-  it('installs a `doop` command that runs', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'doop-cli-npm-'))
+  it('installs a `doodle` command that runs', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'doodle-cli-npm-'))
     try {
       const { stdout: tarball } = await npm(['pack', '--pack-destination', dir], { cwd: 'cli/dist' })
       await npm(['install', '--global', '--prefix', join(dir, 'prefix'), join(dir, tarball.trim())])
-      const doop = installedBin(join(dir, 'prefix'), 'doop')
-      expect((await shimmed(doop, ['--version'])).stdout.trim()).toBe(manifest.version)
-      expect((await shimmed(doop, ['help'])).stdout).toContain('design on a Doodle canvas from the shell')
+      const doodle = installedBin(join(dir, 'prefix'), 'doodle')
+      expect((await shimmed(doodle, ['--version'])).stdout.trim()).toBe(manifest.version)
+      expect((await shimmed(doodle, ['help'])).stdout).toContain('design on a Doodle canvas from the shell')
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

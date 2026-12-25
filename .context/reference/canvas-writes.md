@@ -31,7 +31,7 @@ page: [INDEX.md](INDEX.md).
   `store.duplicateCanvas` / `duplicatePage` are durable first and not undone (a page copy of a canvas
   kept in an actor is the actor's commit instead: actor-writes.md). Every store write
   calls `requireBoundary`: outside a transaction and not marked with `outsideOperation(reason, …)`
-  it does what `DOOP_WRITE_BOUNDARY` says (`warn` in development, `throw` in the integration
+  it does what `DOODLE_WRITE_BOUNDARY` says (`warn` in development, `throw` in the integration
   harness, `off` in production). Tests: `journal.test.ts`, `storeJournal.test.ts`, the
   fault-injection sweep `workBudgetCommit.test.ts` (memory, a modelled database and a viewer's
   replayed copy, for every write operation) and `writeBoundary.server.test.ts` (the real server: a
@@ -96,7 +96,7 @@ page: [INDEX.md](INDEX.md).
   asks (`view: true`: the agent tools; REST never asks, and pays nothing for it), and reuse notes
   are read where they always were. Instances go through it too (`insert-instance`, `change-instances`,
   from `insert_instance`, `update_instances` and REST `/api/frames/:id/instances`). A component
-  made from an element links nothing else: the agent replaces other copies with `<doop-use>`
+  made from an element links nothing else: the agent replaces other copies with `<doodle-use>`
   itself (edit_frame_html), as the tool's note says (`COPIES_STAY_PLAIN`); REST answers the
   touched frame as `frames`.
   Imports and ingest go

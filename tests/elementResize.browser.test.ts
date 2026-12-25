@@ -40,7 +40,7 @@ const HTML = `<!doctype html><html><head><style>
   <div id="pad"></div>
   <p id="text">A paragraph with <span id="run">an inline run</span> of text.</p>
   <img id="pic" width="160" height="80" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80'%3E%3C/svg%3E">
-  <div id="locked" data-doop-locked=""></div>
+  <div id="locked" data-doodle-locked=""></div>
   <div id="scaled" style="width: 100px; height: 50px; transform: scale(2); transform-origin: 0 0; background: #ccf"></div>
   <div id="turned" style="width: 100px; height: 50px; margin-top: 60px; transform: rotate(30deg); background: #fcf"></div>
   <div id="individual-rotate" style="width: 100px; height: 50px; rotate: 30deg"></div>
@@ -120,7 +120,7 @@ describe.skipIf(!findBrowserPath())('element resize handles', () => {
     // Install before frameBridge so the reply cannot resolve its promise early.
     await page.evaluateOnNewDocument(() => {
       window.addEventListener('message', (ev: MessageEvent) => {
-        if (!window.holdResizeReply || ev.data?.type !== 'doop:style-gesture-result') return
+        if (!window.holdResizeReply || ev.data?.type !== 'doodle:style-gesture-result') return
         ev.stopImmediatePropagation()
         window.holdResizeReply = false
         window.heldResizeReply = ev
@@ -179,7 +179,7 @@ describe.skipIf(!findBrowserPath())('element resize handles', () => {
           const replay = new MessageEvent('message', { data: held.data, source: held.source })
           window.heldResizeReply = null
           function ended(ev: MessageEvent) {
-            if (ev === replay || ev.data?.type !== 'doop:style-gesture-result') return
+            if (ev === replay || ev.data?.type !== 'doodle:style-gesture-result') return
             window.removeEventListener('message', ended)
             resolve()
           }
@@ -261,7 +261,7 @@ describe.skipIf(!findBrowserPath())('element resize handles', () => {
     expect(await computed('#box', 'height')).toBe('130px')
     await expect.poll(() => saved.html).toContain('width: 250px; height: 130px')
     expect(saves - before).toBe(1)
-    await page.screenshot({ path: screenshotPath('doop-element-resize-grips.png') })
+    await page.screenshot({ path: screenshotPath('doodle-element-resize-grips.png') })
     /* the outline, its grips and the size badge follow the new box */
     const grip = await handle('e')
     expect(Math.round(grip.x - gripBefore.x)).toBe(50)
@@ -586,7 +586,7 @@ describe.skipIf(!findBrowserPath())('element resize handles', () => {
     await reset(
       HTML.replace(
         '<div id="box"></div>',
-        '<div data-doop-instance="card"><div id="box" style="position:absolute;left:30px;top:30px"></div></div>',
+        '<div data-doodle-instance="card"><div id="box" style="position:absolute;left:30px;top:30px"></div></div>',
       ),
     )
     await page.evaluate(() => {
@@ -663,7 +663,7 @@ describe.skipIf(!findBrowserPath())('element resize handles', () => {
        grips size the shape, so the shape wears no grips or outline of its
        own even while it is the pick (a click, its Layers row) */
     await reset(
-      '<body data-doop-canvas-element="true" style="margin:0"><p data-doop-drawing="text" style="position:absolute;left:0;top:0;width:100%;height:100%;margin:0;font:48px/1.2 Arial">Text</p></body>',
+      '<body data-doodle-canvas-element="true" style="margin:0"><p data-doodle-drawing="text" style="position:absolute;left:0;top:0;width:100%;height:100%;margin:0;font:48px/1.2 Arial">Text</p></body>',
     )
     await page.waitForSelector('[data-frame-resize-handle="nw"]')
     await page.evaluate((s) => window.elementPanelHarness.select(s), 'body:nth-of-type(1) > p:nth-of-type(1)')
@@ -678,7 +678,7 @@ describe.skipIf(!findBrowserPath())('element resize handles', () => {
     /* a lock on the shape (its Layers row) is a lock on its size: the
        shell's grips would resize the shape with it */
     await reset(
-      '<body data-doop-canvas-element="true" style="margin:0"><div data-doop-drawing="rectangle" data-doop-locked="" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#ddd"></div></body>',
+      '<body data-doodle-canvas-element="true" style="margin:0"><div data-doodle-drawing="rectangle" data-doodle-locked="" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#ddd"></div></body>',
     )
     await page.waitForFunction(() => !document.querySelector('[data-frame-resize-handle]'))
     await page.evaluate((s) => window.elementPanelHarness.select(s), 'body:nth-of-type(1) > div:nth-of-type(1)')

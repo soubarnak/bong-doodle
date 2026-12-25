@@ -26,10 +26,10 @@ export function dryRunSettingsFor(canvas: Canvas): DryRunSettings {
  *  in that mode are the actor's own (and are not worked out for it). */
 export function browserEditSettingsFor(canvas: Canvas): DryRunSettings {
   return {
-    leanFrames: env.DOOP_LEAN_FRAME_STORAGE,
-    compactFrames: env.DOOP_COMPACT_FRAME_STORAGE,
-    parseMb: env.DOOP_WORK_BUDGET_PARSE_MB,
-    parseMs: env.DOOP_WORK_BUDGET_MS,
+    leanFrames: env.DOODLE_LEAN_FRAME_STORAGE,
+    compactFrames: env.DOODLE_COMPACT_FRAME_STORAGE,
+    parseMb: env.DOODLE_WORK_BUDGET_PARSE_MB,
+    parseMs: env.DOODLE_WORK_BUDGET_MS,
     fonts: fontsForCanvas(canvas),
     pages: canvasPages(canvas).map((page) => page.id),
     ...componentsPageOf(canvas),
@@ -239,7 +239,7 @@ export function dryRunOf(command: CanvasWrite, before: Known): DryRunCommand | u
         actor: { name: string; kind?: string }
         view?: boolean
       }
-      /* an agent's templates and override markup are refused for a <doop-use> left open */
+      /* an agent's templates and override markup are refused for a <doodle-use> left open */
       return { ...rest, by: actor.name, ...(actor.kind === 'agent' ? { agent: true } : {}) } as DryRunCommand
     }
   }

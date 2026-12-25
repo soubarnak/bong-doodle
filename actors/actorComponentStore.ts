@@ -107,7 +107,7 @@ export class ActorComponentStore extends ActorCommandStore implements ComponentC
 
   readonly by: string
   /** the command came from an agent: its templates and override markup are held to their
-   *  `<doop-use>` tags (shared/writeRefusal.ts) */
+   *  `<doodle-use>` tags (shared/writeRefusal.ts) */
   readonly agent: boolean
 
   /* ---- the canvas ---- */

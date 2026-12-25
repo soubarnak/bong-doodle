@@ -54,7 +54,7 @@ describe.skipIf(!findBrowserPath())('agent screenshots', () => {
         }
       </script></body></html>`
       await page.setContent(withSettleMarker(html, true))
-      await page.waitForSelector('html[data-doop-render-settled]', { timeout: 3000 })
+      await page.waitForSelector('html[data-doodle-render-settled]', { timeout: 3000 })
       expect(
         await page.evaluate(() =>
           Array.from(document.querySelectorAll('div,span,b,i'), (el) => el.getAnimations()[0]?.playState),

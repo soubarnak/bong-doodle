@@ -86,8 +86,8 @@ jobs:
           set -euo pipefail
           for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
             mkdir -p "$dir"
-            echo "$IOS_PROFILE_APP" | base64 --decode > "$dir/doop-appstore.mobileprovision"
-            echo "$IOS_PROFILE_ACTIVITY" | base64 --decode > "$dir/doop-activity-appstore.mobileprovision"
+            echo "$IOS_PROFILE_APP" | base64 --decode > "$dir/doodle-appstore.mobileprovision"
+            echo "$IOS_PROFILE_ACTIVITY" | base64 --decode > "$dir/doodle-activity-appstore.mobileprovision"
           done
       - name: Write the App Store Connect API key
         if: github.event_name != 'pull_request'

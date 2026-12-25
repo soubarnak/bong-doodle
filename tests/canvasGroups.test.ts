@@ -43,9 +43,9 @@ const { groupableCanvasShapes, groupCanvasShapes, selectedCanvasGroup, ungroupCa
   await import('../src/lib/canvasGroups')
 
 const shell = (inner: string) =>
-  `<!doctype html>\n<html><head></head><body style="width:100%;height:100%;margin:0" data-doop-canvas-element="true">${inner}</body></html>`
+  `<!doctype html>\n<html><head></head><body style="width:100%;height:100%;margin:0" data-doodle-canvas-element="true">${inner}</body></html>`
 const rect = (attrs = '', style = 'position:absolute;left:0;top:0;width:100%;height:100%') =>
-  shell(`<div data-doop-drawing="rect" data-name="Rectangle" ${attrs} style="${style}"></div>`)
+  shell(`<div data-doodle-drawing="rect" data-name="Rectangle" ${attrs} style="${style}"></div>`)
 
 function frameWith(id: string, html: string, extra: Partial<Frame> = {}): Frame {
   return {
@@ -107,7 +107,7 @@ describe('groupableCanvasShapes', () => {
     expect(groupableCanvasShapes([a, box])).toBeNull()
     expect(groupableCanvasShapes([a, { ...b, locked: true }])).toBeNull()
     /* the shape's own lock (⇧⌘L) counts as much as its frame's */
-    expect(groupableCanvasShapes([a, { ...b, html: rect('data-doop-locked=""') }])).toBeNull()
+    expect(groupableCanvasShapes([a, { ...b, html: rect('data-doodle-locked=""') }])).toBeNull()
     expect(groupableCanvasShapes([a, { ...b, rotation: 15 }])).toBeNull()
     expect(groupableCanvasShapes([a, { ...b, pageId: 'p2' }])).toBeNull()
   })
@@ -127,7 +127,7 @@ describe('groupCanvasShapes', () => {
     const host = live('b')!
     expect(host).toMatchObject({ name: 'Group', x: 0, y: 0, width: 400, height: 200, z: 2 })
     const group = groupOf(host.html)
-    expect(group.getAttribute('data-doop-drawing')).toBe('group')
+    expect(group.getAttribute('data-doodle-drawing')).toBe('group')
     const [first, second] = [...group.children] as HTMLElement[]
     expect([first!.style.left, first!.style.top, first!.style.width, first!.style.height]).toEqual([
       '0%',
@@ -162,7 +162,7 @@ describe('groupCanvasShapes', () => {
     expect(groupCanvasShapes([a, b], 'Group')).toBe(false)
     expect(ids()).toEqual(['a', 'b'])
     useStore.setState({ comments: [] })
-    const main = { ...a, html: rect('data-doop-component="cmp1"') }
+    const main = { ...a, html: rect('data-doodle-component="cmp1"') }
     hold(main, b)
     expect(groupCanvasShapes([main, b], 'Group')).toBe(false)
     expect(ids()).toEqual(['a', 'b'])
@@ -276,7 +276,7 @@ describe('groupCanvasShapes', () => {
     expect(echo.updatedAt).toBeGreaterThan(moved.updatedAt)
     await undo()
     expect(ids()).toHaveLength(2)
-    expect(groupOf(live('b')!.html).getAttribute('data-doop-drawing')).toBe('rect')
+    expect(groupOf(live('b')!.html).getAttribute('data-doodle-drawing')).toBe('rect')
   })
 
   it('keeps a hidden shape hidden and a renamed one named, as layers', () => {
@@ -287,10 +287,10 @@ describe('groupCanvasShapes', () => {
     const host = live('b')!
     expect(host.hidden).toBe(false)
     const [first, second] = [...groupOf(host.html).children] as HTMLElement[]
-    expect(first!.getAttribute('data-doop-hidden')).toBe('true')
-    expect(first!.getAttribute('data-doop-name')).toBe('Backdrop')
-    expect(second!.hasAttribute('data-doop-hidden')).toBe(false)
-    expect(second!.hasAttribute('data-doop-name')).toBe(false)
+    expect(first!.getAttribute('data-doodle-hidden')).toBe('true')
+    expect(first!.getAttribute('data-doodle-name')).toBe('Backdrop')
+    expect(second!.hasAttribute('data-doodle-hidden')).toBe(false)
+    expect(second!.hasAttribute('data-doodle-name')).toBe(false)
   })
 
   it('gives a clashing id up and keeps each shape’s own CSS apart', () => {
@@ -310,7 +310,7 @@ describe('groupCanvasShapes', () => {
     const path = frameWith(
       'a',
       shell(
-        '<svg data-doop-drawing="path" style="position:absolute;left:10px;top:20px;width:80px;height:40px;transform:matrix(0.8,0.6,-0.6,0.8,5,0)"></svg>',
+        '<svg data-doodle-drawing="path" style="position:absolute;left:10px;top:20px;width:80px;height:40px;transform:matrix(0.8,0.6,-0.6,0.8,5,0)"></svg>',
       ),
       { x: 100, y: 100, width: 100, height: 100, z: 1 },
     )
@@ -407,9 +407,9 @@ describe('ungroupCanvasGroup', () => {
     expect(input.z).toBeLessThan(5)
     const shape = groupOf(input.html!)
     expect([shape.style.left, shape.style.width]).toEqual(['0px', '100%'])
-    expect(shape.hasAttribute('data-doop-name')).toBe(false)
+    expect(shape.hasAttribute('data-doodle-name')).toBe(false)
     expect(live('b')).toMatchObject({ name: 'Rectangle', x: 300, y: 150, width: 100, height: 50 })
-    expect(groupOf(live('b')!.html).getAttribute('data-doop-drawing')).toBe('rect')
+    expect(groupOf(live('b')!.html).getAttribute('data-doodle-drawing')).toBe('rect')
 
     await undo()
     expect(ids().sort()).toEqual(['b', 'u'])
@@ -452,8 +452,8 @@ describe('ungroupCanvasGroup', () => {
   it('refuses a group turned or flipped as a whole', async () => {
     const host = await grouped()
     const flipped = host.html.replace(
-      'data-doop-drawing="group"',
-      'data-doop-drawing="group" style="transform: scaleX(-1)"',
+      'data-doodle-drawing="group"',
+      'data-doodle-drawing="group" style="transform: scaleX(-1)"',
     )
     useStore.getState().patchFrameLocal('b', { html: flipped })
     expect(await ungroupCanvasGroup(live('b')!)).toBe(false)
@@ -468,7 +468,7 @@ describe('ungroupCanvasGroup', () => {
 
   it('refuses when the group itself has comments, since the split removes it', async () => {
     const host = await grouped()
-    const stamped = host.html.replace('data-doop-drawing="group"', 'data-doop-drawing="group" data-doop-id="g1"')
+    const stamped = host.html.replace('data-doodle-drawing="group"', 'data-doodle-drawing="group" data-doodle-id="g1"')
     useStore.getState().patchFrameLocal('b', { html: stamped })
     useStore.setState({
       comments: [{ id: 'k', frameId: 'b', elementId: 'g1' } as unknown as ElementComment],
@@ -479,7 +479,10 @@ describe('ungroupCanvasGroup', () => {
 
   it('splits a hidden group into hidden shapes', async () => {
     const host = await grouped()
-    const hidden = host.html.replace('data-doop-drawing="group"', 'data-doop-drawing="group" data-doop-hidden="true"')
+    const hidden = host.html.replace(
+      'data-doodle-drawing="group"',
+      'data-doodle-drawing="group" data-doodle-hidden="true"',
+    )
     useStore.getState().patchFrameLocal('b', { html: hidden })
     expect(await ungroupCanvasGroup(live('b')!)).toBe(true)
     expect(createFrame.mock.calls.at(-1)![1]).toMatchObject({ hidden: true })
@@ -488,7 +491,7 @@ describe('ungroupCanvasGroup', () => {
 
   it('refuses when a layer that would leave the frame has comments on it', async () => {
     const host = await grouped()
-    const stamped = host.html.replace('data-doop-drawing="rect"', 'data-doop-drawing="rect" data-doop-id="el1"')
+    const stamped = host.html.replace('data-doodle-drawing="rect"', 'data-doodle-drawing="rect" data-doodle-id="el1"')
     useStore.getState().patchFrameLocal('b', { html: stamped })
     useStore.setState({
       comments: [{ id: 'k', frameId: 'b', elementId: 'el1' } as unknown as ElementComment],

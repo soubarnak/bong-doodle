@@ -1,9 +1,9 @@
 {
-  "name": "doop",
+  "name": "bong-doodle",
   "displayName": "Doodle",
   "description": "Your Doodle canvases inside your editor: design live with your coding agents next to the code.",
   "version": "0.1.1",
-  "publisher": "doop",
+  "publisher": "bongbetic",
   "license": "AGPL-3.0-only",
   "homepage": "https://doodle.bongbetic.com",
   "repository": {
@@ -21,7 +21,7 @@
     "Other"
   ],
   "keywords": [
-    "doop",
+    "doodle",
     "design",
     "canvas",
     "mcp",
@@ -36,7 +36,7 @@
   "activationEvents": [
     "onStartupFinished",
     "onUri",
-    "onWebviewPanel:doop.canvas"
+    "onWebviewPanel:doodle.canvas"
   ],
   "scripts": {
     "build": "node ../scripts/build-vscode-extension.mjs",
@@ -46,16 +46,16 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "doop",
+          "id": "doodle",
           "title": "Doodle",
           "icon": "media/doodle.svg"
         }
       ]
     },
     "views": {
-      "doop": [
+      "doodle": [
         {
-          "id": "doop.canvases",
+          "id": "doodle.canvases",
           "name": "Canvases",
           "icon": "media/doodle.svg"
         }
@@ -63,87 +63,87 @@
     },
     "viewsWelcome": [
       {
-        "view": "doop.canvases",
-        "when": "!doop.signedIn",
-        "contents": "Design on your Doodle canvases right here, next to your code, while your coding agents work on them live.\n[Sign in to Doodle](command:doop.signIn)\nOr [use an agent key](command:doop.useAgentKey) from Settings \u2192 Connect AI.\nWorking on a self-hosted server? Set it in [settings](command:workbench.action.openSettings?%5B%22doop.serverUrl%22%5D)."
+        "view": "doodle.canvases",
+        "when": "!doodle.signedIn",
+        "contents": "Design on your Doodle canvases right here, next to your code, while your coding agents work on them live.\n[Sign in to Doodle](command:doodle.signIn)\nOr [use an agent key](command:doodle.useAgentKey) from Settings \u2192 Connect AI.\nWorking on a self-hosted server? Set it in [settings](command:workbench.action.openSettings?%5B%22doodle.serverUrl%22%5D)."
       },
       {
-        "view": "doop.canvases",
-        "when": "doop.signedIn && doop.empty",
-        "contents": "No canvases yet.\n[New canvas](command:doop.newCanvas)"
+        "view": "doodle.canvases",
+        "when": "doodle.signedIn && doodle.empty",
+        "contents": "No canvases yet.\n[New canvas](command:doodle.newCanvas)"
       }
     ],
     "commands": [
       {
-        "command": "doop.signIn",
+        "command": "doodle.signIn",
         "title": "Sign In",
         "category": "Doodle",
         "icon": "$(account)"
       },
       {
-        "command": "doop.useAgentKey",
+        "command": "doodle.useAgentKey",
         "title": "Sign In with an Agent Key",
         "category": "Doodle"
       },
       {
-        "command": "doop.signOut",
+        "command": "doodle.signOut",
         "title": "Sign Out",
         "category": "Doodle"
       },
       {
-        "command": "doop.refresh",
+        "command": "doodle.refresh",
         "title": "Refresh",
         "category": "Doodle",
         "icon": "$(refresh)"
       },
       {
-        "command": "doop.newCanvas",
+        "command": "doodle.newCanvas",
         "title": "New Canvas",
         "category": "Doodle",
         "icon": "$(add)"
       },
       {
-        "command": "doop.openCanvas",
+        "command": "doodle.openCanvas",
         "title": "Open Canvas\u2026",
         "category": "Doodle",
         "icon": "$(search)"
       },
       {
-        "command": "doop.openCanvasUrl",
+        "command": "doodle.openCanvasUrl",
         "title": "Open Canvas from Link\u2026",
         "category": "Doodle"
       },
       {
-        "command": "doop.openInBrowser",
+        "command": "doodle.openInBrowser",
         "title": "Open in Browser",
         "category": "Doodle",
         "icon": "$(link-external)"
       },
       {
-        "command": "doop.copyLink",
+        "command": "doodle.copyLink",
         "title": "Copy Link",
         "category": "Doodle"
       },
       {
-        "command": "doop.copyAgentPrompt",
+        "command": "doodle.copyAgentPrompt",
         "title": "Copy Prompt for Your Agent",
         "category": "Doodle",
         "icon": "$(copilot)"
       },
       {
-        "command": "doop.reloadCanvas",
+        "command": "doodle.reloadCanvas",
         "title": "Reload Canvas",
         "category": "Doodle",
         "icon": "$(refresh)"
       },
       {
-        "command": "doop.connectAgents",
+        "command": "doodle.connectAgents",
         "title": "Connect Coding Agents\u2026",
         "category": "Doodle",
         "icon": "$(plug)"
       },
       {
-        "command": "doop.openDoodle",
+        "command": "doodle.openDoodle",
         "title": "Open Doodle in Browser",
         "category": "Doodle"
       }
@@ -151,104 +151,104 @@
     "menus": {
       "view/title": [
         {
-          "command": "doop.newCanvas",
-          "when": "view == doop.canvases && doop.signedIn",
+          "command": "doodle.newCanvas",
+          "when": "view == doodle.canvases && doodle.signedIn",
           "group": "navigation@1"
         },
         {
-          "command": "doop.openCanvas",
-          "when": "view == doop.canvases && doop.signedIn",
+          "command": "doodle.openCanvas",
+          "when": "view == doodle.canvases && doodle.signedIn",
           "group": "navigation@2"
         },
         {
-          "command": "doop.refresh",
-          "when": "view == doop.canvases && doop.signedIn",
+          "command": "doodle.refresh",
+          "when": "view == doodle.canvases && doodle.signedIn",
           "group": "navigation@3"
         },
         {
-          "command": "doop.connectAgents",
-          "when": "view == doop.canvases && doop.signedIn",
+          "command": "doodle.connectAgents",
+          "when": "view == doodle.canvases && doodle.signedIn",
           "group": "1_agents"
         },
         {
-          "command": "doop.openCanvasUrl",
-          "when": "view == doop.canvases && doop.signedIn",
+          "command": "doodle.openCanvasUrl",
+          "when": "view == doodle.canvases && doodle.signedIn",
           "group": "2_open"
         },
         {
-          "command": "doop.openDoodle",
-          "when": "view == doop.canvases",
+          "command": "doodle.openDoodle",
+          "when": "view == doodle.canvases",
           "group": "2_open"
         },
         {
-          "command": "doop.signOut",
-          "when": "view == doop.canvases && doop.signedIn",
+          "command": "doodle.signOut",
+          "when": "view == doodle.canvases && doodle.signedIn",
           "group": "9_account"
         }
       ],
       "view/item/context": [
         {
-          "command": "doop.copyAgentPrompt",
-          "when": "view == doop.canvases && viewItem == canvas",
+          "command": "doodle.copyAgentPrompt",
+          "when": "view == doodle.canvases && viewItem == canvas",
           "group": "inline"
         },
         {
-          "command": "doop.openInBrowser",
-          "when": "view == doop.canvases && viewItem == canvas",
+          "command": "doodle.openInBrowser",
+          "when": "view == doodle.canvases && viewItem == canvas",
           "group": "1_open"
         },
         {
-          "command": "doop.copyLink",
-          "when": "view == doop.canvases && viewItem == canvas",
+          "command": "doodle.copyLink",
+          "when": "view == doodle.canvases && viewItem == canvas",
           "group": "2_copy@1"
         },
         {
-          "command": "doop.copyAgentPrompt",
-          "when": "view == doop.canvases && viewItem == canvas",
+          "command": "doodle.copyAgentPrompt",
+          "when": "view == doodle.canvases && viewItem == canvas",
           "group": "2_copy@2"
         }
       ],
       "editor/title": [
         {
-          "command": "doop.copyAgentPrompt",
-          "when": "activeWebviewPanelId == doop.canvas",
+          "command": "doodle.copyAgentPrompt",
+          "when": "activeWebviewPanelId == doodle.canvas",
           "group": "navigation@1"
         },
         {
-          "command": "doop.reloadCanvas",
-          "when": "activeWebviewPanelId == doop.canvas",
+          "command": "doodle.reloadCanvas",
+          "when": "activeWebviewPanelId == doodle.canvas",
           "group": "navigation@2"
         },
         {
-          "command": "doop.openInBrowser",
-          "when": "activeWebviewPanelId == doop.canvas",
+          "command": "doodle.openInBrowser",
+          "when": "activeWebviewPanelId == doodle.canvas",
           "group": "navigation@3"
         }
       ],
       "commandPalette": [
         {
-          "command": "doop.reloadCanvas",
-          "when": "activeWebviewPanelId == doop.canvas"
+          "command": "doodle.reloadCanvas",
+          "when": "activeWebviewPanelId == doodle.canvas"
         },
         {
-          "command": "doop.copyLink",
-          "when": "activeWebviewPanelId == doop.canvas"
+          "command": "doodle.copyLink",
+          "when": "activeWebviewPanelId == doodle.canvas"
         },
         {
-          "command": "doop.signOut",
-          "when": "doop.signedIn"
+          "command": "doodle.signOut",
+          "when": "doodle.signedIn"
         }
       ]
     },
     "configuration": {
       "title": "Doodle",
       "properties": {
-        "doop.serverUrl": {
+        "doodle.serverUrl": {
           "type": "string",
           "default": "https://doodle.bongbetic.com",
           "markdownDescription": "The Doodle server your canvases live on. Change it for a self-hosted Doodle; you sign in again afterwards."
         },
-        "doop.registerMcpServer": {
+        "doodle.registerMcpServer": {
           "type": "boolean",
           "default": true,
           "markdownDescription": "Offer Doodle's MCP server to this editor's own agent mode (GitHub Copilot and other agents that read VS Code's MCP servers), signed in as you."
@@ -257,7 +257,7 @@
     },
     "mcpServerDefinitionProviders": [
       {
-        "id": "doop.mcp",
+        "id": "doodle.mcp",
         "label": "Doodle"
       }
     ]

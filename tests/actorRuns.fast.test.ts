@@ -74,12 +74,12 @@ const ok = { ok: true, revision: 2 } as unknown as DryRunAnswer
 const write = { kind: 'write' } as const
 const closing = (frameId: string): Versioning => ({ kind: 'stream-close', frameId })
 
-const doop = { name: 'Doodle', kind: 'agent' as const, color: '#000' }
+const doodle = { name: 'Doodle', kind: 'agent' as const, color: '#000' }
 const SETTINGS = { leanFrames: true, compactFrames: false, fonts: [], pages: ['p'] }
 
 /** A stream open into a frame, as its row keeps it. */
 function openStream(db: SqlDatabase, frameId: string, base: string, lastActivity = 1) {
-  writeStreamRow(db, { frameId, actor: doop, escaped: false, lastActivity, base, tail: '', issues: [], renames: [] })
+  writeStreamRow(db, { frameId, actor: doodle, escaped: false, lastActivity, base, tail: '', issues: [], renames: [] })
 }
 
 /** A stream command run for real over the actor's rows (actors/actorStreamStore.ts), with what it
@@ -215,7 +215,7 @@ describe.skipIf(!!sqliteUnavailable)('what a committed command leaves to file', 
       type: 'append-frame-html',
       frameId: 'kept',
       chunk: '',
-      actor: doop,
+      actor: doodle,
       done: true,
     })
     expect(streamRow(db, 'kept')).toBeUndefined()
@@ -247,7 +247,7 @@ describe.skipIf(!!sqliteUnavailable)('what a committed command leaves to file', 
 
   it('files the base the server carried, in the command or in the settings', () => {
     const carried = {
-      actor: doop,
+      actor: doodle,
       escaped: false,
       lastActivity: 1,
       base: '<p>the server’s base</p>',
@@ -272,7 +272,7 @@ describe.skipIf(!!sqliteUnavailable)('what a committed command leaves to file', 
       type: 'append-frame-html',
       frameId: 'kept',
       chunk: '<h1>New</h1>',
-      actor: doop,
+      actor: doodle,
       start: true,
       done: true,
     })

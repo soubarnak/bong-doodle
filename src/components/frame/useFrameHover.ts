@@ -42,7 +42,7 @@ export function useFrameHover({ frame, iframeRef, runtimeReady, runtimeDocument,
     hoverAsked.current = { x, y }
     const win = iframeRef.current?.contentWindow
     if (!win) return
-    void askFrameWindow(win, 'doop:hover', { x, y, text, selected: pickedHere(frame.id) }).then((reply) => {
+    void askFrameWindow(win, 'doodle:hover', { x, y, text, selected: pickedHere(frame.id) }).then((reply) => {
       /* a newer hover, or a clear, has asked since */
       if (!reply || request !== hoverReq.current) return
       /* A pan can cross many layers. Keep the current one while the pointer
@@ -92,7 +92,7 @@ export function useFrameHover({ frame, iframeRef, runtimeReady, runtimeDocument,
 
   /* a Layers row under the pointer outlines its element here, the same as a
      hover over the frame: ask the runtime where the element is, and draw the
-     answer (the `doop:locate` reply below) as the hover outline. A string
+     answer (the `doodle:locate` reply below) as the hover outline. A string
      selector keeps the selection identity-stable, so memo holds. */
   const layerHover = useStore((s) => (s.hoveredLayer?.frameId === frame.id ? s.hoveredLayer.selector : null))
   const [seenLayerHover, setSeenLayerHover] = useState(layerHover)

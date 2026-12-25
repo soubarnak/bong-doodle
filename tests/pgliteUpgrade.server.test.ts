@@ -31,7 +31,7 @@ afterEach(() => {
 /** A temp directory holding `data/`, as the server's working directory does; `pg` inside it is
  *  the database. */
 function workspace(): { root: string; data: string; pg: string } {
-  const root = mkdtempSync(path.join(tmpdir(), 'doop-pglite-upgrade-'))
+  const root = mkdtempSync(path.join(tmpdir(), 'doodle-pglite-upgrade-'))
   made.push(root)
   const data = path.join(root, 'data')
   mkdirSync(data)
@@ -108,7 +108,7 @@ async function buildSmall(dir: string): Promise<void> {
 /* built once by the old engine, copied for each test */
 let small = ''
 beforeAll(async () => {
-  small = mkdtempSync(path.join(tmpdir(), 'doop-pglite-upgrade-seed-'))
+  small = mkdtempSync(path.join(tmpdir(), 'doodle-pglite-upgrade-seed-'))
   await buildSmall(path.join(small, 'pg'))
 }, 60_000)
 afterAll(() => rmSync(small, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }))

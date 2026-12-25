@@ -25,8 +25,8 @@ function stubShell(platform: string, { grant = true, maximized = false } = {}) {
     toggleMaximize: vi.fn(() => Promise.resolve()),
     close: vi.fn(() => Promise.resolve()),
   }
-  vi.stubGlobal('__DOOP_DESKTOP__', '0.15.0')
-  vi.stubGlobal('__DOOP_DESKTOP_PLATFORM__', platform)
+  vi.stubGlobal('__DOODLE_DESKTOP__', '0.15.0')
+  vi.stubGlobal('__DOODLE_DESKTOP_PLATFORM__', platform)
   vi.stubGlobal('__TAURI__', { window: { getCurrentWindow: () => win } })
   return {
     win,

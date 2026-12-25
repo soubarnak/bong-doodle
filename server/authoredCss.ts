@@ -4,11 +4,11 @@ import { htmlBlocks, withoutBlocks } from '../shared/htmlBlocks.ts'
 
 /* What the CSS an author wrote into a frame says: its colors and its fonts. */
 
-const DOOP_STYLE = new RegExp(`\\b(?:${DOODLE_ATTR.tokens}|${DOODLE_ATTR.fonts}|${DOODLE_ATTR.componentCss})\\b`, 'i')
+const DOODLE_STYLE = new RegExp(`\\b(?:${DOODLE_ATTR.tokens}|${DOODLE_ATTR.fonts}|${DOODLE_ATTR.componentCss})\\b`, 'i')
 
 /** The CSS the author wrote: their <style> blocks and style attributes, without the blocks Doodle writes. */
 export function authoredCss(html: string): { sheets: string[]; inline: string[] } {
-  const own = withoutBlocks(html, 'style', DOOP_STYLE)
+  const own = withoutBlocks(html, 'style', DOODLE_STYLE)
   const sheets = [...htmlBlocks(own, 'style')].map(({ body }) => body)
   /* a quoted font name stands in the attribute as &quot;, whose semicolon would end the declaration */
   const inline = [...own.matchAll(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map((match) =>

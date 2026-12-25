@@ -1,5 +1,5 @@
 {
-  "name": "doop",
+  "name": "doodle",
   "owner": {
     "name": "Doodle"
   },
@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "name": "doop",
+      "name": "doodle",
       "source": "./cursor-plugin",
       "description": "Create and edit HTML designs on a shared Doodle canvas."
     }

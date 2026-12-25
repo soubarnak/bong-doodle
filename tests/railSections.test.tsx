@@ -57,21 +57,21 @@ it('folds a rail group from its caption and opens it again', () => {
 it('remembers the folded groups in this browser', () => {
   render()
   act(() => toggleOf('Agents').click())
-  expect(JSON.parse(localStorage.getItem('doop-rail-sections') ?? '[]')).toEqual(['agents'])
+  expect(JSON.parse(localStorage.getItem('doodle-rail-sections') ?? '[]')).toEqual(['agents'])
 
   act(() => toggleOf('Agents').click())
-  expect(JSON.parse(localStorage.getItem('doop-rail-sections') ?? '[]')).toEqual([])
+  expect(JSON.parse(localStorage.getItem('doodle-rail-sections') ?? '[]')).toEqual([])
 })
 
 it('starts with the groups folded before the page was reloaded', async () => {
-  localStorage.setItem('doop-rail-sections', JSON.stringify(['agents']))
+  localStorage.setItem('doodle-rail-sections', JSON.stringify(['agents']))
   vi.resetModules()
   const reloaded = await import('../src/lib/railSections')
   expect(reloaded.useRailSections.getState().folded).toEqual(['agents'])
 })
 
 it('starts with every group open when what was saved cannot be read', async () => {
-  localStorage.setItem('doop-rail-sections', '{"agents":true')
+  localStorage.setItem('doodle-rail-sections', '{"agents":true')
   vi.resetModules()
   const reloaded = await import('../src/lib/railSections')
   expect(reloaded.useRailSections.getState().folded).toEqual([])

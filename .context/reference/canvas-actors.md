@@ -33,7 +33,7 @@ page: [INDEX.md](INDEX.md).
   read from the row header without loading the HTML), and a frame rendered and then not fitted is kept for the next
   call, unless the parse budget stopped it. A frame is
   rendered per turn of the event loop and on a parse budget of its own (`shared/parseBudget.ts`: 96 MB and
-  2000 ms in the parser, the defaults of the server's `DOOP_WORK_BUDGET_*`; the actor does not read the
+  2000 ms in the parser, the defaults of the server's `DOODLE_WORK_BUDGET_*`; the actor does not read the
   server's environment, so a caller hands its own over as `options`: at most 1024 MB and 30000 ms, which is also what 0, the
   server's "no limit", and anything larger mean); nothing is
   carried from one piece of work to the next. One that throws or goes over comes with its references as

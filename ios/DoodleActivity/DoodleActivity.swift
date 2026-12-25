@@ -96,7 +96,7 @@ private struct BrandRow: View {
             DoodleLogo().frame(width: 15, height: 18)
             ZStack {
                 Circle().fill(.white.opacity(0.16))
-                if AgentMark.brand(for: agentName) == "doop" {
+                if AgentMark.brand(for: agentName) == "doodle" {
                     Image(systemName: "person.fill").font(.system(size: 10)).foregroundStyle(.white.opacity(0.7))
                 } else {
                     MarkShape(AgentMark.path(for: agentName)).fill(.white.opacity(0.85)).padding(5)
@@ -153,7 +153,7 @@ private struct Caption: View {
 }
 
 private struct DoodleLogo: View {
-    var body: some View { MarkShape(AgentMark.doopMark()).fill(brand) }
+    var body: some View { MarkShape(AgentMark.doodleMark()).fill(brand) }
 }
 
 /// Fits a mark into the view's bounds, keeping its aspect ratio.

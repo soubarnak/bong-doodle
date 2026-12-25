@@ -18,7 +18,7 @@ export async function exerciseFrameViews(client: Client, canvasId: string, id: s
   expect(missing).toEqual({ frameId: 'absent', kind: 'missing' })
   expect(doc).toMatchObject({ kind: 'composed', frameId: id, html: expect.stringContaining('>My note</b>') })
   if (doc?.kind !== 'composed') throw new Error('missing composed view')
-  expect(doc.html).not.toContain('<doop-use ')
+  expect(doc.html).not.toContain('<doodle-use ')
   expect(await read('&mode=source&version=1')).toEqual([
     { frameId: id, updatedAt: doc.updatedAt, rendered: doc.rendered, kind: 'source', source },
   ])

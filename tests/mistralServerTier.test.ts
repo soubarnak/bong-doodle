@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stubEnv, unstubAllEnvs } from './envStub'
 
 /**
- * DOOP_AGENT_PROVIDER=mistral: the free tier runs on the server's own
+ * DOODLE_AGENT_PROVIDER=mistral: the free tier runs on the server's own
  * La Plateforme key over the Chat Completions transport — the same one the
  * mistral-key account uses — with the URL a fixed constant (a configurable
  * endpoint would be an SSRF target, like the other server tiers).
@@ -34,7 +34,7 @@ const request = {
 }
 
 function stubMistralTier() {
-  stubEnv('DOOP_AGENT_PROVIDER', 'mistral')
+  stubEnv('DOODLE_AGENT_PROVIDER', 'mistral')
   stubEnv('MISTRAL_API_KEY', 'mistral-server-key-test')
 }
 
@@ -56,8 +56,8 @@ afterEach(() => {
 })
 
 describe('the mistral server tier', () => {
-  it('is selected by DOOP_AGENT_PROVIDER and reports ready only with a key', () => {
-    stubEnv('DOOP_AGENT_PROVIDER', 'mistral')
+  it('is selected by DOODLE_AGENT_PROVIDER and reports ready only with a key', () => {
+    stubEnv('DOODLE_AGENT_PROVIDER', 'mistral')
     stubEnv('MISTRAL_API_KEY', undefined)
     expect(serverTierInfo()).toEqual({ provider: 'mistral', ready: false })
     stubEnv('MISTRAL_API_KEY', 'mistral-server-key-test')
@@ -81,9 +81,9 @@ describe('the mistral server tier', () => {
     expect(body.messages[0]).toMatchObject({ role: 'system', content: 'Design' })
   })
 
-  it('honours a DOOP_AGENT_MISTRAL_MODEL override', async () => {
+  it('honours a DOODLE_AGENT_MISTRAL_MODEL override', async () => {
     stubMistralTier()
-    stubEnv('DOOP_AGENT_MISTRAL_MODEL', 'mistral-small-4')
+    stubEnv('DOODLE_AGENT_MISTRAL_MODEL', 'mistral-small-4')
     mocks.fetch.mockResolvedValue(completion('Hej'))
     const model = await pickModel(undefined)
     expect(model?.label).toBe('Doodle (mistral-small-4)')

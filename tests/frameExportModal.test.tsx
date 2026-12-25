@@ -83,7 +83,7 @@ async function openExportDialog(): Promise<Element> {
 }
 
 it('offers heatmaps on a connected imported page and removes them on disconnect', async () => {
-  const page = { ...frame, html: '<meta name="doop-import-source" content="https%3A%2F%2Fexample.com">' }
+  const page = { ...frame, html: '<meta name="doodle-import-source" content="https%3A%2F%2Fexample.com">' }
   useStore.getState().setCanvas({ id: 'canvas', name: 'Report', frames: [page], createdAt: 0, updatedAt: 0 })
   try {
     setPostHogConnected(true)

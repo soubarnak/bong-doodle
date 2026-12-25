@@ -27,7 +27,7 @@ describe.skipIf(!findBrowserPath())('frame runtime: scenes scripts draw', () => 
     await page.waitForFunction(
       () =>
         (window as unknown as Fixture).testReady &&
-        (window as unknown as Fixture).messages.some((m) => m.type === 'doop:frame-ready'),
+        (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:frame-ready'),
       { timeout: 60_000 },
     )
     frame = page.frames().find((f) => f !== page.mainFrame())!
@@ -48,9 +48,9 @@ describe.skipIf(!findBrowserPath())('frame runtime: scenes scripts draw', () => 
     )
     return (await reply.jsonValue())!
   }
-  const render = (html: string) => ask({ type: 'doop:html', html })
+  const render = (html: string) => ask({ type: 'doodle:html', html })
   const styled = (selector: string, styles: Record<string, string>) =>
-    ask({ type: 'doop:design-selection', phase: 'apply', targets: [{ selector, styles }] })
+    ask({ type: 'doodle:design-selection', phase: 'apply', targets: [{ selector, styles }] })
   const canvas = (index = 0) =>
     frame.evaluate((index) => {
       const c = document.querySelectorAll('canvas')[index]!
@@ -64,7 +64,7 @@ describe.skipIf(!findBrowserPath())('frame runtime: scenes scripts draw', () => 
   const count = (selector: string) => frame.evaluate((s) => document.querySelectorAll(s).length, selector)
   const saved = async () => {
     const found = await page.waitForFunction(() =>
-      (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:edited').at(-1),
+      (window as unknown as Fixture).messages.filter((m) => m.type === 'doodle:edited').at(-1),
     )
     return (await found.jsonValue())!.html!
   }

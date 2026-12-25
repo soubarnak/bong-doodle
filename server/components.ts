@@ -39,10 +39,10 @@ export function writeStoreFor(canvasId: string): FrameWriteStore {
     saveComponent: (def) => store.saveComponent(canvasId, def),
     iconOrigin: env.BETTER_AUTH_URL,
     get leanFrames() {
-      return env.DOOP_LEAN_FRAME_STORAGE
+      return env.DOODLE_LEAN_FRAME_STORAGE
     },
     get compactFrames() {
-      return env.DOOP_COMPACT_FRAME_STORAGE
+      return env.DOODLE_COMPACT_FRAME_STORAGE
     },
     missingComponent: (ref, adoption, issues) => fromLibrary(canvasId, ref, adoption, issues),
     noteWork: () => noteCanvas(canvasId),

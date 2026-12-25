@@ -286,7 +286,7 @@ async function pushOne(
         throw new CliError(
           `the component behind ${base}.html is gone from the canvas`,
           EXIT.notFound,
-          '`doop pull` stops tracking it and keeps the files; to make it again, push its .html by path afterwards',
+          '`doodle pull` stops tracking it and keeps the files; to make it again, push its .html by path afterwards',
         )
       throw error
     }
@@ -305,7 +305,7 @@ async function pushOne(
     context.heard(created.result)
     id = created.value.component.id
   }
-  /* the canvas keys each element of a template (data-doop-part) and may infer props: the
+  /* the canvas keys each element of a template (data-doodle-part) and may infer props: the
      files take what it stored, as the base of the next edit */
   const stored = await readComponent(context, id)
   const filesUpdated =

@@ -35,7 +35,7 @@ fn contained_image_has_no_white_seam_at_fractional_zoom() {
     image.write_to(&mut png, image::ImageFormat::Png).unwrap();
     let data: String = url::form_urlencoded::byte_serialize(png.get_ref()).collect();
     let html = std::ffi::CString::new(format!(
-        r#"<body data-doop-canvas-element="true" style="margin:0"><img style="position:absolute;width:100%;height:100%;object-fit:contain" src="data:image/png,{}"></body>"#,
+        r#"<body data-doodle-canvas-element="true" style="margin:0"><img style="position:absolute;width:100%;height:100%;object-fit:contain" src="data:image/png,{}"></body>"#,
         data.replace('+', "%20")
     )).unwrap();
     let doc = doodleblitz_doc_new(html.as_ptr(), c"https://doodle.bongbetic.com/".as_ptr(), 101, 34, 1.68);

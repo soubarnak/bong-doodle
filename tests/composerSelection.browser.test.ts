@@ -35,7 +35,7 @@ describe.skipIf(!findBrowserPath())('prompting with a frame selection', () => {
     server = await startServer({
       PORT: String(port),
       BETTER_AUTH_URL: web.origin,
-      DOOP_AGENT_PROVIDER: 'anthropic',
+      DOODLE_AGENT_PROVIDER: 'anthropic',
       RESIDENT_TASK_LIMIT: '5',
       ANTHROPIC_API_KEY: 'local-test',
       ANTHROPIC_BASE_URL: `http://127.0.0.1:${(model.address() as AddressInfo).port}`,

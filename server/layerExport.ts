@@ -8,7 +8,7 @@ import { hasElementId } from '../shared/elementIds.ts'
  * One layer of a frame as an image: the frame rendered whole, then cut to
  * the layer's box, so what it inherits and what paints behind it stay in
  * the picture (the editor's element export does the same in the browser).
- * Served as `/i/<frameId>.<ext>?element=<data-doop-id>` or `?selector=<css>`,
+ * Served as `/i/<frameId>.<ext>?element=<data-doodle-id>` or `?selector=<css>`,
  * which re-renders when the frame changes, like a frame's image URL.
  */
 
@@ -60,11 +60,11 @@ export type LayerExport =
 export function layerExport(frame: Frame, ref: LayerRef, req: LayerExportRequest = {}): LayerExport {
   if ('elementId' in ref) {
     if (!isElementId(ref.elementId))
-      return { ok: false, error: `element_id must be a data-doop-id value ([a-z0-9]{6}), got "${ref.elementId}"` }
+      return { ok: false, error: `element_id must be a data-doodle-id value ([a-z0-9]{6}), got "${ref.elementId}"` }
     if (!hasElementId(frame.html, ref.elementId))
       return {
         ok: false,
-        error: `no element in frame ${frame.id} carries data-doop-id="${ref.elementId}"; read the frame with get_frame, or pass a CSS selector instead`,
+        error: `no element in frame ${frame.id} carries data-doodle-id="${ref.elementId}"; read the frame with get_frame, or pass a CSS selector instead`,
       }
   } else if (!ref.selector.trim() || ref.selector.length > MAX_LAYER_SELECTOR_CHARS) {
     return { ok: false, error: `selector must be a CSS selector of 1-${MAX_LAYER_SELECTOR_CHARS} characters` }

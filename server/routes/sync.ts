@@ -1,5 +1,6 @@
 import express from 'express'
 import { reportError } from '../errorReports.ts'
+import { acceptFormerMarkup } from '../http.ts'
 import * as ingest from '../ingest.ts'
 import { isImportWriteFailure } from '../canvasWrites.ts'
 import { CanvasLoadConflict } from '../canvasLifecycle.ts'
@@ -10,7 +11,7 @@ import { loadCanvas } from '../middleware/canvasLoading.ts'
 
 export function mountIngestRoutes(app: express.Express): void {
   /* ------------------------------------------------------------------ */
-  /* Design sync ingest: the doop-sync snippet on a foreign origin posts */
+  /* Design sync ingest: the doodle-sync snippet on a foreign origin posts */
   /* DOM snapshots here. The canvas-scoped write-only secret in the path */
   /* is the whole credential (no cookies), so this stays outside the     */
   /* /api session gate and answers its own CORS preflight. The route-    */
@@ -23,7 +24,7 @@ export function mountIngestRoutes(app: express.Express): void {
     res.status(204).end()
   })
 
-  app.post('/ingest/:key', express.json({ limit: '10mb', type: () => true }), (req, res, next) => {
+  app.post('/ingest/:key', express.json({ limit: '10mb', type: () => true }), acceptFormerMarkup, (req, res, next) => {
     ingest.handleIngest(req, res).catch((err) => {
       if (err instanceof CanvasLoadConflict) return next(err)
       /* a refused write undoes the request; a failure after the frame was written leaves it */

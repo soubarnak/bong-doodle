@@ -72,7 +72,7 @@ it('deletes a frame whose page is loading once the page is here, so undo brings 
 
 it('copies nothing of a frame whose page is loading', () => {
   expect(copyFrames([stored()])).toBe(false)
-  expect(localStorage.getItem('doop:frame-clipboard')).toBeNull()
+  expect(localStorage.getItem('doodle:frame-clipboard')).toBeNull()
 
   useStore.getState().setPageFrames('second', [frame])
   expect(copyFrames([stored()])).toBe(true)

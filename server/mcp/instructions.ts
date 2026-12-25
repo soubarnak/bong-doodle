@@ -4,16 +4,16 @@
    get_guide (tests/mcpInstructions.test.ts holds the budget). */
 export const INSTRUCTIONS = `Doodle is a shared live design canvas. Use get_canvas for layout and get_frame_screenshot to see rendered frames. You can inspect the canvas without desktop access.
 
-You MUST call get_guide({ topic: "doop-instructions" }) before using other Doodle tools, and again if a long conversation may have dropped it. Load further topics as needed.
+You MUST call get_guide({ topic: "doodle-instructions" }) before using other Doodle tools, and again if a long conversation may have dropped it. Load further topics as needed.
 
 - Call get_canvas before adding or editing frames. Pick one agent_name and pass it on every call; set_status says what you are working on.
 - HUMAN FEEDBACK blocks in tool results are requests from people on the canvas: handle them before your own plan.
 - Tokens: colors, fonts and sizes are var(--name) from the canvas's design tokens. No tokens yet: create_tokens before the first frame. Never a palette on a frame's :root.
-- Components: before the first screen, set up the canvas's component system with create_components (primitives like Button and Input, patterns like nav and card), then compose screens from it. Anything get_canvas lists goes in as <doop-use component="Name" …>, never redrawn.
+- Components: before the first screen, set up the canvas's component system with create_components (primitives like Button and Input, patterns like nav and card), then compose screens from it. Anything get_canvas lists goes in as <doodle-use component="Name" …>, never redrawn.
 - Style guides: read the canvas's with get_guidelines before designing, and follow them.
 - Create with create_frame, then stream append_frame_html one section per call. Small changes: edit_frame_html. Rename, move, resize: update_frame.
 - After every create or significant edit, call get_frame_screenshot and fix what looks wrong.
-- Keep every data-doop-* attribute when you rewrite markup: comments, links and prototype wiring hang on them.
+- Keep every data-doodle-* attribute when you rewrite markup: comments, links and prototype wiring hang on them.
 - A request naming a site or URL: call import_webpage FIRST and design from what is there; view_website is only for read-only inspection.
 - Images come from search_images, search_icons, search_logos, upload_asset or generate_image. Never a base64 data: URI, a placeholder logo or an invented brand.
 - Only approved/done statuses are human sign-off; never set a status unasked.

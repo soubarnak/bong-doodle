@@ -107,7 +107,7 @@ describe.skipIf(!findBrowserPath())('editing multiple selected layers', () => {
     await page.$eval(
       'iframe[title="Board"]',
       (iframe, html) => {
-        ;(iframe as HTMLIFrameElement).contentWindow!.postMessage({ type: 'doop:html', html }, '*')
+        ;(iframe as HTMLIFrameElement).contentWindow!.postMessage({ type: 'doodle:html', html }, '*')
       },
       html.replaceAll('span style="font-size:12px"', 'span title="remote" style="font-size:17px"'),
     )

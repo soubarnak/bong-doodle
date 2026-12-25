@@ -21,7 +21,7 @@ async function fixture(owner: 'actor' | 'server') {
   await db
     .insert(schema.canvases)
     .values({ id: canvasId, createdAt: 1, updatedAt: 1, name: 'Audit', frameStore: actor ? 'actor' : null })
-  const dir = await mkdtemp(join(tmpdir(), 'doop-backup-'))
+  const dir = await mkdtemp(join(tmpdir(), 'doodle-backup-'))
   const directory = join(dir, 'backup')
   const rows = ['abcdef', '123456', 'foo123'].map((id, i) => ({
     canvasId,
@@ -37,7 +37,7 @@ async function fixture(owner: 'actor' | 'server') {
     html:
       i === 2
         ? '<p>Plain</p>'
-        : '<p data-doop-instance="missing" data-doop-id="' + id + '">Personal content ' + id + '</p>',
+        : '<p data-doodle-instance="missing" data-doodle-id="' + id + '">Personal content ' + id + '</p>',
   }))
   if (actor)
     await actor.seed(
@@ -213,7 +213,7 @@ it('includes dormant canvases over catalogue page boundaries and refuses an empt
     await test.db.insert(schema.canvases).values(rows)
     await test.db
       .update(schema.frames)
-      .set({ html: '<doop-use component="missing" id="abc123"></doop-use>' })
+      .set({ html: '<doodle-use component="missing" id="abc123"></doodle-use>' })
       .where(eq(schema.frames.id, 'foo123'))
     const audit = () =>
       checkAllCanvases(test.db, (line) => {

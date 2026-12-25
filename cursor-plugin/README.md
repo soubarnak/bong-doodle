@@ -14,7 +14,7 @@ The server supplies its current design instructions on connection. Changes appea
 
 ## Plugin installation
 
-This source package is ready for review; it is **not yet listed in the public Cursor Marketplace**. After Cursor approves the listing, users can find Doodle in Cursor's **Customize** panel and install it at user or project scope. They then enable the `doop` server and complete its OAuth sign-in. There is no manual file download.
+This source package is ready for review; it is **not yet listed in the public Cursor Marketplace**. After Cursor approves the listing, users can find Doodle in Cursor's **Customize** panel and install it at user or project scope. They then enable the `doodle` server and complete its OAuth sign-in. There is no manual file download.
 
 Teams can import `https://github.com/soubarnak/bong-doodle` from **Dashboard → Plugins & MCPs → Team Marketplaces**. The repository's `.cursor-plugin/marketplace.json` points to this `cursor-plugin/` directory. Availability and install policy depend on the team's Cursor plan and settings.
 
@@ -35,16 +35,16 @@ The package is a directory, so no build or ZIP is required. To test its discover
 
 ```sh
 mkdir -p ~/.cursor/plugins/local
-cp -R cursor-plugin ~/.cursor/plugins/local/doop
+cp -R cursor-plugin ~/.cursor/plugins/local/doodle
 ```
 
-Use an empty destination for the first copy. For later iterations, replace the files in that test copy. Run **Developer: Reload Window** in Cursor and confirm that Customize shows the `doop` MCP server and the `bong-doodle` skill. Cursor ignores symlinks pointing outside its local plugin directory. Local plugin imports must be allowed by your organization; an installed marketplace plugin with the same name takes precedence.
+Use an empty destination for the first copy. For later iterations, replace the files in that test copy. Run **Developer: Reload Window** in Cursor and confirm that Customize shows the `doodle` MCP server and the `bong-doodle` skill. Cursor ignores symlinks pointing outside its local plugin directory. Local plugin imports must be allowed by your organization; an installed marketplace plugin with the same name takes precedence.
 
 This plugin always targets the hosted service. To test against your local Doodle server, use **Connect AI → Cursor** on that local instance instead; its Add to Cursor link uses the current instance's `/mcp` URL. Cursor running on your machine can access localhost. Cloud agents need a publicly reachable endpoint. Do not commit a local URL or test credentials to the production plugin.
 
 Before submission, test in Cursor with a test account and canvas:
 
-1. Confirm plugin discovery after reloading and sign in through the `doop` server.
+1. Confirm plugin discovery after reloading and sign in through the `doodle` server.
 2. Request the Doodle guide, inspect a canvas, create a frame, and review its screenshot.
 3. Restart Cursor and confirm the connection can resume.
 4. Disconnect the server and verify it stops making calls.
@@ -55,7 +55,7 @@ Confirm that `.cursor-plugin/marketplace.json` points to `cursor-plugin/` and th
 
 A maintainer then submits `https://github.com/soubarnak/bong-doodle` at [Cursor's publishing page](https://cursor.com/marketplace/publish). Cursor reviews plugins before listing them and reviews updates. Do not advertise a marketplace URL or install command until Cursor has approved the listing and assigned its identifier.
 
-Use the root marketplace manifest to select **doop** from `cursor-plugin/`. Confirm the plugin name is available, provide any publisher details requested by Cursor, and include a working reviewer sign-in path to a test canvas. Increment the plugin's version when shipping updates.
+Use the root marketplace manifest to select **doodle** from `cursor-plugin/`. Confirm the plugin name is available, provide any publisher details requested by Cursor, and include a working reviewer sign-in path to a test canvas. Increment the plugin's version when shipping updates.
 
 The marketplace package follows the same repository-manifest pattern used by [Paper's plugin](https://cursor.com/marketplace/paper). Its MCP transport connects directly to the hosted Doodle service.
 

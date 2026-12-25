@@ -48,7 +48,7 @@ describe('findInRuns', () => {
     expect(next('<p>cat</p><p>cat cat</p>', 'cat', 'cat cat', 1)).toBe(3)
     /* the new text and the letter beside it make a match, and the next paragraph's stays the second */
     expect(next('<p>aaa</p><p>aa</p>', 'aa', 'a', 0)).toBe(1)
-    expect(next('<p data-doop-locked="true">cat</p><p>cat</p>', 'cat', '', 1)).toBe(1)
+    expect(next('<p data-doodle-locked="true">cat</p><p>cat</p>', 'cat', '', 1)).toBe(1)
   })
 })
 
@@ -80,25 +80,25 @@ describe('replaceInHtml', () => {
   })
 
   it('finds text in a locked layer but never replaces it, keeping the numbering', () => {
-    const html = doc('<p data-doop-locked="true">cat</p><p>cat</p>')
+    const html = doc('<p data-doodle-locked="true">cat</p><p>cat</p>')
     expect(findInHtml(html, 'cat').map((m) => m.locked)).toEqual([true, false])
-    expect(bodyOf(replaceInHtml(html, 'cat', 'dog')!.html)).toBe('<p data-doop-locked="true">cat</p><p>dog</p>')
+    expect(bodyOf(replaceInHtml(html, 'cat', 'dog')!.html)).toBe('<p data-doodle-locked="true">cat</p><p>dog</p>')
     expect(replaceInHtml(html, 'cat', 'dog', { only: 0 })).toBeNull()
     expect(bodyOf(replaceInHtml(html, 'cat', 'dog', { only: 1 })!.html)).toBe(
-      '<p data-doop-locked="true">cat</p><p>dog</p>',
+      '<p data-doodle-locked="true">cat</p><p>dog</p>',
     )
   })
 
   it('searches linked text without writing through roots, children or nested instances', () => {
     const linked =
-      '<article data-doop-instance="card">cat<span data-doop-prop="label">cat</span>' +
-      '<b data-doop-instance="badge">cat</b></article>'
-    const ordinary = '<p data-doop-detached-from="card.1">cat</p><p>cat</p>'
+      '<article data-doodle-instance="card">cat<span data-doodle-prop="label">cat</span>' +
+      '<b data-doodle-instance="badge">cat</b></article>'
+    const ordinary = '<p data-doodle-detached-from="card.1">cat</p><p>cat</p>'
     const html = doc(linked + ordinary)
     expect(findInHtml(html, 'cat').map((hit) => hit.locked)).toEqual([true, true, true, false, false])
     for (const only of [0, 1, 2]) expect(replaceInHtml(html, 'cat', 'dog', { only })).toBeNull()
     expect(bodyOf(replaceInHtml(html, 'cat', 'dog', { only: 4 })!.html)).toBe(
-      linked + '<p data-doop-detached-from="card.1">cat</p><p>dog</p>',
+      linked + '<p data-doodle-detached-from="card.1">cat</p><p>dog</p>',
     )
     const all = replaceInHtml(html, 'cat', 'dog')!
     expect(all.count).toBe(2)
@@ -107,7 +107,7 @@ describe('replaceInHtml', () => {
 
   it('does not submit a rewrite for a page of protected matches', () => {
     const html = doc(
-      '<p data-doop-instance="a">cat</p><p data-doop-lost-use="b">cat</p><doop-use component="c">cat</doop-use>',
+      '<p data-doodle-instance="a">cat</p><p data-doodle-lost-use="b">cat</p><doodle-use component="c">cat</doodle-use>',
     )
     expect(findInHtml(html, 'cat')).toHaveLength(3)
     expect(replaceInHtml(html, 'cat', 'dog')).toBeNull()

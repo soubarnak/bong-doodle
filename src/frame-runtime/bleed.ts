@@ -8,7 +8,7 @@ import { DOODLE_ATTR } from '../../shared/doodleAttrs'
    wider than the path's box was cut off. As in Figma the box stays the
    path's geometry and the stroke spills past it: the editor makes the
    iframe that many px larger on every side (asked for with
-   doop:bleed-want, set with doop:bleed) and the body sits inset by it.
+   doodle:bleed-want, set with doodle:bleed) and the body sits inset by it.
    Everything this runtime says or hears stays in the frame's own design
    px; only the browser's viewport APIs see the margin, through these. */
 
@@ -91,7 +91,7 @@ function checkBleed(): void {
     const want = neededBleed()
     if (want === bleedWanted) return
     bleedWanted = want
-    postToEditor({ type: 'doop:bleed-want', px: want })
+    postToEditor({ type: 'doodle:bleed-want', px: want })
   })
 }
 

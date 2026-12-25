@@ -2131,7 +2131,7 @@ export async function flush(getFrame: (id: string) => Frame | undefined): Promis
 }
 
 /** The writes this module has waiting, landed: the last part of `flush`, and for tests
- *  (`POST /test/settle-writes`, behind DOOP_TEST_HOOKS) a way to read stored state or restart the
+ *  (`POST /test/settle-writes`, behind DOODLE_TEST_HOOKS) a way to read stored state or restart the
  *  server without sleeping past FRAME_DEBOUNCE_MS. A debounced frame row is written now instead of
  *  when its timer fires; then queued version and component writes, every background write
  *  (`swallow`) and the writes callers await (`awaited`) are awaited, again while one leaves another behind. On its own it leaves the server as it runs: a failed component write keeps its retry

@@ -31,7 +31,7 @@ it.skipIf(!findBrowserPath())(
         updatedAt: 1,
         updatedBy: 'Ada',
       }
-      const source = '<main><doop-use component="cbadge0000" id="abc123"></doop-use><p>Beside it</p></main>'
+      const source = '<main><doodle-use component="cbadge0000" id="abc123"></doodle-use><p>Beside it</p></main>'
       const expected = wakingHtml(source, [def], 'one')
       expect(expected).toContain('Ready 🧩')
       const next = { ...def, template: '<div><b>Revised</b></div>', rev: 2 }
@@ -46,10 +46,10 @@ it.skipIf(!findBrowserPath())(
       const largeHtml = wakingHtml(largeSource, [big], 'one')
       const editable = {
         ...def,
-        template: '<span data-doop-part="root" data-doop-prop="label">Old</span>',
+        template: '<span data-doodle-part="root" data-doodle-prop="label">Old</span>',
         props: [{ name: 'label', type: 'text' as const }],
       }
-      const before = '<doop-use component="cbadge0000" id="abc123"></doop-use>'
+      const before = '<doodle-use component="cbadge0000" id="abc123"></doodle-use>'
       const after = before.replace(' id=', ' label="New 🧩" id=')
       const reference = { before, after, baseVersion: 1 }
       const old = wakingHtml(before, [editable], 'one')

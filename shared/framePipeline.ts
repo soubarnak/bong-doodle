@@ -37,7 +37,7 @@ import { DOODLE_ATTR } from './doodleAttrs.ts'
 
 /**
  * Where components meet the frame store. Every frame write is prepared here
- * first: `<doop-use>` written out, a changed main folded into its component,
+ * first: `<doodle-use>` written out, a changed main folded into its component,
  * instances reconciled and brought up to the current revision, and exactly the
  * right stylesheets put in the head. Sync, so no write can slip between the
  * read and the commit. Spec: .context/specs/components.md.
@@ -70,9 +70,9 @@ export interface FrameWriteStore {
    *  `history` that is not kept yet is a new revision */
   saveComponent(def: ComponentDef): void
   /** component stylesheets are composed in where a frame is rendered, not stored in it
-   *  (`DOOP_LEAN_FRAME_STORAGE`) */
+   *  (`DOODLE_LEAN_FRAME_STORAGE`) */
   readonly leanFrames: boolean
-  /** frames are stored with their instances as references (`DOOP_COMPACT_FRAME_STORAGE`) */
+  /** frames are stored with their instances as references (`DOODLE_COMPACT_FRAME_STORAGE`) */
   readonly compactFrames: boolean
   /** A write names a component the canvas does not have. A store that can take one up
    *  (the server, from the canvas's workspace library) returns it, having saved it and
@@ -306,7 +306,7 @@ export interface PreparedHtml {
 }
 
 /** Options of a frame write's preparation. `refuseUnclosed`: an agent's whole write, refused
- *  (`WriteRefusedError`, shared/writeRefusal.ts) rather than saved when it leaves a `<doop-use>`
+ *  (`WriteRefusedError`, shared/writeRefusal.ts) rather than saved when it leaves a `<doodle-use>`
  *  open; anyone else's places it empty with an `unclosed_use` note. */
 export interface PrepareOptions {
   refuseUnclosed?: boolean
@@ -381,7 +381,7 @@ export function removedInstances(prior: string, next: string): ComponentIssue[] 
   return [
     {
       code: 'instance_removed',
-      message: `${gone} component instance${gone === 1 ? ' is' : 's are'} gone from this frame. If you meant to keep ${gone === 1 ? 'it' : 'them'}, write <doop-use> (get_frame shows it) rather than plain markup.`,
+      message: `${gone} component instance${gone === 1 ? ' is' : 's are'} gone from this frame. If you meant to keep ${gone === 1 ? 'it' : 'them'}, write <doodle-use> (get_frame shows it) rather than plain markup.`,
     },
   ]
 }
@@ -398,7 +398,7 @@ export function dedupeIssues(issues: ComponentIssue[]): ComponentIssue[] {
 /** One chunk of a live stream: components render as they arrive. Their stylesheets are
  *  not the frame's to hold (lean storage): whoever is shown the frame mid-stream composes
  *  them in (the browser, the renderer, `legacyFrame` for a client that cannot). With
- *  `DOOP_LEAN_FRAME_STORAGE=false` each goes in once and in place, since the head may
+ *  `DOODLE_LEAN_FRAME_STORAGE=false` each goes in once and in place, since the head may
  *  already have gone by, and the last chunk's full pass moves them where they belong. */
 export function prepareChunk(
   store: FrameWriteStore,

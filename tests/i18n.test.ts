@@ -123,12 +123,12 @@ describe('locale', () => {
 
     i18n.setLocale('en')
     expect(i18n.getLocale()).toBe('en')
-    expect(store.get('doop-locale')).toBe('en')
+    expect(store.get('doodle-locale')).toBe('en')
     expect(document.documentElement.lang).toBe('en')
   })
 
   it('does not ask the server when the browser already picked', async () => {
-    store.set('doop-locale', 'pt-BR')
+    store.set('doodle-locale', 'pt-BR')
     serverSays({ defaultLocale: 'en' })
     await i18n.initLocale()
     expect(fetch).not.toHaveBeenCalled()

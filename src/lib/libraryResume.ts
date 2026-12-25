@@ -26,7 +26,7 @@ export interface LibraryResumeIntent {
   paid?: boolean
 }
 
-const KEY = 'doop:library-resume'
+const KEY = 'doodle:library-resume'
 /** Long enough for a card form and a bank's confirmation, short enough that a
  *  checkout abandoned in the morning does nothing in the afternoon. */
 export const RESUME_TTL_MS = 30 * 60_000

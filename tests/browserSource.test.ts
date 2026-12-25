@@ -12,10 +12,10 @@ afterEach(() => vi.restoreAllMocks())
 
 const def = {
   ...blankComponent(() => 'cbadge0000', { name: 'Badge', by: 'Ada', now: 1 }),
-  template: '<div data-doop-part="root">' + '🌱'.repeat(18000) + '</div>',
+  template: '<div data-doodle-part="root">' + '🌱'.repeat(18000) + '</div>',
   rev: 1,
 }
-const source = '<doop-use component="cbadge0000" id="abc123"></doop-use>'
+const source = '<doodle-use component="cbadge0000" id="abc123"></doodle-use>'
 const html = wakingHtml(source, [def], 'one')
 const item = (frameId: string, text: string = html) => ({
   kind: 'expanded' as const,
@@ -56,9 +56,9 @@ it('keeps server HTML for an incorrect stored hint, missing or mixed definitions
   rememberBrowserSource({ id: 'stale', canvasId: 'canvas', updatedAt: 1 } as Frame, source + '<p>Stale</p>')
   const original = [
     item('stale'),
-    item('unknown', html + '<div data-doop-instance="other"></div>'),
-    item('mixed', html + '<main data-doop-component="cbadge0000"></main>'),
-    item('recover', html + '<i data-doop-lost-use="unavailable"></i>'),
+    item('unknown', html + '<div data-doodle-instance="other"></div>'),
+    item('mixed', html + '<main data-doodle-component="cbadge0000"></main>'),
+    item('recover', html + '<i data-doodle-lost-use="unavailable"></i>'),
     item('small', '<p>Ordinary</p>'),
   ]
   const page: FrameView[] = [...original]

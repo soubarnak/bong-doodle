@@ -53,7 +53,7 @@ export interface ComponentCapture {
 const MAX_VARIANT_RENDERS = 24
 const RESERVED_PROPS = new Set(['component', 'id', 'class', 'style', 'overrides', 'slot'])
 
-/** `buttonText` → `button-text`, kept clear of what `<doop-use>` keeps for itself. */
+/** `buttonText` → `button-text`, kept clear of what `<doodle-use>` keeps for itself. */
 export function propName(arg: string, taken: Set<string>): string | null {
   let name = arg
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -61,7 +61,7 @@ export function propName(arg: string, taken: Set<string>): string | null {
     .replace(/^-+|-+$/g, '')
     .toLowerCase()
   if (!name || !/^[a-z]/.test(name)) return null
-  if (RESERVED_PROPS.has(name) || name.startsWith('data-doop')) name = `${name}-prop`
+  if (RESERVED_PROPS.has(name) || name.startsWith('data-doodle')) name = `${name}-prop`
   while (taken.has(name)) name = `${name}-2`
   taken.add(name)
   return name

@@ -43,16 +43,16 @@ const SETTINGS = { leanFrames: true, compactFrames: true }
 const human: Actor = { name: 'Ada', kind: 'user', color: '#2743ee' }
 
 const BADGE =
-  '<span class="badge"><i class="badge-dot"></i><b class="badge-label" data-doop-prop="label">New</b></span>'
+  '<span class="badge"><i class="badge-dot"></i><b class="badge-label" data-doodle-prop="label">New</b></span>'
 const CARD =
-  '<article class="card"><h3 class="card-title" data-doop-prop="title">Title</h3><div class="card-body" data-doop-slot="body"><p>Body</p></div><footer><doop-use component="Badge" label="Open"></doop-use></footer></article>'
+  '<article class="card"><h3 class="card-title" data-doodle-prop="title">Title</h3><div class="card-body" data-doodle-slot="body"><p>Body</p></div><footer><doodle-use component="Badge" label="Open"></doodle-use></footer></article>'
 const SCREEN =
-  '<main><doop-use component="Card" title="One"><p>Slot copy</p><doop-use component="Badge" label="In the slot"></doop-use></doop-use><doop-use component="Badge" label="Alone"></doop-use><p>Plain markup</p></main>'
+  '<main><doodle-use component="Card" title="One"><p>Slot copy</p><doodle-use component="Badge" label="In the slot"></doodle-use></doodle-use><doodle-use component="Badge" label="Alone"></doodle-use><p>Plain markup</p></main>'
 
 /** Element ids are minted where the write runs: each replaced by the order it first appears in. */
 function byPlace(html: string): string {
   const seen = new Map<string, number>()
-  return html.replace(/(data-doop-id|\sid)="([a-z0-9]{6})"/g, (_match, attr: string, id: string) => {
+  return html.replace(/(data-doodle-id|\sid)="([a-z0-9]{6})"/g, (_match, attr: string, id: string) => {
     if (!seen.has(id)) seen.set(id, seen.size)
     return `${attr}="#${seen.get(id)}"`
   })
@@ -146,12 +146,12 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     const kept = asKept(onServer.html)
     expect(inActor.issues).toEqual(onServer.issues)
     expect(inActor.tooLarge).toBe(false)
-    expect(inActor.html).not.toContain('<doop-use')
+    expect(inActor.html).not.toContain('<doodle-use')
     /* lean storage: the components' stylesheets are not the frame's to hold */
-    expect(inActor.html).not.toContain('data-doop-component-css')
+    expect(inActor.html).not.toContain('data-doodle-component-css')
     expect(byPlace(inActor.html!)).toBe(byPlace(kept.html))
     expect(byPlace(inActor.stored!)).toBe(byPlace(kept.stored))
-    expect(inActor.stored).toContain('<doop-use')
+    expect(inActor.stored).toContain('<doodle-use')
     expect(inActor).toMatchObject({
       htmlLength: inActor.html!.length,
       storedLength: inActor.stored!.length,
@@ -163,7 +163,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
   })
 
   it('reports a component the canvas does not have', async () => {
-    const incoming = '<main><doop-use component="Nowhere" label="x"></doop-use></main>'
+    const incoming = '<main><doodle-use component="Nowhere" label="x"></doodle-use></main>'
     /* a name a workspace library may publish: the server resolves it, the actor cannot */
     await expect(dryWrite(screen, incoming, SETTINGS)).rejects.toThrow('refused: needs')
     const inActor = await dryWrite(screen, incoming, SETTINGS, { libraryChecked: true })
@@ -175,7 +175,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     /* large by its plain markup, which costs the engine little, and with the budget a
        caller may hand over: the full suite runs many files at once on one machine */
     const filler = '<p>Plain copy of no component.</p>'.repeat(120_000)
-    const incoming = `<main><doop-use component="Card" title="One"></doop-use>${filler}</main>`
+    const incoming = `<main><doodle-use component="Card" title="One"></doodle-use>${filler}</main>`
     const inActor = await dryWrite(screen, incoming, { ...SETTINGS, parseMs: 30_000 })
     expect(inActor.tooLarge).toBe(true)
     expect(inActor.htmlLength).toBeGreaterThan(3_500_000)
@@ -204,7 +204,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     /* the dry run reads that same frame before it prepares anything */
     const inActor = await dryWrite('spent', SCREEN, SETTINGS)
     expect(inActor.issues).toEqual([])
-    expect(inActor.html).not.toContain('data-doop-lost-use')
+    expect(inActor.html).not.toContain('data-doodle-lost-use')
   })
 
   it('refuses a write whose frame it cannot read within the budget, rather than compare it with placeholders', async () => {
@@ -256,7 +256,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     const settings = { ...SETTINGS, fonts: [], pages }
     const pageId = pages[0]!
 
-    const html = '<main><doop-use component="Badge" label="Made"></doop-use></main>'
+    const html = '<main><doodle-use component="Badge" label="Made"></doodle-use></main>'
     const created = await actor.dryRun(
       { type: 'create-frame', frameId: 'made', input: { name: 'Made', html }, by: 'Ada' },
       settings,
@@ -444,12 +444,12 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
       ok: true,
       wrote: true,
       elementId: 'mint01',
-      html: '<main><h1 data-doop-id="mint01">Hi</h1></main>',
-      stored: '<main><h1 data-doop-id="mint01">Hi</h1></main>',
+      html: '<main><h1 data-doodle-id="mint01">Hi</h1></main>',
+      stored: '<main><h1 data-doodle-id="mint01">Hi</h1></main>',
       frames: [{ id: 'meta', updatedBy: 'Ada' }],
     })
     const version = {
-      html: '<main><doop-use component="Badge" label="Back"></doop-use></main>',
+      html: '<main><doodle-use component="Badge" label="Back"></doodle-use></main>',
       width: 800,
       height: 600,
     }
@@ -462,7 +462,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
       tooLarge: false,
     })
     expect(restored).toHaveProperty('html', expect.stringContaining('Back'))
-    expect(restored).toHaveProperty('stored', expect.stringContaining('<doop-use'))
+    expect(restored).toHaveProperty('stored', expect.stringContaining('<doodle-use'))
     /* the version is rendered on the command's own budget: over it, the call is refused */
     await expect(
       actor.dryRun({ type: 'restore-version', frameId: 'meta', version, by: 'Ada' }, { ...settings, parseMb: 0.00001 }),
@@ -503,7 +503,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
       by: 'Ada',
       input: {
         name: 'Fresh',
-        html: '<main><doop-use component="Badge"></doop-use><doop-use component="Badge"></doop-use></main>',
+        html: '<main><doodle-use component="Badge"></doodle-use><doodle-use component="Badge"></doodle-use></main>',
       },
     }
     expect(await actor.dryRun(create, settings)).toMatchObject({ ok: true })
@@ -513,7 +513,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     const change = {
       type: 'write-frame' as const,
       frameId: 'fresh',
-      patch: { html: '<main><doop-use component="Badge"></doop-use></main>' },
+      patch: { html: '<main><doodle-use component="Badge"></doodle-use></main>' },
       by: 'Ada',
     }
     expect(await actor.dryRun(change, settings)).toMatchObject({ ok: true })
@@ -559,7 +559,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     })
     const main = created.ok && 'kind' in created && created.kind === 'components' ? created.frames : []
     expect(main.map(({ frame }) => frame.id)).toEqual(['chipmain01'])
-    expect(main[0]?.html).toContain('data-doop-component="cchip00001"')
+    expect(main[0]?.html).toContain('data-doodle-component="cchip00001"')
 
     const updated = await actor.dryRun(
       {
@@ -593,7 +593,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
       await actor.dryRun(
         {
           type: 'create-component',
-          from: { kind: 'html', name: 'Nest', html: '<div><doop-use component="Library Button"></doop-use></div>' },
+          from: { kind: 'html', name: 'Nest', html: '<div><doodle-use component="Library Button"></doodle-use></div>' },
           by: 'Ada',
         },
         settings,
@@ -613,14 +613,14 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     const before = { index: await actor.index(), content: await actor.content() }
     const pages = canvasPages(store.getCanvas(canvas.id)!).map((page) => page.id)
     const settings = { ...SETTINGS, fonts: [], pages }
-    const doop = { name: 'Doodle', kind: 'agent' as const, color: '#000' }
+    const doodle = { name: 'Doodle', kind: 'agent' as const, color: '#000' }
 
     const opened = await actor.dryRun(
       {
         type: 'append-frame-html',
         frameId: 'streamed',
         chunk: '<main><h1>Hi',
-        actor: doop,
+        actor: doodle,
         start: true,
         inline: 'mcp',
       },
@@ -634,17 +634,25 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
       writes: 1,
       html: '<main><h1>Hi',
       /* the design it replaced as a length and a hash, never the text */
-      stream: { actor: doop, ...baseDigest('<p>Old</p>'), tail: '<main><h1>Hi', escaped: false },
+      stream: { actor: doodle, ...baseDigest('<p>Old</p>'), tail: '<main><h1>Hi', escaped: false },
       tooLarge: false,
     })
     /* the stream the server holds, carried in: the done chunk settles and closes it */
-    const open = { actor: doop, escaped: false, lastActivity: 7, base: '<p>Old</p>', tail: '', issues: [], renames: [] }
+    const open = {
+      actor: doodle,
+      escaped: false,
+      lastActivity: 7,
+      base: '<p>Old</p>',
+      tail: '',
+      issues: [],
+      renames: [],
+    }
     const done = await actor.dryRun(
       {
         type: 'append-frame-html',
         frameId: 'streamed',
-        chunk: '<doop-use component="Badge" label="Done"></doop-use></main>',
-        actor: doop,
+        chunk: '<doodle-use component="Badge" label="Done"></doodle-use></main>',
+        actor: doodle,
         done: true,
         stream: open,
       },
@@ -652,22 +660,22 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     )
     expect(done).toMatchObject({ ok: true, kind: 'stream', started: false, stream: null })
     expect(opened).not.toHaveProperty('stream.base')
-    expect(done).toHaveProperty('html', expect.stringContaining('data-doop-instance'))
-    expect(done).toHaveProperty('stored', expect.stringContaining('<doop-use'))
+    expect(done).toHaveProperty('html', expect.stringContaining('data-doodle-instance'))
+    expect(done).toHaveProperty('stored', expect.stringContaining('<doodle-use'))
     expect(
       await actor.dryRun(
         {
           type: 'append-frame-html',
           frameId: 'streamed',
           chunk: 'data:image/png;base64,QUJD',
-          actor: doop,
+          actor: doodle,
           inline: 'mcp',
         },
         settings,
       ),
     ).toMatchObject({ ok: false, refusal: { kind: 'inline', completes: false } })
     expect(
-      await actor.dryRun({ type: 'append-frame-html', frameId: 'gone', chunk: 'x', actor: doop }, settings),
+      await actor.dryRun({ type: 'append-frame-html', frameId: 'gone', chunk: 'x', actor: doodle }, settings),
     ).toMatchObject({ ok: false, refusal: { kind: 'missing' } })
     /* the actor keeps no stream of its own yet: settling one carried in closes it */
     expect(
@@ -704,7 +712,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
       id: 'clibchip01',
       name: 'Library Chip',
       description: '',
-      template: '<span class="chip" data-doop-part="ab12">Chip</span>',
+      template: '<span class="chip" data-doodle-part="ab12">Chip</span>',
       css: '.chip { color: var(--tint) }',
       rawCss: '.chip { color: var(--tint) }',
       head: [],
@@ -720,11 +728,11 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
       names: [{ ref: 'Library Chip', closure: [{ canvasId: chip.canvasId, id: chip.id }] }],
       tokens: [{ canvasId: chip.canvasId, tokens: [tint] }],
     }
-    const incoming = '<main><doop-use component="Library Chip"></doop-use></main>'
+    const incoming = '<main><doodle-use component="Library Chip"></doodle-use></main>'
     await expect(dryWrite(screen, incoming, SETTINGS)).rejects.toThrow('refused: needs')
     const written = await dryWrite(screen, incoming, SETTINGS, { library })
     expect(written.issues).toEqual([])
-    expect(written.html).toContain('data-doop-instance="clibchip01"')
+    expect(written.html).toContain('data-doodle-instance="clibchip01"')
     expect(written.savedIds).toEqual(['clibchip01'])
     expect(written.saved?.[0]).toMatchObject({
       name: 'Library Chip',

@@ -75,7 +75,7 @@ function library(pages: number) {
     buttonMain.id,
     {
       html: doc(
-        `<button class="btn" ${DOODLE_ATTR.component}="${button.id}"><span data-doop-prop="label">Buy</span></button>`,
+        `<button class="btn" ${DOODLE_ATTR.component}="${button.id}"><span data-doodle-prop="label">Buy</span></button>`,
         '.btn { padding: 8px }',
       ),
     },
@@ -88,7 +88,7 @@ function library(pages: number) {
     cardMain.id,
     {
       html: doc(
-        `<div class="card" ${DOODLE_ATTR.component}="${card.id}"><h2 data-doop-prop="title">Title</h2><doop-use component="Button" label="Inside"></doop-use></div>`,
+        `<div class="card" ${DOODLE_ATTR.component}="${card.id}"><h2 data-doodle-prop="title">Title</h2><doodle-use component="Button" label="Inside"></doodle-use></div>`,
         '.card { border: 1px solid }',
       ),
     },
@@ -98,9 +98,9 @@ function library(pages: number) {
     const frame = actions.createFrame(canvas.id, { name: `Page ${index}`, html: '' }, actor)!
     const body =
       index % 3 === 0
-        ? `<doop-use component="Card" title="Card ${index}"></doop-use>`
+        ? `<doodle-use component="Card" title="Card ${index}"></doodle-use>`
         : index % 3 === 1
-          ? `<doop-use component="Button" label="Go ${index}"></doop-use><p>text ${index}</p>`
+          ? `<doodle-use component="Button" label="Go ${index}"></doodle-use><p>text ${index}</p>`
           : `<p>plain ${index}</p>`
     actions.updateFrame(frame.id, { html: doc(body) }, actor)
     return frame
@@ -182,8 +182,8 @@ describe('the propagation queue', () => {
     expect(residentSource(frame)).toBe(stored)
     const old = current(canvas.id, card.id)
     const template = old.template.replace(
-      '<doop-use ',
-      '<doop-use overrides="{&quot;icon&quot;:{&quot;swap&quot;:&quot;badge&quot;}}" ',
+      '<doodle-use ',
+      '<doodle-use overrides="{&quot;icon&quot;:{&quot;swap&quot;:&quot;badge&quot;}}" ',
     )
     expect(template).not.toBe(old.template)
     const changed = { ...old, template, rev: old.rev + 1, renderRev: old.rev + 1 }
@@ -237,7 +237,7 @@ describe('the propagation queue', () => {
     const change = (template: string) =>
       refreshResident(first, [def.id], [{ ...def, template, rev: def.rev + 1, renderRev: def.rev + 1 }])
     expect(change('<img src="/a/file.jpg">')).toBeUndefined()
-    expect(change('<doop-use component="Icon"></doop-use>')).toBeUndefined()
+    expect(change('<doodle-use component="Icon"></doodle-use>')).toBeUndefined()
     expect(refreshResident(first, ['other'], defs)).toBe('unchanged')
     const upgrade = change(def.template.replace('fresh', 'again-longer'))
     if (typeof upgrade !== 'function') throw new Error('expected a deferred refresh')
@@ -267,11 +267,11 @@ describe('the propagation queue', () => {
       store.saveComponent(canvas.id, panel)
       const main = actions.createFrame(canvas.id, { name: 'Panel main', html: '' }, actor)!
       const html = doc(
-        `<section ${DOODLE_ATTR.component}="${panel.id}"><header data-doop-slot="top"></header><div data-doop-slot="body"></div></section>`,
+        `<section ${DOODLE_ATTR.component}="${panel.id}"><header data-doodle-slot="top"></header><div data-doodle-slot="body"></div></section>`,
       )
       actions.updateFrame(main.id, { html }, actor)
       const frame = actions.createFrame(canvas.id, { name: 'Page', html: '' }, actor)!
-      const use = `<doop-use component="Panel"><template slot="top"><i>My top</i></template><template slot="body"><i>My body</i></template></doop-use>`
+      const use = `<doodle-use component="Panel"><template slot="top"><i>My top</i></template><template slot="body"><i>My body</i></template></doodle-use>`
       actions.updateFrame(frame.id, { html: doc(use.repeat(count)) }, actor)
       await propagation.whenIdle()
       /* read from a row stored before slot content had keys */
@@ -290,7 +290,7 @@ describe('the propagation queue', () => {
       await edit('<header', '<header class="tall"')
       expect(frame.html).toContain('class="tall"')
       expect(writes()).toBe(0)
-      await edit('data-doop-slot="top"', 'data-doop-slot="head"')
+      await edit('data-doodle-slot="top"', 'data-doodle-slot="head"')
       expect(writes()).toBe(1)
       expect(frame.html.match(/<header[^>]*><i>My top<\/i><\/header><div[^>]*><i>My body<\/i><\/div>/g)).toHaveLength(
         count,
@@ -309,13 +309,13 @@ describe('the propagation queue', () => {
       actions.updateFrame(main.id, { html: doc(root) }, actor)
       return def.id
     }
-    make('Panel', '<section><header data-doop-slot="top"></header><div data-doop-slot="body"></div></section>')
-    const use = '<doop-use component="Panel"><template slot="top"><b>Mine</b></template></doop-use>'
+    make('Panel', '<section><header data-doodle-slot="top"></header><div data-doodle-slot="body"></div></section>')
+    const use = '<doodle-use component="Panel"><template slot="top"><b>Mine</b></template></doodle-use>'
     const shell = make('Shell', `<main>${use}</main>`)
     const frame = actions.createFrame(canvas.id, { name: 'Page', html: '' }, actor)!
-    actions.updateFrame(frame.id, { html: doc('<doop-use component="Shell"></doop-use>') }, actor)
+    actions.updateFrame(frame.id, { html: doc('<doodle-use component="Shell"></doodle-use>') }, actor)
     expect(frame.html).toMatch(/<header[^>]*><b>Mine<\/b><\/header><div[^>]*><\/div>/)
-    expect(current(canvas.id, shell).template).toContain('<template slot="top" data-doop-slot-key=')
+    expect(current(canvas.id, shell).template).toContain('<template slot="top" data-doodle-slot-key=')
     updateComponent(canvas.id, shell, { find: 'slot="top"', replace: 'slot="body"' }, actor)
     await propagation.whenIdle()
     expect(frame.html).toMatch(/<header[^>]*><\/header><div[^>]*><b>Mine<\/b><\/div>/)
@@ -483,7 +483,7 @@ describe('the propagation queue', () => {
   it('still skips propagation on frame writes while the kill switch is on', async () => {
     const { buttonMain, frames } = library(3)
     await propagation.whenIdle()
-    stubEnv('DOOP_DEFER_COMPONENT_PROPAGATION', 'true')
+    stubEnv('DOODLE_DEFER_COMPONENT_PROPAGATION', 'true')
     restyle(buttonMain.id, 'fresh')
     await propagation.whenIdle()
     expect(framed(frames[1]!.id)).not.toContain('btn fresh')
@@ -527,7 +527,7 @@ describe('what a component update reports', () => {
   it('says so when the kill switch leaves the instances behind', async () => {
     const { canvas, frames } = library(3)
     await propagation.whenIdle()
-    stubEnv('DOOP_DEFER_COMPONENT_PROPAGATION', 'true')
+    stubEnv('DOODLE_DEFER_COMPONENT_PROPAGATION', 'true')
     const applied = updateComponent(canvas.id, 'Button', { find: 'class="btn"', replace: 'class="btn big"' }, actor)
     expect(applied.propagation).toEqual({ status: 'deferred', frames: 3 })
     await propagation.whenIdle()
@@ -573,7 +573,11 @@ describe('large frame propagation', () => {
   /* mostly text of its own, a frame holds its HTML; mostly components, the references alone */
   it.each([
     { kind: 'text', content: '', sent: true },
-    { kind: 'components', content: '<doop-use component="Button" label="More"></doop-use>'.repeat(1500), sent: false },
+    {
+      kind: 'components',
+      content: '<doodle-use component="Button" label="More"></doodle-use>'.repeat(1500),
+      sent: false,
+    },
   ])('leaves a frame of $kind lined up with its row, which a component change does not touch', async (large) => {
     const { canvas, button, buttonMain, target } = await largeFrame()
     const defs = () => store.getComponents(canvas.id)

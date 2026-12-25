@@ -4,7 +4,7 @@ import { CliError, EXIT, usage } from './errors.ts'
 import { saveCommentsSeen } from './project.ts'
 
 /**
- * `doop wait`: block until a person asks for something on the canvas, print it, exit. An agent
+ * `doodle wait`: block until a person asks for something on the canvas, print it, exit. An agent
  * runs it as a background command and is woken by its exit, which is the wake-on-feedback MCP
  * cannot give (it is pull-only). It polls the same tools an MCP agent would call: `get_feedback`
  * (which claims the requests for this agent) and `get_comments`.
@@ -106,10 +106,10 @@ export async function wait(context: Context): Promise<Outcome> {
                 `comment ${comment.id} from ${comment.from}${comment.frameId ? ` on frame ${comment.frameId}` : ''}${comment.elementId ? ` element ${comment.elementId}` : ''}: ${comment.text}`,
             ),
             ...(feedback.length
-              ? ['The feedback is now assigned to you: address it, then check with `doop screenshot`.']
+              ? ['The feedback is now assigned to you: address it, then check with `doodle screenshot`.']
               : []),
             ...(comments.length
-              ? ['Answer a comment with `doop call reply_to_comment comment_id=<id> text="…"`.']
+              ? ['Answer a comment with `doodle call reply_to_comment comment_id=<id> text="…"`.']
               : []),
           ].join('\n'),
           data: { feedback, comments },
@@ -122,7 +122,7 @@ export async function wait(context: Context): Promise<Outcome> {
     }
     if (Date.now() + interval > deadline)
       return {
-        text: `nothing from people on the canvas within ${context.flags.timeout ?? '30m'}; run \`doop wait\` again to keep waiting`,
+        text: `nothing from people on the canvas within ${context.flags.timeout ?? '30m'}; run \`doodle wait\` again to keep waiting`,
         data: { feedback: [], comments: [], timedOut: true },
         exitCode: EXIT.timeout,
       }

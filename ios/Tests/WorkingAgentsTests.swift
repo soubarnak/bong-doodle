@@ -11,7 +11,7 @@ enum WorkingAgentsChecks {
         let running = try decode(CanvasTask.self, ##"{"id":"t2","agentName":"Doodle","status":"Picking a palette","startedAt":1799999995000}"##)
         let done = try decode(CanvasTask.self, ##"{"id":"t3","agentName":"Gemini","status":"Done","startedAt":0,"endedAt":3}"##)
         let stale = try decode(CanvasTask.self, ##"{"id":"t4","agentName":"","status":"Old idea","startedAt":1799000000000}"##)
-        let critic = try decode(CanvasTask.self, ##"{"id":"t5","agentName":"","status":"Review it","startedAt":1799999990000,"pipeline":["doop","a11y"],"stage":1}"##)
+        let critic = try decode(CanvasTask.self, ##"{"id":"t5","agentName":"","status":"Review it","startedAt":1799999990000,"pipeline":["doodle","a11y"],"stage":1}"##)
         let custom = try decode(CanvasTask.self, ##"{"id":"t6","agentName":"","status":"Check","startedAt":1799999990000,"pipeline":["critic"]}"##)
 
         let pills = WorkingAgents.list(presences: [claude, idle, person], tasks: [done], now: now)

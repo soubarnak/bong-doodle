@@ -33,7 +33,7 @@ const git = (cwd: string, ...args: string[]) =>
   ).trim()
 
 test('setup pairs an exact branch name and ignores a match on the last path segment', () => {
-  const temp = mkdtempDisposableSync(join(tmpdir(), 'doop-setup-'))
+  const temp = mkdtempDisposableSync(join(tmpdir(), 'doodle-setup-'))
   try {
     const repo = join(temp.path, 'remote')
     mkdirSync(repo)
@@ -53,7 +53,7 @@ test('setup pairs an exact branch name and ignores a match on the last path segm
       git(root, 'commit', '--allow-empty', '-m', 'Initial commit')
       execFileSync(process.execPath, ['scripts/setup-addons.mjs'], {
         cwd: root,
-        env: { ...process.env, DOOP_ADDONS: '', DOOP_ADDONS_REPO: repo },
+        env: { ...process.env, DOODLE_ADDONS: '', DOODLE_ADDONS_REPO: repo },
         stdio: 'pipe',
       })
       expect(git(join(root, 'addons'), 'branch', '--show-current')).toBe(expected)
@@ -64,7 +64,7 @@ test('setup pairs an exact branch name and ignores a match on the last path segm
 })
 
 test('teardown keeps detached commits until they have a local branch, even with --force', () => {
-  const temp = mkdtempDisposableSync(join(tmpdir(), 'doop-addons-'))
+  const temp = mkdtempDisposableSync(join(tmpdir(), 'doodle-addons-'))
   try {
     const shared = join(temp.path, 'clone')
     const root = join(temp.path, 'worktree')
@@ -100,7 +100,7 @@ test('teardown keeps detached commits until they have a local branch, even with 
 })
 
 test('the optional hooks skip a clean checkout, reject leftover downloads and propagate failures', () => {
-  const temp = mkdtempDisposableSync(join(tmpdir(), 'doop-hooks-'))
+  const temp = mkdtempDisposableSync(join(tmpdir(), 'doodle-hooks-'))
   try {
     const script = join(temp.path, 'scripts', 'addons-hook.mjs')
     mkdirSync(join(temp.path, 'scripts'))
@@ -115,7 +115,7 @@ test('the optional hooks skip a clean checkout, reject leftover downloads and pr
     mkdirSync(addons)
     writeFileSync(
       join(addons, 'package.json'),
-      JSON.stringify({ scripts: { 'doop:build': 'node build.mjs', 'doop:typecheck': 'node check.mjs' } }),
+      JSON.stringify({ scripts: { 'doodle:build': 'node build.mjs', 'doodle:typecheck': 'node check.mjs' } }),
     )
     writeFileSync(join(addons, 'build.mjs'), "console.log('built the sample')")
     writeFileSync(join(addons, 'check.mjs'), 'process.exit(7)')
@@ -127,7 +127,7 @@ test('the optional hooks skip a clean checkout, reject leftover downloads and pr
 })
 
 test('the canvas benchmark prepares a fresh reference checkout before Vite reads its imports', () => {
-  const temp = mkdtempDisposableSync(join(tmpdir(), 'doop-bench-ref-'))
+  const temp = mkdtempDisposableSync(join(tmpdir(), 'doodle-bench-ref-'))
   try {
     const root = temp.path
     for (const dir of ['scripts', 'server', 'shared', 'src/integrations', 'node_modules/vite/bin'])

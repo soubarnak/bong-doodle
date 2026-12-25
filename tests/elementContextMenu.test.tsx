@@ -34,7 +34,7 @@ it('does not parse frame HTML for closed menus, including after a frame update',
   }
   try {
     act(() => render(frame.html))
-    act(() => render('<div id="layer" data-doop-locked>Updated</div>'))
+    act(() => render('<div id="layer" data-doodle-locked>Updated</div>'))
     expect(parse).not.toHaveBeenCalled()
     await act(async () => {
       container
@@ -71,7 +71,7 @@ it('pastes a copied standalone shape as a new element on the canvas', async () =
     y: 20,
     width: 100,
     height: 50,
-    html: '<body data-doop-canvas-element><div id="layer" data-doop-drawing="rect"></div></body>',
+    html: '<body data-doodle-canvas-element><div id="layer" data-doodle-drawing="rect"></div></body>',
   } as Frame
   useStore.getState().setCanvas({ id: 'c', name: 'Canvas', frames: [shape], createdAt: 0, updatedAt: 0 })
   const create = vi.spyOn(api, 'createFrame').mockResolvedValue({ ...shape, id: 'new' })
@@ -162,13 +162,13 @@ it.each([true, false])('retains whole-instance actions for an older attribute ov
   const def = {
     ...blankComponent(() => 'cbutton001', { name: 'Button', by: 'Ada', now: 1 }),
     rev: 1,
-    template: '<button data-doop-part="root"><span data-doop-part="hint">Hint</span></button>',
+    template: '<button data-doodle-part="root"><span data-doodle-part="hint">Hint</span></button>',
   }
   const frame = {
     id: 'f',
     canvasId: 'c',
     name: 'Page',
-    html: `<button data-doop-instance="cbutton001" data-doop-id="abc123" data-doop-rev="1" data-doop-overrides='{"hint":{"attrs":{"title":"Saved"}}}'><span data-doop-part="hint" title="Saved">Hint</span></button>`,
+    html: `<button data-doodle-instance="cbutton001" data-doodle-id="abc123" data-doodle-rev="1" data-doodle-overrides='{"hint":{"attrs":{"title":"Saved"}}}'><span data-doodle-part="hint" title="Saved">Hint</span></button>`,
   } as Frame
   const container = document.createElement('div')
   document.body.appendChild(container)
@@ -220,7 +220,7 @@ it('keeps a whole linked placement movable without treating nested references as
   const { buildLayerTree } = await import('../src/lib/layers')
   const prior = useStore.getState()
   const frame = {
-    html: '<div data-doop-instance="card"><button data-doop-instance="button"><span>Text</span></button></div><p>Free</p>',
+    html: '<div data-doodle-instance="card"><button data-doodle-instance="button"><span>Text</span></button></div><p>Free</p>',
   }
   try {
     useStore.setState({

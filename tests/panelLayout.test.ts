@@ -26,7 +26,7 @@ describe('panel layout preference', () => {
   })
 
   it('ignores a value it does not know', async () => {
-    localStorage.setItem('doop:panel-layout', 'sideways')
+    localStorage.setItem('doodle:panel-layout', 'sideways')
     const { getPanelLayout } = await import('../src/lib/panelLayout')
     expect(getPanelLayout()).toBe('docked')
   })
@@ -34,12 +34,12 @@ describe('panel layout preference', () => {
   it('picks up a choice another tab stored while nothing here listened', async () => {
     const { getPanelLayout } = await import('../src/lib/panelLayout')
     expect(getPanelLayout()).toBe('docked')
-    localStorage.setItem('doop:panel-layout', 'floating')
+    localStorage.setItem('doodle:panel-layout', 'floating')
     expect(getPanelLayout()).toBe('floating')
   })
 
   it('keeps a pick storage would not take for this session', async () => {
-    localStorage.setItem('doop:panel-layout', 'docked')
+    localStorage.setItem('doodle:panel-layout', 'docked')
     const { getPanelLayout, setPanelLayout } = await import('../src/lib/panelLayout')
     const setItem = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError')
@@ -47,7 +47,7 @@ describe('panel layout preference', () => {
     try {
       setPanelLayout('floating')
       /* the write really failed: storage still holds the old pick */
-      expect(localStorage.getItem('doop:panel-layout')).toBe('docked')
+      expect(localStorage.getItem('doodle:panel-layout')).toBe('docked')
       expect(getPanelLayout()).toBe('floating')
     } finally {
       setItem.mockRestore()

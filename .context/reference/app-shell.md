@@ -20,7 +20,7 @@ page: [INDEX.md](INDEX.md).
   Scripts run in the order a browser runs a page's (`scripts.ts`): an inline script waits for the external ones
   above it, `defer` and modules run after the document, `async` ones when they load, and `DOMContentLoaded` and
   `load` are sent once they have run. A script that does not load or throws is said on the frame
-  (`doop:script-problem`, `FrameProblems.tsx`), never written into the design (`tests/frameRuntimeScripts.browser.test.ts`). What a script draws survives an edit (`scenes.ts`, `tests/frameRuntimeScenes.browser.test.ts`): a `<canvas>` takes
+  (`doodle:script-problem`, `FrameProblems.tsx`), never written into the design (`tests/frameRuntimeScripts.browser.test.ts`). What a script draws survives an edit (`scenes.ts`, `tests/frameRuntimeScenes.browser.test.ts`): a `<canvas>` takes
   only the attributes the design itself changed, one a script made stands aside in the morph, and neither its size and
   style nor a script-made canvas is saved. A script that has run cannot be taken back, so when one changes, or an edit
   removes a canvas it draws on, the runtime leaves its document alone and sends `stale` down its port; `useFrameRuntime`
@@ -44,7 +44,7 @@ page: [INDEX.md](INDEX.md).
   builds). Only macOS migrates WebKit cookies and localStorage (`src/webkit_migration.rs`). Menu
   types go through `ShellRuntime`. Run it with `bun run dev:chromium` or `build:chromium` in
   `desktop/` (Tauri 3 CLI, needs cmake + ninja); see `desktop/README.md`.
-  On macOS the release build uses its own `doop Safe Storage` keychain item for cookies.
+  On macOS the release build uses its own `doodle Safe Storage` keychain item for cookies.
 - The prototype player requests native full screen in the desktop shell
   (`src/lib/fullScreen.ts`, Tauri's `setFullscreen` and `core:window:allow-set-fullscreen`).
   In browsers and shells without that grant the player requests full screen on the document
@@ -57,7 +57,7 @@ page: [INDEX.md](INDEX.md).
   placeholders are type-checked. `Intl.PluralRules` selects `one`, `few`, `many` or `other` by
   `{count}`. Missing plural forms use `other`. A key kept
   in a table is a `PlainMessageKey` translated at render. The active language is this browser's pick
-  (`doop-locale` in `localStorage`, Settings -> General), else the server's
+  (`doodle-locale` in `localStorage`, Settings -> General), else the server's
   `DEFAULT_LOCALE` (`GET /api/locale-config`, asked once before React mounts), else `en`; the list
   lives in `shared/locales.ts`. `tests/i18n.test.ts` checks every catalog against English. Screens
   not yet converted still render English. Integrations can extend the tools catalog in each language.
@@ -79,7 +79,7 @@ page: [INDEX.md](INDEX.md).
   a canvas named after it (`src/lib/homePrompt.ts`), queues it as the first board card asking for N
   drafts, and opens the canvas; a card that cannot queue rides along as the canvas composer's draft.
   The hero's top-right close button asks to "Hide Prompt Box" before hiding the whole prompt area.
-  `src/lib/homePreferences.ts` remembers the choice in this browser under `doop.home.prompt-box-hidden`;
+  `src/lib/homePreferences.ts` remembers the choice in this browser under `doodle.home.prompt-box-hidden`;
   Settings → General → Show Prompt Box restores it. The preference also updates other open tabs.
   Import makes a canvas and opens it with `?import=1`, which `CanvasPage` turns into the import
   picker. `GET /api/canvases` lists the canvases a person has for good, newest change first, from Postgres
@@ -98,7 +98,7 @@ page: [INDEX.md](INDEX.md).
   Workspace alike (a page's own group goes in as children; Settings and Admin draw their own rails from
   the same `ui/dash.tsx` parts); it owns
   the ⌘K search palette (`CanvasSearchModal.tsx`), the connect-an-agent modal and the collapsed
-  narrow state (remembered in `localStorage` under `doop-rail`). Every full-width rail, Settings and
+  narrow state (remembered in `localStorage` under `doodle-rail`). Every full-width rail, Settings and
   Admin included, ends on `RailFooter`: the desktop-app card, Feedback, Upgrade to Pro and the account
   row, face, name and an up/down chevron, all one trigger for the account menu (`AccountMenu named`; the
   narrow rail keeps the face alone).

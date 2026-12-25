@@ -346,13 +346,13 @@ async function writeComponent(
   )
   if (!outcome.ok) return { result: { ...base, outcome: 'failed', notes: [...base.notes, outcome.error] } }
   const def = findComponent(canvas.id, mineActive?.id ?? built.name)
-  const doopNotes = (outcome.result.frames ?? []).flatMap((frame) => componentWriteNotes(frame)).flatMap(notesOf)
+  const doodleNotes = (outcome.result.frames ?? []).flatMap((frame) => componentWriteNotes(frame)).flatMap(notesOf)
   return {
     result: {
       ...base,
       outcome: mineActive ? 'updated' : 'created',
       ...(def ? { componentId: def.id } : {}),
-      notes: [...base.notes, ...doopNotes],
+      notes: [...base.notes, ...doodleNotes],
     },
     ...(def ? { componentId: def.id } : {}),
   }

@@ -30,7 +30,7 @@ function stamp(canvasId: string, id: string, updatedAt: number, rendered = 0) {
 // so the worker can skip reconstructing it from megabytes of expanded HTML.
 // A hit still has to pass the exact same expansion check as a reconstructed source.
 export function rememberBrowserSource(frame: Frame, stored: string) {
-  if (stored.length > maxWorkerSourceChars || !stored.includes('<doop-use ')) return
+  if (stored.length > maxWorkerSourceChars || !stored.includes('<doodle-use ')) return
   sources.read(stamp(frame.canvasId, frame.id, frame.updatedAt, frame.rendered), () => stored)
 }
 

@@ -104,7 +104,7 @@ page: [INDEX.md](INDEX.md).
   stored under its new id in the one commit (`copyFrames` in `shared/frameMetaCommands.ts`: links between the copies
   remapped, no sign-off, the source's place in the stack; a source that is gone or an id that is taken refuses the
   whole copy, answered as `PageCopyRefusedError`). Most frames are remapped as text and never parsed. A frame that
-  holds a `<doop-use>` reference is rendered, remapped and put at rest again (`copiedHtml`) when a link it shows may
+  holds a `<doodle-use>` reference is rendered, remapped and put at rest again (`copiedHtml`) when a link it shows may
   be written nowhere in its stored text: it uses a component whose template links to a copied frame, or it still
   names a copied frame once its own attributes are remapped (a prop, an override, a slot). The instance keeps the
   changed link as its override and the shared template is untouched, which is the form the local host's copy has

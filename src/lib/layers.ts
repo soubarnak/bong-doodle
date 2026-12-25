@@ -23,7 +23,7 @@ export interface LayerNode {
   kind: LayerKind
   /** switched off through the Layers panel's eye (see setElementHidden) */
   hidden: boolean
-  /** carries `data-doop-locked`: the stage neither picks nor edits it */
+  /** carries `data-doodle-locked`: the stage neither picks nor edits it */
   locked: boolean
   /** a component's main, or an instance of one */
   component?: 'main' | 'instance'
@@ -342,7 +342,7 @@ export function htmlWithoutLayerNames(html: string): string {
   return serialize(doc)
 }
 
-/** The `data-doop-id` the element at `selector` carries, or null. */
+/** The `data-doodle-id` the element at `selector` carries, or null. */
 export function elementIdAt(html: string, selector: string): string | null {
   return find(readDocument(html), selector)?.getAttribute(DOODLE_ATTR.id) ?? null
 }
@@ -354,7 +354,7 @@ export function freshElementId(html: string): string {
   return id
 }
 
-/** The frame's HTML with the element's `data-doop-id` taken off again: a
+/** The frame's HTML with the element's `data-doodle-id` taken off again: a
  *  stamp rolled back with the write that made it. */
 export function clearElementId(html: string, selector: string): string | null {
   const doc = parse(html)
@@ -365,7 +365,7 @@ export function clearElementId(html: string, selector: string): string | null {
 }
 
 /** Store a layer caption without changing its text, alt text, id or styles.
- *  `stamp` is the `data-doop-id` the element gets if it has none yet, so a
+ *  `stamp` is the `data-doodle-id` the element gets if it has none yet, so a
  *  later undo or redo finds it by identity rather than by position. */
 export function setElementName(html: string, selector: string, name: string | null, stamp?: string): string | null {
   const doc = parse(html)
@@ -440,7 +440,7 @@ export function outermostSelectors(html: string, selectors: string[]): string[] 
  *  later save of the same frame: `kept` or `gone` when that can be shown,
  *  `unsure` when it cannot. Its markup missing proves nothing (an edit to its
  *  text, style or attributes changes that too), so the element is followed
- *  by its `data-doop-id` when it has one. Without one, fewer elements of its
+ *  by its `data-doodle-id` when it has one. Without one, fewer elements of its
  *  shape (its tag tree, which such an edit keeps) mean it went; the same
  *  number or more could be either, since another edit may have added one. */
 export function elementFate(before: string, after: string, selector: string): 'kept' | 'gone' | 'unsure' {

@@ -71,16 +71,19 @@ const { editorSession } = await import('../src/lib/editorSession')
 
 function flow() {
   return [
-    { ...frame('start', 0), html: '<a data-doop-action="navigate:end"></a><i data-doop-action="overlay:outside"></i>' },
-    { ...frame('end', 150), html: '<b data-doop-action="overlay:start"></b>' },
+    {
+      ...frame('start', 0),
+      html: '<a data-doodle-action="navigate:end"></a><i data-doodle-action="overlay:outside"></i>',
+    },
+    { ...frame('end', 150), html: '<b data-doodle-action="overlay:start"></b>' },
   ]
 }
 
 function expectFlow(start: string, end: string) {
   expect(db.get(start)?.html).toBe(
-    `<a data-doop-action="navigate:${end}"></a><i data-doop-action="overlay:outside"></i>`,
+    `<a data-doodle-action="navigate:${end}"></a><i data-doodle-action="overlay:outside"></i>`,
   )
-  expect(db.get(end)?.html).toBe(`<b data-doop-action="overlay:${start}"></b>`)
+  expect(db.get(end)?.html).toBe(`<b data-doodle-action="overlay:${start}"></b>`)
 }
 
 async function undoReplacement() {
@@ -129,7 +132,7 @@ describe('prototype links between frame copies', () => {
   })
 
   it('saves a self-link before an immediate undo and relinks it on redo', async () => {
-    duplicateFrames([{ ...frame('self', 0), html: '<a data-doop-action="swap-overlay:self"></a>' }])
+    duplicateFrames([{ ...frame('self', 0), html: '<a data-doodle-action="swap-overlay:self"></a>' }])
     await undo()
     expect(db.has('new-1')).toBe(false)
     await redo()

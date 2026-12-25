@@ -41,7 +41,7 @@ describe.skipIf(!findBrowserPath())('frame runtime: the order scripts run in', (
     await page.waitForFunction(
       () =>
         (window as unknown as Fixture).testReady &&
-        (window as unknown as Fixture).messages.some((m) => m.type === 'doop:frame-ready'),
+        (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:frame-ready'),
       { timeout: 60_000 },
     )
     frame = page.frames().find((f) => f !== page.mainFrame())!
@@ -63,13 +63,13 @@ describe.skipIf(!findBrowserPath())('frame runtime: the order scripts run in', (
   async function render(html: string): Promise<void> {
     const reqId = `req-${++seq}`
     await page.evaluate((message) => document.querySelector('iframe')!.contentWindow!.postMessage(message, '*'), {
-      type: 'doop:html',
+      type: 'doodle:html',
       html,
       reqId,
     })
     await page.waitForFunction(
       (reqId) =>
-        (window as unknown as Fixture).messages.some((m) => m.type === 'doop:html-result' && m.reqId === reqId),
+        (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:html-result' && m.reqId === reqId),
       {},
       reqId,
     )
@@ -83,7 +83,7 @@ describe.skipIf(!findBrowserPath())('frame runtime: the order scripts run in', (
   const problems = () =>
     page.evaluate(() =>
       (window as unknown as Fixture).messages
-        .filter((m) => m.type === 'doop:script-problem')
+        .filter((m) => m.type === 'doodle:script-problem')
         .map(({ kind, detail }) => ({ kind, detail })),
     )
   const log = (name: string) => `(window.order ??= []).push('${name}');`

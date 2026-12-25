@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 
 it('persists legacy membership before reordering, including after reopening the database', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'doop-legacy-pages-'))
+  const dir = mkdtempSync(join(tmpdir(), 'doodle-legacy-pages-'))
   let db = new PGlite(dir)
   try {
     await db.exec(`CREATE TABLE canvases (id text PRIMARY KEY); CREATE TABLE frames (id text PRIMARY KEY, canvas_id text);

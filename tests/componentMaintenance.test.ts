@@ -14,10 +14,10 @@ import { migratedPglite } from './support/pgliteSnapshot.ts'
 const def = {
   ...blankComponent(() => 'cbutton001', { name: 'Button', by: 'Ada', now: 1 }),
   rev: 1,
-  template: '<button data-doop-part="root" data-doop-prop="label">Buy</button>',
+  template: '<button data-doodle-part="root" data-doodle-prop="label">Buy</button>',
   props: [{ name: 'label', type: 'text' as const }],
 }
-const source = '<!--🦀--><doop-use component="cbutton001" id="abc123"></doop-use>'
+const source = '<!--🦀--><doodle-use component="cbutton001" id="abc123"></doodle-use>'
 const original = wakingHtml(source, [def], 'frame')
 const frame = {
   id: 'frame',

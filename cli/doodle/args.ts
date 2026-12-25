@@ -20,7 +20,7 @@ const LONG_OPTION = /^--[a-z][a-z-]*(=|$)/
 
 /**
  * Canvas, frame and component ids are nanoids, and one in 64 starts with `-` (one in 4096 with
- * `--`): `parseArgs` reads such an id as options (`doop link -Ab3…` is "Unknown option '-A'",
+ * `--`): `parseArgs` reads such an id as options (`doodle link -Ab3…` is "Unknown option '-A'",
  * `--canvas -Ab3…` an ambiguous value). So before it reads the line, a value is joined to its
  * option (`--canvas=-Ab3…`) and every positional goes after `--`, where nothing is an option. An
  * argument is an option only when it is spelled like one: a long option (`LONG_OPTION`, refused

@@ -120,7 +120,7 @@ interface CallResult {
 
 async function exportFrame(args: Record<string, unknown>): Promise<CallResult> {
   const server = buildMcpServer('Test Owner', OWNER_ID)
-  const client = new Client({ name: 'doop-print-test', version: '1.0.0' })
+  const client = new Client({ name: 'doodle-print-test', version: '1.0.0' })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
   await client.connect(clientTransport)

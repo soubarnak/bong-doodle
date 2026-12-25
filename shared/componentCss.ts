@@ -420,7 +420,7 @@ function joinCompounds(pieces: { compound: string; combinator: string }[]): stri
  * there, and they are cut, when its ancestors meet them (matched by css-select, values and all;
  * `>` asks it of the main's parent). When they do not (`.login__card h2` for a main outside any
  * card) the rule is someone else's: null. A theme condition that does not hold now, wherever
- * it sits (`html.dark .bar`, `.shell [data-doop-theme="dark"] .bar`), stays as the rule's
+ * it sits (`html.dark .bar`, `.shell [data-doodle-theme="dark"] .bar`), stays as the rule's
  * condition when the rest holds; the rest is cut: the prefix returned. A sibling (`+`, `~`) is
  * not checked, as it never was.
  */
@@ -572,7 +572,7 @@ export function unmatchedSelectors(sheet: string, root: Element, variantAttrs: s
   return [...new Set(unmatched)]
 }
 
-/** The CSS written for each component whose main is in this frame: its `data-doop-component-source`
+/** The CSS written for each component whose main is in this frame: its `data-doodle-component-source`
  *  block, by component id. */
 export function componentSourceCss(html: string): Map<string, string> {
   const sources = new Map<string, string[]>()
@@ -649,7 +649,7 @@ export interface ExtractedCss {
 /** `variantAttrs` are attributes instances wear and the main need not: `data-<enum prop>` on the root.
  *  `sheet` is the frame's own CSS (`frameStylesheets`, no component's source block in it): its rules are
  *  taken when their selectors name something in the main. `own` is the CSS written for this component
- *  (its `data-doop-component-source` block): every rule of it is the component's, whatever it names. */
+ *  (its `data-doodle-component-source` block): every rule of it is the component's, whatever it names. */
 export function extractComponentCss(
   sheet: string,
   root: Element,

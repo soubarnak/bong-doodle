@@ -174,7 +174,7 @@ export async function previewParts(
 ) {
   const { frame, parts, session } = selection
   if (session.disposed) return null
-  const result = await requestFrame(frame.id, 'doop:part-preview', {
+  const result = await requestFrame(frame.id, 'doodle:part-preview', {
     targets: edits ?? parts.map(({ selector }) => ({ selector })),
     phase,
   })

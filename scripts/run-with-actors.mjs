@@ -33,7 +33,7 @@ export function testEnvironment(environment) {
     if (
       settings.has(key) ||
       (key.startsWith('DURABLE_ACTORS_') && !['DURABLE_ACTORS_BINARY', 'DURABLE_ACTORS_CACHE_DIR'].includes(key)) ||
-      /^(BETTER_AUTH|ANTHROPIC|OPENAI|AZURE|SMTP|STRIPE|OIDC|GOOGLE|MICROSOFT|GITHUB_CLIENT|CONTEXT_DEV|DOOP_AGENT)_/.test(
+      /^(BETTER_AUTH|ANTHROPIC|OPENAI|AZURE|SMTP|STRIPE|OIDC|GOOGLE|MICROSOFT|GITHUB_CLIENT|CONTEXT_DEV|DOODLE_AGENT)_/.test(
         key,
       )
     )
@@ -64,10 +64,10 @@ export async function prepareActors({ test = false, moveBack = false, environmen
   // Never supply a fresh local actor for a Postgres move. Let the flags command check the original settings.
   if (!test && (environment.DURABLE_ACTORS_CONTROL_PLANE_URL || (moveBack && environment.DATABASE_URL)))
     return { env: { ...environment }, stop: async () => {} }
-  const temporary = test ? await mkdtemp(path.join(tmpdir(), 'doop-actors-')) : undefined
-  const port = test ? 0 : Number(environment.DOOP_ACTORS_PORT || 7100)
+  const temporary = test ? await mkdtemp(path.join(tmpdir(), 'doodle-actors-')) : undefined
+  const port = test ? 0 : Number(environment.DOODLE_ACTORS_PORT || 7100)
   if (!Number.isInteger(port) || port < 0 || port > 65535)
-    throw new Error('DOOP_ACTORS_PORT must be an integer from 0 to 65535.')
+    throw new Error('DOODLE_ACTORS_PORT must be an integer from 0 to 65535.')
   try {
     const runtime = await startManagedActors({
       project: root,
@@ -75,7 +75,7 @@ export async function prepareActors({ test = false, moveBack = false, environmen
       projectId: 'local',
       apiKey: randomUUID(),
       port,
-      dataDir: temporary || environment.DOOP_ACTORS_DATA_DIR || 'data/actors',
+      dataDir: temporary || environment.DOODLE_ACTORS_DATA_DIR || 'data/actors',
       startupTimeoutMs: 120_000,
     })
     console.log(`[actors] ${test ? 'Isolated test' : 'Local'} runtime ready at ${runtime.connection.controlPlaneUrl}`)

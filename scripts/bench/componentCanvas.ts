@@ -64,7 +64,7 @@ const BUTTON_CSS = [
 ].join('\n')
 
 const CARD_HTML =
-  '<article class="card"><header class="card-head"><doop-use component="Icon" name="ic007"></doop-use><h3 class="card-title">Weekly report</h3></header><p class="card-copy">Every seat gets the canvas, the agents and the history; billing follows what the team uses.</p><doop-use component="Button" tone="ghost"></doop-use></article>'
+  '<article class="card"><header class="card-head"><doodle-use component="Icon" name="ic007"></doodle-use><h3 class="card-title">Weekly report</h3></header><p class="card-copy">Every seat gets the canvas, the agents and the history; billing follows what the team uses.</p><doodle-use component="Button" tone="ghost"></doodle-use></article>'
 const CARD_CSS = [
   '.card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }',
   '.card-head { display: flex; align-items: center; gap: 8px; }',
@@ -110,7 +110,8 @@ function components() {
 const frameDocument = (body: string) =>
   `<!doctype html><html><head><meta charset="utf-8"><style>body { margin: 0; font-family: Inter, sans-serif; } .grid { display: grid; gap: 16px; padding: 24px; }</style></head><body>${body}</body></html>`
 
-const icon = (k: number) => `<doop-use component="Icon" name="${ICON_NAMES[(k * 37) % ICON_NAMES.length]}"></doop-use>`
+const icon = (k: number) =>
+  `<doodle-use component="Icon" name="${ICON_NAMES[(k * 37) % ICON_NAMES.length]}"></doodle-use>`
 
 /** The frame with 84 Icons, each beside a label, as a screen of icon rows is. */
 function iconFrameHtml(): string {
@@ -124,8 +125,8 @@ function iconFrameHtml(): string {
 /** A screen: a header with two Buttons and four Icons, then six Cards (each nests an Icon and a
  *  Button): ten Icons in all. */
 function screenHtml(i: number): string {
-  const header = `<header class="grid" style="grid-auto-flow: column; align-items: center"><h1>${screenHeading(i)}</h1>${[0, 1, 2, 3].map((k) => icon(i * 10 + k)).join('')}<doop-use component="Button"></doop-use><doop-use component="Button" tone="ghost"></doop-use></header>`
-  const cards = Array.from({ length: 6 }, () => '<doop-use component="Card"></doop-use>').join('')
+  const header = `<header class="grid" style="grid-auto-flow: column; align-items: center"><h1>${screenHeading(i)}</h1>${[0, 1, 2, 3].map((k) => icon(i * 10 + k)).join('')}<doodle-use component="Button"></doodle-use><doodle-use component="Button" tone="ghost"></doodle-use></header>`
+  const cards = Array.from({ length: 6 }, () => '<doodle-use component="Card"></doodle-use>').join('')
   return frameDocument(`${header}<main class="grid" style="grid-template-columns: repeat(3, 1fr)">${cards}</main>`)
 }
 

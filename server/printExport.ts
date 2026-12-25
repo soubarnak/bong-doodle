@@ -312,7 +312,7 @@ const GHOSTSCRIPT_TIMEOUT_MS = 120_000
 
 async function toPdfx(pdf: Uint8Array, version: PdfxVersion, title: string, chosen: PrintProfile): Promise<Buffer> {
   const profile = chosen.path
-  const dir = await mkdtemp(join(tmpdir(), 'doop-print-'))
+  const dir = await mkdtemp(join(tmpdir(), 'doodle-print-'))
   try {
     const input = join(dir, 'in.pdf')
     const output = join(dir, 'out.pdf')

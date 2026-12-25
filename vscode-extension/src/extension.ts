@@ -23,13 +23,13 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const sync = async () => {
     const signedIn = await auth.signedIn()
-    await vscode.commands.executeCommand('setContext', 'doop.signedIn', signedIn)
+    await vscode.commands.executeCommand('setContext', 'doodle.signedIn', signedIn)
     const user = auth.user()
     status.text = signedIn ? '$(layout) Doodle' : '$(layout) Doodle: sign in'
     status.tooltip = signedIn
       ? `Signed in to ${new URL(serverUrl()).host}${user ? ` as ${user.email}` : ''}`
       : `Sign in to ${new URL(serverUrl()).host}`
-    status.command = signedIn ? 'doop.openCanvas' : 'doop.signIn'
+    status.command = signedIn ? 'doodle.openCanvas' : 'doodle.signIn'
     status.show()
     tree.refresh()
   }
@@ -87,24 +87,24 @@ export function activate(context: vscode.ExtensionContext): void {
   const command = (id: string, run: (...args: unknown[]) => unknown) =>
     context.subscriptions.push(vscode.commands.registerCommand(id, run))
 
-  command('doop.signIn', () => auth.signIn())
-  command('doop.useAgentKey', () => auth.useAgentKey())
-  command('doop.signOut', async () => {
+  command('doodle.signIn', () => auth.signIn())
+  command('doodle.useAgentKey', () => auth.useAgentKey())
+  command('doodle.signOut', async () => {
     await auth.signOut()
     void vscode.window.showInformationMessage(
       "Doodle: signed out. The editor's agent key was removed, so agents you connected with it are signed out too.",
     )
   })
-  command('doop.refresh', () => tree.refresh())
-  command('doop.newCanvas', async () => {
+  command('doodle.refresh', () => tree.refresh())
+  command('doodle.newCanvas', async () => {
     const canvas = await newCanvas()
     if (canvas) await panels.show(canvas)
   })
-  command('doop.openCanvas', async (arg) => {
+  command('doodle.openCanvas', async (arg) => {
     const canvas = arg ? canvasOf(arg) : await pickCanvas()
     if (canvas) await panels.show(canvas)
   })
-  command('doop.openCanvasUrl', async () => {
+  command('doodle.openCanvasUrl', async () => {
     const input = await vscode.window.showInputBox({
       title: 'Open a Doodle canvas',
       prompt: 'Paste a canvas link',
@@ -116,18 +116,18 @@ export function activate(context: vscode.ExtensionContext): void {
     const known = tree.list().find((canvas) => canvas.id === id)
     await panels.show({ id, name: known?.name ?? 'Doodle canvas' })
   })
-  command('doop.openInBrowser', (arg) => {
+  command('doodle.openInBrowser', (arg) => {
     const canvas = canvasOf(arg)
     if (canvas) void vscode.env.openExternal(vscode.Uri.parse(canvasUrl(canvas.id)))
   })
-  command('doop.openDoodle', () => vscode.env.openExternal(vscode.Uri.parse(serverUrl())))
-  command('doop.copyLink', async (arg) => {
+  command('doodle.openDoodle', () => vscode.env.openExternal(vscode.Uri.parse(serverUrl())))
+  command('doodle.copyLink', async (arg) => {
     const canvas = canvasOf(arg)
     if (!canvas) return
     await vscode.env.clipboard.writeText(canvasUrl(canvas.id))
     void vscode.window.setStatusBarMessage('Doodle: link copied', 2500)
   })
-  command('doop.copyAgentPrompt', async (arg) => {
+  command('doodle.copyAgentPrompt', async (arg) => {
     const canvas = canvasOf(arg)
     if (!canvas) return
     await vscode.env.clipboard.writeText(agentPrompt(canvas))
@@ -135,26 +135,26 @@ export function activate(context: vscode.ExtensionContext): void {
       'Doodle: a prompt naming this canvas is on your clipboard. Paste it into your agent and finish the sentence.',
     )
   })
-  command('doop.reloadCanvas', () => panels.reload())
-  command('doop.connectAgents', () => connectAgents(auth))
+  command('doodle.reloadCanvas', () => panels.reload())
+  command('doodle.connectAgents', () => connectAgents(auth))
 
   context.subscriptions.push(
     log,
     status,
     vscode.window.registerUriHandler(auth),
-    vscode.window.registerTreeDataProvider('doop.canvases', tree),
+    vscode.window.registerTreeDataProvider('doodle.canvases', tree),
     vscode.window.registerWebviewPanelSerializer(VIEW_TYPE, panels),
-    vscode.lm.registerMcpServerDefinitionProvider('doop.mcp', mcp),
+    vscode.lm.registerMcpServerDefinitionProvider('doodle.mcp', mcp),
     auth.onDidChange(() => {
       void sync()
       void panels.reloadAll()
     }),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration('doop.serverUrl')) {
+      if (event.affectsConfiguration('doodle.serverUrl')) {
         panels.closeAll()
         auth.serverChanged()
       }
-      if (event.affectsConfiguration('doop.registerMcpServer')) mcp.refresh()
+      if (event.affectsConfiguration('doodle.registerMcpServer')) mcp.refresh()
     }),
   )
   void sync()

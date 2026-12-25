@@ -256,7 +256,7 @@ describe('a savepoint', () => {
 
 describe('a store write outside any boundary', () => {
   it('is refused when the check is set to throw, and allowed inside a transaction', () => {
-    stubEnv('DOOP_WRITE_BOUNDARY', 'throw')
+    stubEnv('DOODLE_WRITE_BOUNDARY', 'throw')
     expect(() => store.updateFrame(frame.id, { x: 1 }, 'Ada')).toThrow(WriteBoundaryError)
     expect(() => store.createCanvas('nope')).toThrow(WriteBoundaryError)
     expect(() => store.saveComponent(canvas.id, blankComponent({ name: 'B', by: 'Ada' }))).toThrow(WriteBoundaryError)

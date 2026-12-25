@@ -42,9 +42,9 @@ const sent: { query: string; variables: Record<string, unknown>; authorization: 
 const nativeFetch = globalThis.fetch
 let webhookServer: Server
 let base: string
-const userId = 'doop-owner'
+const userId = 'doodle-owner'
 const organizationId = 'linear-org'
-const appUserId = 'doop-app'
+const appUserId = 'doodle-app'
 let sessionId = ''
 
 function event(overrides: Partial<z.infer<typeof sessionEvent>> = {}): z.infer<typeof sessionEvent> {
@@ -89,7 +89,7 @@ beforeEach(async () => {
   stubEnv('LINEAR_CLIENT_ID', 'linear-client')
   stubEnv('LINEAR_CLIENT_SECRET', 'linear-secret')
   stubEnv('LINEAR_WEBHOOK_SECRET', 'webhook-secret')
-  stubEnv('BETTER_AUTH_URL', 'https://doop.example')
+  stubEnv('BETTER_AUTH_URL', 'https://doodle.example')
   await db.delete(linearSessions)
   await db.delete(linearInstallations)
   await db.delete(linearOAuthStates)
@@ -218,7 +218,7 @@ describe('delegation jobs', () => {
     await tickLinear()
     expect((await session()).status).toBe('complete')
     expect((await session()).reported).toBe(true)
-    expect(JSON.stringify(sent)).toContain(`https://doop.example/c/${row.canvasId}`)
+    expect(JSON.stringify(sent)).toContain(`https://doodle.example/c/${row.canvasId}`)
     const before = sent.length
     await tickLinear()
     expect(sent).toHaveLength(before)

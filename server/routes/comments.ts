@@ -51,7 +51,7 @@ export function mountCommentRoutes(app: express.Express): void {
     res.json(comment)
   })
 
-  /* the stable id of an element inside a frame — stamped as data-doop-id into
+  /* the stable id of an element inside a frame — stamped as data-doodle-id into
      the frame HTML if it has none yet — for a link that outlives edits around
      it. Anyone who may comment may stamp: the write is an annotation, not a
      design change, so it leaves sign-off alone. */

@@ -156,7 +156,7 @@ function leftover(ev: WheelEvent): void {
   apply(preventDefault, ev, [])
   const mode = apply(readDeltaMode, ev, []) as number
   postToEditor({
-    type: 'doop:proto-wheel',
+    type: 'doodle:proto-wheel',
     deltaX: wheelPx(dx, mode, innerWidth),
     deltaY: wheelPx(dy, mode, innerHeight),
   })

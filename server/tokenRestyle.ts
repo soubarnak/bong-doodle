@@ -26,7 +26,7 @@ function plan(command: TokenCommand, defs: ComponentDef[], before: CanvasSupplie
   const tokens = structuredClone([...before.tokens])
   let themes = [...before.themes]
   const passes: RestylePass[] = []
-  const leanFrames = env.DOOP_LEAN_FRAME_STORAGE
+  const leanFrames = env.DOODLE_LEAN_FRAME_STORAGE
   runTokenCommand(
     {
       tokens: () => tokens,

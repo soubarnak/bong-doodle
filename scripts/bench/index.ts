@@ -23,9 +23,9 @@ const scale = Number(args.scale)
 if (!(scale > 0)) throw new Error(`--scale must be a positive number, not ${args.scale}`)
 
 const started = Date.now()
-const compileCache = path.join(tmpdir(), 'doop-bench-compile-cache')
+const compileCache = path.join(tmpdir(), 'doodle-bench-compile-cache')
 mkdirSync(compileCache, { recursive: true })
-const runDir = mkdtempSync(path.join(tmpdir(), 'doop-bench-run-'))
+const runDir = mkdtempSync(path.join(tmpdir(), 'doodle-bench-run-'))
 let failed = false
 try {
   const seed = await ensureSeed(scale, PROBES, COMPONENT_COPIES, compileCache, args.fresh)

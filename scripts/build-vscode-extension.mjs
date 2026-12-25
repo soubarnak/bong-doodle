@@ -1,6 +1,6 @@
 /* Builds the Doodle extension for VS Code and its forks (vscode-extension/):
    one esbuild bundle at vscode-extension/out/extension.js. `--vsix` also
-   packs dist/doop.vsix with vsce, for installing by hand or publishing. */
+   packs dist/doodle.vsix with vsce, for installing by hand or publishing. */
 import { build } from 'esbuild'
 import { execFileSync } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
@@ -22,7 +22,7 @@ console.log('Built vscode-extension/out/extension.js')
 
 if (process.argv.includes('--vsix')) {
   await mkdir(`${root}dist`, { recursive: true })
-  execFileSync('bunx', ['@vscode/vsce@3.6.0', 'package', '--no-dependencies', '-o', 'dist/doop.vsix'], {
+  execFileSync('bunx', ['@vscode/vsce@3.6.0', 'package', '--no-dependencies', '-o', 'dist/doodle.vsix'], {
     cwd: root,
     stdio: 'inherit',
   })

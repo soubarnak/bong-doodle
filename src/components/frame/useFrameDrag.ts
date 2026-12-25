@@ -392,7 +392,7 @@ export function useFrameDrag({
           /* a drawn shape's transform-aware geometry comes from its document,
              so it keeps its rotation and scale inside the frame; a lifted
              element has none and is placed by its box */
-          void requestFrame(frame.id, 'doop:drawing-hit', {
+          void requestFrame(frame.id, 'doodle:drawing-hit', {
             /* probed at its centre: a rotated shape leaves its corners empty */
             x: current.width / 2,
             y: current.height / 2,

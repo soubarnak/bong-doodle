@@ -4,7 +4,7 @@ import { holdsOverrides, readValue, valuesInTag, writeValue } from './quotedValu
 
 /**
  * How a stored reference says which slot its content is in: `<template slot="<name>"
- * data-doop-slot-key="<part key>">` (`slotFill`, shared/componentEngine.ts). The key stays the
+ * data-doodle-slot-key="<part key>">` (`slotFill`, shared/componentEngine.ts). The key stays the
  * slot's when it is renamed, so it decides; the name is for reading. References stored before
  * there were keys have the name alone and are not rewritten for it, so stored text is compared
  * here with either form taken for the other.

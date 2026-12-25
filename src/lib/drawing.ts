@@ -244,7 +244,7 @@ export function saveDrawing(
         points: drawing.points?.map((p) => ({ ...p, x: p.x - dx, y: p.y - dy })),
       })
       const el = drawingElement(doc, local, false)
-      el.id = `doop-drawing-${crypto.randomUUID()}`
+      el.id = `doodle-drawing-${crypto.randomUUID()}`
       doc.body.append(el)
       const html = '<!doctype html>\n' + doc.documentElement.outerHTML
       /* An earlier visit or a peer may have saved a new document before

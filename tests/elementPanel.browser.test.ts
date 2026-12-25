@@ -51,7 +51,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
   const originalUrl = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" fill="teal"/></svg>').toString('base64')}`
   const errors: string[] = []
   beforeAll(() => {
-    imageDir = mkdtempSync(path.join(tmpdir(), 'doop-image-fill-'))
+    imageDir = mkdtempSync(path.join(tmpdir(), 'doodle-image-fill-'))
     writeFileSync(path.join(imageDir, 'replacement.svg'), replacementSvg)
   })
 
@@ -140,7 +140,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
     await page.evaluate(() => {
       const source = document.querySelector('iframe')!.contentWindow
       window.dispatchEvent(
-        new MessageEvent('message', { source, data: { type: 'doop:edited', html: '<p>Old protocol</p>' } }),
+        new MessageEvent('message', { source, data: { type: 'doodle:edited', html: '<p>Old protocol</p>' } }),
       )
     })
     await page.click('[aria-label="Align center"]')
@@ -171,7 +171,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
     await frame.waitForFunction(() => getComputedStyle(document.querySelector('#text')!).fontFamily === 'Lora, serif')
     await expect.poll(() => saved.html).toContain('font-family: Lora, serif')
     /* a hosted font rides along as its stylesheet link */
-    await expect.poll(() => saved.html).toContain('data-doop-webfonts')
+    await expect.poll(() => saved.html).toContain('data-doodle-webfonts')
     expect(saved.html).toContain('family=Lora:')
     await page.evaluate(() => window.elementPanelHarness.undo())
     await page.waitForFunction(
@@ -332,7 +332,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
             { timeout: 5000 },
           )
           .toBe('1')
-        await page.screenshot({ path: screenshotPath('doop-image-fill-editor.png') })
+        await page.screenshot({ path: screenshotPath('doodle-image-fill-editor.png') })
         await page.keyboard.press('Escape')
         await page.waitForSelector('[aria-label="Image fill settings"]', { hidden: true })
         await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Image fill')
@@ -434,7 +434,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
       {},
       replacementUrl,
     )
-    await page.screenshot({ path: screenshotPath('doop-image-fill.png') })
+    await page.screenshot({ path: screenshotPath('doodle-image-fill.png') })
   })
 
   it('replaces CSS image fills without changing their positioning or background color', async () => {
@@ -630,7 +630,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
 
   it('shows a full fill opacity and a two-digit stroke width without clipping them', async () => {
     await seedPanel(
-      '<body><svg id="pen" data-doop-drawing="path" viewBox="0 0 120 80" style="display:block;width:120px;height:80px">' +
+      '<body><svg id="pen" data-doodle-drawing="path" viewBox="0 0 120 80" style="display:block;width:120px;height:80px">' +
         '<path d="M 10 10 L 110 10 L 60 70 Z" fill="#eceee9" stroke="#111" stroke-width="12" /></svg></body>',
       '#pen',
     )
@@ -794,7 +794,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
       #parent { display: flex; width: 400px; height: 240px; margin: 60px; transform: scale(.8); transform-origin: top left }
       #box { width: 120px; height: 80px; flex: none; background: #ddd; transform: rotate(20deg); scale: 1.2 .8; translate: 10% 5px }
       #sibling { width: 60px; height: 40px; flex: none }
-    </style></head><body><div id="parent"><div id="box">Move me</div><div id="sibling" data-doop-locked>Sibling</div></div><span id="inline">Inline text</span><canvas id="canvas" width="20" height="20"></canvas></body></html>`,
+    </style></head><body><div id="parent"><div id="box">Move me</div><div id="sibling" data-doodle-locked>Sibling</div></div><span id="inline">Inline text</span><canvas id="canvas" width="20" height="20"></canvas></body></html>`,
       '#box',
     )
     const sibling = await frame.$eval('#sibling', (el) => el.getBoundingClientRect().toJSON())
@@ -1216,7 +1216,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
     // The live canvas changes before release; reversing is relative to the same drag.
     await page.mouse.move(x + 14, y, { steps: 3 })
     await frame.waitForFunction(() => (document.querySelector('#scrub') as HTMLElement).style.width === '134px')
-    await page.screenshot({ path: screenshotPath('doop-element-scrubbing.png') })
+    await page.screenshot({ path: screenshotPath('doodle-element-scrubbing.png') })
     await page.mouse.up()
     await expect.poll(() => saved.html).toContain('width: 134px')
     await page.evaluate(() => window.elementPanelHarness.undo())
@@ -1267,7 +1267,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
     await page.evaluate(() => {
       const setTimer = window.setTimeout
       const settle = () =>
-        document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doop:settle', reqId: -1 }, '*')
+        document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doodle:settle', reqId: -1 }, '*')
       let waiting = true
       window.setTimeout = ((handler: TimerHandler, ms?: number, ...rest: unknown[]) => {
         const html = window.commentPositionStore.getState().canvas?.frames[0]?.html ?? ''
@@ -1287,7 +1287,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
     // The next edit is made on the document the runtime shows: the second edit has to be in it.
     await page.evaluate(async () => {
       await window.elementPanelHarness.geometry('#scrub', { kind: 'flip', axis: 'x' })
-      document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doop:settle', reqId: -1 }, '*')
+      document.querySelector('iframe')!.contentWindow!.postMessage({ type: 'doodle:settle', reqId: -1 }, '*')
     })
     await expect.poll(() => saved.html).toContain('scale:')
     expect(saved.html).toContain('rotate: 20deg')
@@ -1388,7 +1388,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
     await expect.poll(titles).toEqual(['Bound to text-base (14px)', 'Bound to bold', 'Bound to ink (#123456)'])
     await page.evaluate((frame) => window.elementPanelHarness.remote(frame), {
       ...saved,
-      html: saved.html.replace('<html>', '<html data-doop-theme="dark">'),
+      html: saved.html.replace('<html>', '<html data-doodle-theme="dark">'),
     })
     await expect.poll(titles).toEqual(['Bound to text-base (1rem)', 'Bound to bold', 'Bound to ink (#abcdef)'])
   })
@@ -1735,7 +1735,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
 
     await drag('Width', 30)
     await expect.poll(() => saved.html).toContain('width: 180px')
-    await page.screenshot({ path: screenshotPath('doop-linked-dimensions.png') })
+    await page.screenshot({ path: screenshotPath('doodle-linked-dimensions.png') })
     await page.evaluate(() => window.elementPanelHarness.undo())
     await frame.waitForFunction(() => {
       const style = (document.querySelector('#scrub') as HTMLElement).style
@@ -1913,7 +1913,7 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
   })
 
   it('leaves a standalone canvas element in place', async () => {
-    saved = { ...saved, html: '<body data-doop-canvas-element="rect"><div id="shape"></div></body>' }
+    saved = { ...saved, html: '<body data-doodle-canvas-element="rect"><div id="shape"></div></body>' }
     const handled = await page.evaluate((frame) => {
       window.elementPanelHarness.seed(frame)
       window.elementPanelHarness.select('#shape')

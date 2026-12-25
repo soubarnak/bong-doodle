@@ -14,13 +14,13 @@ describe('the work budget over HTTP', () => {
   let frameId: string
 
   beforeAll(async () => {
-    server = await startServer({ DOOP_WORK_BUDGET_PARSE_MB: '1' })
+    server = await startServer({ DOODLE_WORK_BUDGET_PARSE_MB: '1' })
     owner = await new Client(server).signUp('owner@budget.test', 'Owner')
     canvasId = ((await (await owner.post('/api/canvases', { name: 'Budget' })).json()) as { id: string }).id
     const frame = (await (
       await owner.post(`/api/canvases/${canvasId}/frames`, {
         name: 'Tags',
-        html: doc('<span class="tag" data-doop-id="tagone">One</span>'),
+        html: doc('<span class="tag" data-doodle-id="tagone">One</span>'),
       })
     ).json()) as { id: string }
     frameId = frame.id

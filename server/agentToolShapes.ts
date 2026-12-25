@@ -261,12 +261,12 @@ export const TOOL_SHAPES = {
   },
   export_layer: {
     frame_id: z.string(),
-    element_id: z.string().optional().describe("the element's data-doop-id; preferred, it survives edits"),
+    element_id: z.string().optional().describe("the element's data-doodle-id; preferred, it survives edits"),
     selector: z
       .string()
       .max(MAX_LAYER_SELECTOR_CHARS)
       .optional()
-      .describe('a CSS selector for an element without a data-doop-id, e.g. "#pricing .card:nth-of-type(2)"'),
+      .describe('a CSS selector for an element without a data-doodle-id, e.g. "#pricing .card:nth-of-type(2)"'),
     format: z.enum(['png', 'jpg']).optional().describe('default png'),
     quality: z.number().min(1).max(100).optional().describe('jpg only, default 90'),
     scale: exportScale(`pixel density, default ${DEFAULT_EXPORT_SCALE}`),

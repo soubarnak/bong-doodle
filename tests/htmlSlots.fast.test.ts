@@ -11,12 +11,12 @@ import { htmlTokens, opaqueRanges } from '../shared/htmlTokens.ts'
  * ordinary ones they got right.
  */
 
-const PROBE = '<meta name="doop-probe">'
+const PROBE = '<meta name="doodle-probe">'
 
 const isElement = (node: Tree.ChildNode | Tree.ParentNode): node is Tree.Element => 'tagName' in node
 
 const isProbe = (node: Tree.ChildNode) =>
-  isElement(node) && node.tagName === 'meta' && node.attrs.some((attr) => attr.value === 'doop-probe')
+  isElement(node) && node.tagName === 'meta' && node.attrs.some((attr) => attr.value === 'doodle-probe')
 
 /** Where the parser put the probe: its parent, and whether it is the parent's first or last element. */
 function probeIn(html: string): { parent: string; first: boolean; last: boolean } {
@@ -171,7 +171,7 @@ describe('htmlTokens', () => {
   })
 
   it('counts a comment written inside an attribute value as text of the attribute', () => {
-    const html = '<p title="<!--">x</p><doop-use component="a"></doop-use><!-- c -->'
+    const html = '<p title="<!--">x</p><doodle-use component="a"></doodle-use><!-- c -->'
     expect(opaqueRanges(html)).toEqual([[html.indexOf('<!-- c'), html.length]])
   })
 

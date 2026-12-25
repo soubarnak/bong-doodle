@@ -142,7 +142,7 @@ describe('icons on frame writes', () => {
     const page = actions.createFrame(canvasId, { name: 'Page', html: '' }, human)!
     actions.updateFrame(
       page.id,
-      { html: '<html><head></head><body><doop-use component="Badge"></doop-use></body></html>' },
+      { html: '<html><head></head><body><doodle-use component="Badge"></doodle-use></body></html>' },
       human,
     )
     const placed = store.getFrame(page.id)!.html
@@ -152,7 +152,7 @@ describe('icons on frame writes', () => {
     const rev = store.getComponents(canvasId).find((d) => d.id === def.id)!.rev
     actions.updateFrame(page.id, { html: placed }, human)
     actions.updateFrame(main.id, { html: store.getFrame(main.id)!.html }, human)
-    expect(store.getFrame(page.id)!.html).not.toContain('data-doop-overrides')
+    expect(store.getFrame(page.id)!.html).not.toContain('data-doodle-overrides')
     expect(store.getComponents(canvasId).find((d) => d.id === def.id)!.rev).toBe(rev)
 
     /* and a new icon on the main reaches the instance */
@@ -162,6 +162,6 @@ describe('icons on frame writes', () => {
     await vi.advanceTimersByTimeAsync(2_000)
     await idle
     expect(store.getFrame(page.id)!.html).toContain(`${env.BETTER_AUTH_URL}/icons/iconify/mdi/heart.svg`)
-    expect(store.getFrame(page.id)!.html).not.toContain('data-doop-overrides')
+    expect(store.getFrame(page.id)!.html).not.toContain('data-doodle-overrides')
   })
 })

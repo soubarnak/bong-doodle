@@ -20,8 +20,8 @@ describe.skipIf(!findBrowserPath())('typing into text opened by a double-click',
   const SHAPE = canvasFrame({ id: 'shape', name: 'Text', x: 700, y: 100, width: 200, height: 64 })
   SHAPE.html =
     '<!doctype html><html style="width:100%;height:100%;margin:0"><head></head>' +
-    '<body data-doop-canvas-element="true" style="width:100%;height:100%;margin:0">' +
-    '<p data-doop-drawing="text" data-name="Text" style="position:absolute;left:0;top:0;width:100%;height:100%;margin:0;' +
+    '<body data-doodle-canvas-element="true" style="width:100%;height:100%;margin:0">' +
+    '<p data-doodle-drawing="text" data-name="Text" style="position:absolute;left:0;top:0;width:100%;height:100%;margin:0;' +
     'font:24px/1.4 Arial,sans-serif;color:#111;white-space:pre-wrap">test</p></body></html>'
 
   beforeEach(async () => {

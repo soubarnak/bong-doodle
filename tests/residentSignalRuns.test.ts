@@ -82,7 +82,7 @@ it('reports just the marked reply when a run fails, keeping its ID on retry even
     return { success: false, text: 'Fixture failure' }
   })
   const correction = {
-    id: 'doop-reply-reply-1',
+    id: 'doodle-reply-reply-1',
     source: 'user',
     kind: 'correction',
     message: 'This should have been blue',

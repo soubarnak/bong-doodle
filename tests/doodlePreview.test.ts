@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { runInNewContext } from 'node:vm'
 import { claimsCards, embedsPreview, framePreviewHtml } from '../server/chatgptApp.ts'
 import { INSTRUCTIONS } from '../server/mcp/instructions.ts'
-import { DOOP_GUIDE } from '../server/guide.ts'
+import { DOODLE_GUIDE } from '../server/guide.ts'
 
 it('recognizes Doodle Desktop and retains legacy clients', () => {
   for (const name of ['Doodle for Claude Desktop', 'Doodle for Claude Desktop']) expect(embedsPreview(name)).toBe(true)
@@ -17,7 +17,7 @@ it('reads from initialize whether a client shows cards', () => {
 })
 
 it('introduces Doodle to agents and preview users', () => {
-  expect(INSTRUCTIONS + DOOP_GUIDE + framePreviewHtml()).not.toMatch(/\bDoodle\b/)
+  expect(INSTRUCTIONS + DOODLE_GUIDE + framePreviewHtml()).toMatch(/\bDoodle\b/)
 })
 
 it('renders a delayed globals event and handles results without previews', () => {

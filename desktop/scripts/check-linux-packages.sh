@@ -6,9 +6,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../src-tauri-chromium"
 version=$(jq -r .version tauri.conf.json)
 cd target/release/bundle
-deb="deb/doop_${version}_amd64.deb"
-rpm="rpm/doop-${version}-1.x86_64.rpm"
-appimage="appimage/doop_${version}_amd64.AppImage"
+deb="deb/doodle_${version}_amd64.deb"
+rpm="rpm/doodle-${version}-1.x86_64.rpm"
+appimage="appimage/doodle_${version}_amd64.AppImage"
 for file in "$deb" "$rpm" "$appimage"; do
   test -s "$file" || { echo "Missing Linux package $file" >&2; exit 1; }
 done

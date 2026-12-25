@@ -9,7 +9,8 @@ import type { SourceHtml } from '../shared/frameHtml.ts'
 import { prototypeLinks } from '../shared/prototype.ts'
 import type { Canvas, Frame } from '../shared/types.ts'
 
-const button = (target: string) => '<button data-doop-on="click" data-doop-action="navigate:' + target + '">Go</button>'
+const button = (target: string) =>
+  '<button data-doodle-on="click" data-doodle-action="navigate:' + target + '">Go</button>'
 
 function frame(id: string, html: string): Frame {
   return {
@@ -98,7 +99,7 @@ it('batches large canvases, yields to the event loop and keeps metadata and docu
 it('expands compact instances on the worker and retires results when only the component changes', async () => {
   const doc = frame('A', '')
   const c = canvas(doc)
-  const source = '<doop-use component="cbutton001" id="abc123"></doop-use>' as SourceHtml
+  const source = '<doodle-use component="cbutton001" id="abc123"></doodle-use>' as SourceHtml
   const render = vi.fn(() => {
     throw new Error('expanded on main thread')
   })
@@ -106,7 +107,7 @@ it('expands compact instances on the worker and retires results when only the co
     const def = {
       ...blankComponent(() => 'cbutton001', { name: 'Button', by: 'Ada', now: 1 }),
       rev: 1,
-      template: button(target).replace('<button ', '<button data-doop-part="root" '),
+      template: button(target).replace('<button ', '<button data-doodle-part="root" '),
     }
     setResidentSource(doc, source, render, 128, undefined, [def])
     expect((await prototypeReport(c)).interactions[0]!.action).toBe('navigate:' + target)

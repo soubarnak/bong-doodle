@@ -9,7 +9,7 @@ import {
   parseCliConnectQuery,
 } from '../shared/cliConnect.ts'
 
-/* The link rules of the doop CLI's browser sign-in (shared/cliConnect.ts). */
+/* The link rules of the doodle CLI's browser sign-in (shared/cliConnect.ts). */
 
 const STATE = '0123456789abcdef0123456789abcdef'
 const CHALLENGE = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'

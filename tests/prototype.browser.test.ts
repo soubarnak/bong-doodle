@@ -47,12 +47,12 @@ const CANVAS: Canvas = {
   frames: [
     frame(
       'home',
-      `<button id="go" data-doop-on="click" data-doop-action="navigate:detail" data-doop-transition="push-left" data-doop-duration="120">Open</button>
-       <button id="help" data-doop-on="click" data-doop-action="overlay:menu">Help</button>
+      `<button id="go" data-doodle-on="click" data-doodle-action="navigate:detail" data-doodle-transition="push-left" data-doodle-duration="120">Open</button>
+       <button id="help" data-doodle-on="click" data-doodle-action="overlay:menu">Help</button>
        <p id="blank" style="height:100px">Nothing here</p>`,
     ),
-    frame('detail', `<button id="back" data-doop-on="click" data-doop-action="back">Back</button>`, 500),
-    frame('menu', `<button id="close" data-doop-on="click" data-doop-action="close-overlay">Close</button>`, 1000),
+    frame('detail', `<button id="back" data-doodle-on="click" data-doodle-action="back">Back</button>`, 500),
+    frame('menu', `<button id="close" data-doodle-on="click" data-doodle-action="close-overlay">Close</button>`, 1000),
   ],
   createdAt: 0,
   updatedAt: 0,
@@ -65,23 +65,23 @@ const FLOW: Canvas = {
   frames: [
     frame(
       'home',
-      `<button id="go" data-doop-on="click" data-doop-action="navigate:detail">Open</button>
-       <button id="hold" data-doop-on="press" data-doop-action="navigate:detail" data-doop-transition="dissolve" data-doop-duration="3000">Hold</button>
-       <button id="help" data-doop-on="click" data-doop-action="overlay:menu">Help</button>
- <button id="peek" data-doop-on="press" data-doop-action="overlay:menu">Peek</button>
-       <button id="jump" data-doop-on="press" data-doop-action="scroll-to:#end" data-doop-transition="instant">Jump</button>
+      `<button id="go" data-doodle-on="click" data-doodle-action="navigate:detail">Open</button>
+       <button id="hold" data-doodle-on="press" data-doodle-action="navigate:detail" data-doodle-transition="dissolve" data-doodle-duration="3000">Hold</button>
+       <button id="help" data-doodle-on="click" data-doodle-action="overlay:menu">Help</button>
+ <button id="peek" data-doodle-on="press" data-doodle-action="overlay:menu">Peek</button>
+       <button id="jump" data-doodle-on="press" data-doodle-action="scroll-to:#end" data-doodle-transition="instant">Jump</button>
        <div style="height:2000px"></div><p id="end">End</p>`,
     ),
     frame(
       'detail',
-      `<button id="again" data-doop-on="click" data-doop-action="navigate:home">Home again</button>`,
+      `<button id="again" data-doodle-on="click" data-doodle-action="navigate:home">Home again</button>`,
       500,
     ),
     frame(
       'menu',
-      `<button id="close" data-doop-on="click" data-doop-action="close-overlay">Close</button>
-       <div data-doop-on="key:Escape" data-doop-action="navigate:detail"></div>
-       <div data-doop-on="key:Enter" data-doop-action="navigate:gone"></div>`,
+      `<button id="close" data-doodle-on="click" data-doodle-action="close-overlay">Close</button>
+       <div data-doodle-on="key:Escape" data-doodle-action="navigate:detail"></div>
+       <div data-doodle-on="key:Enter" data-doodle-action="navigate:gone"></div>`,
       1000,
     ),
   ],
@@ -110,7 +110,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
   async function screen(frameId: string): Promise<PuppeteerFrame> {
     /* the iframe is in the page before its document is: wait for a live one */
     for (let attempt = 0; attempt < 40; attempt++) {
-      const handle = await page.waitForSelector(`iframe[data-doop-proto-frame="${frameId}"]`)
+      const handle = await page.waitForSelector(`iframe[data-doodle-proto-frame="${frameId}"]`)
       const content = await handle?.contentFrame()
       if (content && !content.detached && (await content.$('button').catch(() => null))) return content
       await new Promise((resolve) => setTimeout(resolve, 50))
@@ -146,11 +146,11 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     await clickUntil(home, '#go', async () => (await current()) === 'DETAIL')
     const detail = await screen('detail')
     /* the push transition settles and the outgoing screen unmounts */
-    await page.waitForFunction(() => !document.querySelector('iframe[data-doop-proto-frame="home"]'))
-    expect(await page.$$('iframe[data-doop-proto-frame]')).toHaveLength(1)
+    await page.waitForFunction(() => !document.querySelector('iframe[data-doodle-proto-frame="home"]'))
+    expect(await page.$$('iframe[data-doodle-proto-frame]')).toHaveLength(1)
 
     await clickUntil(detail, '#back', async () => (await current()) === 'HOME')
-    await page.waitForFunction(() => !document.querySelector('iframe[data-doop-proto-frame="detail"]'))
+    await page.waitForFunction(() => !document.querySelector('iframe[data-doodle-proto-frame="detail"]'))
 
     const back = await screen('home')
     await clickUntil(back, '#help', async () => !!(await page.$('[data-proto-overlay="menu"]')))
@@ -166,7 +166,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
 
   it('starts a screen again when its script changes, with its triggers on', async () => {
     const scripted = (label: string) =>
-      doc(`<button id="go" data-doop-on="click" data-doop-action="navigate:detail">Open</button>
+      doc(`<button id="go" data-doodle-on="click" data-doodle-action="navigate:detail">Open</button>
            <script>document.getElementById('go').title = '${label}'</script>`)
     const canvas = { ...CANVAS, frames: [{ ...CANVAS.frames[0]!, html: scripted('one') }, ...CANVAS.frames.slice(1)] }
     await page.evaluate((canvas) => (window as unknown as Fixture).seed(canvas), canvas)
@@ -185,7 +185,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     await page.evaluate(() =>
       (window as unknown as Fixture).editFrame(
         'home',
-        '<!doctype html><html><head></head><body><button id="go" data-doop-on="click" data-doop-action="navigate:detail">Edited</button><p id="blank" style="height:100px">x</p></body></html>',
+        '<!doctype html><html><head></head><body><button id="go" data-doodle-on="click" data-doodle-action="navigate:detail">Edited</button><p id="blank" style="height:100px">x</p></body></html>',
       ),
     )
     await home.waitForFunction(() => document.querySelector('#go')?.textContent === 'Edited')
@@ -285,13 +285,13 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       /* the menu's keys stayed with the menu: the player is still up */
       expect(await page.evaluate(() => (window as unknown as Fixture).playerClosed)).toBe(false)
       /* and the keys are the screen's again: a keyboard user is not left nowhere */
-      await page.waitForFunction(() => document.activeElement?.matches('iframe[data-doop-proto-frame="home"]'))
+      await page.waitForFunction(() => document.activeElement?.matches('iframe[data-doodle-proto-frame="home"]'))
       await widthBecomes(400)
 
       await pick('Responsive')
       await widthBecomes(1000)
     } finally {
-      await page.evaluate(() => localStorage.removeItem('doop:proto-scaling'))
+      await page.evaluate(() => localStorage.removeItem('doodle:proto-scaling'))
     }
   })
 
@@ -327,7 +327,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
               ...f,
               html: f.html.replace(
                 '</body>',
-                '<div data-doop-on="key:ArrowDown" data-doop-action="navigate:detail"></div></body>',
+                '<div data-doodle-on="key:ArrowDown" data-doodle-action="navigate:detail"></div></body>',
               ),
             }
           : f,
@@ -341,7 +341,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     await page.waitForSelector('[data-proto-menu]')
     /* had the player offered the key to the screen, the screen's answer, and
        the navigation it asks for, would have reached the page by now */
-    await frameBarrier(page, 'iframe[data-doop-proto-frame="home"]')
+    await frameBarrier(page, 'iframe[data-doodle-proto-frame="home"]')
     expect(await current()).toBe('HOME')
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => !document.querySelector('[data-proto-menu]'))
@@ -370,7 +370,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
         }
       })
     const playAt = async (scaling: string) => {
-      await page.evaluate((s) => localStorage.setItem('doop:proto-scaling', s), scaling)
+      await page.evaluate((s) => localStorage.setItem('doodle:proto-scaling', s), scaling)
       await page.evaluate(() => (window as unknown as Fixture).play('big'))
       await screen('big')
       return measure()
@@ -398,7 +398,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       ] as const)
         expect(fit[edge]).toBeCloseTo(want, 0)
     } finally {
-      await page.evaluate(() => localStorage.removeItem('doop:proto-scaling'))
+      await page.evaluate(() => localStorage.removeItem('doodle:proto-scaling'))
     }
   })
 
@@ -432,7 +432,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     expect(at.room).toBeGreaterThanOrEqual(2400)
 
     /* the wheel over the screen's document scrolls the page */
-    const iframe = (await page.$('iframe[data-doop-proto-frame="long"]'))!
+    const iframe = (await page.$('iframe[data-doodle-proto-frame="long"]'))!
     const box = (await iframe.boundingBox())!
     await page.mouse.move(box.x + 400, BAR + 300)
     await page.mouse.wheel({ deltaY: 500 })
@@ -453,7 +453,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
 
   it('anchors a menu to its trigger after scrolling a scaled long page in Auto', async () => {
     const trigger =
-      '<button id="trigger" style="margin-top:1200px" data-doop-on="click" data-doop-action="overlay:menu" data-doop-overlay-position="anchor" data-doop-overlay-offset="0,60">Menu</button>'
+      '<button id="trigger" style="margin-top:1200px" data-doodle-on="click" data-doodle-action="overlay:menu" data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,60">Menu</button>'
     const canvas = {
       ...CANVAS,
       frames: [{ ...frame('long', trigger), width: 1250, height: 4000 }, frame('menu', '<button>Item</button>', 1500)],
@@ -465,7 +465,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     }, canvas)
     const long = await screen('long')
     await page.$eval('[data-proto-screen="long"]', (el) => el.scrollTo(0, 850))
-    const base = (await (await page.$('iframe[data-doop-proto-frame="long"]'))!.boundingBox())!
+    const base = (await (await page.$('iframe[data-doodle-proto-frame="long"]'))!.boundingBox())!
     const scale = base.width / 1250
     expect(scale).toBeLessThan(1)
     await clickUntil(long, '#trigger', async () => !!(await page.$('[data-proto-overlay="menu"]')))
@@ -544,7 +544,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
           ? {
               ...f,
               html: doc(
-                `<button id="go">Open</button><div data-doop-on="key:f" data-doop-action="navigate:detail"></div>`,
+                `<button id="go">Open</button><div data-doodle-on="key:f" data-doodle-action="navigate:detail"></div>`,
               ),
             }
           : f,
@@ -556,7 +556,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     /* the runtime switches its triggers on a moment after the HTML lands */
     await page.waitForFunction(() =>
       (window as unknown as { messages: { type?: string; on?: boolean }[] }).messages.some(
-        (m) => m?.type === 'doop:proto-result' && m.on,
+        (m) => m?.type === 'doodle:proto-result' && m.on,
       ),
     )
     await page.keyboard.press('f')
@@ -569,7 +569,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     const pages = [{ id: 'p', name: 'Flow', startFrameId: 'home' }]
     await page.evaluate((canvas) => (window as unknown as Fixture).seed(canvas), { ...CANVAS, pages })
     await page.evaluate(() => (window as unknown as Fixture).mountStage(false))
-    await page.waitForSelector('iframe[data-doop-frame]')
+    await page.waitForSelector('iframe[data-doodle-frame]')
     /* the overlay draws with the stage or not at all */
     await nextFrames(page)
     expect(await page.$('[data-prototype-overlay]')).toBeNull()
@@ -641,9 +641,9 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     const modal = frame(
       'modal',
       `<div style="display:flex;gap:8px;padding-top:200px">
-         <button id="cancel" style="width:100px;height:32px" data-doop-on="click" data-doop-action="close-overlay">Cancel</button>
-         <button id="primary" style="width:140px;height:32px" data-doop-on="click" data-doop-action="close-overlay">Back up 3 files</button>
-         <button id="prev" style="width:80px;height:32px" data-doop-on="click" data-doop-action="back">Back</button>
+         <button id="cancel" style="width:100px;height:32px" data-doodle-on="click" data-doodle-action="close-overlay">Cancel</button>
+         <button id="primary" style="width:140px;height:32px" data-doodle-on="click" data-doodle-action="close-overlay">Back up 3 files</button>
+         <button id="prev" style="width:80px;height:32px" data-doodle-on="click" data-doodle-action="back">Back</button>
        </div>`,
     )
     await page.evaluate((canvas) => (window as unknown as Fixture).seed(canvas), { ...CANVAS, frames: [modal] })
@@ -743,9 +743,9 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     }
     const scrolled = () => page.$eval('[data-proto-screen="home"]', (el) => el.scrollTop)
     const relayed = () =>
-      page.evaluate(() => (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:proto-wheel').length)
+      page.evaluate(() => (window as unknown as Fixture).messages.filter((m) => m.type === 'doodle:proto-wheel').length)
     try {
-      await page.evaluate(() => localStorage.setItem('doop:proto-scaling', 'actual'))
+      await page.evaluate(() => localStorage.setItem('doodle:proto-scaling', 'actual'))
       await page.evaluate((canvas) => (window as unknown as Fixture).seed(canvas), tall)
       await page.evaluate(() => (window as unknown as Fixture).play('home'))
       const home = await screen('home')
@@ -781,7 +781,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       expect(await relayed()).toBe(count)
       expect(await scrolled()).toBe(before)
     } finally {
-      await page.evaluate(() => localStorage.removeItem('doop:proto-scaling'))
+      await page.evaluate(() => localStorage.removeItem('doodle:proto-scaling'))
     }
   })
 
@@ -800,7 +800,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     /* over the screen, where its own document hears the button */
     await clickUntil(await screen('home'), '#go', async () => (await current()) === 'DETAIL')
     await screen('detail')
-    await page.waitForFunction(() => !document.querySelector('iframe[data-doop-proto-frame="home"]'))
+    await page.waitForFunction(() => !document.querySelector('iframe[data-doodle-proto-frame="home"]'))
     for (let attempt = 0; (await current()) !== 'HOME'; attempt++) {
       if (attempt === 40) throw new Error('the Back button never stepped the prototype')
       await page.mouse.click(500, BAR + 300, { button: 'back' })
@@ -809,12 +809,12 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     expect(await page.evaluate(() => location.hash)).toBe('#opened')
 
     await clickUntil(await screen('home'), '#go', async () => (await current()) === 'DETAIL')
-    await page.waitForFunction(() => !document.querySelector('iframe[data-doop-proto-frame="home"]'))
+    await page.waitForFunction(() => !document.querySelector('iframe[data-doodle-proto-frame="home"]'))
     /* the step travels on the runtime's private port: a design's own script
        cannot ask for one */
     await (
       await screen('detail')
-    ).evaluate(() => parent.postMessage({ type: 'doop:proto-step', direction: 'back' }, '*'))
+    ).evaluate(() => parent.postMessage({ type: 'doodle:proto-step', direction: 'back' }, '*'))
     await (await screen('detail')).evaluate(() => parent.postMessage({ event: 'side-button', direction: 'back' }, '*'))
     await sleep(150)
     expect(await current()).toBe('DETAIL')
@@ -835,18 +835,22 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     await page.evaluate(() => (window as unknown as Fixture).addRawFrame())
     const handle = await page.waitForSelector('iframe#raw')
     const raw = (await handle!.contentFrame())!
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:frame-ready'))
-    const html = doc('<button id="go" data-doop-on="click" data-doop-action="navigate:detail">Go</button>')
+    await page.waitForFunction(() =>
+      (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:frame-ready'),
+    )
+    const html = doc('<button id="go" data-doodle-on="click" data-doodle-action="navigate:detail">Go</button>')
     await page.evaluate((html) => {
       ;(window as unknown as Fixture).messages = []
       ;(document.querySelector('iframe#raw') as HTMLIFrameElement).contentWindow!.postMessage(
-        { type: 'doop:html', html },
+        { type: 'doodle:html', html },
         '*',
       )
     }, html)
     await raw.waitForSelector('#go')
     const actions = () =>
-      page.evaluate(() => (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:proto-action').length)
+      page.evaluate(
+        () => (window as unknown as Fixture).messages.filter((m) => m.type === 'doodle:proto-action').length,
+      )
 
     /* canvas mode: the runtime never turned prototype mode on */
     await raw.click('#go')
@@ -861,8 +865,8 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
           (document.querySelector('iframe#raw') as HTMLIFrameElement).contentWindow!.postMessage(message, '*'),
         message,
       )
-    await post({ type: 'doop:proto', on: true })
-    await post({ type: 'doop:edit', on: true })
+    await post({ type: 'doodle:proto', on: true })
+    await post({ type: 'doodle:edit', on: true })
     /* both switches are in before the click */
     await frameBarrier(page, 'iframe#raw')
     await raw.click('#go')
@@ -870,14 +874,14 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     expect(await actions()).toBe(0)
 
     /* the player's mode: the same click navigates */
-    await post({ type: 'doop:edit', on: false })
+    await post({ type: 'doodle:edit', on: false })
     await raw.click('#go')
     await page.waitForFunction(() =>
-      (window as unknown as Fixture).messages.some((m) => m.type === 'doop:proto-action'),
+      (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:proto-action'),
     )
     expect(
       await page.evaluate(
-        () => (window as unknown as Fixture).messages.find((m) => m.type === 'doop:proto-action')!.interaction,
+        () => (window as unknown as Fixture).messages.find((m) => m.type === 'doodle:proto-action')!.interaction,
       ),
     ).toMatchObject({ action: 'navigate', target: 'detail' })
   })
@@ -886,19 +890,21 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     await page.evaluate(() => (window as unknown as Fixture).addRawFrame())
     const handle = await page.waitForSelector('iframe#raw')
     const raw = (await handle!.contentFrame())!
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:frame-ready'))
+    await page.waitForFunction(() =>
+      (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:frame-ready'),
+    )
     /* a menu closed the way the real design closed it, wired items inside */
     const html = doc(
-      `<button id="shown" data-doop-on="key:k" data-doop-action="navigate:detail">Shown</button>
+      `<button id="shown" data-doodle-on="key:k" data-doodle-action="navigate:detail">Shown</button>
        <div id="menu" style="opacity:0;pointer-events:none">
-         <button id="pick" data-doop-on="key:j" data-doop-action="overlay:menu">Select file</button>
-         <button id="later" data-doop-on="delay:150" data-doop-action="navigate:gone">Later</button>
+         <button id="pick" data-doodle-on="key:j" data-doodle-action="overlay:menu">Select file</button>
+         <button id="later" data-doodle-on="delay:150" data-doodle-action="navigate:gone">Later</button>
        </div>
-       <button id="gone" style="visibility:hidden" data-doop-on="key:g" data-doop-action="back">Gone</button>
-       <button id="none" style="display:none" data-doop-on="key:n" data-doop-action="back">None</button>
-       <div id="flat" style="height:0" data-doop-on="click" data-doop-action="back"></div>
-       <div id="empty" data-doop-on="key:e" data-doop-action="navigate:home"></div>
-       <button id="closing" data-doop-on="delay:300" data-doop-action="navigate:closed">Closing</button>`,
+       <button id="gone" style="visibility:hidden" data-doodle-on="key:g" data-doodle-action="back">Gone</button>
+       <button id="none" style="display:none" data-doodle-on="key:n" data-doodle-action="back">None</button>
+       <div id="flat" style="height:0" data-doodle-on="click" data-doodle-action="back"></div>
+       <div id="empty" data-doodle-on="key:e" data-doodle-action="navigate:home"></div>
+       <button id="closing" data-doodle-on="delay:300" data-doodle-action="navigate:closed">Closing</button>`,
     )
     const post = (message: Record<string, unknown>) =>
       page.evaluate(
@@ -906,10 +912,10 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
           (document.querySelector('iframe#raw') as HTMLIFrameElement).contentWindow!.postMessage(message, '*'),
         message,
       )
-    await post({ type: 'doop:html', html })
+    await post({ type: 'doodle:html', html })
     await raw.waitForSelector('#closing')
     await page.evaluate(() => ((window as unknown as Fixture).messages = []))
-    await post({ type: 'doop:proto', on: true })
+    await post({ type: 'doodle:proto', on: true })
     /* the scheduled delay's element hides before it comes due */
     await raw.$eval('#closing', (el) => ((el as HTMLElement).style.display = 'none'))
 
@@ -931,7 +937,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       )
     }
     const key = async (k: string) =>
-      (await reply({ type: 'doop:proto-key', reqId: `key-${k}`, key: k }, 'doop:proto-key-result')).handled
+      (await reply({ type: 'doodle:proto-key', reqId: `key-${k}`, key: k }, 'doodle:proto-key-result')).handled
     expect(await key('j')).toBe(false)
     expect(await key('g')).toBe(false)
     expect(await key('n')).toBe(false)
@@ -939,7 +945,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     /* an empty div still carries a key: it has no size, but nothing hides it */
     expect(await key('e')).toBe(true)
 
-    const scan = await reply({ type: 'doop:proto-scan', reqId: 'scan' }, 'doop:proto-scan-result')
+    const scan = await reply({ type: 'doodle:proto-scan', reqId: 'scan' }, 'doodle:proto-scan-result')
     /* only what can be seen is reported; the empty key carrier counts */
     expect(scan.items!.map((item) => item.selector).sort()).toEqual(['#empty', '#shown'])
 
@@ -947,7 +953,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     await sleep(500)
     const actions = await page.evaluate(() =>
       (window as unknown as Fixture).messages
-        .filter((m) => m.type === 'doop:proto-action')
+        .filter((m) => m.type === 'doodle:proto-action')
         .map((m) => m.interaction!.target),
     )
     expect(actions).toEqual(['detail', 'home'])
@@ -956,11 +962,11 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
   it('draws nothing for a hidden hotspot, whatever is in focus', async () => {
     const hiddenHome = frame(
       'home',
-      `<button id="go" data-doop-on="click" data-doop-action="navigate:detail">Open</button>
+      `<button id="go" data-doodle-on="click" data-doodle-action="navigate:detail">Open</button>
        <div style="opacity:0;pointer-events:none">
-         <button id="pick" data-doop-on="click" data-doop-action="overlay:menu">Select file</button>
+         <button id="pick" data-doodle-on="click" data-doodle-action="overlay:menu">Select file</button>
        </div>
-       <button id="none" style="display:none" data-doop-on="click" data-doop-action="back">None</button>`,
+       <button id="none" style="display:none" data-doodle-on="click" data-doodle-action="back">None</button>`,
     )
     await page.evaluate((canvas) => (window as unknown as Fixture).seed(canvas), {
       ...CANVAS,
@@ -1006,21 +1012,21 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       frames: [
         frame(
           'home',
-          `<button id="drop" data-doop-on="click" data-doop-action="overlay:dropmenu" data-doop-overlay-position="anchor" data-doop-overlay-offset="0,64">Menu</button>
-           <button id="sticky" data-doop-on="click" data-doop-action="overlay:dropmenu" data-doop-overlay-position="anchor" data-doop-overlay-offset="170,0" data-doop-overlay-close-outside="false">Sticky</button>
-           <button id="modal" data-doop-on="click" data-doop-action="overlay:dropmenu">Modal</button>`,
+          `<button id="drop" data-doodle-on="click" data-doodle-action="overlay:dropmenu" data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,64">Menu</button>
+           <button id="sticky" data-doodle-on="click" data-doodle-action="overlay:dropmenu" data-doodle-overlay-position="anchor" data-doodle-overlay-offset="170,0" data-doodle-overlay-close-outside="false">Sticky</button>
+           <button id="modal" data-doodle-on="click" data-doodle-action="overlay:dropmenu">Modal</button>`,
         ),
         sized(
           'dropmenu',
-          `<button id="swap" data-doop-on="click" data-doop-action="swap-overlay:other" data-doop-overlay-position="top-right">Swap</button>
-           <button id="close" data-doop-on="click" data-doop-action="close-overlay">Close</button>`,
+          `<button id="swap" data-doodle-on="click" data-doodle-action="swap-overlay:other" data-doodle-overlay-position="top-right">Swap</button>
+           <button id="close" data-doodle-on="click" data-doodle-action="close-overlay">Close</button>`,
           160,
           120,
           500,
         ),
         sized(
           'other',
-          `<button id="done" data-doop-on="click" data-doop-action="close-overlay">Done</button>`,
+          `<button id="done" data-doodle-on="click" data-doodle-action="close-overlay">Done</button>`,
           200,
           100,
           1000,
@@ -1046,7 +1052,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       const home = await screen('home')
       await clickUntil(home, '#drop', async () => !!(await page.$('[data-proto-overlay="dropmenu"]')))
       await screen('dropmenu')
-      const base = await box('iframe[data-doop-proto-frame="home"]')
+      const base = await box('iframe[data-doodle-proto-frame="home"]')
       const menu = await box('[data-proto-overlay="dropmenu"]')
       /* #drop is the screen's first element, at its top-left: the menu opens 64px below that */
       expect(menu.left).toBeCloseTo(base.left, 0)
@@ -1072,7 +1078,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       const home = await screen('home')
       await clickUntil(home, '#sticky', async () => !!(await page.$('[data-proto-overlay="dropmenu"]')))
       await screen('dropmenu')
-      const base = await box('iframe[data-doop-proto-frame="home"]')
+      const base = await box('iframe[data-doodle-proto-frame="home"]')
       const menu = await box('[data-proto-overlay="dropmenu"]')
       /* #sticky is the second button: 60px down, and the offset runs it past the screen's right half */
       expect(menu.left).toBeCloseTo(base.left + 170, 0)
@@ -1090,8 +1096,8 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
         (html) => (window as unknown as Fixture).editFrame('home', html),
         doc(`<div id="scroller" style="overflow:auto;height:250px">
           <div style="height:140px"></div>
-          <button id="scroll-trigger" data-doop-on="click" data-doop-action="overlay:dropmenu"
-            data-doop-overlay-position="anchor" data-doop-overlay-offset="0,60">Menu</button>
+          <button id="scroll-trigger" data-doodle-on="click" data-doodle-action="overlay:dropmenu"
+            data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,60">Menu</button>
           <div style="height:500px"></div>
         </div>`),
       )
@@ -1111,7 +1117,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       await clickUntil(home, '#scroll-trigger', async () => !!(await page.$(menuSelector)))
       await screen('dropmenu')
       const gap = async () => {
-        const { top } = await box('iframe[data-doop-proto-frame="home"]')
+        const { top } = await box('iframe[data-doodle-proto-frame="home"]')
         const bottom = await home.$eval('#scroll-trigger', (el) => el.getBoundingClientRect().bottom)
         return Math.round((await box(menuSelector)).top - top - bottom)
       }
@@ -1121,9 +1127,9 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     })
 
     it('follows the same trigger after a live edit reorders the buttons', async () => {
-      const button = (id: string, elementId: string) => `<button id="${id}" data-doop-id="${elementId}"
-          data-doop-on="click" data-doop-action="overlay:dropmenu" data-doop-overlay-position="anchor"
-          data-doop-overlay-offset="0,60">${id}</button>`
+      const button = (id: string, elementId: string) => `<button id="${id}" data-doodle-id="${elementId}"
+          data-doodle-on="click" data-doodle-action="overlay:dropmenu" data-doodle-overlay-position="anchor"
+          data-doodle-overlay-offset="0,60">${id}</button>`
       const edit = (html: string) =>
         page.evaluate((html) => (window as unknown as Fixture).editFrame('home', html), doc(html))
       await edit(button('first', 'first1') + button('second', 'second'))
@@ -1140,15 +1146,15 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
 
       await edit(button('second', 'second'))
       await home.waitForSelector('#renamed-first', { hidden: true })
-      await frameBarrier(page, 'iframe[data-doop-proto-frame="home"]')
+      await frameBarrier(page, 'iframe[data-doodle-proto-frame="home"]')
       await edit(button('first', 'first1') + button('second', 'second'))
       await home.waitForSelector('#first')
       await expect.poll(async () => Math.round((await box(menuSelector)).top - start), { timeout: 3_000 }).toBe(0)
     })
 
     it('keeps the last position when a live edit replaces an unkeyed trigger', async () => {
-      const first = `<button class="first" data-doop-on="click" data-doop-action="overlay:dropmenu"
-        data-doop-overlay-position="anchor" data-doop-overlay-offset="0,60">First</button>`
+      const first = `<button class="first" data-doodle-on="click" data-doodle-action="overlay:dropmenu"
+        data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,60">First</button>`
       const second = '<button class="second" style="margin-top:24px">Second</button>'
       const edit = (html: string) =>
         page.evaluate((html) => (window as unknown as Fixture).editFrame('home', html), doc(html))
@@ -1162,7 +1168,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
 
       await edit(second + first)
       await home.waitForSelector('body > :first-child.second')
-      await frameBarrier(page, 'iframe[data-doop-proto-frame="home"]')
+      await frameBarrier(page, 'iframe[data-doodle-proto-frame="home"]')
       expect((await box(menuSelector)).top).toBeCloseTo(start, 0)
     })
 
@@ -1175,11 +1181,11 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
           fixture.editFrame('dropmenu', menu)
         },
         doc(`<div style="height:100px"></div>
-          <button id="parent-trigger" data-doop-on="click" data-doop-action="overlay:dropmenu"
-            data-doop-overlay-position="anchor" data-doop-overlay-offset="0,60">Menu</button>
+          <button id="parent-trigger" data-doodle-on="click" data-doodle-action="overlay:dropmenu"
+            data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,60">Menu</button>
           <div style="height:500px"></div>`),
-        doc(`<button id="submenu-trigger" data-doop-on="click" data-doop-action="overlay:other"
-          data-doop-overlay-position="anchor" data-doop-overlay-offset="0,60">Submenu</button>`),
+        doc(`<button id="submenu-trigger" data-doodle-on="click" data-doodle-action="overlay:other"
+          data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,60">Submenu</button>`),
       )
       const home = await screen('home')
       await home.waitForSelector('#parent-trigger')
@@ -1215,11 +1221,11 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
           style,
         )
       await styleTrigger({ display: 'none' })
-      await frameBarrier(page, 'iframe[data-doop-proto-frame="home"]')
+      await frameBarrier(page, 'iframe[data-doodle-proto-frame="home"]')
       expect((await box(menuSelector)).top).toBeCloseTo(start, 0)
 
       await styleTrigger({ display: '', visibility: 'hidden', marginTop: '24px' })
-      await frameBarrier(page, 'iframe[data-doop-proto-frame="home"]')
+      await frameBarrier(page, 'iframe[data-doodle-proto-frame="home"]')
       expect((await box(menuSelector)).top).toBeCloseTo(start, 0)
 
       await styleTrigger({ visibility: '' })
@@ -1233,10 +1239,10 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
           fixture.editFrame('home', home)
           fixture.editFrame('dropmenu', menu)
         },
-        doc(`<button id="sliding-trigger" data-doop-on="click" data-doop-action="overlay:dropmenu"
-          data-doop-transition="slide-left" data-doop-duration="3000">Menu</button>`),
-        doc(`<button id="sliding-submenu" data-doop-on="click" data-doop-action="overlay:other"
-          data-doop-overlay-position="anchor" data-doop-overlay-offset="0,60">Submenu</button>`),
+        doc(`<button id="sliding-trigger" data-doodle-on="click" data-doodle-action="overlay:dropmenu"
+          data-doodle-transition="slide-left" data-doodle-duration="3000">Menu</button>`),
+        doc(`<button id="sliding-submenu" data-doodle-on="click" data-doodle-action="overlay:other"
+          data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,60">Submenu</button>`),
       )
       const home = await screen('home')
       await home.waitForSelector('#sliding-trigger')
@@ -1274,7 +1280,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       await page.waitForFunction(() => !document.querySelector('[data-proto-overlay="dropmenu"]'))
       expect(await overlays()).toEqual(['other'])
       /* top-right: against the screen's top and right edges */
-      const base = await box('iframe[data-doop-proto-frame="home"]')
+      const base = await box('iframe[data-doodle-proto-frame="home"]')
       const other = await box('[data-proto-overlay="other"]')
       expect(other.left + other.width).toBeCloseTo(base.left + base.width, 0)
       expect(other.top).toBeCloseTo(base.top, 0)
@@ -1285,7 +1291,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
 
     it('previews where an anchored overlay opens on the canvas, and a drag moves it', async () => {
       await page.evaluate(() => (window as unknown as Fixture).mountStage(true))
-      await page.waitForSelector('iframe[data-doop-frame]')
+      await page.waitForSelector('iframe[data-doodle-frame]')
       await page.evaluate(() => (window as unknown as Fixture).pickElement({ frameId: 'home', selector: '#drop' }))
       const preview = await page.waitForSelector('[data-proto-anchor-preview="dropmenu"]')
       /* world px: home sits at 0,0 and #drop at its top-left, so the box is at the offset */
@@ -1314,7 +1320,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
        through --zoom, so they keep their size at any zoom without a render */
     it('keeps the anchor preview label and the connect handle at their screen size at 25%, 100% and 400%', async () => {
       await page.evaluate(() => (window as unknown as Fixture).mountStage(true))
-      await page.waitForSelector('iframe[data-doop-frame]')
+      await page.waitForSelector('iframe[data-doodle-frame]')
       await page.evaluate(() => (window as unknown as Fixture).pickElement({ frameId: 'home', selector: '#drop' }))
       await page.waitForSelector('[data-proto-handle]')
       const labels: number[] = []
@@ -1399,7 +1405,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
 
     it("goes back with a mouse's Back button after Restart in the desktop app, where the screens are still behind", async () => {
       await page.evaluate(() => {
-        ;(window as unknown as { __DOOP_DESKTOP__: string }).__DOOP_DESKTOP__ = '1.0.0'
+        ;(window as unknown as { __DOODLE_DESKTOP__: string }).__DOODLE_DESKTOP__ = '1.0.0'
       })
       const home = await start(true)
       await clickUntil(home, '#go', async () => (await current()) === 'DETAIL')
@@ -1452,7 +1458,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       await page.keyboard.press('Escape')
       await page.waitForFunction(() => !document.querySelector('[data-proto-overlay]'))
       /* a key offered to the screen left uncovered would have been answered by now */
-      await frameBarrier(page, 'iframe[data-doop-proto-frame="home"]')
+      await frameBarrier(page, 'iframe[data-doodle-proto-frame="home"]')
       expect(await current()).toBe('HOME')
     })
 
@@ -1513,29 +1519,29 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
         frames: [
           frame(
             'home',
-            `<button id="help" data-doop-on="click" data-doop-action="overlay:menu">Help</button>
-           ${withDelay ? '<div data-doop-on="delay:800" data-doop-action="navigate:detail"></div>' : ''}
-           <div data-doop-on="key:k" data-doop-action="navigate:detail"></div>`,
+            `<button id="help" data-doodle-on="click" data-doodle-action="overlay:menu">Help</button>
+           ${withDelay ? '<div data-doodle-on="delay:800" data-doodle-action="navigate:detail"></div>' : ''}
+           <div data-doodle-on="key:k" data-doodle-action="navigate:detail"></div>`,
           ),
-          frame('detail', `<button id="back" data-doop-on="click" data-doop-action="back">Back</button>`, 500),
+          frame('detail', `<button id="back" data-doodle-on="click" data-doodle-action="back">Back</button>`, 500),
           frame(
             'menu',
-            `<button id="close" data-doop-on="click" data-doop-action="close-overlay">Close</button>
-           <button id="more" data-doop-on="click" data-doop-action="overlay:sheet">More</button>
-           <div data-doop-on="key:k" data-doop-action="close-overlay"></div>`,
+            `<button id="close" data-doodle-on="click" data-doodle-action="close-overlay">Close</button>
+           <button id="more" data-doodle-on="click" data-doodle-action="overlay:sheet">More</button>
+           <div data-doodle-on="key:k" data-doodle-action="close-overlay"></div>`,
             1000,
           ),
           frame(
             'sheet',
-            `<button id="done" data-doop-on="click" data-doop-action="close-overlay">Done</button>
-           <div data-doop-on="key:k" data-doop-action="close-overlay"></div>`,
+            `<button id="done" data-doodle-on="click" data-doodle-action="close-overlay">Done</button>
+           <div data-doodle-on="key:k" data-doodle-action="close-overlay"></div>`,
             1500,
           ),
         ],
       }
     }
     const focusedScreen = () =>
-      page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.doopProtoFrame)
+      page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.doodleProtoFrame)
     /* a wait that, when it never comes true, says where the focus and the overlays are */
     async function waitFor(label: string, check: () => boolean) {
       try {
@@ -1572,7 +1578,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       await page.keyboard.press('k')
       await page.waitForFunction(() => !document.querySelector('[data-proto-overlay]'))
       /* had home taken the key too, its navigation would have reached the page by now */
-      await frameBarrier(page, 'iframe[data-doop-proto-frame="home"]')
+      await frameBarrier(page, 'iframe[data-doodle-proto-frame="home"]')
       expect(await current()).toBe('HOME')
     })
 
@@ -1585,13 +1591,13 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       const menu = await screen('menu')
       await waitFor(
         'menu focused',
-        () => (document.activeElement as HTMLElement | null)?.dataset.doopProtoFrame === 'menu',
+        () => (document.activeElement as HTMLElement | null)?.dataset.doodleProtoFrame === 'menu',
       )
       await clickUntil(menu, '#more', async () => !!(await page.$('[data-proto-overlay="sheet"]')))
       await screen('sheet')
       await waitFor(
         'sheet focused',
-        () => (document.activeElement as HTMLElement | null)?.dataset.doopProtoFrame === 'sheet',
+        () => (document.activeElement as HTMLElement | null)?.dataset.doodleProtoFrame === 'sheet',
       )
       await page.keyboard.press('k')
       await waitFor('sheet closed', () => !document.querySelector('[data-proto-overlay="sheet"]'))
@@ -1611,7 +1617,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       await page.evaluate(() =>
         (window as unknown as Fixture).editFrame(
           'home',
-          '<!doctype html><html><head></head><body><button id="wait" data-doop-on="delay:100" data-doop-action="navigate:detail">Wait</button></body></html>',
+          '<!doctype html><html><head></head><body><button id="wait" data-doodle-on="delay:100" data-doodle-action="navigate:detail">Wait</button></body></html>',
         ),
       )
       await page.waitForFunction(() => document.querySelector('[data-proto-current]')?.textContent === 'DETAIL')
@@ -1659,7 +1665,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       await page.click('[aria-label="Previous frame"]')
       await page.waitForFunction(() => document.querySelector('[data-proto-count]')?.textContent === '2 / 3')
       /* the screen stepped to takes the keys, not the pager's button */
-      await page.waitForFunction(() => document.activeElement?.matches('iframe[data-doop-proto-frame="detail"]'))
+      await page.waitForFunction(() => document.activeElement?.matches('iframe[data-doodle-proto-frame="detail"]'))
 
       /* the letterbox around the 400x300 screen, then back */
       const stage = (await page.$eval('[data-proto-stage]', (el) => {
@@ -1699,7 +1705,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       }, CANVAS)
       await screen('home')
       await page.click('[aria-label="Next frame"]')
-      await page.waitForFunction(() => document.activeElement?.matches('iframe[data-doop-proto-frame="detail"]'))
+      await page.waitForFunction(() => document.activeElement?.matches('iframe[data-doodle-proto-frame="detail"]'))
       /* Previous is pressed in the turn MENU is put on screen, which is before
          the player has switched MENU on: a mutation observer answers the render
          that shows it, ahead of that render's effects. MENU's switch then ran
@@ -1718,7 +1724,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       await page.click('[aria-label="Next frame"]')
       await page.waitForSelector('body[data-stepped-back]')
       await page.waitForFunction(() => document.querySelector('[data-proto-count]')?.textContent === '2 / 3')
-      await page.waitForFunction(() => document.activeElement?.matches('iframe[data-doop-proto-frame="detail"]'))
+      await page.waitForFunction(() => document.activeElement?.matches('iframe[data-doodle-proto-frame="detail"]'))
     })
 
     it('pins a comment to the element clicked in comment mode, without playing it', async () => {
@@ -1740,7 +1746,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
       const home = await screen('home')
       await page.click('[data-proto-comments]')
       await page.waitForSelector('[data-proto-comment-surface]')
-      const box = (await (await page.$('iframe[data-doop-proto-frame="home"]'))!.boundingBox())!
+      const box = (await (await page.$('iframe[data-doodle-proto-frame="home"]'))!.boundingBox())!
       const help = (await home.$eval('#help', (el) => {
         const r = el.getBoundingClientRect()
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
@@ -1777,7 +1783,7 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
         frames: [
           frame(
             'home',
-            `<button id="go">Go</button><div data-doop-on="key:c" data-doop-action="navigate:detail"></div>`,
+            `<button id="go">Go</button><div data-doodle-on="key:c" data-doodle-action="navigate:detail"></div>`,
           ),
           ...CANVAS.frames.slice(1),
         ],
@@ -1884,8 +1890,8 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
        Back of its own: the player's Back button takes the viewer back */
     const homeBody = (label: string) =>
       `<h1 id="label">${label}</h1>
-       <button id="go" data-doop-on="click" data-doop-action="navigate:detail" data-doop-transition="push-left" data-doop-duration="120">Open</button>
-       <button id="photo" data-doop-on="click" data-doop-action="navigate:detail" data-doop-transition="push-left" data-doop-duration="120">Photo</button>`
+       <button id="go" data-doodle-on="click" data-doodle-action="navigate:detail" data-doodle-transition="push-left" data-doodle-duration="120">Open</button>
+       <button id="photo" data-doodle-on="click" data-doodle-action="navigate:detail" data-doodle-transition="push-left" data-doodle-duration="120">Photo</button>`
     const RETURN: Canvas = {
       ...CANVAS,
       frames: [frame('home', homeBody('v0')), frame('detail', '<button id="profile">Profile</button>', 500)],
@@ -1895,11 +1901,11 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     async function shownAgain(label: string) {
       await page.waitForFunction(
         () => {
-          const iframes = document.querySelectorAll<HTMLIFrameElement>('iframe[data-doop-proto-frame]')
+          const iframes = document.querySelectorAll<HTMLIFrameElement>('iframe[data-doodle-proto-frame]')
           const wrapper = iframes[0]?.closest<HTMLElement>('[data-proto-screen]')
           return (
             iframes.length === 1 &&
-            iframes[0]!.dataset.doopProtoFrame === 'home' &&
+            iframes[0]!.dataset.doodleProtoFrame === 'home' &&
             !!wrapper &&
             getComputedStyle(wrapper).visibility === 'visible'
           )
@@ -1946,13 +1952,15 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     const menu = links
       .map(
         (link) =>
-          `<a id="${link}" style="display:block;height:110px" data-doop-on="click" data-doop-action="navigate:${link.toLowerCase()}">${link}</a>`,
+          `<a id="${link}" style="display:block;height:110px" data-doodle-on="click" data-doodle-action="navigate:${link.toLowerCase()}">${link}</a>`,
       )
       .join('')
     const canvas: Canvas = {
       ...CANVAS,
       frames: [
-        tall(frame('base', '<button id="burger" data-doop-on="click" data-doop-action="overlay:menu">Menu</button>')),
+        tall(
+          frame('base', '<button id="burger" data-doodle-on="click" data-doodle-action="overlay:menu">Menu</button>'),
+        ),
         tall(frame('menu', menu, 500)),
         ...links.map((link, i) => frame(link.toLowerCase(), `<button>${link}</button>`, 1000 + 500 * i)),
       ],

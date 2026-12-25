@@ -67,7 +67,7 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
     const cursor = getComputedStyle(surface).cursor || 'default'
     if (cursor === sentCursor.current) return
     sentCursor.current = cursor
-    postToFrame(win, { type: 'doop:cursor', cursor })
+    postToFrame(win, { type: 'doodle:cursor', cursor })
   }, [iframeRef, surfaceRef])
 
   /* the frame's box, which a relayed wheel's point is mapped through */
@@ -160,7 +160,7 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
       const win = frameWindow()
       /* the old document can still speak until its iframe is gone; a new port is not for it */
       if (win && win === replaced.current) return
-      if (message.type === 'doop:frame-ready' && win) {
+      if (message.type === 'doodle:frame-ready' && win) {
         /* a fresh document wears no canvas cursor yet: forget what the last
            one was sent, and send it once the first render has settled (the
            effect below sends it too on the first boot; the second is a no-op) */
@@ -174,16 +174,16 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
           const channel = new MessageChannel()
           channel.port1.onmessage = onRuntimeMessage
           runtimePort.current = channel.port1
-          postToFrame(win, { type: 'doop:runtime-port' }, [channel.port2])
+          postToFrame(win, { type: 'doodle:runtime-port' }, [channel.port2])
         }
         setRuntimeReady(true)
       }
-      if (message.type === 'doop:script-problem' && typeof message.detail === 'string') {
+      if (message.type === 'doodle:script-problem' && typeof message.detail === 'string') {
         const { kind, detail } = message
         /* a design script can post this too: a handful of short lines, whatever it sends */
         setProblems((known) => (known.length < 5 ? [...known, { kind, detail: detail.slice(0, 300) }] : known))
       }
-      if (message.type === 'doop:bleed-want') {
+      if (message.type === 'doodle:bleed-want') {
         /* the document's own number, kept to what an iframe can grow by */
         const px = Number(message.px)
         setBleed(Number.isFinite(px) ? Math.min(1024, Math.max(0, px)) : 0)
@@ -197,7 +197,7 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
   }, [iframeRef, syncCursor])
   /* the runtime insets its body by the margin once the iframe has grown by it */
   useLayoutEffect(() => {
-    if (runtimeReady) postToFrame(iframeRef.current?.contentWindow, { type: 'doop:bleed', px: bleed })
+    if (runtimeReady) postToFrame(iframeRef.current?.contentWindow, { type: 'doodle:bleed', px: bleed })
   }, [runtimeReady, bleed, iframeRef])
   /* once the runtime answers, the element panel may talk to this document */
   useEffect(() => {

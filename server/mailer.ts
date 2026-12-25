@@ -30,7 +30,7 @@ interface Mail {
   replyTo?: string
 }
 
-/* for tests only (DOOP_TEST_HOOKS): every mail, sent or logged, for GET /test/mail (never in production) */
+/* for tests only (DOODLE_TEST_HOOKS): every mail, sent or logged, for GET /test/mail (never in production) */
 const testOutbox: Mail[] = []
 
 export function mailSentTo(address: string): Mail[] {
@@ -38,7 +38,7 @@ export function mailSentTo(address: string): Mail[] {
 }
 
 export async function sendMail(opts: Mail) {
-  if (env.DOOP_TEST_HOOKS) testOutbox.push(opts)
+  if (env.DOODLE_TEST_HOOKS) testOutbox.push(opts)
   if (!transport) {
     console.log(
       `[mail] SMTP not configured — logging instead\n  to: ${opts.to}\n  subject: ${opts.subject}\n  ${opts.text.replace(/\n/g, '\n  ')}`,

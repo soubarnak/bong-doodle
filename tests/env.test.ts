@@ -30,11 +30,11 @@ describe('server/env.ts', () => {
     stubEnv('MCP_UPLOADS_PER_MIN', '2')
     stubEnv('WEBHOOK_ALLOW_PRIVATE_URLS', '1')
     stubEnv('TRUSTED_ORIGINS', ' https://a.example, https://b.example ,')
-    stubEnv('BETTER_AUTH_URL', 'https://doop.example/')
+    stubEnv('BETTER_AUTH_URL', 'https://doodle.example/')
     expect(env.MCP_UPLOADS_PER_MIN).toBe(2)
     expect(env.WEBHOOK_ALLOW_PRIVATE_URLS).toBe(true)
     expect(env.TRUSTED_ORIGINS).toEqual(['https://a.example', 'https://b.example'])
-    expect(env.BETTER_AUTH_URL).toBe('https://doop.example')
+    expect(env.BETTER_AUTH_URL).toBe('https://doodle.example')
   })
 
   it('treats a blank value as unset and applies the default', () => {
@@ -53,9 +53,9 @@ describe('server/env.ts', () => {
     stubEnv('MCP_UPLOADS_PER_MIN', undefined)
     expect(() => stubEnv('SMTP_SECURE', 'maybe')).toThrow(/SMTP_SECURE: Invalid bool/)
     stubEnv('SMTP_SECURE', undefined)
-    expect(() => stubEnv('BETTER_AUTH_URL', 'doop.example')).toThrow(/BETTER_AUTH_URL: Invalid URL/)
+    expect(() => stubEnv('BETTER_AUTH_URL', 'doodle.example')).toThrow(/BETTER_AUTH_URL: Invalid URL/)
     stubEnv('BETTER_AUTH_URL', undefined)
-    expect(() => stubEnv('DOOP_AGENT_PROVIDER', 'openai')).toThrow(/DOOP_AGENT_PROVIDER/)
+    expect(() => stubEnv('DOODLE_AGENT_PROVIDER', 'openai')).toThrow(/DOODLE_AGENT_PROVIDER/)
   })
 
   it('refuses a stall log threshold that comes after the exit threshold', () => {
@@ -88,23 +88,23 @@ describe('server/env.ts', () => {
     vi.stubEnv('BETTER_AUTH_SECRET', undefined)
     vi.stubEnv('BETTER_AUTH_URL', undefined)
     reloadEnv()
-    expect(env.BETTER_AUTH_SECRET).toBe('doop-dev-secret-not-for-production')
+    expect(env.BETTER_AUTH_SECRET).toBe('doodle-dev-secret-not-for-production')
     expect(env.BETTER_AUTH_URL).toBe('http://localhost:4300')
 
     vi.stubEnv('NODE_ENV', 'production')
     expect(() => reloadEnv()).toThrow(/BETTER_AUTH_SECRET: missing[\s\S]*BETTER_AUTH_URL: missing/)
 
     vi.stubEnv('BETTER_AUTH_SECRET', 'a-real-secret')
-    vi.stubEnv('BETTER_AUTH_URL', 'https://doop.example')
+    vi.stubEnv('BETTER_AUTH_URL', 'https://doodle.example')
     reloadEnv()
     expect(env.isProduction).toBe(true)
   })
 
   it('defaults to compact storage and honors explicit expanded storage', () => {
-    stubEnv('DOOP_COMPACT_FRAME_STORAGE', undefined)
-    expect(env.DOOP_COMPACT_FRAME_STORAGE).toBe(true)
-    stubEnv('DOOP_COMPACT_FRAME_STORAGE', 'false')
-    expect(env.DOOP_COMPACT_FRAME_STORAGE).toBe(false)
+    stubEnv('DOODLE_COMPACT_FRAME_STORAGE', undefined)
+    expect(env.DOODLE_COMPACT_FRAME_STORAGE).toBe(true)
+    stubEnv('DOODLE_COMPACT_FRAME_STORAGE', 'false')
+    expect(env.DOODLE_COMPACT_FRAME_STORAGE).toBe(false)
   })
 
   it('keeps actor enrollment manual by default and accepts only nonnegative limits', () => {

@@ -1,4 +1,4 @@
-/** Exit codes a script or an agent can branch on; `doop help` lists them. */
+/** Exit codes a script or an agent can branch on; `doodle help` lists them. */
 export const EXIT = {
   error: 1,
   usage: 2,

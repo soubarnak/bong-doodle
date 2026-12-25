@@ -112,7 +112,7 @@ export const createFrame = atomic(function createFrame(
 })
 
 /** Whether this design write is refused, rather than saved with a note, when it leaves a
- *  `<doop-use>` open: an agent's whole write. A frame mid-stream holds its stream's waiting tags:
+ *  `<doodle-use>` open: an agent's whole write. A frame mid-stream holds its stream's waiting tags:
  *  the streaming agent's own edit of it is not whole (its next chunks close them), another
  *  agent's is refused outright unless it replaces the design (set_frame_html). */
 function refusesUnclosed(frameId: string, actor: Actor, replace: boolean): boolean {

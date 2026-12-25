@@ -2,7 +2,7 @@
 
 https://github.com/soubarnak/bong-doodle
 
-# doop
+# doodle
 
 Doodle is the open-source alternative to Paper.design: a multiplayer design canvas for humans and AI
 agents. Every design lives on a shareable Canvas (`/c/<id>`) holding Frames - artboards that
@@ -58,14 +58,13 @@ desktop/           - Tauri desktop app wrapper
 desktop/src-tauri/ - Rust side of the desktop app (system webview: Windows)
 desktop/src-tauri-chromium/ - the same Rust sources on Chromium (CEF): the macOS and Linux apps
 android/, ios/     - native mobile apps
-cli/               - the doop CLI (@bongbetic/doodle-cli)
+cli/               - the doodle CLI (@bongbetic/doodle-cli)
 vscode-extension/  - Doodle for VS Code
 chrome-extension/  - Doodle Capture, a Chrome extension
 claude-extension/, chatgpt-plugin/, cursor-plugin/, .cursor-plugin/ - agent app packages
-public/            - static files served as-is, including the embeddable doop-sync.js
+public/            - static files served as-is, including the embeddable doodle-sync.js
 docs/              - longer guides
 release/           - store listing material (Chrome Web Store)
-screenshots/       - mobile screenshots of the app
 .context/          - agent context docs, starting at .context/INDEX.md
 .storybook/        - Storybook config (stories in src/stories/)
 .github/           - CI workflows and shared actions

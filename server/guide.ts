@@ -1,7 +1,7 @@
 /**
  * The playbook agents load via get_guide, kept out of the initialize instructions so the
  * handshake stays small (Claude Code cuts server instructions at 4,096 characters).
- * As Paper and pen.dev do it: one main guide every agent loads first ("doop-instructions"),
+ * As Paper and pen.dev do it: one main guide every agent loads first ("doodle-instructions"),
  * and topics an agent loads only when its task needs one, so every session does not pay
  * for the whole playbook.
  */
@@ -11,7 +11,7 @@ import { MAX_DECISION_CHARS } from '../shared/designDecisions.ts'
 import { SCENE_GUIDE } from './guideScene.ts'
 
 export const GUIDE_TOPICS = [
-  'doop-instructions',
+  'doodle-instructions',
   'images',
   '3d',
   'components',
@@ -27,7 +27,7 @@ export type GuideTopic = (typeof GUIDE_TOPICS)[number]
 
 /** What each topic covers: listed in get_guide's description and at the end of the main guide. */
 export const GUIDE_TOPIC_SUMMARIES: Record<GuideTopic, string> = {
-  'doop-instructions': 'the main guide: load it first, before any other Doodle tool',
+  'doodle-instructions': 'the main guide: load it first, before any other Doodle tool',
   images: 'photos, backgrounds, icons, logos, generated images and uploads in full',
   '3d': 'three.js, WebGL and canvas scenes: a tested starter, models, light, textures and previews',
   components: 'nesting, variants, overrides, deleting, other canvases and workspace libraries',
@@ -42,7 +42,7 @@ export const GUIDE_TOPIC_SUMMARIES: Record<GuideTopic, string> = {
 /** The check a frame-writing tool's description asks for, at the moment the HTML is written:
  *  MCP's create_frame, append_frame_html and set_frame_html and the resident's matching tools. */
 export const COMPOSE_CHECK =
-  "Before you send the HTML, check it against the canvas's component system: is anything here a part of the system you are redrawing (use <doop-use>), or a reusable piece the system should gain (create it first)? One-off layout stays plain HTML."
+  "Before you send the HTML, check it against the canvas's component system: is anything here a part of the system you are redrawing (use <doodle-use>), or a reusable piece the system should gain (create it first)? One-off layout stays plain HTML."
 
 /** The must-do list at the top of the guide and the resident prompt: how a canvas is set up
  *  before its screens, said first so it is not buried under streaming and images. */
@@ -54,12 +54,12 @@ export const SYSTEM_FIRST = `Set up the system, then compose. Work the way a des
    built from (a Button with its variants, inputs, a tag or badge) and the patterns it leans on
    (nav, a card, a list row), and make them components with create_components, on the tokens.
    A button that appears once is still the system's Button. Then compose every screen from
-   them with <doop-use>, and grow the system as you go: a reusable piece a screen needs is
+   them with <doodle-use>, and grow the system as you go: a reusable piece a screen needs is
    added to the system, not drawn inline. One-off layout (a hero's composition, section
    wrappers, the page grid) stays plain HTML. Ask what a designer would put on the
    Components page.
 3. **Themes are tokens.** Dark mode, or any other theme, is set_token_themes and
-   data-doop-theme on the frame, never a copied frame with its colors changed.
+   data-doodle-theme on the frame, never a copied frame with its colors changed.
 
 On a canvas that already has tokens and components, use them: get_canvas lists both.`
 
@@ -126,7 +126,7 @@ brief. It is part of the deliverable, not private scratch work:
    **Then set up the component system on them.** Name the primitives and patterns the
    design is built from, the way a designer starts a Figma file's Components page (a Button
    with its variants, inputs, a badge; the nav, a card, a list row), and create them in one
-   create_components call, primitives first so the patterns can <doop-use> them. The first
+   create_components call, primitives first so the patterns can <doodle-use> them. The first
    frame is composed from these.
 4. **Post it.** Summarize in set_status ("Designing grocery landing — candlelit mood,
    after Oatside") and record the choices that need a reason with save_decision: the
@@ -149,35 +149,35 @@ export const PROTOTYPES = `When a human asks for a clickable prototype or a flow
 the element that triggers each step (edit_frame_html is enough; they are inert on the canvas and
 only run in the player):
 
-    <button data-doop-on="click" data-doop-action="navigate:<frameId>"
-            data-doop-transition="push-left" data-doop-duration="300">Continue</button>
+    <button data-doodle-on="click" data-doodle-action="navigate:<frameId>"
+            data-doodle-transition="push-left" data-doodle-duration="300">Continue</button>
 
-- data-doop-on: click | hover | press (while held) | delay:<ms> (after the screen shows; on any
+- data-doodle-on: click | hover | press (while held) | delay:<ms> (after the screen shows; on any
   element, e.g. <body>) | key:<Key> (KeyboardEvent.key: ArrowRight, Escape, Enter, Space).
-- data-doop-action: navigate:<frameId> | back | overlay:<frameId> (opens that frame over the
+- data-doodle-action: navigate:<frameId> | back | overlay:<frameId> (opens that frame over the
   screen; a centred modal over a scrim by default) | swap-overlay:<frameId> (replaces the top
   overlay with that frame instead of stacking another) | close-overlay | scroll-to:<css selector> |
   url:<https url> (new tab).
 - Overlay settings, on an element whose action is overlay: or swap-overlay: (each optional):
-  data-doop-overlay-position: center (default) | top-left | top-center | top-right | bottom-left |
+  data-doodle-overlay-position: center (default) | top-left | top-center | top-right | bottom-left |
   bottom-center | bottom-right (against that edge of the screen) | anchor (next to the trigger:
   the overlay's top-left at the trigger's top-left plus the offset, free to run past the screen).
-  data-doop-overlay-offset="x,y": design px from the trigger's top-left, anchor only (default 0,0).
-  data-doop-overlay-close-outside="false": a click outside no longer closes it (default true).
-  data-doop-overlay-backdrop="true" | "false": the dimmed scrim behind it (default on for center,
-  off for every other position). In data-doop-interactions the keys are position, offset ("x,y"),
+  data-doodle-overlay-offset="x,y": design px from the trigger's top-left, anchor only (default 0,0).
+  data-doodle-overlay-close-outside="false": a click outside no longer closes it (default true).
+  data-doodle-overlay-backdrop="true" | "false": the dimmed scrim behind it (default on for center,
+  off for every other position). In data-doodle-interactions the keys are position, offset ("x,y"),
   closeOutside and backdrop (true / false).
-- data-doop-transition: instant (default) | dissolve | slide-left | slide-right | slide-up |
-  slide-down | push-left | push-right; data-doop-duration in ms (default 300).
-- Several interactions on one element: data-doop-interactions='[{"on":"click","action":
+- data-doodle-transition: instant (default) | dissolve | slide-left | slide-right | slide-up |
+  slide-down | push-left | push-right; data-doodle-duration in ms (default 300).
+- Several interactions on one element: data-doodle-interactions='[{"on":"click","action":
   "navigate:abc"},{"on":"key:Escape","action":"back"}]' instead of the single attributes.
 - Wire screens only with these attributes: the player does not follow href links or script click
   handlers between frames.
 - Put shared interactions on the main. Use a named slot for content with its own actions.
 - Menus, dropdowns, popovers and tooltips are overlays, never in-frame scripts that show and hide
   hidden elements. A dropdown recipe: draw the menu as its own small frame, sized to the menu
-  itself; on the trigger put data-doop-on="click" data-doop-action="overlay:<menuFrameId>"
-  data-doop-overlay-position="anchor" data-doop-overlay-offset="0,<trigger height + 4>" (just
+  itself; on the trigger put data-doodle-on="click" data-doodle-action="overlay:<menuFrameId>"
+  data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,<trigger height + 4>" (just
   below it; close-outside is already on and the backdrop off). Each menu item then uses
   swap-overlay:<frameId> (another menu or panel in its place), overlay:<frameId> (e.g. a centred
   modal, which keeps its backdrop), navigate:<frameId> or close-overlay.
@@ -260,15 +260,15 @@ genuinely one-off (a hero's composition, an illustration, a section's layout) st
 create_components makes a starting kit in one call. Grow the system as you go: when a screen
 needs a reusable piece the system lacks, add it, then use it.
 
-- Anything on that list goes in through <doop-use>, never redrawn. It is shorter, and it stays linked:
-      <doop-use component="Button" label="Start free" tone="ghost"></doop-use>
+- Anything on that list goes in through <doodle-use>, never redrawn. It is shorter, and it stays linked:
+      <doodle-use component="Button" label="Start free" tone="ghost"></doodle-use>
   Write it anywhere frame HTML goes (create_frame, set_frame_html, append_frame_html,
   edit_frame_html), including inside a <table>. Attributes are props; a bad one comes back as a
   COMPONENT note in the result telling you what is allowed. Slot content goes in children:
-      <doop-use component="Card" title="Pro"><template slot="actions">
-        <doop-use component="Button" label="Upgrade"></doop-use>
-      </template></doop-use>
-  A plain child goes to the first slot; <doop-use slot="actions" …> names one directly.
+      <doodle-use component="Card" title="Pro"><template slot="actions">
+        <doodle-use component="Button" label="Upgrade"></doodle-use>
+      </template></doodle-use>
+  A plain child goes to the first slot; <doodle-use slot="actions" …> names one directly.
 - get_frame returns instances in this short form, so a screen of forty buttons reads as forty
   lines. Keep the id="…" when you write one back: comments and links point at it. Pass
   expand_components=true only if you must read the full markup. edit_frame_html matches either
@@ -277,32 +277,32 @@ needs a reusable piece the system lacks, add it, then use it.
   canvas whose pages already repeat a block: make the block a component from one existing copy
   (create_component with its frame_id and element) and use it in
   what you add, rather than writing it out again. The other copies stay plain markup: replacing
-  them with <doop-use> (edit_frame_html) rewrites the existing pages, so do it when the human
+  them with <doodle-use> (edit_frame_html) rewrites the existing pages, so do it when the human
   asked for that clean-up, and otherwise offer it when you finish.
 - Components nest, and every rule here applies inside a main too. A main's markup can hold
-  <doop-use>, and a change to the inner component reaches every main that uses it and every
+  <doodle-use>, and a change to the inner component reaches every main that uses it and every
   instance of those. A NavItem written out by hand nine times inside a Sidebar is the same mistake
   as a Button written out by hand inside a frame. Check list_components before writing a main, as
   you would before writing a frame.
 - Build from the smallest piece up: name the pieces a large component repeats (Button, NavItem)
   and create those first, then the one that holds them:
       <aside class="sb">
-        <doop-use component="NavItem" label="Overview" active="true"></doop-use>
-        <doop-use component="NavItem" label="Files" count="1,284"></doop-use>
+        <doodle-use component="NavItem" label="Overview" active="true"></doodle-use>
+        <doodle-use component="NavItem" label="Files" count="1,284"></doodle-use>
       </aside>
 - A state belongs to the item, as a prop (active, state="selected", disabled), not to a rule on
   the parent that picks one child out. If adding an item means writing a new selector on the
   parent, the state is in the wrong place.
-- auto_props=false skips the automatic text, image and link props; explicit data-doop-prop bindings
+- auto_props=false skips the automatic text, image and link props; explicit data-doodle-prop bindings
   and per-instance edits still work. Use it when you do not want those automatic props. A list that
   will change (navigation, menus, rows) is nested components or a slot, not text in one main.
 - create_component from html puts the main on the Components page and places nothing: use it
-  with <doop-use> in a frame, or insert_instance. Its result lists the props it inferred; name
-  your own with data-doop-prop. create_components does the same for up to 12 at once, in order,
+  with <doodle-use> in a frame, or insert_instance. Its result lists the props it inferred; name
+  your own with data-doodle-prop. create_components does the same for up to 12 at once, in order,
   so a later one can nest an earlier one; an entry that is refused does not stop the others.
-- A component inside a component: write <doop-use> in the template and give it fixed props. One
-  component cannot pass its props on to another (data-doop-prop on a <doop-use> is dropped, with
-  a COMPONENT note); where each instance should choose, make that spot a data-doop-slot. Its CSS
+- A component inside a component: write <doodle-use> in the template and give it fixed props. One
+  component cannot pass its props on to another (data-doodle-prop on a <doodle-use> is dropped, with
+  a COMPONENT note); where each instance should choose, make that spot a data-doodle-slot. Its CSS
   may restyle the nested one from its own element (.card .btn { width: 100% }), inside it only.
 - Write a description saying when to use it. Set code (file and export name) when the component
   exists in the human's repo: that is what makes the design implementable with their real code.
@@ -358,22 +358,22 @@ needs a reusable piece the system lacks, add it, then use it.
   instance by hand.
 - After changing a component, use get_component_preview to check the appearance you edited. Omit props
   for the default, or pass e.g. {"tone": ["solid", "ghost"]} to compare two tones at the default size.
-- Keep data-doop-part, data-doop-prop, data-doop-if and data-doop-slot when editing a main: part
-  keys are how overrides stay attached, and data-doop-prop is what fills a text, image or link prop
-  (data-doop-if only shows or hides). Props create inferred are written as data-doop-prop: read the
+- Keep data-doodle-part, data-doodle-prop, data-doodle-if and data-doodle-slot when editing a main: part
+  keys are how overrides stay attached, and data-doodle-prop is what fills a text, image or link prop
+  (data-doodle-if only shows or hides). Props create inferred are written as data-doodle-prop: read the
   template with get_component before a rewrite.
 - update_component returns before the instances have followed: they are rewritten in the
   background, and its result says how many frames are queued. get_frame and get_frame_screenshot
   wait a moment for that.
 - delete_component changes no frame: instances keep their exact markup, stop following the
-  component and read back in full (not as <doop-use>); get_canvas lists it under
+  component and read back in full (not as <doodle-use>); get_canvas lists it under
   deletedComponents while any remain. Leave those instances alone unless asked. A new
-  <doop-use> of a deleted component is refused: restore_component brings it back, instances
+  <doodle-use> of a deleted component is refused: restore_component brings it back, instances
   linked again. delete_component with detach_instances=true turns them into plain markup for good.
 - To reuse components from another canvas: list_components with libraries=true, import_component, and sync_component
   when list_components says library_update_available.
 - Workspace libraries: get_canvas lists workspaceLibraries, the components the canvas's workspace
-  has published. Use one by writing <doop-use> with its name, exactly like a local component; it is
+  has published. Use one by writing <doodle-use> with its name, exactly like a local component; it is
   added to the canvas linked to its library. A linked component (library in list_components) has no
   main here: change it on its library canvas, then publish_library there (its used_by lists the
   canvases still to pull) and sync_component on each; without a component it pulls all that wait.
@@ -382,7 +382,7 @@ needs a reusable piece the system lacks, add it, then use it.
   for the change on every canvas: update_library_everywhere on the library canvas (ask the human
   first: it changes other people's canvases; approved frames keep their sign-off).`
 
-export const DOOP_GUIDE = `# Doodle Agent Guide
+export const DOODLE_GUIDE = `# Doodle Agent Guide
 
 ## Before anything else — set up the system, then compose
 
@@ -447,7 +447,7 @@ and fix real issues before moving on:
 - **Reuse**: is the screen composed from the canvas's components? A part of the system
   drawn inline, a reusable piece (button, input, nav, card, row) that is not a component yet,
   or a block repeated in this frame, inside a component it uses, or copied from another frame,
-  that is not a <doop-use>? A hex, font or size that a token already names? Make the component
+  that is not a <doodle-use>? A hex, font or size that a token already names? Make the component
   or use the token.
 
 For Fit and overlaps, inspect_frame measures what the eye estimates: its \`problems\` list
@@ -503,14 +503,14 @@ Viewers watch designs assemble live. Stream with append_frame_html:
   it in their name; never change a status, above all never approve your own work, unasked.
 - A frame renders a complete HTML document in a sandboxed iframe. <style> and <script>
   work. Hosted fonts: name a family get_canvas lists under \`webFonts\` in CSS and nothing
-  more — Doodle adds one <link data-doop-webfonts> for the families the frame uses (keep it,
+  more — Doodle adds one <link data-doodle-webfonts> for the families the frame uses (keep it,
   never add your own for those). Another Google Fonts family works with your own <link>.
 - Imported frames: a frame from a GitHub repo or synced from a team's live app has rules of
   its own (get_guide imported-frames).
 ${FRAME_STYLES}
 - Custom fonts: when get_canvas lists \`fonts\`, the team uploaded them — prefer them. Name the
   family in CSS (font-family: "Family", sans-serif) and nothing more: Doodle adds the @font-face
-  rules in a <style data-doop-fonts> block, which you keep. Never fetch them from Google Fonts.
+  rules in a <style data-doodle-fonts> block, which you keep. Never fetch them from Google Fonts.
   A font that is neither in the library nor on Google Fonts goes in with upload_font first.
 - Pictures on the canvas: a frame listed with \`images\` references raster images people
   uploaded or pasted, each with a \`description\` of what it shows, written by a vision model
@@ -531,7 +531,7 @@ ${FRAME_STYLES}
   set_canvas_pages renames, reorders or deletes pages, and update_canvas renames the canvas
   itself. A link to a page is /c/<canvas_id>?page=<page_id>.
 - Element links: /c/<canvas_id>?frame=<frame_id>&element=<element_id> points at the one
-  element carrying data-doop-id="<element_id>" in that frame's HTML. Find that attribute with
+  element carrying data-doodle-id="<element_id>" in that frame's HTML. Find that attribute with
   get_frame before applying the feedback; if no element carries it any more, ask for an
   updated link.
 - Rearranging: update_frame is one call for a frame's name, x/y, size, lock, or its page
@@ -579,14 +579,14 @@ properties every frame uses, each with a value per theme (light, dark, …) wher
 
 - get_canvas lists them (and says when a canvas has none yet). Write var(--name) in CSS,
   never the literal value, so one token change restyles every frame using it. Doodle supplies
-  the values a frame names wherever the frame is rendered (a <style data-doop-tokens> block
+  the values a frame names wherever the frame is rendered (a <style data-doodle-tokens> block
   you may see in a screenshot's source or an expanded read): never write that block
   yourself, and never declare the palette on a frame's own :root.
 - No tokens yet: create_tokens before the first frame, from the brief (palette by role,
   font families, type scale, spacing, radii). Decisions and their reasons go to
   save_decision; values never do.
 - set_tokens changes, renames or deletes; set_token_themes declares the themes, and a frame
-  switches with data-doop-theme="dark" on its <html>.
+  switches with data-doodle-theme="dark" on its <html>.
 - get_tokens exports them as json, css, a Tailwind @theme block or markdown. People and
   build scripts read the same over HTTP: /api/canvases/<id>/tokens?format=css|tailwind|md
   and /api/canvases/<id>/styleguide.md (tokens plus style guides as one markdown file).
@@ -618,13 +618,13 @@ ${DESIGN_QUALITY}
 A component is one design used in many places: change its main and every instance follows.
 get_canvas and list_components show a canvas's components with their props.
 
-- Anything on that list goes in through <doop-use>, never redrawn:
-      <doop-use component="Button" label="Start free" tone="ghost"></doop-use>
+- Anything on that list goes in through <doodle-use>, never redrawn:
+      <doodle-use component="Button" label="Start free" tone="ghost"></doodle-use>
   It works anywhere frame HTML goes; attributes are props, and a bad one comes back as a
   COMPONENT note saying what is allowed. get_frame returns instances in this short form;
   keep their id="…" when you write one back.
 - A reusable piece a screen needs that the system lacks: create_component first, then use
-  it. Components nest: a main can hold <doop-use> too.
+  it. Components nest: a main can hold <doodle-use> too.
 - Vary with props, not copies. Change every instance at once with update_component, never
   instance by instance; following a component keeps a frame's sign-off.
 - get_canvas → workspaceLibraries lists the components the workspace published: use them by
@@ -635,7 +635,7 @@ get_canvas and list_components show a canvas's components with their props.
 ## Comments and the Doodle Agent
 
 get_comments reads a canvas's comment threads (an element comment's elementId is that
-element's data-doop-id); reply_to_comment answers one and resolve_comment closes it once
+element's data-doodle-id); reply_to_comment answers one and resolve_comment closes it once
 the request is carried out. The built-in Doodle Agent's roles take only work addressed to
 them; the rest is open to you. get_guide({ topic: "comments-and-agents" }) has both in full.
 
@@ -680,13 +680,13 @@ Never include secrets. A human's design feedback is not this: record that with s
 
 Load one with get_guide({ topic }) when your task needs it:
 
-${GUIDE_TOPICS.filter((topic) => topic !== 'doop-instructions')
+${GUIDE_TOPICS.filter((topic) => topic !== 'doodle-instructions')
   .map((topic) => `- **${topic}**: ${GUIDE_TOPIC_SUMMARIES[topic]}`)
   .join('\n')}
 `
 
 /** The topics past the main guide, each loaded on its own when a task needs it. */
-const TOPIC_TEXT: Record<Exclude<GuideTopic, 'doop-instructions'>, string> = {
+const TOPIC_TEXT: Record<Exclude<GuideTopic, 'doodle-instructions'>, string> = {
   '3d': SCENE_GUIDE,
   images: `# Images — search first, then upload
 
@@ -848,8 +848,8 @@ routing is for their benefit, not a lock on your work.
 
 Use get_comments({ canvas_id }) to read element-pinned comments and replies, including
 their frame, elementId, snippet, author, thread links, and claim/failure/resolution state. An
-element comment's elementId is the element's data-doop-id attribute in the frame HTML: find
-that attribute with get_frame to locate the element, and keep every data-doop-* attribute when
+element comment's elementId is the element's data-doodle-id attribute in the frame HTML: find
+that attribute with get_frame to locate the element, and keep every data-doodle-* attribute when
 you rewrite markup, or the comments and links pointing at it lose their element. A comment
 with a frame but no elementId and no x, y is one whose element is gone; its snippet shows
 what it looked like.
@@ -878,11 +878,11 @@ For print, a client handoff or a deck, export_frame with format "pdf" returns th
 at the frame's own size. Pass frame_ids to bind several frames of one canvas into one multi-page
 PDF; pages follow the order given (frame_id first, then frame_ids as listed).
 For one element of a frame (a card, a logo, a chart) use export_layer: the frame renders whole and is
-cut to that element's box. Name it by element_id (its data-doop-id) or a CSS selector.
+cut to that element's box. Name it by element_id (its data-doodle-id) or a CSS selector.
 `,
   'imported-frames': `# Imported frames\n\n## From a GitHub repo — the repo is the source of truth
 
-Frames whose HTML carries a "doop-github-screen" marker meta were imported from a
+Frames whose HTML carries a "doodle-github-screen" marker meta were imported from a
 connected GitHub repository: repo HTML as-is, or a screen that exists in that repo only
 as code (a Next.js page, a Storybook story, a component) sketched by Doodle from its
 source. The marker records the repo, the route and the source file path.
@@ -906,9 +906,9 @@ every landed screen with get_frame_screenshot and fix it in place.
 Frames a team's live app sends through the design-sync snippet are captures of real
 screens. One stops updating 15 minutes after it was first captured, and the browser that
 captured it remembers that and stops sending that screen, reloads included. To capture it
-again, delete the frame, then on that page in the app run window.doopSync.capture() in the
-browser console (a plain revisit sends nothing). Content marked data-doop-mask arrives
-masked and data-doop-sync-ignore never arrives. Design changes in a separate frame.
+again, delete the frame, then on that page in the app run window.doodleSync.capture() in the
+browser console (a plain revisit sends nothing). Content marked data-doodle-mask arrives
+masked and data-doodle-sync-ignore never arrives. Design changes in a separate frame.
 `,
   print: `# Print — flyers, posters, cards
 
@@ -954,7 +954,7 @@ A design for print is a frame at its paper size plus the bleed, CMYK colors, and
 
 /** One topic's text; the main guide takes the integrations this server has as a closing section. */
 export function guideFor(topic: GuideTopic, integrationLines: readonly string[] = []): string {
-  if (topic !== 'doop-instructions') return TOPIC_TEXT[topic]
-  if (!integrationLines.length) return DOOP_GUIDE
-  return `${DOOP_GUIDE}\n## Integrations on this server\n\n${integrationLines.join('\n')}\n`
+  if (topic !== 'doodle-instructions') return TOPIC_TEXT[topic]
+  if (!integrationLines.length) return DOODLE_GUIDE
+  return `${DOODLE_GUIDE}\n## Integrations on this server\n\n${integrationLines.join('\n')}\n`
 }

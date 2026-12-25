@@ -84,7 +84,7 @@ describe.skipIf(!findBrowserPath())('layer hover', () => {
     await doc.waitForSelector('#b')
     await page.evaluate(() => {
       function hold(event: MessageEvent) {
-        if (event.data?.type !== 'doop:locate-result' || event.data.selector !== '#a') return
+        if (event.data?.type !== 'doodle:locate-result' || event.data.selector !== '#a') return
         event.stopImmediatePropagation()
         window.removeEventListener('message', hold, true)
         window.addEventListener(

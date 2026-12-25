@@ -28,7 +28,7 @@ export const requireSession: express.RequestHandler = async (req, res, next) => 
     if (!session) return res.status(401).json({ error: 'unauthorized' })
     req.user = session.user
     req.impersonatedBy = (session.session as { impersonatedBy?: string | null }).impersonatedBy ?? undefined
-    /* Viewing as someone else is read-only, full stop. Every doop mutation is
+    /* Viewing as someone else is read-only, full stop. Every doodle mutation is
        a non-GET REST call — the websocket after `join` carries only cursor,
        editing and frame:drag — so this single rule covers the whole surface.
        better-auth's own routes are mounted earlier (/api/auth/*), so signing

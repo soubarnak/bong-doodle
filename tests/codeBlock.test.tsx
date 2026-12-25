@@ -14,7 +14,7 @@ beforeEach(() => {
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
-  act(() => root!.render(<CodeBlock text="npx doop" />))
+  act(() => root!.render(<CodeBlock text="npx doodle" />))
 })
 
 afterEach(() => {
@@ -33,7 +33,7 @@ const unmount = () => {
 it('shows the check after a copy and goes back 1.5 s later', async () => {
   const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
   await act(async () => button().click())
-  expect(writeText).toHaveBeenCalledWith('npx doop')
+  expect(writeText).toHaveBeenCalledWith('npx doodle')
   expect(button().getAttribute('aria-label')).toBe('Copied')
   act(() => {
     vi.advanceTimersByTime(1500)

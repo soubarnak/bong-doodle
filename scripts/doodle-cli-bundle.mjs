@@ -2,8 +2,8 @@ import { build } from 'esbuild'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
-/* The doop CLI (cli/doodle.ts) as one dependency-free file, for the two places it ships from:
-   Doodle's own /cli/doop.mjs (scripts/build-doodle-cli.mjs) and the npm package
+/* The doodle CLI (cli/doodle.ts) as one dependency-free file, for the two places it ships from:
+   Doodle's own /cli/doodle.mjs (scripts/build-doodle-cli.mjs) and the npm package
    (scripts/pack-doodle-cli.mjs). One build, so both are the same CLI. */
 const root = new URL('../', import.meta.url)
 
@@ -23,7 +23,7 @@ export async function bundleCli(outfile) {
     format: 'esm',
     target: 'node20',
     banner: { js: '#!/usr/bin/env node' },
-    define: { DOOP_CLI_VERSION: JSON.stringify(version) },
+    define: { DOODLE_CLI_VERSION: JSON.stringify(version) },
     minify: false,
   })
 }

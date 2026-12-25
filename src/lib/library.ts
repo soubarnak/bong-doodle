@@ -52,7 +52,7 @@ export function useCanvasLibrary(canvasId: string | undefined, canEdit: boolean,
   return { status: current?.status ?? null, libraries: current?.libraries ?? [], reload }
 }
 
-const UPSELL_KEY = 'doop:library-upsell'
+const UPSELL_KEY = 'doodle:library-upsell'
 /** The card comes back once, when a canvas has grown this many components. */
 const UPSELL_RETURN_AT = 5
 

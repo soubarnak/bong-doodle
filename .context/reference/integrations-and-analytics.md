@@ -63,7 +63,7 @@ page: [INDEX.md](INDEX.md).
   failures go to PostHog as well as to stdout. With no PostHog key both sides only log.
   - Server: `reportError(error, { where, req?, userId?, canvasId?, status?, handled? })` writes one log line
     (`[error] <where> <METHOD> <route> user=<id> canvas=<id>` and the error) and sends PostHog error tracking an
-    `$exception` event. `distinct_id` is the signed-in person's id, else `doop-server` (with
+    `$exception` event. `distinct_id` is the signed-in person's id, else `doodle-server` (with
     `$process_person_profile: false`). Properties: `source` (`server`), `where` (a stable tag such as
     `pages.duplicate`), `method` and `route` when there is a request (the whole route as Express matched it,
     `/api/canvases/:id/pages/:pageId/duplicate`, never the query: the route laid over the end of the path
@@ -71,7 +71,7 @@ page: [INDEX.md](INDEX.md).
     runs, with the mounts in front read by `routePattern`, as is a path no route matched), `canvas_id` when the path or the caller names
     one, `status` (500 unless given), `handled` (false for `process.unhandled_rejection`),
     `occurrences_suppressed` (how many of the same error were held back since the last one sent), `$lib`
-    (`doop-server`), `$exception_level` (`error`) and `$exception_list` (the error and up to three causes: `type`,
+    (`doodle-server`), `$exception_level` (`error`) and `$exception_list` (the error and up to three causes: `type`,
     `value` cut at 500 characters with a failed query's `params:` dropped, `mechanism`, and a `raw` stack of
     `node:javascript` frames). Nothing else of the request is sent: no body, header, cookie or frame HTML.
   - A refusal is not reported (`isExpectedRefusal`): a status under 500, an error naming a 4xx itself, and

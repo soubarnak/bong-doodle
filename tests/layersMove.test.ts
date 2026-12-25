@@ -70,7 +70,7 @@ describe('moveElement', () => {
 
   it('places a drop into a box that places its layers by hand absolute, and drops an emptied group', () => {
     const html = page(
-      '<div data-doop-drawing="group" style="display:flex"><p style="flex-shrink:0;translate:4px 2px">a</p></div><i style="position:absolute"></i>',
+      '<div data-doodle-drawing="group" style="display:flex"><p style="flex-shrink:0;translate:4px 2px">a</p></div><i style="position:absolute"></i>',
     )
     const result = moveElement(
       html,
@@ -103,7 +103,7 @@ describe('moveElement', () => {
   })
 
   it('refuses locked destinations, cycles, and invalid HTML on canvas drops', () => {
-    const locked = page('<div data-doop-locked><section><p>Child</p></section></div><img>')
+    const locked = page('<div data-doodle-locked><section><p>Child</p></section></div><img>')
     expect(moveElement(locked, 'img', { selector: 'section', place: 'inside' }, { order: '0' })).toBeNull()
     expect(moveElement(locked, 'img', { selector: 'p', place: 'before' }, { order: '0' })).toBeNull()
     expect(
@@ -180,7 +180,7 @@ describe('moveElements', () => {
         place: 'before',
       }),
     ).toBeNull()
-    const locked = page('<div data-doop-locked><p>a</p></div><i>x</i><p>b</p>')
+    const locked = page('<div data-doodle-locked><p>a</p></div><i>x</i><p>b</p>')
     expect(moveElements(locked, ['i', 'p'], { selector: 'div > p', place: 'after' })).toBeNull()
     expect(moveElements(page('<p>a</p><i>x</i>'), ['p', 'gone'], { selector: 'i', place: 'after' })).toBeNull()
   })

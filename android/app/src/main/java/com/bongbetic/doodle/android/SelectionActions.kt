@@ -27,7 +27,7 @@ object SelectionActions {
                 override fun onPageFinished(view:WebView,url:String) {
                     val script=context.assets.open("SelectionDOM.js").bufferedReader().use { it.readText() }
                     val args=listOf(frame.html,element?.selector ?: "",action,markup).joinToString(",") { JSONObject.quote(it) }
-                    view.evaluateJavascript("(function(){try{$script;return JSON.stringify({value:doopEditSelection($args)});}catch(e){return JSON.stringify({error:e.message});}})()") { result ->
+                    view.evaluateJavascript("(function(){try{$script;return JSON.stringify({value:doodleEditSelection($args)});}catch(e){return JSON.stringify({error:e.message});}})()") { result ->
                         try {
                             val response=JSONObject(JSONTokener(result).nextValue() as String)
                             response.string("error")?.let { error(it) }
@@ -48,11 +48,11 @@ object SelectionActions {
         // representations and metadata rather than overflowing its 1 MB buffer.
         require(payload.toByteArray().size + (markup ?: frame.html).toByteArray().size*2 < 500000) { "This design is too large for the Android clipboard. Export its HTML instead." }
         val clip=ClipData.newHtmlText("Doodle selection",markup ?: frame.html,markup ?: frame.html)
-        clip.description.extras=PersistableBundle().apply { putString("doop.selection",payload) }
+        clip.description.extras=PersistableBundle().apply { putString("doodle.selection",payload) }
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
     }
     suspend fun paste(context:Context,model:CanvasModel) {
-        val raw=context.getSystemService(ClipboardManager::class.java).primaryClip?.description?.extras?.getString("doop.selection") ?: error("Copy a frame or element in Doodle first.")
+        val raw=context.getSystemService(ClipboardManager::class.java).primaryClip?.description?.extras?.getString("doodle.selection") ?: error("Copy a frame or element in Doodle first.")
         require(raw.length<=16*1024*1024) { "This clipboard item is too large." }
         val value=JSONObject(raw);val source=Frame.parse(value.getJSONObject("frame"));val markup=value.string("markup")
         if(markup==null) model.addFrame(source) else {

@@ -39,7 +39,7 @@ export function installFrameReplay(
   const frames = () => document.querySelectorAll<HTMLIFrameElement>(FRAME_SELECTOR)
   function send(frame: HTMLIFrameElement, snapshot = false) {
     postToFrame(frame.contentWindow, {
-      type: 'doop:replay',
+      type: 'doodle:replay',
       /* a parked frame (useParkedFrames) is out of sight in the replay as on the canvas: it records nothing, so its
          live changes cost nothing, and records itself afresh once it is back */
       options: frame.closest(`[${DOODLE_ATTR.park}]`) ? null : options,
@@ -54,7 +54,7 @@ export function installFrameReplay(
   /* every frame's ready signal, canvas and player alike: its own listener,
      where frameBridge's subscriptions each hear one window */
   window.addEventListener('message', (event) => {
-    if (event.data?.type !== 'doop:frame-ready') return
+    if (event.data?.type !== 'doodle:frame-ready') return
     const frame = Array.from(frames()).find((frame) => frame.contentWindow === event.source)
     if (frame) send(frame)
   })

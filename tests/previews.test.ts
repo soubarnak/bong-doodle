@@ -513,7 +513,7 @@ describe('getImage, with browsers sent to the bucket for bytes', () => {
   })
 
   it("keeps a layer's cut-out and a dashboard preview out of render/", async () => {
-    expect(bytes(await getImage(frame(), req({ ext: 'png', layer: '[data-doop-id="a"]' })))).toBe('rendered')
+    expect(bytes(await getImage(frame(), req({ ext: 'png', layer: '[data-doodle-id="a"]' })))).toBe('rendered')
     expect(mocks.putObject).not.toHaveBeenCalled()
     const preview = await getImage(frame(), req({ preview: true }))
     expect(bytes(preview)).toBe('rendered')

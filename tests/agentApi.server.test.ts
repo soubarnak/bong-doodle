@@ -20,7 +20,7 @@ async function api(path: string, init: RequestInit & { as?: string } = {}) {
     headers: withDefaultHeaders(
       {
         ...(as ? { Authorization: `Bearer ${as}` } : {}),
-        'Doop-Agent': 'Tester',
+        'Doodle-Agent': 'Tester',
         ...(rest.body === undefined ? {} : { 'Content-Type': 'text/html' }),
       },
       rest.headers,
@@ -92,7 +92,7 @@ describe('the agent API', () => {
     expect(read.headers.get('content-type')).toContain('text/html')
     expect(read.headers.get('etag')).toBe(`"${version}"`)
     expect(await read.text()).toBe('<main><h1>Hello</h1></main>')
-    const meta = JSON.parse(decodeURIComponent(read.headers.get('doop-frame') ?? '')) as { id: string }
+    const meta = JSON.parse(decodeURIComponent(read.headers.get('doodle-frame') ?? '')) as { id: string }
     expect(meta.id).toBe(frameId)
     expect((await api(`/canvases/${canvasId}/frames`, { method: 'POST', body: '<p>x</p>' })).status).toBe(400)
   })
@@ -161,7 +161,7 @@ describe('the agent API', () => {
   it('says what could not be done with components, and serves the rendered form', async () => {
     const written = await api(`/frames/${frameId}/html`, {
       method: 'PUT',
-      body: '<main><h1>Fourth</h1><doop-use component="Nope"></doop-use></main>',
+      body: '<main><h1>Fourth</h1><doodle-use component="Nope"></doodle-use></main>',
     })
     expect(written.status).toBe(200)
     expect(((await written.json()) as Written).warnings).toEqual([expect.stringContaining('no component “Nope”')])

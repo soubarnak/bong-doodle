@@ -59,20 +59,20 @@ describe.skipIf(!findBrowserPath())('interactions panel', { timeout: 30_000 }, (
     await tab!.click()
     await page.locator('button[aria-label="Add interaction"]').click()
     await page.waitForFunction(() => !!document.querySelector('select[aria-label="Trigger 1"]'))
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-on="click"'))
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-action="back"'))
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-on="click"'))
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-action="back"'))
 
     await page.select('select[aria-label="Trigger 1"]', 'key')
     await page.waitForFunction(() => !!document.querySelector('input[aria-label="Key 1"]'))
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-on="key:ArrowRight"'))
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-on="key:ArrowRight"'))
 
     await page.evaluate(() => (window as unknown as Harness).elementPanelHarness.undo())
     await page.waitForFunction(() => !document.querySelector('input[aria-label="Key 1"]'))
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-on="click"'))
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-on="click"'))
 
     await page.locator('button[aria-label="Remove interaction 1"]').click()
     await page.waitForFunction(() => !document.querySelector('select[aria-label="Trigger 1"]'))
-    await vi.waitFor(() => expect(saved.html).not.toContain('data-doop-'))
+    await vi.waitFor(() => expect(saved.html).not.toContain('data-doodle-'))
   })
   /* the canvas draws nothing for a hidden element's hotspot, so the panel is
      where its interactions are seen and edited, as in Figma */
@@ -81,7 +81,7 @@ describe.skipIf(!findBrowserPath())('interactions panel', { timeout: 30_000 }, (
       ...saved,
       html:
         '<!doctype html><html><head></head><body><button id="cta">Continue</button>' +
-        '<div style="opacity:0"><button id="pick" data-doop-on="click" data-doop-action="back">Select file</button></div>' +
+        '<div style="opacity:0"><button id="pick" data-doodle-on="click" data-doodle-action="back">Select file</button></div>' +
         '</body></html>',
     }
     await page.evaluate((frame) => (window as unknown as Harness).elementPanelHarness.seed(frame), saved)
@@ -94,7 +94,7 @@ describe.skipIf(!findBrowserPath())('interactions panel', { timeout: 30_000 }, (
       () => (document.querySelector('select[aria-label="Trigger 1"]') as HTMLSelectElement | null)?.value === 'click',
     )
     await page.select('select[aria-label="Trigger 1"]', 'key')
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-on="key:ArrowRight"'))
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-on="key:ArrowRight"'))
   })
 
   it('sets an overlay’s position, offset and close settings, one undo step each', async () => {
@@ -112,38 +112,38 @@ describe.skipIf(!findBrowserPath())('interactions panel', { timeout: 30_000 }, (
     const tab = await page.waitForSelector('[role="tab"]::-p-text(Prototype)')
     await tab!.click()
     await page.locator('button[aria-label="Add interaction"]').click()
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-action="navigate:menu"'))
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-action="navigate:menu"'))
 
     await page.select('select[aria-label="Action 1"]', 'overlay')
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-action="overlay:menu"'))
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-action="overlay:menu"'))
     /* a centred overlay at its defaults writes no settings */
-    expect(saved.html).not.toContain('data-doop-overlay-')
+    expect(saved.html).not.toContain('data-doodle-overlay-')
     expect(
       await page.$eval('input[aria-label="Darken the background 1"]', (el) => (el as HTMLInputElement).checked),
     ).toBe(true)
 
     /* anchored: the backdrop follows the position's default, and the overlay opens below the button */
     await page.select('select[aria-label="Overlay position 1"]', 'anchor')
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-overlay-position="anchor"'))
-    await vi.waitFor(() => expect(saved.html).toMatch(/data-doop-overlay-offset="0,[1-9]\d*"/))
-    expect(saved.html).not.toContain('data-doop-overlay-backdrop')
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-overlay-position="anchor"'))
+    await vi.waitFor(() => expect(saved.html).toMatch(/data-doodle-overlay-offset="0,[1-9]\d*"/))
+    expect(saved.html).not.toContain('data-doodle-overlay-backdrop')
     await page.waitForSelector('input[aria-label="Offset Y 1"]')
 
     await page.$eval('input[aria-label="Close when clicking outside 1"]', (el) => (el as HTMLInputElement).click())
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-overlay-close-outside="false"'))
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-overlay-close-outside="false"'))
     await page.$eval('input[aria-label="Darken the background 1"]', (el) => (el as HTMLInputElement).click())
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-overlay-backdrop="true"'))
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-overlay-backdrop="true"'))
 
     await page.evaluate(() => (window as unknown as Harness).elementPanelHarness.undo())
-    await vi.waitFor(() => expect(saved.html).not.toContain('data-doop-overlay-backdrop'))
-    expect(saved.html).toContain('data-doop-overlay-close-outside="false"')
+    await vi.waitFor(() => expect(saved.html).not.toContain('data-doodle-overlay-backdrop'))
+    expect(saved.html).toContain('data-doodle-overlay-close-outside="false"')
     await page.evaluate(() => (window as unknown as Harness).elementPanelHarness.undo())
-    await vi.waitFor(() => expect(saved.html).not.toContain('data-doop-overlay-close-outside'))
-    expect(saved.html).toContain('data-doop-overlay-position="anchor"')
+    await vi.waitFor(() => expect(saved.html).not.toContain('data-doodle-overlay-close-outside'))
+    expect(saved.html).toContain('data-doodle-overlay-position="anchor"')
 
     /* swap keeps the settings */
     await page.select('select[aria-label="Action 1"]', 'swap-overlay')
-    await vi.waitFor(() => expect(saved.html).toContain('data-doop-action="swap-overlay:menu"'))
-    expect(saved.html).toContain('data-doop-overlay-position="anchor"')
+    await vi.waitFor(() => expect(saved.html).toContain('data-doodle-action="swap-overlay:menu"'))
+    expect(saved.html).toContain('data-doodle-overlay-position="anchor"')
   })
 })

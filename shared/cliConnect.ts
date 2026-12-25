@@ -1,4 +1,4 @@
-/* Signing the doop CLI in from a browser (`doop login`, cli/doodle/login.ts). The flow, after
+/* Signing the doodle CLI in from a browser (`doodle login`, cli/doodle/login.ts). The flow, after
    the editor extension's (shared/editorConnect.ts):
 
      1. The CLI makes a random `state` and a secret `verifier`, listens on a port of this
@@ -11,11 +11,11 @@
         agent key named after the machine, minted then. The server gives the key only to the
         holder of the verifier, so a code seen by something else on the way is of no use to it.
 
-   Without a browser on the machine (`doop login --no-browser`, over SSH) there is no port: the
+   Without a browser on the machine (`doodle login --no-browser`, over SSH) there is no port: the
    page shows the code, and the person pastes it into the terminal. The key is an ordinary
    agent key, revoked like any other in Settings → Connect AI.
 
-   Device sign-in (`doop login --device`, the device authorization grant of RFC 8628) is the
+   Device sign-in (`doodle login --device`, the device authorization grant of RFC 8628) is the
    other way round, for a machine the person is not sitting at (SSH, a container): the CLI asks
    CLI_DEVICE_CODE_PATH for a secret device code and a short user code, prints the user code and
    CLI_DEVICE_PATH, and polls CLI_DEVICE_TOKEN_PATH with the device code. The person opens that
@@ -28,7 +28,7 @@
 
 export const CLI_CONNECT_PATH = '/cli/connect'
 export const CLI_EXCHANGE_PATH = '/cli/exchange'
-/** `doop logout`: deletes the key a browser sign-in minted, so signing in again does not pile keys up */
+/** `doodle logout`: deletes the key a browser sign-in minted, so signing in again does not pile keys up */
 export const CLI_SIGN_OUT_PATH = '/cli/sign-out'
 /** the page a device sign-in is approved on */
 export const CLI_DEVICE_PATH = '/cli/device'

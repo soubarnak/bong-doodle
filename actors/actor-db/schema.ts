@@ -1,5 +1,15 @@
-import { index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { customType, index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import type { FrameApproval, Json } from '../actor.js'
+import { currentMarkup } from '../../shared/formerNames.ts'
+
+/** Markup, and JSON with markup in it. A canvas filled before the product was renamed holds its former
+ *  attributes and tags: they are read under the current ones (rows.ts does the same for its own reads). */
+const markup = customType<{ data: string; driverData: string }>({ dataType: () => 'text', fromDriver: currentMarkup })
+const markupJson = customType<{ data: Json; driverData: string }>({
+  dataType: () => 'text',
+  toDriver: (value) => JSON.stringify(value),
+  fromDriver: (value) => JSON.parse(currentMarkup(value)) as Json,
+})
 
 /* A canvas actor's own SQLite: the canvas's frames, as the Postgres frames
    table holds them on main, and what those frames are rendered from: the canvas's
@@ -15,7 +25,7 @@ export const frames = sqliteTable('frames', {
   y: real().notNull(),
   width: real().notNull(),
   height: real().notNull(),
-  html: text().notNull(),
+  html: markup().notNull(),
   createdAt: integer().notNull(),
   updatedAt: integer().notNull(),
   updatedBy: text().notNull(),
@@ -38,7 +48,7 @@ export const components = sqliteTable('components', {
   id: text().primaryKey(),
   rev: integer().notNull(),
   updatedAt: integer().notNull(),
-  def: text({ mode: 'json' }).$type<Json>().notNull(),
+  def: markupJson().notNull(),
 })
 
 /** An earlier revision of a component: written once, never changed, the newest few kept. */
@@ -47,7 +57,7 @@ export const componentRevisions = sqliteTable(
   {
     componentId: text().notNull(),
     rev: integer().notNull(),
-    snapshot: text({ mode: 'json' }).$type<Json>().notNull(),
+    snapshot: markupJson().notNull(),
   },
   (table) => [primaryKey({ columns: [table.componentId, table.rev] })],
 )
@@ -78,7 +88,7 @@ export const writeRequests = sqliteTable('write_requests', {
   /** a hash of the command and its settings: the same id with another is not a repeat */
   writesHash: text().notNull(),
   /** the answer as JSON, serialised once by the actor (and measured as `chars`) */
-  answer: text().notNull(),
+  answer: markup().notNull(),
 })
 
 /** The browser edits the actor ran as commands while it writes the canvas (step 5b), by the
@@ -94,7 +104,7 @@ export const browserEdits = sqliteTable('browser_edits', {
   revision: integer().notNull(),
   at: integer().notNull(),
   /** the committed-write event it was pushed as, as JSON: small, never a document */
-  event: text().notNull(),
+  event: markup().notNull(),
 })
 
 /** The stored HTML each browser edit replaced, by the revision it committed at and the frame
@@ -106,7 +116,7 @@ export const replacedHtml = sqliteTable(
   {
     revision: integer().notNull(),
     frameId: text().notNull(),
-    html: text().notNull(),
+    html: markup().notNull(),
     /** the HTML's length, for the bound on how much is kept */
     chars: integer().notNull(),
     /** what a version records of the frame as it was */
@@ -130,9 +140,9 @@ export const streams = sqliteTable('streams', {
   /** when it last received a chunk */
   lastActivity: integer().notNull(),
   /** the frame's HTML before the stream replaced it */
-  base: text().notNull(),
+  base: markup().notNull(),
   /** the end of what the agent sent, as it sent it */
-  tail: text().notNull(),
+  tail: markup().notNull(),
   /** what its chunks said about the uses they expanded, for the done chunk */
   issues: text({ mode: 'json' }).$type<Json[]>().notNull(),
   /** token renames it takes when it closes */
@@ -148,7 +158,7 @@ export const propertyEdits = sqliteTable(
     version: integer().notNull(),
     changed: integer({ mode: 'boolean' }).notNull(),
     /** Guarded inverse, consumed atomically by undo or redo. No document snapshot. */
-    inverse: text('inverse'),
+    inverse: markup('inverse'),
     expiresAt: integer().notNull(),
   },
   (t) => [index('property_edits_expiry_idx').on(t.expiresAt)],
@@ -160,10 +170,10 @@ export const propertyEdits = sqliteTable(
 export const propertyHistory = sqliteTable('property_history', {
   frameId: text().primaryKey(),
   requestId: text().notNull(),
-  html: text().notNull(),
+  html: markup().notNull(),
   width: real().notNull(),
   height: real().notNull(),
   updatedAt: integer().notNull(),
   updatedBy: text().notNull(),
-  event: text().notNull(),
+  event: markup().notNull(),
 })

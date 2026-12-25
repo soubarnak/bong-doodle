@@ -168,7 +168,7 @@ describe.skipIf(!ACTORS)('a browser’s edit on a canvas its actor writes', { ti
     expect(await actor.configure({ ...SETTINGS, fonts: [] }, { version: 5 })).toMatchObject({ kept: false })
     expect((await actor.editSettingsHeld())?.settings.fonts).toHaveLength(1)
     const before = await actor.index()
-    expect(await browser.edit('one', { html: '<doop-use component="Shared"></doop-use>' })).toMatchObject({
+    expect(await browser.edit('one', { html: '<doodle-use component="Shared"></doodle-use>' })).toMatchObject({
       type: 'error',
       code: 'needs',
       names: ['Shared'],
@@ -281,17 +281,17 @@ describe.skipIf(!ACTORS)('a browser’s edit on a canvas its actor writes', { ti
     await run({ type: 'create-tokens', tokens: [{ name: 'brand', type: 'color', value: '#ff0000' }], by: 'Ada' }, 't')
     const html =
       '<html><head><style>h1 { color: var(--brand); font-family: "Brand Sans" }</style></head>' +
-      '<body><h1>Hi</h1><doop-use component="Badge"></doop-use></body></html>'
+      '<body><h1>Hi</h1><doodle-use component="Badge"></doodle-use></body></html>'
     const browser = await socket(canvasId)
     expect(await browser.edit('one', { html })).toMatchObject({ type: 'edited' })
     browser.close()
     await run({ type: 'write-frame', frameId: 'two', patch: { html }, by: 'Ada' }, 'write')
     const [one, two] = await actor.frames(['one', 'two'])
     /* the same but for the instance id each mints, at random on both paths */
-    const minted = (html: string) => html.replace(/ (data-doop-)?id="[^"]+"/g, ' id="…"')
+    const minted = (html: string) => html.replace(/ (data-doodle-)?id="[^"]+"/g, ' id="…"')
     expect(minted(one!.html)).toBe(minted(two!.html))
     expect(one!.html).toContain('Brand Sans')
-    expect(one!.html).toMatch(/doop-use|data-doop-instance/)
+    expect(one!.html).toMatch(/doodle-use|data-doodle-instance/)
     const rendered = await actor.renderedFrames(['one', 'two'])
     expect(minted(rendered.frames[0]!.html)).toBe(minted(rendered.frames[1]!.html))
   })
@@ -311,7 +311,7 @@ describe.skipIf(!ACTORS)('a browser’s edit on a canvas its actor writes', { ti
       ),
     )
     const [main] = await actor.renderedFrames(['mainframe2']).then((read) => read.frames)
-    expect(main?.html).toContain('data-doop-component')
+    expect(main?.html).toContain('data-doodle-component')
     await actor.configure({ ...SETTINGS, pages: [PAGE, 'page-comp'] }, { version: 2 })
     const browser = await socket(canvasId)
     const before = await actor.index()

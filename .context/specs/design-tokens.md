@@ -26,7 +26,7 @@ give a token a second value, as in Pen's themes and Figma's variable themes. Git
   token names it, and `set_token_themes` / `PUT /token-themes` replaces the list, applying any
   `renames` (`{ from, to }`, every token's value follows) first; a theme that leaves takes its
   values with it. Every check runs before anything is written, so a bad request changes
-  nothing; a theme rename also rewrites `data-doop-theme` in frames. `frameTheme` /
+  nothing; a theme rename also rewrites `data-doodle-theme` in frames. `frameTheme` /
   `withFrameTheme` read and set a frame root's theme; the Tokens tab's theme rows are the editor control.
 - Storage: `design_tokens` (migration 0044, PK canvas + name, `themes` jsonb) and
   `canvases.token_themes` jsonb. Hydrated with the canvas like guidelines; duplicates copy both.
@@ -36,21 +36,21 @@ give a token a second value, as in Pen's themes and Figma's variable themes. Git
 `withTokenBlock(html, tokens, themeOrder)` runs before the font injection, so a family named only
 through a font token is seen by the font scan. It writes the values of the tokens a document names
 (`var(--name)` or `var(--name,` outside the block itself, alias targets included) into one
-managed `<style data-doop-tokens>` at the top of `<head>`: a `:root{…}` block, then
-`:root[data-doop-theme="x"],[data-doop-theme="x"]{…}` per theme with its overrides and, again,
+managed `<style data-doodle-tokens>` at the top of `<head>`: a `:root{…}` block, then
+`:root[data-doodle-theme="x"],[data-doodle-theme="x"]{…}` per theme with its overrides and, again,
 every alias (a custom property's `var()` is substituted where it is declared, so an alias left on
 `:root` would keep the default under a themed subtree). Alias chains are checked per theme, and a
 delete is refused while any value, default or themed, aliases the token. The block is
 replaced when the values differ and removed when the document names no token; the function
 returns the input string itself when nothing changes. A frame switches theme with
-`data-doop-theme="dark"` on its `<html>`, or on one subtree.
+`data-doodle-theme="dark"` on its `<html>`, or on one subtree.
 
 The block is part of the composed document, not of what a frame stores (lean frame storage,
 `shared/frameCompose.ts`, described in TECHSTACK): `composeFrameHtml` puts it in wherever a frame is
 rendered or handed on (the browser before posting into the iframe, the server's renderer, exports,
 anything sent to a client that does not compose), after the stylesheets of the components the frame
 uses, so a token only their rules name is carried too. Writes still run it before the font scan and
-then store the source. `DOOP_LEAN_FRAME_STORAGE=false` (temporary) stores the block in the frame
+then store the source. `DOODLE_LEAN_FRAME_STORAGE=false` (temporary) stores the block in the frame
 again.
 
 ## Propagation

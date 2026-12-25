@@ -93,7 +93,7 @@ beforeAll(async () => {
     name: 'shop.example',
     width: 1440,
     height: 3000,
-    html: `<!doctype html><html><head><meta name="doop-import-source" content="${encodeURIComponent('https://shop.example/?utm=x')}"></head><body>Shop</body></html>`,
+    html: `<!doctype html><html><head><meta name="doodle-import-source" content="${encodeURIComponent('https://shop.example/?utm=x')}"></head><body>Shop</body></html>`,
   })
   importedFrameId = (await imported.json()).id
   const plain = await owner.post(`/api/canvases/${canvasId}/frames`, {

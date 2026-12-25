@@ -114,7 +114,7 @@ export default defineConfig({
     watch: {
       ignored: ['**/desktop/src-tauri/target/**'],
     },
-    /* the doop-sync snippet posts to /ingest from foreign origins; vite
+    /* the doodle-sync snippet posts to /ingest from foreign origins; vite
        answers CORS preflights itself before the proxy, so its default
        same-origin policy would block what the express server (prod) allows */
     cors: true,
@@ -135,7 +135,7 @@ export default defineConfig({
       '/editor/embed': { target: api },
       '/editor/whoami': { target: api },
       '/editor/sign-out': { target: api },
-      /* the doop CLI's sign-in exchange and device polls; /cli/connect and /cli/device are the app's pages */
+      /* the doodle CLI's sign-in exchange and device polls; /cli/connect and /cli/device are the app's pages */
       '/cli/exchange': { target: api },
       '/cli/sign-out': { target: api },
       '/cli/device/code': { target: api },

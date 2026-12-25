@@ -155,7 +155,7 @@ it('points a copied page’s prototype links and flow start at the copied frames
     {
       name: 'Start',
       pageId: page!.id,
-      html: `<a data-doop-on="click" data-doop-action="navigate:${target.id}">Go</a><b data-doop-interactions="${multi}"></b>`,
+      html: `<a data-doodle-on="click" data-doodle-action="navigate:${target.id}">Go</a><b data-doodle-interactions="${multi}"></b>`,
     },
     'alice',
   )
@@ -178,7 +178,11 @@ it('points a copied canvas’s prototype links and flow starts at the copied fra
   const target = store.createFrame(canvas.id, { name: 'Target', pageId: page!.id }, 'alice')!
   store.createFrame(
     canvas.id,
-    { name: 'Start', pageId: page!.id, html: `<a data-doop-on="click" data-doop-action="overlay:${target.id}">Go</a>` },
+    {
+      name: 'Start',
+      pageId: page!.id,
+      html: `<a data-doodle-on="click" data-doodle-action="overlay:${target.id}">Go</a>`,
+    },
     'alice',
   )
   store.setFlowStart(canvas.id, page!.id, target.id)

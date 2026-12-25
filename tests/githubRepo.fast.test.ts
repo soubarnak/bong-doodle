@@ -24,7 +24,7 @@ describe('parseRepoRef', () => {
 
   it.each([
     '',
-    'doop',
+    'doodle',
     'https://github.com/kgoedecke',
     'https://gitlab.com/a/b/c',
     'gitlab.com/acme/app',

@@ -66,7 +66,7 @@ export function noteStyleEdit(el: Element, properties: string[]): void {
 
 /* what the editor writes on a layer besides its style */
 function isEditorAttribute(name: string): boolean {
-  return name === 'id' || name.startsWith('data-doop-') || name === DOODLE_ATTR.name
+  return name === 'id' || name.startsWith('data-doodle-') || name === DOODLE_ATTR.name
 }
 
 /** Take out of a copy of the document (still node for node the live one) what scripts did to its scenes:

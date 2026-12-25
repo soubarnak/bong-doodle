@@ -123,7 +123,7 @@ export interface ComponentCommandStore extends FrameWriteStore {
   /** the writer's name */
   readonly by: string
   /** the writer is an agent: a template or an instance's override markup that leaves a
-   *  `<doop-use>` open is refused (shared/writeRefusal.ts), not saved with a note */
+   *  `<doodle-use>` open is refused (shared/writeRefusal.ts), not saved with a note */
   readonly agent?: boolean
   /** a frame of this canvas (its fields), or undefined when the canvas has no such frame */
   frame(frameId: string): FrameFields | undefined
@@ -167,7 +167,7 @@ export interface ComponentCommandStore extends FrameWriteStore {
   /** is this component waiting to be carried to the canvas's frames? */
   propagationPending(componentId: string): boolean
   /** each frame catches up on its own next write instead (the server's
-   *  `DOOP_DEFER_COMPONENT_PROPAGATION`) */
+   *  `DOODLE_DEFER_COMPONENT_PROPAGATION`) */
   readonly deferPropagation: boolean
   /** the room hears of this definition */
   broadcast(def: ComponentDef): void
@@ -232,18 +232,18 @@ function newFrame(store: ComponentCommandStore, input: NewFrameFields): Frame | 
 /* ---- where a component is used, read from the text frames keep ---- */
 
 /* a reference at rest, or one an agent wrote: the component it names */
-const USE_REFERENCE = /<doop-use\b[^>]*?\scomponent="([^"]*)"/gi
-/* a reference's overrides (`<doop-use … overrides="…">`). A written-out instance keeps its own in
-   data-doop-overrides, which this leaves out: the instance a swap there shows is written out
+const USE_REFERENCE = /<doodle-use\b[^>]*?\scomponent="([^"]*)"/gi
+/* a reference's overrides (`<doodle-use … overrides="…">`). A written-out instance keeps its own in
+   data-doodle-overrides, which this leaves out: the instance a swap there shows is written out
    beside it, carrying its own marker. */
 const USE_OVERRIDES = /(?<![\w-])overrides=(?:"([^"]*)"|'([^']*)')/g
 /* a nested instance swapped to another component (PartOverride `swap`), in overrides JSON as an
    attribute holds it or as it stands */
 const SWAP_REFERENCE = /(?:"|&quot;)swap(?:"|&quot;):(?:"|&quot;)([^"&]+)(?:"|&quot;)/g
 /* most overrides name no component, and are not read */
-const NAMES_COMPONENT = /swap|doop-use/i
+const NAMES_COMPONENT = /swap|doodle-use/i
 
-/** The components a frame's text refers to (`<doop-use component=…>`, and a nested instance a
+/** The components a frame's text refers to (`<doodle-use component=…>`, and a nested instance a
  *  reference swaps to another one), counted, by the id of the definition each resolves to
  *  (shared/components.ts `findComponent`).
  *  @public */
@@ -310,7 +310,7 @@ function eachPart(parts: InstanceOverrides['parts'] | null, visit: (part: PartOv
   }
 }
 
-const USE_OPENING = /<doop-use\b[^>]*/gi
+const USE_OPENING = /<doodle-use\b[^>]*/gi
 const COLOR_ATTRIBUTE = /\s[a-z][\w-]*="(#[0-9a-f]{3,8})"/gi
 const COLOR = /^#[0-9a-f]{3,8}$/i
 /* most overrides change words, and are not read */
@@ -501,7 +501,7 @@ export function validProps(props: unknown): ComponentProp[] {
       fail(`prop “${String(raw.name)}” has unknown type “${String(raw.type)}”`)
     if (!isPropName(raw.name))
       fail(
-        `prop name “${String(raw?.name)}” must be lowercase letters, digits and hyphens, and not one <doop-use> keeps for itself (component, id, class, style, overrides, slot, data-doop-*)`,
+        `prop name “${String(raw?.name)}” must be lowercase letters, digits and hyphens, and not one <doodle-use> keeps for itself (component, id, class, style, overrides, slot, data-doodle-*)`,
       )
     const type = raw.type ?? (raw.options?.length ? 'enum' : 'text')
     if (!PROP_TYPES.includes(type)) fail(`prop “${raw.name}” has unknown type “${String(type)}”`)
@@ -530,7 +530,7 @@ export interface CreateFromElement {
   props?: ComponentProp[]
   code?: ComponentCode
   frameId: string
-  /** a data-doop-id, or an element path */
+  /** a data-doodle-id, or an element path */
   element: string
   autoProps?: boolean
 }
@@ -570,7 +570,7 @@ export function checkCapacity(store: ComponentCommandStore) {
     fail(`a canvas holds at most ${MAX_COMPONENTS} components`)
 }
 
-/** An element named by its data-doop-id, whatever wrote it (Doodle stamps six characters, an
+/** An element named by its data-doodle-id, whatever wrote it (Doodle stamps six characters, an
  *  agent may write "me3-tabbar"), else by an element path (`body > main > section:nth-of-type(2)`). */
 function findElement(doc: Tree.Document, element: string): Element | undefined {
   const stack: Tree.ChildNode[] = [...doc.childNodes]
@@ -600,7 +600,7 @@ export function createFromElement(store: ComponentCommandStore, input: CreateFro
   const props = validProps(input.props)
   const frame = requireFrame(store, input.frameId)
   const located = locate(frame.html, input.element)
-  if (!located) fail(`no element “${input.element}” in frame ${frame.id} — use a data-doop-id from get_frame`)
+  if (!located) fail(`no element “${input.element}” in frame ${frame.id} — use a data-doodle-id from get_frame`)
   const { el } = located
   if (['html', 'head', 'body'].includes(el.tagName)) fail('pick an element inside the page, not the whole document')
   if (attrOf(el, DOODLE_ATTR.component)) fail('that element is already a component’s main')
@@ -632,7 +632,7 @@ export function createFromElement(store: ComponentCommandStore, input: CreateFro
 const clip = (text: string | undefined) => text?.slice(0, MAX_COMPONENT_DESCRIPTION)
 
 function hasBindings(el: Element): boolean {
-  /* on a <doop-use> it binds nothing, so it is no sign the author named their props */
+  /* on a <doodle-use> it binds nothing, so it is no sign the author named their props */
   if (el.tagName === USE_TAG) return false
   if (attrOf(el, DOODLE_ATTR.prop) !== undefined) return true
   return kidsOf(el).some(hasBindings)
@@ -713,7 +713,7 @@ export type CreatedEntry =
   | { ok: true; component: ComponentDef; inferred: string[] }
   | { ok: false; name: string; error: string }
 
-/** The components a new main names in a <doop-use> that resolved to nothing, by the name it gave. */
+/** The components a new main names in a <doodle-use> that resolved to nothing, by the name it gave. */
 function missingNested(store: ComponentCommandStore, def: ComponentDef): string[] {
   if (!def.mainFrameId) return []
   const refs = store
@@ -725,7 +725,7 @@ function missingNested(store: ComponentCommandStore, def: ComponentDef): string[
 
 /**
  * `create-components`: each entry its own unit, so a refused one leaves nothing behind and the
- * rest go on, as create_components always made them. A <doop-use> naming nothing renders as
+ * rest go on, as create_components always made them. A <doodle-use> naming nothing renders as
  * nothing: saved, the entry would lose that part for good, so it is refused (undone with its
  * unit) and can be sent again once that one exists. Anything but a `ComponentError` (the work
  * budget above all) rejects the whole command. `after` runs right after each entry is made,
@@ -766,7 +766,7 @@ export function createComponentsIn<T extends CreatedEntry>(
         const missing = missingNested(store, created.component)
         if (missing.length)
           fail(
-            `it nests ${missing.map((ref) => (ref ? `“${ref}”` : 'a <doop-use> that could not be read')).join(', ')}, which ${missing.length === 1 ? 'is' : 'are'} not a component on this canvas${refused.length ? ' (an entry this call refused, or one never made)' : ''}; nothing was made for it`,
+            `it nests ${missing.map((ref) => (ref ? `“${ref}”` : 'a <doodle-use> that could not be read')).join(', ')}, which ${missing.length === 1 ? 'is' : 'are'} not a component on this canvas${refused.length ? ' (an entry this call refused, or one never made)' : ''}; nothing was made for it`,
           )
         return created
       })
@@ -1001,7 +1001,7 @@ export function updateComponentIn(store: ComponentCommandStore, ref: string, inp
   }
 }
 
-/* the prop types a data-doop-prop fills; an enum lives on the root, a boolean in data-doop-if */
+/* the prop types a data-doodle-prop fills; an enum lives on the root, a boolean in data-doodle-if */
 const BOUND_TYPES = new Set<string>(['text', 'image', 'link'])
 
 const quotedList = (names: readonly string[]) => names.map((name) => `“${name}”`).join(', ')
@@ -1022,7 +1022,7 @@ function reportBindings(
   if (carried.length) {
     store.issue(def.mainFrameId, {
       code: 'binding_carried',
-      message: `the new markup for “${def.name}” left out the data-doop-prop of ${quotedList(carried)}: it was carried over from the old main to the element in the same place, so instances keep their values. get_component shows where it went; write data-doop-prop in the markup to say where a prop goes, or data-doop-prop="" on an element to bind nothing there.`,
+      message: `the new markup for “${def.name}” left out the data-doodle-prop of ${quotedList(carried)}: it was carried over from the old main to the element in the same place, so instances keep their values. get_component shows where it went; write data-doodle-prop in the markup to say where a prop goes, or data-doodle-prop="" on an element to bind nothing there.`,
     })
   }
   const kept = new Set(def.props.map((prop) => prop.name))
@@ -1034,7 +1034,7 @@ function reportBindings(
     : ''
   store.issue(def.mainFrameId, {
     code: 'prop_unbound',
-    message: `“${def.name}” has no ${one ? 'prop' : 'props'} ${quotedList(lost)} after this update: no element of its markup binds ${one ? 'it' : 'them'} with data-doop-prop (data-doop-if only shows or hides an element)${used}. Values instances set are kept and come back once bound again: put data-doop-prop="${lost[0]}" on the element that shows it and update_component again, or leave ${one ? 'it' : 'them'} out of props to drop ${one ? 'it' : 'them'} for good.`,
+    message: `“${def.name}” has no ${one ? 'prop' : 'props'} ${quotedList(lost)} after this update: no element of its markup binds ${one ? 'it' : 'them'} with data-doodle-prop (data-doodle-if only shows or hides an element)${used}. Values instances set are kept and come back once bound again: put data-doodle-prop="${lost[0]}" on the element that shows it and update_component again, or leave ${one ? 'it' : 'them'} out of props to drop ${one ? 'it' : 'them'} for good.`,
   })
 }
 
@@ -1214,7 +1214,7 @@ export interface InsertInput {
   frameId: string
   component: string
   props?: Record<string, string>
-  /** inside or beside this element (a data-doop-id or selector); the page body when unset */
+  /** inside or beside this element (a data-doodle-id or selector); the page body when unset */
   target?: string
   position?: InstancePosition
 }
@@ -1251,7 +1251,7 @@ function insertAt(html: string, markup: string, target: string | undefined, posi
     const doc = parseHtml(html, { sourceCodeLocationInfo: true })
     const el = findElement(doc, target)
     const location = el?.sourceCodeLocation
-    if (!location) fail(`no element “${target}” in this frame — use a data-doop-id from get_frame`)
+    if (!location) fail(`no element “${target}” in this frame — use a data-doodle-id from get_frame`)
     if (position === 'before')
       return splice(html, [{ start: location.startOffset, end: location.startOffset, text: markup }])
     if (position === 'after')

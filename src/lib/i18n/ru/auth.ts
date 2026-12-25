@@ -102,16 +102,16 @@ export const auth: Catalog['auth'] = {
   editorConnectBadLink: 'Ссылка неполная или создана не расширением Doodle. Начните заново из редактора.',
   cliConnectTitle: 'Подключить Doodle CLI',
   cliConnectBody:
-    'Doodle CLI на {name} сможет открывать и менять холсты от имени {email}. Продолжайте, только если вы только что выполнили там doop login. Отключение в разделе «Настройки → Подключить ИИ».',
+    'Doodle CLI на {name} сможет открывать и менять холсты от имени {email}. Продолжайте, только если вы только что выполнили там doodle login. Отключение в разделе «Настройки → Подключить ИИ».',
   cliConnectAllow: 'Подключить CLI',
   cliConnectSentTitle: 'Вернитесь в терминал',
   cliConnectSentBody: 'CLI завершит вход. Затем вкладку можно закрыть.',
   cliConnectOpen: 'Завершите в терминале',
   cliConnectCodeTitle: 'Вставьте код в терминал',
   cliConnectCodeBody: 'Одноразовый код действует две минуты и только в том терминале, который его запросил.',
-  cliConnectFailed: 'Не удалось подключить CLI. Повторите doop login.',
-  cliConnectBadLink: 'Ссылка неполная или создана не в Doodle CLI. Повторите doop login.',
-  cliDeviceEnterBody: 'Введите код из терминала после команды doop login --device.',
+  cliConnectFailed: 'Не удалось подключить CLI. Повторите doodle login.',
+  cliConnectBadLink: 'Ссылка неполная или создана не в Doodle CLI. Повторите doodle login.',
+  cliDeviceEnterBody: 'Введите код из терминала после команды doodle login --device.',
   cliDeviceCodeLabel: 'Код',
   cliDeviceContinue: 'Продолжить',
   cliDeviceConfirmBody:
@@ -121,6 +121,6 @@ export const auth: Catalog['auth'] = {
   cliDeviceApprovedBody: 'Doodle CLI на {name} завершит вход автоматически. Вкладку можно закрыть.',
   cliDeviceDeniedTitle: 'Вход отменён',
   cliDeviceDeniedBody: 'CLI не подключён. Вкладку можно закрыть.',
-  cliDeviceUnknown: 'Нет запроса на вход с таким кодом. Сверьте код с терминалом или повторите doop login --device.',
+  cliDeviceUnknown: 'Нет запроса на вход с таким кодом. Сверьте код с терминалом или повторите doodle login --device.',
   cliDeviceTooMany: 'Слишком много неверных кодов. Повторите через несколько минут.',
 }

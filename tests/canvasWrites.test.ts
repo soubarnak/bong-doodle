@@ -202,7 +202,7 @@ describe('browser saves', () => {
   it('reprepares a save against a component changed during the render', async () => {
     const { component } = createComponentFromHtml(canvasId, { name: 'Chip', html: '<b>Old</b>' }, user)
     const frame = screen()
-    const pending = save(frame, { html: large(`<doop-use component="${component.id}"></doop-use>`) })
+    const pending = save(frame, { html: large(`<doodle-use component="${component.id}"></doodle-use>`) })
     updateComponent(canvasId, component.id, { html: '<b>Fresh</b>' }, user)
     await pending
     expect(frame.html).toContain('Fresh')
@@ -231,15 +231,16 @@ describe('browser saves', () => {
 })
 
 describe('a browser save of a large frame of components', () => {
-  const uses = Array.from({ length: 400 }, (_, at) => `<doop-use component="Tag" label="Row ${at}"></doop-use>`).join(
-    '',
-  )
+  const uses = Array.from(
+    { length: 400 },
+    (_, at) => `<doodle-use component="Tag" label="Row ${at}"></doodle-use>`,
+  ).join('')
 
   afterEach(() => vi.restoreAllMocks())
 
   /** A frame with its map, as a page read leaves one (server/store.ts `takeStoredHtml`). */
   function screen(body = uses) {
-    createComponentFromHtml(canvasId, { name: 'Tag', html: '<b class="tag" data-doop-prop="label">New</b>' }, agent)
+    createComponentFromHtml(canvasId, { name: 'Tag', html: '<b class="tag" data-doodle-prop="label">New</b>' }, agent)
     const frame = actions.createFrame(canvasId, { name: 'Screen', html: doc(`<p>before</p>${body}`) }, user)!
     keepFrameMap(frame, restingMap(frame.html, store.getComponents(canvasId)).map)
     expect(frame.html.length).toBeGreaterThan(32 * 1024)
@@ -256,12 +257,12 @@ describe('a browser save of a large frame of components', () => {
     for (const [from, to] of [
       ['<p>before</p>', '<p>after</p>'],
       ['>Row 7<', '>Row seven<'],
-      ['<p>after</p>', '<p>after</p><doop-use component="Tag" label="Added"></doop-use>'],
+      ['<p>after</p>', '<p>after</p><doodle-use component="Tag" label="Added"></doodle-use>'],
     ] as const) {
       const html = frame.html.replace(from, () => to)
       const whole = prepareFrameHtml(store.getCanvas(canvasId)!, frame.id, html, user.name, frame.html).html
       await save(frame, html)
-      if (!to.includes('doop-use')) expect(frame.html).toBe(whole)
+      if (!to.includes('doodle-use')) expect(frame.html).toBe(whole)
       expect(sourceOf(frame)).toBe(resting(frame))
     }
     expect(frame.html).toMatch(/<p>after<\/p><b class="tag"[^>]*>Added<\/b>/)
@@ -282,7 +283,7 @@ describe('a browser save of a large frame of components', () => {
     const frame = screen()
     const run = vi.spyOn(Piscina.prototype, 'run')
     /* a component's main moves in */
-    const main = `<i data-doop-component="${store.getComponents(canvasId)[0]!.id}">Main</i>`
+    const main = `<i data-doodle-component="${store.getComponents(canvasId)[0]!.id}">Main</i>`
     await save(frame, frame.html.replace('<p>before</p>', `<p>before</p>${main}`))
     expect(run).toHaveBeenCalledOnce()
   })
@@ -344,10 +345,10 @@ describe('a browser save of a large frame of components', () => {
 
   it('reads to an agent by the name a component has now', () => {
     const frame = screen()
-    expect(compactFrameHtml(frame)).toContain('<doop-use component="Tag"')
+    expect(compactFrameHtml(frame)).toContain('<doodle-use component="Tag"')
     const [def] = store.getComponents(canvasId)
     store.saveComponent(canvasId, { ...def!, name: 'Badge' })
-    expect(compactFrameHtml(frame)).toContain('<doop-use component="Badge"')
+    expect(compactFrameHtml(frame)).toContain('<doodle-use component="Badge"')
     expect(compactFrameHtml(frame)).not.toContain('component="Tag"')
     expect(instancesIn(frame)[0]).toMatchObject({ component: 'Badge' })
   })
@@ -387,7 +388,7 @@ describe('large direct HTML edits', () => {
 
   it('charges worker parses, broadcasts on commit and rolls back with the request', async () => {
     const { component } = createComponentFromHtml(canvasId, { name: 'Chip', html: '<b>Chip</b>' }, user)
-    const frame = large(`<doop-use component="${component.id}"></doop-use>`)
+    const frame = large(`<doodle-use component="${component.id}"></doodle-use>`)
     const prior = frame.html
     const run = vi.spyOn(Piscina.prototype, 'run')
     try {
@@ -991,7 +992,7 @@ describe('streams through the canvas write entry', () => {
       user,
     )
     const refusedFrame = actions.createFrame(canvasId, { name: 'Too heavy' }, agent)!
-    actions.appendFrameHtml(refusedFrame.id, doc(`<doop-use component="${def.id}"></doop-use>`), agent, {
+    actions.appendFrameHtml(refusedFrame.id, doc(`<doodle-use component="${def.id}"></doodle-use>`), agent, {
       start: true,
     })
     updateComponent(canvasId, def.id, { html: `<div class="pill">Fresh</div>` }, user)
@@ -1024,7 +1025,7 @@ describe('settling idle streams', () => {
       user,
     )
     const frame = actions.createFrame(canvasId, { name: `${name} page` }, agent)!
-    actions.appendFrameHtml(frame.id, doc(`<doop-use component="${def.id}"></doop-use>`), agent, { start: true })
+    actions.appendFrameHtml(frame.id, doc(`<doodle-use component="${def.id}"></doodle-use>`), agent, { start: true })
     updateComponent(canvasId, def.id, { html: `<div class="pill">Fresh</div>` }, user)
     return frame
   }
@@ -1173,7 +1174,7 @@ describe('design tokens through the canvas write entry', () => {
       canvasId,
       {
         name: 'Large',
-        html: doc(`<p data-doop-theme="dark" style="color:var(--color-ink)">old</p>${'x'.repeat(40_000)}`),
+        html: doc(`<p data-doodle-theme="dark" style="color:var(--color-ink)">old</p>${'x'.repeat(40_000)}`),
       },
       user,
     )!
@@ -1224,10 +1225,10 @@ describe('design tokens through the canvas write entry', () => {
     )
     actions.setTokens(canvasId, [{ name: ink.name, themes: { dark: '#eee' } }], user)
     await rename
-    expect(frame.html).toContain('data-doop-theme="night"')
+    expect(frame.html).toContain('data-doodle-theme="night"')
     expect(store.getTokens(canvasId)[0]?.themes).toEqual({ night: '#eee' })
     request.rollback()
-    expect(frame.html).toContain('data-doop-theme="dark"')
+    expect(frame.html).toContain('data-doodle-theme="dark"')
     expect(store.getTokens(canvasId)[0]?.themes).toEqual({ dark: '#eee' })
   })
 
@@ -1454,7 +1455,7 @@ describe('component definitions through the canvas write entry', () => {
       type: 'create-components',
       entries: [
         { name: 'Badge', html: '<b class="badge">New</b>' },
-        { name: 'Card', html: '<div class="card"><doop-use component="Nowhere"></doop-use></div>' },
+        { name: 'Card', html: '<div class="card"><doodle-use component="Nowhere"></doodle-use></div>' },
       ],
       actor: user,
     })
@@ -1603,7 +1604,7 @@ describe('instances through the canvas write entry', () => {
       actor: user,
     })
     expect(placed.instanceId).not.toBe('')
-    expect(placed.frame.html).toContain('data-doop-instance=')
+    expect(placed.frame.html).toContain('data-doodle-instance=')
     const changed = await runCanvasWrite(canvasId, {
       type: 'change-instances',
       frameId: page.id,
@@ -1795,7 +1796,7 @@ describe('the background queue through the canvas write entry', () => {
     await propagation.whenIdle()
     restore()
     logged.mockRestore()
-    const kept = pages.filter((page) => holdsChip(page.id, 'data-doop-instance='))
+    const kept = pages.filter((page) => holdsChip(page.id, 'data-doodle-instance='))
     expect(kept).toHaveLength(1)
     expect(updatedFrames()).not.toContain(kept[0]!.id)
     expect(updatedFrames()).toHaveLength(2)
@@ -1888,7 +1889,7 @@ describe('the background queue through the canvas write entry', () => {
     request.rollback()
     await propagation.whenIdle()
     expect(propagation.pendingFrames(canvasId)).toBe(0)
-    for (const page of pages) expect(holdsChip(page.id, 'data-doop-instance=')).toBe(true)
+    for (const page of pages) expect(holdsChip(page.id, 'data-doodle-instance=')).toBe(true)
     expect(sent).toEqual([])
   })
 })

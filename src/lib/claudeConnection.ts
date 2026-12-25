@@ -1,12 +1,12 @@
 import { canUsePublicMcpEndpoint } from './mcpConnection'
 
 type ClaudeExtensionBridge = {
-  __DOOP_CLAUDE_EXTENSION__?: boolean
+  __DOODLE_CLAUDE_EXTENSION__?: boolean
   __TAURI__?: { core: { invoke: (command: string, args: Record<string, unknown>) => Promise<void> } }
 }
 
 const bridge = globalThis as ClaudeExtensionBridge
-export const canAddToClaudeDesktop = () => bridge.__DOOP_CLAUDE_EXTENSION__ === true && !!bridge.__TAURI__?.core
+export const canAddToClaudeDesktop = () => bridge.__DOODLE_CLAUDE_EXTENSION__ === true && !!bridge.__TAURI__?.core
 
 /** Claude's cloud must be able to reach this URL. Don't offer a broken install
  * link for localhost, private IPs or the usual internal-only hostnames. */

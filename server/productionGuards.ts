@@ -1,6 +1,9 @@
+import { formerSpelling } from '../shared/formerNames.ts'
+
 export const KNOWN_PLACEHOLDER_SECRETS: readonly string[] = [
   'change-me-please-not-for-production',
-  'doop-dev-secret-not-for-production',
+  'doodle-dev-secret-not-for-production',
+  formerSpelling('doodle-dev-secret-not-for-production'),
 ]
 
 export interface ProductionSecretInput {

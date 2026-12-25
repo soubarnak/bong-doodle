@@ -39,7 +39,7 @@ export type Entry =
   /* `version`: the frame's `updatedAt` as this history last saved it, what a
      guarded transfer checks before writing over the frame again */
   | { type: 'update'; frameId: string; before: Patch; after: Patch; at: number; discrete?: boolean; version?: number }
-  /* a layer's caption: `elementId` is the `data-doop-id` the rename stamped,
+  /* a layer's caption: `elementId` is the `data-doodle-id` the rename stamped,
      what undo and redo find the element by once a sibling moves it */
   | {
       type: 'layer-name'

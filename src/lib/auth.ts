@@ -29,11 +29,11 @@ async function refreshStaleAuthorizeQuery(): Promise<void> {
 
 /** Runs ahead of the OAuth provider plugin, which reads the page's query for every request. */
 const freshAuthorizeQuery = {
-  id: 'doop-fresh-authorize-query',
+  id: 'doodle-fresh-authorize-query',
   fetchPlugins: [
     {
-      id: 'doop-fresh-authorize-query',
-      name: 'doop-fresh-authorize-query',
+      id: 'doodle-fresh-authorize-query',
+      name: 'doodle-fresh-authorize-query',
       hooks: {
         async onRequest<T extends { method?: string }>(context: T): Promise<T> {
           if (context.method !== 'GET') await refreshStaleAuthorizeQuery()

@@ -59,7 +59,7 @@ async function hasOwnAgent(userId: string): Promise<boolean> {
 }
 
 /** The client of the agent this person connected most recently ("Claude
- *  Code (doop)", "Cursor"…), from its OAuth client, for opening that
+ *  Code (doodle)", "Cursor"…), from its OAuth client, for opening that
  *  agent with a prompt. Undefined when none ever connected. */
 export async function latestAgentClient(userId: string): Promise<string | undefined> {
   const [row] = await db

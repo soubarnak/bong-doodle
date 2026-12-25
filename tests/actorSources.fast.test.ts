@@ -65,7 +65,7 @@ describe('the third-party code in the actor’s bundle, as a lockfile resolves i
   })
 
   it('resolves a saved graph without installing the checkout', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'doop-actor-lock-'))
+    const dir = mkdtempSync(join(tmpdir(), 'doodle-actor-lock-'))
     try {
       copyFileSync('scripts/actor-sources.mjs', join(dir, 'actor-sources.mjs'))
       writeFileSync(join(dir, 'bun.lock'), lock(base))

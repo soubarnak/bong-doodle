@@ -9,7 +9,7 @@ export const DRAFT_OPTIONS = [1, 2, 3, 4] as const
 /** a whole number of drafts, at least one */
 export type DraftCount = number
 export const DEFAULT_DRAFTS: DraftCount = 3
-export const DRAFTS_STORAGE_KEY = 'doop-home-drafts'
+export const DRAFTS_STORAGE_KEY = 'doodle-home-drafts'
 
 const MAX_CANVAS_NAME = 48
 

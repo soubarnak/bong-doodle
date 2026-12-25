@@ -297,7 +297,9 @@ describe('the feeder of an actor canvas', () => {
     played.renderedFrames
       .mockResolvedValueOnce(rendered([actorFrame(one!, '<main><h1>New one</h1></main>')], { remaining: [two!] }))
       .mockResolvedValueOnce(
-        rendered([actorFrame(two!, '<main data-doop-lost-use></main>')], { failed: [{ id: two!, message: 'budget' }] }),
+        rendered([actorFrame(two!, '<main data-doodle-lost-use></main>')], {
+          failed: [{ id: two!, message: 'budget' }],
+        }),
       )
     vi.spyOn(console, 'error').mockImplementation(() => {})
     await host.applyCommittedWrite(canvasId, {
@@ -451,7 +453,9 @@ describe('the feeder of an actor canvas', () => {
       const activity = activityOf(canvasId).length
       /* the actor's annotation: the version a step on, the author kept */
       const after = { ...before, updatedAt: before.updatedAt + 1 }
-      played.renderedFrames.mockResolvedValue(rendered([{ ...after, html: '<main data-doop-id="abc123">one</main>' }]))
+      played.renderedFrames.mockResolvedValue(
+        rendered([{ ...after, html: '<main data-doodle-id="abc123">one</main>' }]),
+      )
       await lateReply(
         { type: 'stamp-element-id', frameId: one!, selector: 'body > main', by: 'Bob', elementId: 'abc123' },
         {
@@ -595,7 +599,7 @@ describe('the feeder of an actor canvas', () => {
     const frames = Array.from({ length: copies }, () =>
       actions.createFrame(
         canvasId,
-        { name: 'Uses', html: '<main><doop-use component="Badge"></doop-use>' + pad + '</main>' },
+        { name: 'Uses', html: '<main><doodle-use component="Badge"></doodle-use>' + pad + '</main>' },
         ada,
       )!,
     )
@@ -721,7 +725,7 @@ describe('the feeder of an actor canvas', () => {
   it('retries an actor page read with the new definition if a commit lands during expansion', async () => {
     const { user, commit } = await badge(padding)
     store.getCanvas(canvasId)!.frameStore = 'actor'
-    actorRows.set(user.id, { ...user, html: '<main><doop-use component="Badge"></doop-use>' + padding + '</main>' })
+    actorRows.set(user.id, { ...user, html: '<main><doodle-use component="Badge"></doodle-use>' + padding + '</main>' })
     unloadHtml(user)
     const sentToWorker = dispatched()
     const loading = store.load(canvasId)
@@ -741,7 +745,10 @@ describe('the feeder of an actor canvas', () => {
     const later = canvas.frames.filter((frame) => frames.includes(frame))[1]!
     const edit = renamed(later.id, 'Newest', 11)
     for (const frame of frames) {
-      actorRows.set(frame.id, { ...frame, html: '<main><doop-use component="Badge"></doop-use>' + padding + '</main>' })
+      actorRows.set(frame.id, {
+        ...frame,
+        html: '<main><doodle-use component="Badge"></doodle-use>' + padding + '</main>',
+      })
       unloadHtml(frame)
     }
     const sentToWorker = dispatched()
@@ -759,7 +766,7 @@ describe('the feeder of an actor canvas', () => {
     const { user } = await badge(padding)
     const canvas = store.getCanvas(canvasId)!
     canvas.frameStore = 'actor'
-    actorRows.set(user.id, { ...user, html: '<main><doop-use component="Badge"></doop-use>' + padding + '</main>' })
+    actorRows.set(user.id, { ...user, html: '<main><doodle-use component="Badge"></doodle-use>' + padding + '</main>' })
     const send = vi.spyOn(Piscina.prototype, 'run')
     for (let pass = 0; pass < 2; pass++) {
       unloadHtml(user)
@@ -1188,9 +1195,15 @@ describe('the actor host, as #655 was reviewed', () => {
         replacedLeftOut: false,
       },
     } satisfies RunResult)
-    const doop: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
+    const doodle: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
     await runOperation('chunk', canvasId, () =>
-      runCanvasWrite(canvasId, { type: 'append-frame-html', frameId, chunk: '<main><h1>Li', actor: doop, start: true }),
+      runCanvasWrite(canvasId, {
+        type: 'append-frame-html',
+        frameId,
+        chunk: '<main><h1>Li',
+        actor: doodle,
+        start: true,
+      }),
     )
   }
 
@@ -1321,7 +1334,7 @@ describe('the actor host, as #655 was reviewed', () => {
     const inner = createComponentFromHtml(canvasId, { name: 'Inner', html: '<b class="inner">In</b>' }, ada).component
     const outer = createComponentFromHtml(
       canvasId,
-      { name: 'Outer', html: '<div class="outer"><doop-use component="Inner"></doop-use></div>' },
+      { name: 'Outer', html: '<div class="outer"><doodle-use component="Inner"></doodle-use></div>' },
       ada,
     ).component
     await propagation.whenIdle()

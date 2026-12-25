@@ -32,10 +32,10 @@ const RULES: ReadonlyArray<readonly [RegExp, AgentBrand]> = [
   [/visual studio code|vscode/, 'microsoft'],
   [/\bgrok|\bxai\b/, 'grok'],
   [/opencode/, 'opencode'],
-  /* Mistral Vibe's clients are `vibe`, `mistral-vibe`, `Vibe (doop)`: the word
+  /* Mistral Vibe's clients are `vibe`, `mistral-vibe`, `Vibe (doodle)`: the word
      itself, never a part of one */
   [/mistral|(^|[^a-z])vibe([^a-z]|$)/, 'mistral'],
-  /* Pi's clients are `pi`, `pi-doop`, `pi-mcp-doop`: the word, never a part of one */
+  /* Pi's clients are `pi`, `pi-doodle`, `pi-mcp-doodle`: the word, never a part of one */
   [/(^|[^a-z])pi([^a-z]|$)/, 'pi'],
 ]
 

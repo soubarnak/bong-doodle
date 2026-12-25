@@ -66,7 +66,7 @@ describe('Tailwind classes in a component’s CSS', () => {
     expect(rawCss).toContain('padding: 16px')
     /* scoped on the instance root itself: the scope joins the whole first compound, never the
        escape's digit alone (`.\32:where(…) xl\:p-4` names a descendant and misses the root) */
-    expect(css).toContain(String.raw`.\32 xl\:p-4:where([data-doop-instance="cmp"])`)
+    expect(css).toContain(String.raw`.\32 xl\:p-4:where([data-doodle-instance="cmp"])`)
     expect(css).not.toContain(String.raw`.\32:where`)
   })
 })

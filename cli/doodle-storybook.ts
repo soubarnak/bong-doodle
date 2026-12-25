@@ -1,11 +1,11 @@
 /**
- * doop-storybook: a Storybook only this machine reaches (localhost, behind a VPN) into Doodle
+ * doodle-storybook: a Storybook only this machine reaches (localhost, behind a VPN) into Doodle
  * components. It renders the stories here, with the Playwright or Puppeteer the project already
  * has, captures them the way Doodle's server does, and sends the captures to Doodle's
  * `import_storybook` over MCP with an agent key. Spec: .context/specs/storybook-import.md.
  *
- *   node doop-storybook.mjs list <storybook url>
- *   DOOP_KEY=… node doop-storybook.mjs push <storybook url> --canvas <id> [--server <origin>]
+ *   node doodle-storybook.mjs list <storybook url>
+ *   DOODLE_KEY=… node doodle-storybook.mjs push <storybook url> --canvas <id> [--server <origin>]
  *       [--only "Components/Button,Components/Card"] [--match <regex>]
  *
  * Built to public/cli/doodle-storybook.mjs by scripts/build-storybook-cli.mjs; served by Doodle.
@@ -13,6 +13,7 @@
 import { createRequire } from 'node:module'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { currentSettings } from '../shared/formerNames.ts'
 import { acquireComponent, type ComponentCapture, type StoryTab } from '../shared/storybookAcquire.ts'
 import { CAPTURE_ROOT_ATTR, storybookPage, type StoryCommand } from '../shared/storybookCapture.ts'
 import { groupComponents, parseStoryIndex, storybookBase, type StorybookComponent } from '../shared/storybookIndex.ts'
@@ -23,7 +24,7 @@ const MAX_BATCH_BYTES = 8_000_000
 const VIEWPORT = { width: 1280, height: 900 }
 
 function fail(message: string): never {
-  console.error(`doop-storybook: ${message}`)
+  console.error(`doodle-storybook: ${message}`)
   process.exit(1)
 }
 
@@ -178,10 +179,11 @@ async function callTool(server: string, key: string, name: string, args: Record<
       jsonrpc: '2.0',
       id: 1,
       method: 'tools/call',
-      params: { name, arguments: { agent_name: 'doop-storybook', ...args } },
+      params: { name, arguments: { agent_name: 'doodle-storybook', ...args } },
     }),
   })
-  if (response.status === 401) fail('Doodle refused the key: make one in Settings → Agent keys and pass it as DOOP_KEY')
+  if (response.status === 401)
+    fail('Doodle refused the key: make one in Settings → Agent keys and pass it as DOODLE_KEY')
   if (!response.ok) fail(`Doodle answered ${response.status}: ${(await response.text()).slice(0, 300)}`)
   const body = (await response.json()) as {
     result?: { content: { type: string; text?: string }[]; isError?: boolean }
@@ -257,9 +259,9 @@ async function readComponents(raw: string): Promise<{ base: URL; components: Sto
 async function main() {
   const [command, url, ...args] = process.argv.slice(2)
   if (!command || !url || !['list', 'push'].includes(command)) {
-    console.log('usage: doop-storybook list <storybook url>')
+    console.log('usage: doodle-storybook list <storybook url>')
     console.log(
-      '       DOOP_KEY=… doop-storybook push <storybook url> --canvas <id> [--server <origin>] [--only "A,B"] [--match <regex>]',
+      '       DOODLE_KEY=… doodle-storybook push <storybook url> --canvas <id> [--server <origin>] [--only "A,B"] [--match <regex>]',
     )
     process.exit(command ? 1 : 0)
   }
@@ -272,7 +274,7 @@ async function main() {
     return
   }
   const canvasId = flag(args, '--canvas') ?? fail('pass --canvas <id> (the canvas’s id is in its URL: /c/<id>)')
-  const key = process.env.DOOP_KEY ?? flag(args, '--key') ?? fail('pass an agent key as DOOP_KEY')
+  const key = currentSettings(process.env).DOODLE_KEY ?? flag(args, '--key') ?? fail('pass an agent key as DOODLE_KEY')
   const server = flag(args, '--server') ?? 'https://doodle.bongbetic.com'
   const only = flag(args, '--only')
     ?.split(',')

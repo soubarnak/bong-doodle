@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url'
  */
 
 const MIGRATIONS = fileURLToPath(new URL('../../server/db/migrations', import.meta.url))
-const PREFIX = 'doop-pglite-unit-'
+const PREFIX = 'doodle-pglite-unit-'
 const SWEEP_AFTER_MS = 24 * 60 * 60 * 1000
 
 export async function migratedPglite(): Promise<PGlite> {

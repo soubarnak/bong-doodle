@@ -14,6 +14,7 @@ import {
 } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
 import { open, seal } from '../secretBox.ts'
+import { currentMarkup, currentMarkupIn } from '../../shared/formerNames.ts'
 import type { ActorKind, CanvasGuide, CanvasPageInfo, FrameApproval } from '../../shared/types.ts'
 import type { FrameStatus } from '../../shared/frameStatuses.ts'
 import type { AutomationRunState, AutomationTrigger, Schedule, Step } from '../../shared/automations.ts'
@@ -35,6 +36,21 @@ const sealedText = customType<{ data: string; driverData: string }>({
   toDriver: (value) => seal(value),
   fromDriver: (value) => open(value),
 })
+
+/** Markup, or prose about it for agents. Rows written before the product was renamed carry its former
+ *  attributes and tags: they are read under the current ones and stay as they are until next saved. */
+const markup = customType<{ data: string; driverData: string }>({
+  dataType: () => 'text',
+  fromDriver: currentMarkup,
+})
+
+/** JSON with markup in it, read the same way. */
+const markupJson = <Value>(name: string) =>
+  customType<{ data: Value; driverData: string }>({
+    dataType: () => 'jsonb',
+    toDriver: (value) => JSON.stringify(value),
+    fromDriver: (value) => currentMarkupIn((typeof value === 'string' ? JSON.parse(value) : value) as Value),
+  })(name)
 
 /** ActivityKit tokens are delivery secrets: never return them through read APIs. */
 export const liveActivities = pgTable('live_activities', {
@@ -244,7 +260,7 @@ export const workspaceMembers = pgTable(
   (t) => [primaryKey({ columns: [t.workspaceId, t.userId] }), index('workspace_members_user_idx').on(t.userId)],
 )
 
-/** An invitation to someone who has no doop account yet. Accepted
+/** An invitation to someone who has no doodle account yet. Accepted
  *  automatically the moment an account with that email is created; a seat
  *  is only billed from then on. */
 export const workspaceInvites = pgTable(
@@ -373,7 +389,7 @@ export const frames = pgTable(
     height: doublePrecision('height').notNull(),
     /** A missing actor row was recovered before its assets. A restart must still repair them. */
     assetRefsPending: boolean('asset_refs_pending'),
-    html: text('html').notNull(),
+    html: markup('html').notNull(),
     createdAt: bigint('created_at', { mode: 'number' }).notNull(),
     updatedAt: bigint('updated_at', { mode: 'number' }).notNull(),
     updatedBy: text('updated_by').notNull(),
@@ -428,7 +444,7 @@ export const frameVersions = pgTable(
     id: text('id').primaryKey(),
     frameId: text('frame_id').notNull(),
     canvasId: text('canvas_id').notNull(),
-    html: text('html').notNull(),
+    html: markup('html').notNull(),
     width: doublePrecision('width').notNull(),
     height: doublePrecision('height').notNull(),
     savedAt: bigint('saved_at', { mode: 'number' }).notNull(),
@@ -441,7 +457,7 @@ export const frameVersions = pgTable(
 )
 
 /** Design-sync keys: the write-only capability behind the /ingest endpoint.
- *  An app embeds the doop-sync snippet with a key's secret, and its live
+ *  An app embeds the doodle-sync snippet with a key's secret, and its live
  *  screens land on ONE canvas as frames — the secret grants no reads and no
  *  other writes, so shipping it in an internal app's bundle is safe. `id` is
  *  the public handle (stamped into synced frame HTML to match page → frame);
@@ -472,7 +488,7 @@ export const storybookSources = pgTable(
     canvasId: text('canvas_id').notNull(),
     url: text('url').notNull(),
     /** the components picked, and what each became */
-    components: jsonb('components').$type<StorybookSourceComponent[]>().notNull(),
+    components: markupJson<StorybookSourceComponent[]>('components').notNull(),
     /** tokens this source made, which a sync may update (any other token of the name is left alone) */
     tokens: jsonb('tokens').$type<string[]>().notNull(),
     /** the last run's outcome per component, for the import section */
@@ -654,7 +670,7 @@ export const comments = pgTable(
   {
     id: text('id').primaryKey(),
     canvasId: text('canvas_id').notNull(),
-    /* element comment: the frame + the element's data-doop-id + snippet;
+    /* element comment: the frame + the element's data-doodle-id + snippet;
        frame comment: the frame and a design point; canvas comment: no frame,
        a page and a world point instead. `selector` is the positional CSS path
        comments were anchored by before element ids: read once at boot to
@@ -663,7 +679,7 @@ export const comments = pgTable(
     elementId: text('element_id'),
     elementOrigin: jsonb('element_origin').$type<{ x: number; y: number }>(),
     selector: text('selector'),
-    snippet: text('snippet').notNull(),
+    snippet: markup('snippet').notNull(),
     pageId: text('page_id'),
     x: doublePrecision('x'),
     y: doublePrecision('y'),
@@ -827,7 +843,7 @@ export const guidelines = pgTable(
   {
     canvasId: text('canvas_id').notNull(),
     name: text('name').notNull(),
-    markdown: text('markdown').notNull(),
+    markdown: markup('markdown').notNull(),
     /* pretty display name; null = show the slug */
     title: text('title'),
     updatedAt: bigint('updated_at', { mode: 'number' }).notNull(),
@@ -849,17 +865,17 @@ export const components = pgTable(
     id: text('id').notNull(),
     name: text('name').notNull(),
     description: text('description').notNull(),
-    template: text('template').notNull(),
-    css: text('css').notNull(),
-    rawCss: text('raw_css').notNull(),
-    head: jsonb('head').$type<string[]>().notNull(),
-    props: jsonb('props').$type<ComponentProp[]>().notNull(),
-    slots: jsonb('slots').$type<ComponentSlot[]>().notNull(),
+    template: markup('template').notNull(),
+    css: markup('css').notNull(),
+    rawCss: markup('raw_css').notNull(),
+    head: markupJson<string[]>('head').notNull(),
+    props: markupJson<ComponentProp[]>('props').notNull(),
+    slots: markupJson<ComponentSlot[]>('slots').notNull(),
     rev: integer('rev').notNull(),
     /** `ComponentDef.renderRev`: the revision instances are marked with. Null means `rev` */
     renderRev: integer('render_rev'),
     mainFrameId: text('main_frame_id'),
-    code: jsonb('code').$type<ComponentCode>(),
+    code: markupJson<ComponentCode>('code'),
     source: jsonb('source').$type<NonNullable<ComponentDef['source']>>(),
     communityOrigin: jsonb('community_origin').$type<NonNullable<ComponentDef['communityOrigin']>>(),
     /** Retired: revisions live in `component_revisions`. Neither read nor written; kept, with
@@ -889,10 +905,10 @@ export const componentRevisions = pgTable(
     rev: integer('rev').notNull(),
     /** `ComponentSnapshot.renderRev`; null means `rev` */
     renderRev: integer('render_rev'),
-    template: text('template').notNull(),
-    rawCss: text('raw_css').notNull(),
-    head: jsonb('head').$type<string[]>().notNull(),
-    props: jsonb('props').$type<ComponentProp[]>().notNull(),
+    template: markup('template').notNull(),
+    rawCss: markup('raw_css').notNull(),
+    head: markupJson<string[]>('head').notNull(),
+    props: markupJson<ComponentProp[]>('props').notNull(),
     savedAt: bigint('saved_at', { mode: 'number' }).notNull(),
     savedBy: text('saved_by').notNull(),
   },
@@ -910,13 +926,13 @@ export const libraryComponents = pgTable(
     id: text('id').notNull(),
     name: text('name').notNull(),
     description: text('description').notNull(),
-    template: text('template').notNull(),
-    css: text('css').notNull(),
-    rawCss: text('raw_css').notNull(),
-    head: jsonb('head').$type<string[]>().notNull(),
-    props: jsonb('props').$type<ComponentProp[]>().notNull(),
-    slots: jsonb('slots').$type<ComponentSlot[]>().notNull(),
-    code: jsonb('code').$type<ComponentCode>(),
+    template: markup('template').notNull(),
+    css: markup('css').notNull(),
+    rawCss: markup('raw_css').notNull(),
+    head: markupJson<string[]>('head').notNull(),
+    props: markupJson<ComponentProp[]>('props').notNull(),
+    slots: markupJson<ComponentSlot[]>('slots').notNull(),
+    code: markupJson<ComponentCode>('code'),
     /** nested components from other libraries: component id → library canvas id */
     nested: jsonb('nested').$type<Record<string, string>>(),
     rev: integer('rev').notNull(),
@@ -935,7 +951,7 @@ export const guidelineVersions = pgTable(
     id: text('id').primaryKey(),
     canvasId: text('canvas_id').notNull(),
     name: text('name').notNull(),
-    markdown: text('markdown').notNull(),
+    markdown: markup('markdown').notNull(),
     savedAt: bigint('saved_at', { mode: 'number' }).notNull(),
     savedBy: text('saved_by').notNull(),
   },
@@ -973,7 +989,7 @@ export const memoryReferences = pgTable(
     canvasId: text('canvas_id').notNull(),
     frameId: text('frame_id').notNull(),
     title: text('title').notNull(),
-    html: text('html').notNull(),
+    html: markup('html').notNull(),
     width: doublePrecision('width').notNull(),
     height: doublePrecision('height').notNull(),
     pinnedBy: text('pinned_by').notNull(),

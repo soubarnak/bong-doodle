@@ -120,7 +120,7 @@ const OVERLAY_FIT = 0.94
 /**
  * The prototype player: the frame fills the viewport (letterboxed, scaled to
  * fit) and its interactions run. Each frame's runtime reports triggers as
- * `doop:proto-action`; the player keeps the history stack, the overlays and
+ * `doodle:proto-action`; the player keeps the history stack, the overlays and
  * the transitions, which animate two stacked iframes. Frames stay live: an
  * edit streaming into one re-renders here as it does on the canvas.
  *
@@ -177,7 +177,7 @@ export function PrototypePlayer({
     for (const entry of overlaysRef.current) {
       if (!entry.anchor || !anchorPoints.current.has(entry.key) || next.some(({ key }) => key === entry.key)) continue
       anchorPoints.current.delete(entry.key)
-      postToFrame(windows.current.get(entry.anchor.senderKey), { type: 'doop:proto-track-anchor', anchorId: null })
+      postToFrame(windows.current.get(entry.anchor.senderKey), { type: 'doodle:proto-track-anchor', anchorId: null })
     }
     overlaysRef.current = next
     setOverlaysState(next)
@@ -350,7 +350,7 @@ export function PrototypePlayer({
     if (!replacing && anchor?.id !== undefined) {
       anchorPoints.current.set(entry.key, anchor.trigger)
       postToFrame(windows.current.get(anchor.senderKey), {
-        type: 'doop:proto-track-anchor',
+        type: 'doodle:proto-track-anchor',
         anchorId: anchor.id,
         overlayKey: entry.key,
       })
@@ -449,7 +449,7 @@ export function PrototypePlayer({
     if (syncUrl) history.replaceState(protoHistoryState(startFrameId, depth), '', prototypeUrl(startFrameId))
   }
 
-  function run(data: Extract<FrameMessage, { type: 'doop:proto-action' }>, senderKey: number) {
+  function run(data: Extract<FrameMessage, { type: 'doodle:proto-action' }>, senderKey: number) {
     const interaction = sanitizeInteraction(data.interaction)
     if (!interaction) return
     /* any other interaction leaves a held press pending: release checks the
@@ -576,11 +576,11 @@ export function PrototypePlayer({
       const letter = e.altKey || e.shiftKey ? '' : pressedKey(e)
       if (letter === 'c' && handlers.current.commentKey(win)) return
       if (letter === 'f' && handlers.current.fullScreenKey(win)) return
-      postToFrame(win, { type: 'doop:proto-key', key: e.key })
+      postToFrame(win, { type: 'doodle:proto-key', key: e.key })
     }
     const onUp = () => handlers.current.release()
     /* the side buttons over the player's own bar and letterbox; over a screen
-       its runtime hears them and sends doop:proto-step */
+       its runtime hears them and sends doodle:proto-step */
     const releaseSideButtons = takeSideButtons((direction) => handlers.current.sideStep(direction))
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('pointerup', onUp)
@@ -648,7 +648,7 @@ export function PrototypePlayer({
   }
 
   function flashHotspots() {
-    for (const win of windows.current.values()) postToFrame(win, { type: 'doop:proto-hotspots' })
+    for (const win of windows.current.values()) postToFrame(win, { type: 'doodle:proto-hotspots' })
   }
 
   const current = stack.at(-1)!
@@ -705,27 +705,27 @@ export function PrototypePlayer({
     onMessage: (data: FrameMessage) => {
       /* a covered screen is switched off, but an action it sent before the
          switch reached it must not act over the screen on top */
-      if (data.type === 'doop:proto-action') {
+      if (data.type === 'doodle:proto-action') {
         if (topEntry()?.key === entry.key) run(data, entry.key)
-      } else if (data.type === 'doop:proto-anchor') {
+      } else if (data.type === 'doodle:proto-anchor') {
         const overlay = overlaysRef.current.find(({ key }) => key === data.overlayKey)
         if (overlay?.anchor?.senderKey !== entry.key || !anchorPoints.current.has(overlay.key)) return
         const rect = sanitizeRect(data.rect)
         if (!rect) return
         anchorPoints.current.set(overlay.key, rect)
         placeAnchoredOverlays()
-      } else if (data.type === 'doop:proto-release') release()
+      } else if (data.type === 'doodle:proto-release') release()
       /* a wheel the screen had no use for scrolls the screen itself, where it
          is larger than the player: a gesture that began on the screen's own
          document never reaches this scroller by itself */
-      else if (data.type === 'doop:proto-wheel') {
+      else if (data.type === 'doodle:proto-wheel') {
         const { deltaX, deltaY } = data
         if (Number.isFinite(deltaX) && Number.isFinite(deltaY))
           wrappers.current.get(entry.key)?.scrollBy(deltaX, deltaY)
       }
       /* Escape with the focus in a screen: the same overlay-first path as a
          key pressed on the player itself */
-      else if (data.type === 'doop:esc') escape()
+      else if (data.type === 'doodle:esc') escape()
     },
   })
 
@@ -1195,7 +1195,7 @@ let switchRequests = 0
 
 /** Offer a key to the screen's own key interactions; true when one took it. */
 async function askKey(win: Window, key: string): Promise<boolean> {
-  const reply = await askFrameWindow(win, 'doop:proto-key', { key }, KEY_REPLY_MS)
+  const reply = await askFrameWindow(win, 'doodle:proto-key', { key }, KEY_REPLY_MS)
   return reply?.handled === true
 }
 
@@ -1246,7 +1246,7 @@ function ProtoScreen({
     latest.current = { onReady, onMessage, onFullScreen, onSideButton, register, takeFocus }
   })
 
-  /* the `doop:proto` switch this screen is waiting on, when its reply is
+  /* the `doodle:proto` switch this screen is waiting on, when its reply is
      also the moment the screen should take the focus */
   const focusOnSwitch = useRef<string | null>(null)
   useEffect(() => {
@@ -1277,22 +1277,22 @@ function ProtoScreen({
     const unsubscribe = onFrameMessage(screenWindow, (data) => {
       const win = screenWindow()
       if (!win || win === replaced) return
-      if (data.type === 'doop:frame-ready') {
+      if (data.type === 'doodle:frame-ready') {
         if (!port) {
           const channel = new MessageChannel()
           channel.port1.onmessage = onPortMessage
           port = channel.port1
-          postToFrame(win, { type: 'doop:runtime-port' }, [channel.port2])
+          postToFrame(win, { type: 'doodle:runtime-port' }, [channel.port2])
         }
         latest.current.register(key, win)
         setBooted(true)
-      } else if (data.type === 'doop:html-result') {
+      } else if (data.type === 'doodle:html-result') {
         setRendered((n) => n + 1)
         if (!first) return
         first = false
         setShown(true)
         latest.current.onReady(key)
-      } else if (data.type === 'doop:proto-result') {
+      } else if (data.type === 'doodle:proto-result') {
         if (data.reqId === focusOnSwitch.current) {
           focusOnSwitch.current = null
           iframeRef.current?.focus()
@@ -1316,7 +1316,7 @@ function ProtoScreen({
   const { html } = useComposedFrame(frame?.html ?? '')
   useEffect(() => {
     /* every answer counts (see `rendered`), so this one is heard as a message, not awaited */
-    if (booted && ready) postToFrame(iframeRef.current?.contentWindow, { type: 'doop:html', html, reqId: 'proto' })
+    if (booted && ready) postToFrame(iframeRef.current?.contentWindow, { type: 'doodle:html', html, reqId: 'proto' })
   }, [booted, ready, html])
 
   useEffect(() => {
@@ -1333,7 +1333,7 @@ function ProtoScreen({
     const handed = interactive && latest.current.takeFocus()
     const takesFocus = interactive && (handed || (screenHasFocus() && focused !== iframe))
     focusOnSwitch.current = takesFocus ? reqId : null
-    postToFrame(iframe.contentWindow, { type: 'doop:proto', on: interactive, reqId })
+    postToFrame(iframe.contentWindow, { type: 'doodle:proto', on: interactive, reqId })
   }, [shown, interactive])
 
   if (!frame || !layout) return <div className="text-body text-code-ink/70">{t('panels.protoDeleted')}</div>

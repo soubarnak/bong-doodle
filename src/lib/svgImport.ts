@@ -1,7 +1,7 @@
 /**
  * An SVG file becomes editable vector layers, the way Figma imports one:
  * every shape (`path`, `rect`, `circle`, `ellipse`, `line`, `polyline`,
- * `polygon`) is baked, transforms and all, into one `svg[data-doop-drawing="path"]`
+ * `polygon`) is baked, transforms and all, into one `svg[data-doodle-drawing="path"]`
  * the path editor opens; `<g>` nesting becomes groups; `<use>` is expanded;
  * fills, strokes, gradients and clips come along. Text and images stay as
  * they are, one layer each. The result is a standalone canvas element whose

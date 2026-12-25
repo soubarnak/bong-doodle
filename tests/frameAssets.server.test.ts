@@ -164,7 +164,7 @@ it('blocks a split data URL on the browser append endpoint', async () => {
 
 it('blocks new inline component CSS, instance values and replacements that complete a data URL', async () => {
   const path = `/api/canvases/${canvas.id}/components`
-  const html = '<span data-doop-prop="label">data:image/png;pending</span>'
+  const html = '<span data-doodle-prop="label">data:image/png;pending</span>'
   expect((await owner.post(path, { name: 'Bad', html, css: `.x{background:url(${image})}` })).status).toBe(400)
   const created = await owner.post(path, { name: 'Good', html, props: [{ name: 'label', type: 'text' }] })
   expect(created.status).toBe(200)
@@ -196,7 +196,7 @@ it('rehosts sync snapshots before comparison, without changing an unchanged repl
   expect(saved.html).not.toContain(';base64,')
   expect(saved.html).toContain('.woff2')
   expect(saved.html).toContain('.png')
-  expect(saved.html).toContain('doop-sync-page')
+  expect(saved.html).toContain('doodle-sync-page')
   expect(await (await send(html)).json()).toMatchObject({ frameId: first.frameId, unchanged: true })
   expect((await send('<img src="data:video/mp4;base64,AAAA">')).status).toBe(422)
 })

@@ -62,7 +62,7 @@ export const Settings: Story = {
         <CardRow
           label="Webhook URL"
           controlWidth="lg"
-          control={<Input placeholder="https://hooks.example.com/doop" />}
+          control={<Input placeholder="https://hooks.example.com/doodle" />}
         />
         <CardRow label="Created">
           <span className="text-body text-ink-soft">2d ago</span>
@@ -223,8 +223,8 @@ export const Loading: Story = {
 export const Code: Story = {
   render: () => (
     <div className="flex max-w-[520px] flex-col gap-3">
-      <CodeBlock text="claude mcp add --transport http doop https://doodle.bongbetic.com/mcp" />
-      <CodeBlock density="rail" text="claude mcp add --transport http doop https://doodle.bongbetic.com/mcp" />
+      <CodeBlock text="claude mcp add --transport http doodle https://doodle.bongbetic.com/mcp" />
+      <CodeBlock density="rail" text="claude mcp add --transport http doodle https://doodle.bongbetic.com/mcp" />
     </div>
   ),
 }

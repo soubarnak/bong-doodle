@@ -3,7 +3,7 @@ import type { Frame as PageFrame } from 'puppeteer-core'
 /**
  * Font readiness for server renders. The load event is not a font signal: a
  * face declared in a linked stylesheet (a frame's Google Fonts `<link
- * data-doop-webfonts>`, any imported stylesheet) is requested only when
+ * data-doodle-webfonts>`, any imported stylesheet) is requested only when
  * layout first needs it, and Chrome fires `load` without waiting for that
  * request, so a capture taken then shows the fallback (every face Doodle
  * writes is `font-display: swap`). `document.fonts.ready` alone does not

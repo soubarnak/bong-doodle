@@ -166,7 +166,7 @@ Use request_files for this — batch what you need; you have a couple of rounds.
 
 Then produce a single COMPLETE, self-contained HTML document that faithfully renders this screen:
 - Translate the component structure and its styling into real inline <style> CSS, using the palette, fonts and tokens you found — not defaults, not guesses.
-- The document's width is given in the request. Choose the natural height for the content and declare it as the LAST line of your output, an HTML comment: <!-- doop-height: 900 -->
+- The document's width is given in the request. Choose the natural height for the content and declare it as the LAST line of your output, an HTML comment: <!-- doodle-height: 900 -->
 - Dynamic data (user names, table rows, dates) gets realistic, specific placeholder values — never lorem ipsum or "Item 1". Static marketing copy comes from the source, verbatim.
 - Reproduce the ENTIRE page top to bottom — every section the source renders (hero, features, FAQ, footer, all of it). A truncated page is a failed reconstruction; declare the true height.
 - No <script> tags, no external CSS or JS. Google Fonts via <link> are allowed when the source names a font (check _document/layout for font loading).
@@ -237,7 +237,7 @@ export function extractHtml(blocks: { type: string; text?: string }[]): { html: 
   const raw = (fenced ? fenced[1]! : text).trim()
   const html = normalizeToDocument(raw)
   if (!html) throw new Error('the model returned no HTML document')
-  const height = Math.min(8000, Math.max(480, Number(html.match(/doop-height:\s*(\d+)/)?.[1]) || 900))
+  const height = Math.min(8000, Math.max(480, Number(html.match(/doodle-height:\s*(\d+)/)?.[1]) || 900))
   return { html, height }
 }
 
@@ -349,7 +349,7 @@ const ORIGIN = env.BETTER_AUTH_URL
 
 /** Transplant the repository's real image assets: every src="repo:<path>"
  *  the model emitted is fetched through the connection and re-hosted in
- *  doop's asset store, so private-repo logos and screenshots render for
+ *  doodle's asset store, so private-repo logos and screenshots render for
  *  every viewer. Unresolvable refs collapse to a transparent pixel rather
  *  than a broken image. */
 async function resolveRepoAssets(conn: GithubConnection, html: string, pathSet: Set<string>): Promise<string> {
@@ -882,7 +882,7 @@ export function repoCardTask(card: AgentTask, brief: { width?: number; guideline
     return 'This screen is committed HTML: finish the card with no html and it lands as it is.'
   const what =
     screen.kind === 'page' ? 'page top to bottom' : `${screen.kind} as an isolated library card with its key variants`
-  return `Read ${screen.sourcePath} and what it imports, plus the theme, global CSS and locale files that shape it. Then write ONE complete self-contained HTML document, exactly ${brief.width}px wide, that renders this ${what}: real palette and fonts from the code, the real copy verbatim, realistic data, no <script>. Reference repository images as src="repo:path/in/tree" and they are copied in. End with <!-- doop-height: N -->.`
+  return `Read ${screen.sourcePath} and what it imports, plus the theme, global CSS and locale files that shape it. Then write ONE complete self-contained HTML document, exactly ${brief.width}px wide, that renders this ${what}: real palette and fonts from the code, the real copy verbatim, realistic data, no <script>. Reference repository images as src="repo:path/in/tree" and they are copied in. End with <!-- doodle-height: N -->.`
 }
 
 const HARNESS_TOOLS: Anthropic.Tool[] = [
@@ -916,7 +916,7 @@ const HARNESS_TOOLS: Anthropic.Tool[] = [
   },
 ]
 
-const HARNESS_SYSTEM = `You are Doodle's designer, importing a product into a Doodle canvas from its GitHub repository. Fidelity to the real product is the whole job: never invent the brand or the copy. For every card, investigate with read_repo_files first (styling: theme and token modules, global CSS, tailwind config; copy: locale and content files; shared layout like nav and footer), then deliver it with finish_repo_card. Do the design-system card first; follow what it found in every screen. Each screen is ONE self-contained HTML document with real inline CSS, no <script>, ending with <!-- doop-height: N -->. Finish every card, or fail it with a reason.`
+const HARNESS_SYSTEM = `You are Doodle's designer, importing a product into a Doodle canvas from its GitHub repository. Fidelity to the real product is the whole job: never invent the brand or the copy. For every card, investigate with read_repo_files first (styling: theme and token modules, global CSS, tailwind config; copy: locale and content files; shared layout like nav and footer), then deliver it with finish_repo_card. Do the design-system card first; follow what it found in every screen. Each screen is ONE self-contained HTML document with real inline CSS, no <script>, ending with <!-- doodle-height: N -->. Finish every card, or fail it with a reason.`
 
 /**
  * Repo cards on a connection that runs whole agent sessions (the Claude Plan

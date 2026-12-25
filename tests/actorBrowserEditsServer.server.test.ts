@@ -124,7 +124,7 @@ describe.skipIf(!ACTORS)('browser edits on a canvas its actor writes', { timeout
 
   it('sends a name the canvas lacks back to the app API', async () => {
     const socket = await actorSocket(frame.id)
-    expect(await socket.edit(frame.id, { html: '<doop-use component="Nowhere"></doop-use>' })).toMatchObject({
+    expect(await socket.edit(frame.id, { html: '<doodle-use component="Nowhere"></doodle-use>' })).toMatchObject({
       type: 'error',
       code: 'needs',
       names: ['Nowhere'],

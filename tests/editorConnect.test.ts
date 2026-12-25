@@ -7,10 +7,10 @@ const STATE = '0123456789abcdef0123456789abcdef'
 
 describe('editorRedirect', () => {
   it('takes the deep link of every editor the extension runs in', () => {
-    expect(editorRedirect('vscode://doop.doop/auth')?.editor).toBe('VS Code')
-    expect(editorRedirect('cursor://doop.doop/auth')?.editor).toBe('Cursor')
-    expect(editorRedirect('vscode-insiders://Doop.Doop/auth')?.editor).toBe('VS Code Insiders')
-    expect(editorRedirect('vscode://doop.doop/auth?windowId=2')?.editor).toBe('VS Code')
+    expect(editorRedirect('vscode://bongbetic.bong-doodle/auth')?.editor).toBe('VS Code')
+    expect(editorRedirect('cursor://bongbetic.bong-doodle/auth')?.editor).toBe('Cursor')
+    expect(editorRedirect('vscode-insiders://Bongbetic.Bong-Doodle/auth')?.editor).toBe('VS Code Insiders')
+    expect(editorRedirect('vscode://bongbetic.bong-doodle/auth?windowId=2')?.editor).toBe('VS Code')
   })
 
   it('refuses anything that would hand the code to someone else', () => {
@@ -18,10 +18,10 @@ describe('editorRedirect', () => {
       'https://doodle.bongbetic.com/auth',
       'https://evil.test/auth',
       'vscode://other.extension/auth',
-      'vscode://doop.doop/other',
-      'vscode://doop.doop.evil.test/auth',
-      'vscode://user@doop.doop/auth',
-      'vscode://doop.doop:80/auth',
+      'vscode://bongbetic.bong-doodle/other',
+      'vscode://bongbetic.bong-doodle.evil.test/auth',
+      'vscode://user@bongbetic.bong-doodle/auth',
+      'vscode://bongbetic.bong-doodle:80/auth',
       'javascript:alert(1)',
       'not a url',
       '',
@@ -32,9 +32,9 @@ describe('editorRedirect', () => {
 
 describe('parseEditorConnectQuery', () => {
   it('needs a state and an editor link', () => {
-    const redirect = encodeURIComponent('vscode://doop.doop/auth')
+    const redirect = encodeURIComponent('vscode://bongbetic.bong-doodle/auth')
     expect(parseEditorConnectQuery(`?redirect=${redirect}&state=${STATE}`)).toEqual({
-      redirect: 'vscode://doop.doop/auth',
+      redirect: 'vscode://bongbetic.bong-doodle/auth',
       state: STATE,
     })
     expect(parseEditorConnectQuery(`?redirect=${redirect}`)).toBeNull()
@@ -45,7 +45,9 @@ describe('parseEditorConnectQuery', () => {
 
 describe('editorCallbackURL', () => {
   it('adds the code and state and keeps what the editor put on its link', () => {
-    const url = new URL(editorCallbackURL({ redirect: 'vscode://doop.doop/auth?windowId=2', state: STATE }, 'c0de'))
+    const url = new URL(
+      editorCallbackURL({ redirect: 'vscode://bongbetic.bong-doodle/auth?windowId=2', state: STATE }, 'c0de'),
+    )
     expect(url.protocol).toBe('vscode:')
     expect(url.pathname).toBe('/auth')
     expect(url.searchParams.get('windowId')).toBe('2')

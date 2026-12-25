@@ -59,7 +59,7 @@ export function registerExportTools(server: McpServer, ctx: ToolContext): void {
           {
             type: 'resource' as const,
             resource: {
-              uri: `doop://canvas/${canvas.id}/${encodeURIComponent(fileName)}`,
+              uri: `doodle://canvas/${canvas.id}/${encodeURIComponent(fileName)}`,
               mimeType: 'application/pdf',
               blob: pdf.toString('base64'),
             },
@@ -98,7 +98,7 @@ export function registerExportTools(server: McpServer, ctx: ToolContext): void {
           {
             type: 'resource' as const,
             resource: {
-              uri: `doop://canvas/${canvas.id}/${encodeURIComponent(fileName)}`,
+              uri: `doodle://canvas/${canvas.id}/${encodeURIComponent(fileName)}`,
               mimeType: 'application/pdf',
               blob: result.pdf.toString('base64'),
             },

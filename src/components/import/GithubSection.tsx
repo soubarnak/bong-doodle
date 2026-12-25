@@ -20,7 +20,7 @@ import { Note } from '../ui/note'
 import { t as translate, useT } from '../../lib/i18n'
 import { errorNoteCls } from './notes'
 
-/* GitHub as an import source: one click installs the doop GitHub App on the
+/* GitHub as an import source: one click installs the doodle GitHub App on the
    repos you pick and you land back here on a repo picker — no tokens to
    copy. Pasting a fine-grained PAT stays as the fallback when the app isn't
    configured (self-hosters) or someone prefers it. Credentials stay on the

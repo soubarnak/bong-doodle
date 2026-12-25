@@ -60,7 +60,7 @@ export function mountExportRoutes(app: express.Express): void {
 
   /* Print-ready PDF/X of frames (printExport.ts): the same frame selection as
      export.pdf, plus ?bleed=<mm>&marks=0|1&pdfx=x4|x1a&black=0|1&profile=<id>. What preflight
-     found travels in X-Doop-Export-Warnings, as for the other exports. */
+     found travels in X-Doodle-Export-Warnings, as for the other exports. */
   app.get('/api/canvases/:id/export-print.pdf', loadCanvas, async (req, res) => {
     const canvas = await requireCanvas(req, res, req.params.id, 'view')
     if (!canvas) return
@@ -90,7 +90,7 @@ export function mountExportRoutes(app: express.Express): void {
       res.set('Cache-Control', 'no-store')
       /* the toast lists these under the download (src/lib/frameExport.ts) */
       const warnings = result.warnings.map((w) => `${w.frameName}: ${w.message}`)
-      res.set('X-Doop-Export-Warnings', encodeURIComponent(JSON.stringify(warnings)))
+      res.set('X-Doodle-Export-Warnings', encodeURIComponent(JSON.stringify(warnings)))
       return res.send(result.pdf)
     } catch (e) {
       if (e instanceof print.PrintFrameSizeError) return res.status(400).json({ error: e.message })

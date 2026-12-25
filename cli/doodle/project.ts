@@ -2,21 +2,35 @@ import { createHash } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { formerSpelling } from '../../shared/formerNames.ts'
 import type { Connection } from './client.ts'
 import { CliError, EXIT, usage } from './errors.ts'
 
 /**
  * What the CLI keeps on disk.
  *
- * - `~/.config/doop/credentials.json` (0600): an agent key per server, written by `doop login`.
- * - `.doop/config.json`: the canvas a directory is linked to. Meant to be committed.
- * - `.doop/state.json`: which local file is which frame, and the hash of the HTML both sides
+ * - `~/.config/doodle/credentials.json` (0600): an agent key per server, written by `doodle login`.
+ * - `.doodle/config.json`: the canvas a directory is linked to. Meant to be committed.
+ * - `.doodle/state.json`: which local file is which frame, and the hash of the HTML both sides
  *   last agreed on. A push or pull compares against it to tell a local edit from a canvas edit.
- *   Per checkout, so `.doop/.gitignore` keeps it out of the repository.
+ *   Per checkout, so `.doodle/.gitignore` keeps it out of the repository.
  */
 
 const DEFAULT_SERVER = 'https://doodle.bongbetic.com'
-export const PROJECT_DIR = '.doop'
+export const PROJECT_DIR = '.doodle'
+
+/** The project folder in `root`: the one a checkout linked before the rename still has, until it gets a new one. */
+function projectDir(root: string): string {
+  return currentOrFormer(root, PROJECT_DIR)
+}
+
+/** `name` in `base`, or what it was called before when only that is there. */
+function currentOrFormer(base: string, name: string): string {
+  const current = join(base, name)
+  const former = join(base, formerSpelling(name))
+  return !existsSync(current) && existsSync(former) ? former : current
+}
+
 /** what is per checkout or generated: the state, screenshots and expanded frames */
 const GITIGNORE = 'state.json\ncomments-seen.json\nshots/\nexpanded/\n'
 
@@ -61,7 +75,7 @@ export interface Project {
   frames: Record<string, TrackedFrame>
   /** tracked components by their files' shared path without the extension */
   components: Record<string, TrackedComponent>
-  /** the newest comment `doop wait` has reported or started from: the next wait reports what
+  /** the newest comment `doodle wait` has reported or started from: the next wait reports what
    *  came after it, so a comment left between two waits is not lost. It is kept in its own
    *  file (`saveCommentsSeen`), never in state.json */
   commentsSeenAt?: number
@@ -69,7 +83,7 @@ export interface Project {
 
 interface Credentials {
   current?: string
-  /** `minted`: the key was made for this machine by a browser sign-in, so `doop logout`
+  /** `minted`: the key was made for this machine by a browser sign-in, so `doodle logout`
    *  deletes it on the server too. A key the person brought themselves is only forgotten. */
   servers: Record<string, { key: string; minted?: boolean }>
 }
@@ -87,7 +101,7 @@ function readJson<T>(path: string): T | undefined {
   }
 }
 
-/** Writes through a file beside it, so another doop process never reads half of it. */
+/** Writes through a file beside it, so another doodle process never reads half of it. */
 function writeJson(path: string, value: unknown): void {
   mkdirSync(dirname(path), { recursive: true })
   const partial = `${path}.${process.pid}.tmp`
@@ -99,7 +113,7 @@ function writeJson(path: string, value: unknown): void {
 /* Credentials                                                         */
 
 export function credentialsPath(env: NodeJS.ProcessEnv): string {
-  const base = env.DOOP_CONFIG_DIR ?? join(env.XDG_CONFIG_HOME ?? join(homedir(), '.config'), 'doop')
+  const base = env.DOODLE_CONFIG_DIR ?? currentOrFormer(env.XDG_CONFIG_HOME ?? join(homedir(), '.config'), 'doodle')
   return join(base, 'credentials.json')
 }
 
@@ -158,26 +172,26 @@ function detectAgentName(env: NodeJS.ProcessEnv): string {
   return 'Doodle CLI'
 }
 
-/** The name people see beside the work: `--agent`, `DOOP_AGENT_NAME`, else the harness's. */
+/** The name people see beside the work: `--agent`, `DOODLE_AGENT_NAME`, else the harness's. */
 export function resolveAgentName(env: NodeJS.ProcessEnv, options: { agent?: string }): string {
-  return options.agent ?? env.DOOP_AGENT_NAME ?? detectAgentName(env)
+  return options.agent ?? env.DOODLE_AGENT_NAME ?? detectAgentName(env)
 }
 
 export interface ConnectionOptions {
   server?: string
   agent?: string
-  /** a key given on the command line (`doop login --key`) */
+  /** a key given on the command line (`doodle login --key`) */
   key?: string
 }
 
 /** A key that came with the command and belongs to no server: `--key`, else the environment. */
 function looseKey(env: NodeJS.ProcessEnv, options: ConnectionOptions): string | undefined {
-  return options.key ?? (env.DOOP_API_KEY || env.DOOP_KEY || undefined)
+  return options.key ?? (env.DOODLE_API_KEY || env.DOODLE_KEY || undefined)
 }
 
-/** The server its holder pointed a loose key at: `--server`, `DOOP_SERVER`, else doodle.bongbetic.com. */
+/** The server its holder pointed a loose key at: `--server`, `DOODLE_SERVER`, else doodle.bongbetic.com. */
 export function pointedServer(env: NodeJS.ProcessEnv, options: ConnectionOptions): string {
-  return normalizeServer(options.server ?? (env.DOOP_SERVER || undefined) ?? DEFAULT_SERVER)
+  return normalizeServer(options.server ?? (env.DOODLE_SERVER || undefined) ?? DEFAULT_SERVER)
 }
 
 /** The server a command talks to. A linked directory names its own (doodle.bongbetic.com when its
@@ -185,18 +199,18 @@ export function pointedServer(env: NodeJS.ProcessEnv, options: ConnectionOptions
  *  a key in the environment goes where it was pointed, and only without one is it the server
  *  last signed in to. */
 export function resolveServer(env: NodeJS.ProcessEnv, options: ConnectionOptions, project: Project | null): string {
-  const named = options.server ?? (env.DOOP_SERVER || undefined)
+  const named = options.server ?? (env.DOODLE_SERVER || undefined)
   if (named) return normalizeServer(named)
   if (project) return normalizeServer(project.config.server ?? DEFAULT_SERVER)
   return looseKey(env, options) ? DEFAULT_SERVER : normalizeServer(readCredentials(env).current ?? DEFAULT_SERVER)
 }
 
 /**
- * The key for `server`. A key saved by `doop login` belongs to the server it was saved for. A
+ * The key for `server`. A key saved by `doodle login` belongs to the server it was saved for. A
  * key from the environment or the command line belongs to no server, so it goes only where its
- * holder pointed it: `--server`, `DOOP_SERVER`, or doodle.bongbetic.com when neither is set. It is never
- * sent to a server that only a file names (a `.doop/config.json` that came with a cloned
- * repository, a canvas URL handed to `doop link`): that would hand an account's key to
+ * holder pointed it: `--server`, `DOODLE_SERVER`, or doodle.bongbetic.com when neither is set. It is never
+ * sent to a server that only a file names (a `.doodle/config.json` that came with a cloned
+ * repository, a canvas URL handed to `doodle link`): that would hand an account's key to
  * whoever wrote the file. Where a saved key is used in its place, the connection says so.
  */
 export function resolveConnection(env: NodeJS.ProcessEnv, options: ConnectionOptions, server: string): Connection {
@@ -208,13 +222,13 @@ export function resolveConnection(env: NodeJS.ProcessEnv, options: ConnectionOpt
     throw new CliError(
       `the agent key was not sent to ${server}: nothing but a file or a URL names that server`,
       EXIT.auth,
-      `if you trust it, name it yourself with --server ${server} or DOOP_SERVER=${server}`,
+      `if you trust it, name it yourself with --server ${server} or DOODLE_SERVER=${server}`,
     )
   if (!key)
     throw new CliError(
       `no agent key for ${server}`,
       EXIT.auth,
-      'run `doop login`, or set DOOP_API_KEY to an agent key from Settings → Agent keys',
+      'run `doodle login`, or set DOODLE_API_KEY to an agent key from Settings → Agent keys',
     )
   return {
     server,
@@ -242,19 +256,19 @@ function checked(project: Project): Project {
   const outside = paths.find((path) => typeof path !== 'string' || !inside(project.root, path))
   if (outside !== undefined)
     throw new CliError(
-      `.doop names a path outside this directory: ${String(outside)}`,
+      `.doodle names a path outside this directory: ${String(outside)}`,
       EXIT.error,
-      'fix `dir` in .doop/config.json (a folder inside the project), or delete .doop/state.json',
+      'fix `dir` in .doodle/config.json (a folder inside the project), or delete .doodle/state.json',
     )
   return project
 }
 
 export function findProject(cwd: string): Project | null {
   for (let dir = resolve(cwd); ; dir = dirname(dir)) {
-    const config = readJson<ProjectConfig>(join(dir, PROJECT_DIR, 'config.json'))
+    const config = readJson<ProjectConfig>(join(projectDir(dir), 'config.json'))
     if (config) {
       const state = readJson<SavedState>(statePath(dir))
-      /* a mark an older doop kept in state.json still counts until a wait writes its own */
+      /* a mark an older doodle kept in state.json still counts until a wait writes its own */
       const commentsSeenAt = readCommentsSeen(dir, config.canvas) ?? state?.commentsSeenAt
       return checked({
         root: dir,
@@ -279,13 +293,13 @@ export function createProject(root: string, config: ProjectConfig): Project {
     components: kept?.components ?? {},
     ...(kept?.commentsSeenAt === undefined ? {} : { commentsSeenAt: kept.commentsSeenAt }),
   })
-  writeJson(join(root, PROJECT_DIR, 'config.json'), config)
-  writeFileSync(join(root, PROJECT_DIR, '.gitignore'), GITIGNORE)
+  writeJson(join(projectDir(root), 'config.json'), config)
+  writeFileSync(join(projectDir(root), '.gitignore'), GITIGNORE)
   saveState(project)
   return project
 }
 
-/** state.json: what was pulled or pushed. `commentsSeenAt` is only read, from older doops. */
+/** state.json: what was pulled or pushed. `commentsSeenAt` is only read, from older doodles. */
 type SavedState = Partial<Pick<Project, 'frames' | 'components' | 'commentsSeenAt'>>
 
 /** comments-seen.json: the comment mark, and the canvas it is a mark on. */
@@ -295,11 +309,11 @@ interface CommentsSeen {
 }
 
 function statePath(root: string): string {
-  return join(root, PROJECT_DIR, 'state.json')
+  return join(projectDir(root), 'state.json')
 }
 
 function commentsSeenPath(root: string): string {
-  return join(root, PROJECT_DIR, 'comments-seen.json')
+  return join(projectDir(root), 'comments-seen.json')
 }
 
 /** The mark, when it is one on this canvas: a directory linked to another canvas starts again. */
@@ -312,8 +326,8 @@ export function saveState(project: Project): void {
   writeJson(statePath(project.root), { frames: project.frames, components: project.components })
 }
 
-/** Moves the comment mark forward. It has a file of its own because `doop wait` runs for
- *  minutes, often beside a `doop push` that tracks new files: nothing the wait writes can
+/** Moves the comment mark forward. It has a file of its own because `doodle wait` runs for
+ *  minutes, often beside a `doodle push` that tracks new files: nothing the wait writes can
  *  then put back the frames and components it read when it started. */
 export function saveCommentsSeen(project: Project, at: number): void {
   const canvas = project.config.canvas
@@ -326,7 +340,7 @@ export function requireProject(project: Project | null): Project {
   if (!project)
     throw usage(
       'this directory is not linked to a canvas',
-      'run `doop link <canvas id, name or URL>` first (`doop canvases` lists them)',
+      'run `doodle link <canvas id, name or URL>` first (`doodle canvases` lists them)',
     )
   return project
 }
@@ -337,11 +351,11 @@ export function projectPath(project: Project, cwd: string, file: string): string
 }
 
 export function shotsDir(project: Project): string {
-  return join(project.root, PROJECT_DIR, 'shots')
+  return join(projectDir(project.root), 'shots')
 }
 
 export function expandedDir(project: Project): string {
-  return join(project.root, PROJECT_DIR, 'expanded')
+  return join(projectDir(project.root), 'expanded')
 }
 
 /** Where a canvas's components are kept, beside its frames. */

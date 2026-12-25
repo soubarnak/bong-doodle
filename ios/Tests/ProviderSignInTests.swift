@@ -16,20 +16,20 @@ enum ProviderSignInChecks {
         expect(ProviderSignIn(provider: .github, challenge: attempt.challenge).startURL(on: selfHosted).absoluteString
                 == "https://doodle.example.com:8443/desktop/signin?provider=github&challenge=0123456789abcdef0123456789abcdef", "GitHub start URL")
 
-        // Only a doop://auth link answering this attempt's challenge releases its token.
-        let token = attempt.token(from: URL(string: "doop://auth?token=tok-1&challenge=0123456789abcdef0123456789abcdef&to=%2F")!)
+        // Only a doodle://auth link answering this attempt's challenge releases its token.
+        let token = attempt.token(from: URL(string: "doodle://auth?token=tok-1&challenge=0123456789abcdef0123456789abcdef&to=%2F")!)
         expect(token == "tok-1", "matching challenge releases the token")
-        expect(attempt.token(from: URL(string: "DOOP://AUTH?challenge=0123456789abcdef0123456789abcdef&token=tok-2")!) == "tok-2", "scheme and host are case-insensitive")
-        for link in ["doop://auth?token=tok&challenge=ffffffffffffffffffffffffffffffff",
-                     "doop://auth?token=tok",
-                     "doop://auth?token=&challenge=0123456789abcdef0123456789abcdef",
-                     "doop://other?token=tok&challenge=0123456789abcdef0123456789abcdef",
+        expect(attempt.token(from: URL(string: "DOODLE://AUTH?challenge=0123456789abcdef0123456789abcdef&token=tok-2")!) == "tok-2", "scheme and host are case-insensitive")
+        for link in ["doodle://auth?token=tok&challenge=ffffffffffffffffffffffffffffffff",
+                     "doodle://auth?token=tok",
+                     "doodle://auth?token=&challenge=0123456789abcdef0123456789abcdef",
+                     "doodle://other?token=tok&challenge=0123456789abcdef0123456789abcdef",
                      "https://doodle.bongbetic.com/auth?token=tok&challenge=0123456789abcdef0123456789abcdef",
-                     "doop://auth"] {
+                     "doodle://auth"] {
             expect(attempt.token(from: URL(string: link)!) == nil, "rejects \(link)")
         }
         // A duplicated challenge parameter cannot smuggle a foreign one in behind the real one.
-        expect(attempt.token(from: URL(string: "doop://auth?token=tok&challenge=ffffffffffffffffffffffffffffffff&challenge=0123456789abcdef0123456789abcdef")!) == nil,
+        expect(attempt.token(from: URL(string: "doodle://auth?token=tok&challenge=ffffffffffffffffffffffffffffffff&challenge=0123456789abcdef0123456789abcdef")!) == nil,
                "first challenge wins")
 
         // Fresh challenges: 32 hex digits, different every time.

@@ -1,22 +1,23 @@
 /**
- * doop: Doodle from a shell, for coding agents and scripts.
+ * doodle: Doodle from a shell, for coding agents and scripts.
  *
  * Shaped for a process that has a filesystem: frames and components are pulled to local files
  * and pushed back, screenshots and exports land on disk and only their path is printed, and
- * `doop wait` blocks until a person on the canvas asks for something. Frame HTML travels as
+ * `doodle wait` blocks until a person on the canvas asks for something. Frame HTML travels as
  * files over the agent API (`/api/v1`, cli/doodle/api.ts); everything else calls the MCP tools
- * over plain HTTP (`/mcp`, cli/doodle/client.ts), and any tool is reachable as `doop call <tool>`.
+ * over plain HTTP (`/mcp`, cli/doodle/client.ts), and any tool is reachable as `doodle call <tool>`.
  * Both take an agent key.
  *
- *   doop login --key dpk_…        (or DOOP_API_KEY)
- *   doop link <canvas>            writes .doop/config.json
- *   doop pull                     frames -> designs/*.html
- *   doop push                     changed files -> the canvas
- *   doop screenshot designs/hero.html
+ *   doodle login --key dpk_…        (or DOODLE_API_KEY)
+ *   doodle link <canvas>            writes .doodle/config.json
+ *   doodle pull                     frames -> designs/*.html
+ *   doodle push                     changed files -> the canvas
+ *   doodle screenshot designs/hero.html
  *
- * Built to public/cli/doop.mjs by scripts/build-doodle-cli.mjs and served by Doodle, so a server
+ * Built to public/cli/doodle.mjs by scripts/build-doodle-cli.mjs and served by Doodle, so a server
  * always hands out the CLI that matches its tools. Behaviour: .context/reference/agents.md.
  */
+import { currentSettings } from '../shared/formerNames.ts'
 import { parseCommandLine } from './doodle/args.ts'
 import { asset } from './doodle/assets.ts'
 import { createContext, type Context, type Flags, type Outcome } from './doodle/context.ts'
@@ -31,7 +32,7 @@ import { tokens } from './doodle/tokens.ts'
 import { wait } from './doodle/wait.ts'
 
 /* set by the build; absent when the source is run directly */
-declare const DOOP_CLI_VERSION: string | undefined
+declare const DOODLE_CLI_VERSION: string | undefined
 
 interface Command {
   run(context: Context): Promise<Outcome>
@@ -42,90 +43,92 @@ interface Command {
 const COMMANDS: Record<string, Command> = {
   login: {
     run: login,
-    summary: 'sign in: approve in the browser, or pass an agent key (or set DOOP_API_KEY and skip this)',
+    summary: 'sign in: approve in the browser, or pass an agent key (or set DOODLE_API_KEY and skip this)',
     usage: [
-      'doop login                    opens your browser to approve this machine',
-      'doop login --device           prints a code to enter at <server>/cli/device on any device (SSH, containers)',
-      'doop login --no-browser       prints a link and takes the code it shows, for a machine with no browser',
-      'doop login --key <dpk_…>      an agent key from Settings → Agent keys, for CI',
+      'doodle login                    opens your browser to approve this machine',
+      'doodle login --device           prints a code to enter at <server>/cli/device on any device (SSH, containers)',
+      'doodle login --no-browser       prints a link and takes the code it shows, for a machine with no browser',
+      'doodle login --key <dpk_…>      an agent key from Settings → Agent keys, for CI',
       '  --server <origin> signs in to a self-hosted server',
     ],
   },
-  logout: { run: logout, summary: 'forget the saved key', usage: ['doop logout [--server <origin>]'] },
-  whoami: { run: whoami, summary: 'the account, server and canvas in use', usage: ['doop whoami'] },
-  canvases: { run: canvases, summary: 'canvases this key can open', usage: ['doop canvases'] },
+  logout: { run: logout, summary: 'forget the saved key', usage: ['doodle logout [--server <origin>]'] },
+  whoami: { run: whoami, summary: 'the account, server and canvas in use', usage: ['doodle whoami'] },
+  canvases: { run: canvases, summary: 'canvases this key can open', usage: ['doodle canvases'] },
   link: {
     run: link,
     summary: 'link this directory to a canvas',
-    usage: ['doop link <canvas id, name or URL> [--dir designs]', 'doop link --create "<name>"'],
+    usage: ['doodle link <canvas id, name or URL> [--dir designs]', 'doodle link --create "<name>"'],
   },
   init: {
     run: init,
     summary: 'tell coding agents in this repository about Doodle (AGENTS.md, Claude skill)',
-    usage: ['doop init [--skill]'],
+    usage: ['doodle init [--skill]'],
   },
   guide: {
     run: guide,
     summary: 'how to design in Doodle: read this first',
-    usage: ['doop guide [components|images|prototypes|redesigns|comments-and-agents|export|imported-frames]'],
+    usage: ['doodle guide [components|images|prototypes|redesigns|comments-and-agents|export|imported-frames]'],
   },
-  frames: { run: frames, summary: 'the frames on the canvas', usage: ['doop frames [--ready]'] },
+  frames: { run: frames, summary: 'the frames on the canvas', usage: ['doodle frames [--ready]'] },
   pull: {
     run: pull,
     summary: 'frames and components -> local files',
     usage: [
-      'doop pull                     components and tracked frames (every frame the first time)',
-      'doop pull <frame or file>… [--force]  by name, id or file; --force overwrites local changes',
-      'doop pull --all | --ready     every frame | the ones a person marked ready for dev',
-      'doop pull … --expand          also write each frame as it renders (see `doop expand`)',
+      'doodle pull                     components and tracked frames (every frame the first time)',
+      'doodle pull <frame or file>… [--force]  by name, id or file; --force overwrites local changes',
+      'doodle pull --all | --ready     every frame | the ones a person marked ready for dev',
+      'doodle pull … --expand          also write each frame as it renders (see `doodle expand`)',
     ],
   },
   push: {
     run: push,
     summary: 'local files -> the canvas',
     usage: [
-      'doop push                     every tracked file that changed, components first',
-      'doop push <file>… [--force]   --force overwrites what changed on the canvas',
-      'doop push <new frame.html> [--name "Hero"] [--width 1440] [--height 900] [--page <page>]',
-      'doop push <dir>/components/<new>.html   a new component, with .css and .json beside it',
+      'doodle push                     every tracked file that changed, components first',
+      'doodle push <file>… [--force]   --force overwrites what changed on the canvas',
+      'doodle push <new frame.html> [--name "Hero"] [--width 1440] [--height 900] [--page <page>]',
+      'doodle push <dir>/components/<new>.html   a new component, with .css and .json beside it',
     ],
   },
-  diff: { run: diff, summary: 'local files against the canvas', usage: ['doop diff [file…]'] },
+  diff: { run: diff, summary: 'local files against the canvas', usage: ['doodle diff [file…]'] },
   screenshot: {
     run: screenshot,
     summary: 'render a frame to an image file and print its path',
     usage: [
-      'doop screenshot <frame or frame file> [-o file.jpg] [--scale 2] [--delay-ms 1500]',
-      'doop screenshot <component file> [-o file.png]',
+      'doodle screenshot <frame or frame file> [-o file.jpg] [--scale 2] [--delay-ms 1500]',
+      'doodle screenshot <component file> [-o file.png]',
     ],
   },
   expand: {
     run: expand,
     summary: 'a frame as it renders, components written out, to a file a browser opens',
-    usage: ['doop expand <frame or file>… [-o file.html]'],
+    usage: ['doodle expand <frame or file>… [-o file.html]'],
   },
   inspect: {
     run: inspect,
     summary: 'layout problems in a rendered frame, as data',
-    usage: ['doop inspect <frame or file> [--selector <css>]… [--fail-on-problems]'],
+    usage: ['doodle inspect <frame or file> [--selector <css>]… [--fail-on-problems]'],
   },
   export: {
     run: exportFrames,
     summary: 'frames as PNG, JPG or one PDF, written to disk',
-    usage: ['doop export <frame or file>… | --all  [--format png|jpg|pdf] [--scale 2] [--quality 90] [-o dir or file]'],
+    usage: [
+      'doodle export <frame or file>… | --all  [--format png|jpg|pdf] [--scale 2] [--quality 90] [-o dir or file]',
+    ],
   },
   wait: {
     run: wait,
     summary: 'block until a person leaves feedback or a comment',
-    usage: ['doop wait [--feedback] [--comments] [--frame <frame>] [--timeout 30m] [--interval 5s]'],
+    usage: ['doodle wait [--feedback] [--comments] [--frame <frame>] [--timeout 30m] [--interval 5s]'],
   },
-  status: { run: status, summary: 'show people what you are working on', usage: ['doop status "<one line>"'] },
+  status: { run: status, summary: 'show people what you are working on', usage: ['doodle status "<one line>"'] },
   tokens: {
     run: tokens,
     summary: 'design tokens to and from a file',
     usage: [
-      'doop tokens pull [--format json|css|tailwind|markdown] [-o file]',
-      'doop tokens push <tokens.json> [--prune]',
+      'doodle tokens pull [--format json|css|tailwind|markdown] [-o file]',
+      'doodle tokens push <tokens.json> [--prune]',
     ],
   },
   import: {
@@ -133,13 +136,13 @@ const COMMANDS: Record<string, Command> = {
     summary: 'designs from Paper or JSX files -> frames, converted without a model',
     usage: IMPORT_USAGE,
   },
-  asset: { run: asset, summary: 'upload images, get URLs', usage: ['doop asset upload <file or URL>…'] },
-  tools: { run: tools, summary: 'every MCP tool, or one in full', usage: ['doop tools [name]'] },
+  asset: { run: asset, summary: 'upload images, get URLs', usage: ['doodle asset upload <file or URL>…'] },
+  tools: { run: tools, summary: 'every MCP tool, or one in full', usage: ['doodle tools [name]'] },
   call: {
     run: call,
     summary: 'run any MCP tool',
     usage: [
-      'doop call <tool> [key=text…] [key:=json…] [key@=file…] [\'{"json":"object"}\'] [-] [-o file]',
+      'doodle call <tool> [key=text…] [key:=json…] [key@=file…] [\'{"json":"object"}\'] [-] [-o file]',
       '  key=text is always a string; key:=1440, key:=true or key:=["a","b"] is JSON; key@=hero.html is that file',
     ],
   },
@@ -148,15 +151,15 @@ const COMMANDS: Record<string, Command> = {
 function overview(): string {
   const width = Math.max(...Object.keys(COMMANDS).map((name) => name.length))
   return [
-    'doop: design on a Doodle canvas from the shell',
+    'doodle: design on a Doodle canvas from the shell',
     '',
     ...Object.entries(COMMANDS).map(([name, command]) => `  ${name.padEnd(width)}  ${command.summary}`),
     '',
     'Everywhere: --json (one JSON document on stdout), --canvas <id>, --server <origin>, --agent <name>',
-    'Environment: DOOP_API_KEY, DOOP_SERVER, DOOP_AGENT_NAME',
+    'Environment: DOODLE_API_KEY, DOODLE_SERVER, DOODLE_AGENT_NAME',
     `Exit codes: 0 ok, ${EXIT.error} failed, ${EXIT.usage} usage, ${EXIT.conflict} conflict with the canvas, ${EXIT.auth} not signed in, ${EXIT.notFound} not found, ${EXIT.timeout} wait timed out`,
     '',
-    '`doop <command> --help` shows its usage. New here? `doop guide`.',
+    '`doodle <command> --help` shows its usage. New here? `doodle guide`.',
   ].join('\n')
 }
 
@@ -164,7 +167,7 @@ function parse(argv: string[]): { flags: Flags; positionals: string[] } {
   try {
     return parseCommandLine(argv)
   } catch (error) {
-    throw usage(error instanceof Error ? error.message : String(error), '`doop help` lists the commands and options')
+    throw usage(error instanceof Error ? error.message : String(error), '`doodle help` lists the commands and options')
   }
 }
 
@@ -198,7 +201,7 @@ async function main(): Promise<number> {
     const { flags, positionals } = parse(argv)
     const [name, ...args] = positionals
     if (flags.version) {
-      console.log(typeof DOOP_CLI_VERSION === 'undefined' ? 'dev' : DOOP_CLI_VERSION)
+      console.log(typeof DOODLE_CLI_VERSION === 'undefined' ? 'dev' : DOODLE_CLI_VERSION)
       return 0
     }
     if (!name || name === 'help') {
@@ -207,12 +210,12 @@ async function main(): Promise<number> {
       return 0
     }
     const command = COMMANDS[name]
-    if (!command) throw usage(`unknown command "${name}"`, '`doop help` lists the commands')
+    if (!command) throw usage(`unknown command "${name}"`, '`doodle help` lists the commands')
     if (flags.help) {
       console.log(`${command.summary}\n\n${command.usage.join('\n')}`)
       return 0
     }
-    context = createContext(flags, args, process.env, process.cwd())
+    context = createContext(flags, args, currentSettings(process.env), process.cwd())
     const outcome = await command.run(context)
     print(outcome, context)
     return outcome.exitCode ?? 0
@@ -238,7 +241,7 @@ async function main(): Promise<number> {
     else {
       for (const warning of heard.warnings ?? []) console.log(`warning: ${warning}`)
       for (const item of heard.feedback ?? []) console.log(`${item}\n`)
-      console.error(`doop: ${failure.message}${failure.hint ? `\n  ${failure.hint}` : ''}`)
+      console.error(`doodle: ${failure.message}${failure.hint ? `\n  ${failure.hint}` : ''}`)
     }
     return failure.exitCode
   }

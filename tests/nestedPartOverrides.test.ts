@@ -23,7 +23,7 @@ import { store } from '../server/store.ts'
 import * as propagation from '../server/propagation.ts'
 import { renderedHtml } from './rendered.ts'
 
-/* An override on a part of a component that is itself a `<doop-use>` (NavBar's Logo) applies to
+/* An override on a part of a component that is itself a `<doodle-use>` (NavBar's Logo) applies to
    the element that nested instance renders as its root, as it does on a plain element part.
    shared/componentEngine.ts `foldNestedParts`; refusals in `nestedPartRefusal`. */
 
@@ -72,7 +72,7 @@ async function navBarScreen() {
   await call('create_component', {
     canvas_id: canvas.id,
     name: 'NavBar',
-    html: '<nav class="bar"><doop-use component="Logo"></doop-use><button class="menu">Menu</button></nav>',
+    html: '<nav class="bar"><doodle-use component="Logo"></doodle-use><button class="menu">Menu</button></nav>',
   })
   const frame = async (name: string, body: string) => {
     const { data } = await call('create_frame', {
@@ -83,20 +83,20 @@ async function navBarScreen() {
     return data.frame.id as string
   }
   const home = await frame('Home', '<h1>Home</h1>')
-  const screen = await frame('Screen', '<doop-use component="NavBar" id="nav111"></doop-use>')
+  const screen = await frame('Screen', '<doodle-use component="NavBar" id="nav111"></doodle-use>')
   const navBar = store.getComponents(canvas.id).find((def) => def.name === 'NavBar')!
-  const logoKey = /<doop-use[^>]*data-doop-part="([a-z]+)"/.exec(navBar.template)?.[1]
+  const logoKey = /<doodle-use[^>]*data-doodle-part="([a-z]+)"/.exec(navBar.template)?.[1]
   expect(logoKey).toBeTruthy()
   return { canvas, home, screen, logoKey: logoKey! }
 }
 
-const PROTO = (target: string) => ({ 'data-doop-on': 'click', 'data-doop-action': `navigate:${target}` })
-const LOGO_WITH_CLICK = /<a class="logo"[^>]*data-doop-on="click"/
+const PROTO = (target: string) => ({ 'data-doodle-on': 'click', 'data-doodle-action': `navigate:${target}` })
+const LOGO_WITH_CLICK = /<a class="logo"[^>]*data-doodle-on="click"/
 
 // Set up historical overrides through the expanded-storage writer. All reads,
 // subsequent edits, compaction and propagation run with the current defaults.
 async function legacyOverrides(args: Record<string, unknown>) {
-  stubEnv('DOOP_COMPACT_FRAME_STORAGE', 'false')
+  stubEnv('DOODLE_COMPACT_FRAME_STORAGE', 'false')
   try {
     return await call('update_instances', args)
   } finally {
@@ -123,14 +123,14 @@ describe('an attrs override on a part that is a nested instance', () => {
       expect.arrayContaining([expect.objectContaining({ frameId: screen, action: `navigate:${home}` })]),
     )
     await call('update_component', { canvas_id: canvas.id, component: 'Logo', html: '<a class="logo wide">Doodle</a>' })
-    expect(renderedHtml(screen)).toMatch(/<a class="logo wide"[^>]*data-doop-on="click"/)
+    expect(renderedHtml(screen)).toMatch(/<a class="logo wide"[^>]*data-doodle-on="click"/)
     await call('update_component', {
       canvas_id: canvas.id,
       component: 'NavBar',
-      html: '<nav class="bar tall"><doop-use component="Logo"></doop-use><button class="menu">Menu</button></nav>',
+      html: '<nav class="bar tall"><doodle-use component="Logo"></doodle-use><button class="menu">Menu</button></nav>',
     })
     expect(renderedHtml(screen)).toContain('bar tall')
-    expect(renderedHtml(screen)).toMatch(/<a class="logo wide"[^>]*data-doop-action="navigate:/)
+    expect(renderedHtml(screen)).toMatch(/<a class="logo wide"[^>]*data-doodle-action="navigate:/)
   })
 
   it('is kept by the stored form of the frame, and by later writes to it', async () => {
@@ -138,7 +138,7 @@ describe('an attrs override on a part that is a nested instance', () => {
     await overrideLogo(canvas.id, screen, { attrs: PROTO(home), style: { color: 'red' } }, logoKey)
     const defs = store.getComponents(canvas.id)
     const stored = restingHtml(store.getFrame(screen)!.html, defs)
-    expect(stored).toContain('<doop-use')
+    expect(stored).toContain('<doodle-use')
     expect(stored).not.toContain('<a class="logo"')
     const woken = wakingHtml(stored, defs, screen)
     expect(woken).toMatch(LOGO_WITH_CLICK)
@@ -156,26 +156,26 @@ describe('an attrs override on a part that is a nested instance', () => {
     const full = store.getFrame(screen)!.html.replace(`navigate:${home}`, 'back')
     actions.updateFrame(screen, { html: full }, { name: 'Ada', kind: 'user', color: '#2743ee' })
     await propagation.whenIdle()
-    expect(renderedHtml(screen)).toMatch(/<a class="logo"[^>]*data-doop-action="back"/)
+    expect(renderedHtml(screen)).toMatch(/<a class="logo"[^>]*data-doodle-action="back"/)
     expect(renderedHtml(screen)).not.toContain(`navigate:${home}`)
   })
 
   it('merges a later override attribute by attribute, removes one set to null and goes on reset', async () => {
     const { canvas, home, screen, logoKey } = await navBarScreen()
     await overrideLogo(canvas.id, screen, { attrs: PROTO(home) }, logoKey)
-    await overrideLogo(canvas.id, screen, { attrs: { 'data-doop-transition': 'dissolve' } }, logoKey)
+    await overrideLogo(canvas.id, screen, { attrs: { 'data-doodle-transition': 'dissolve' } }, logoKey)
     expect(renderedHtml(screen)).toMatch(LOGO_WITH_CLICK)
-    expect(renderedHtml(screen)).toContain('data-doop-transition="dissolve"')
-    await overrideLogo(canvas.id, screen, { attrs: { 'data-doop-transition': null } }, logoKey)
+    expect(renderedHtml(screen)).toContain('data-doodle-transition="dissolve"')
+    await overrideLogo(canvas.id, screen, { attrs: { 'data-doodle-transition': null } }, logoKey)
     expect(renderedHtml(screen)).toMatch(LOGO_WITH_CLICK)
-    expect(renderedHtml(screen)).not.toContain('data-doop-transition')
+    expect(renderedHtml(screen)).not.toContain('data-doodle-transition')
     const reset = await call('update_instances', {
       canvas_id: canvas.id,
       frame_id: screen,
       instances: [{ instance_id: 'nav111', reset: [logoKey] }],
     })
     expect(reset.isError).toBe(false)
-    expect(renderedHtml(screen)).not.toContain('data-doop-on')
+    expect(renderedHtml(screen)).not.toContain('data-doodle-on')
   })
 
   it('keeps a click through hiding and showing the nested instance', async () => {
@@ -190,7 +190,7 @@ describe('an attrs override on a part that is a nested instance', () => {
     expect(renderedHtml(screen)).not.toContain('class="logo"')
     await change({ hidden: false })
     expect(renderedHtml(screen)).toMatch(LOGO_WITH_CLICK)
-    expect(renderedHtml(screen)).toContain(`data-doop-action="navigate:${home}"`)
+    expect(renderedHtml(screen)).toContain(`data-doodle-action="navigate:${home}"`)
   })
 
   it('ignores null parts inside use just like null parts at the top level', async () => {
@@ -210,15 +210,15 @@ describe('an attrs override on a part that is a nested instance', () => {
     await call('create_component', {
       canvas_id: canvas.id,
       name: 'MobileMenu',
-      html: '<div class="sheet"><doop-use component="Logo"></doop-use><p>Links</p></div>',
+      html: '<div class="sheet"><doodle-use component="Logo"></doodle-use><p>Links</p></div>',
     })
     await call('update_component', {
       canvas_id: canvas.id,
       component: 'NavBar',
-      html: '<nav class="bar"><doop-use component="MobileMenu"></doop-use><button class="menu">Menu</button></nav>',
+      html: '<nav class="bar"><doodle-use component="MobileMenu"></doodle-use><button class="menu">Menu</button></nav>',
     })
     const keyOf = (name: string) =>
-      /<doop-use[^>]*data-doop-part="([a-z]+)"/.exec(
+      /<doodle-use[^>]*data-doodle-part="([a-z]+)"/.exec(
         store.getComponents(canvas.id).find((d) => d.name === name)!.template,
       )![1]!
     const changed = await legacyOverrides({
@@ -232,7 +232,7 @@ describe('an attrs override on a part that is a nested instance', () => {
       ],
     })
     expect(changed.isError).toBe(false)
-    expect(renderedHtml(screen)).toMatch(/<div class="sheet"[^>]*>\s*<a class="logo"[^>]*data-doop-on="click"/)
+    expect(renderedHtml(screen)).toMatch(/<div class="sheet"[^>]*>\s*<a class="logo"[^>]*data-doodle-on="click"/)
     const proto = await call('get_prototype', { canvas_id: canvas.id })
     expect(proto.data.interactions).toEqual(
       expect.arrayContaining([expect.objectContaining({ frameId: screen, action: `navigate:${home}` })]),
@@ -251,20 +251,20 @@ describe('an attrs override on a part that is a nested instance', () => {
     expect(store.getFrame(screen)!.html).toBe(before)
   })
 
-  it('applies one written in a <doop-use> overrides attribute, and says which kind it cannot apply', async () => {
+  it('applies one written in a <doodle-use> overrides attribute, and says which kind it cannot apply', async () => {
     const { canvas, home, logoKey } = await navBarScreen()
     const overrides = JSON.stringify({ [logoKey]: { attrs: PROTO(home) } })
     const made = await call('create_frame', {
       canvas_id: canvas.id,
       name: 'Written',
-      html: `<!doctype html><html><head></head><body><doop-use component="NavBar" overrides='${overrides}'></doop-use></body></html>`,
+      html: `<!doctype html><html><head></head><body><doodle-use component="NavBar" overrides='${overrides}'></doodle-use></body></html>`,
     })
     expect(renderedHtml(made.data.frame.id)).toMatch(LOGO_WITH_CLICK)
     const withText = JSON.stringify({ [logoKey]: { text: 'Hi' } })
     const noted = await call('create_frame', {
       canvas_id: canvas.id,
       name: 'Text',
-      html: `<!doctype html><html><head></head><body><doop-use component="NavBar" overrides='${withText}'></doop-use></body></html>`,
+      html: `<!doctype html><html><head></head><body><doodle-use component="NavBar" overrides='${withText}'></doodle-use></body></html>`,
     })
     expect(noted.text).toContain('nested “Logo” instance')
   })

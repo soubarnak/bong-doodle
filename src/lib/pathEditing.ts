@@ -41,9 +41,9 @@ export function shapePath(svg: Element): SVGPathElement | null {
 
 export async function loadPathEdit(
   frame: Frame,
-  where: FrameRequests['doop:path']['send'],
+  where: FrameRequests['doodle:path']['send'],
 ): Promise<PathEditSource | null> {
-  const reply = await requestFrame(frame.id, 'doop:path', where)
+  const reply = await requestFrame(frame.id, 'doodle:path', where)
   const hit = reply?.hit
   /* a path without a `d` draws nothing to edit */
   if (!hit?.data) return null

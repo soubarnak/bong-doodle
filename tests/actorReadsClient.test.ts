@@ -447,13 +447,13 @@ it('does not leave a frame the actor does not have waiting: the room sends its p
 
 it('reads again on a rejoin the frames using a component whose markup changed meanwhile', async () => {
   components = [{ ...BUTTON, rev: 1 }]
-  held.set('a', frame('a', 'p1', '<div data-doop-instance="btn">old</div>'))
+  held.set('a', frame('a', 'p1', '<div data-doodle-instance="btn">old</div>'))
   await open()
   await until(() => htmlOf('a')?.includes('old') === true)
   room!.close()
   await until(() => roomSockets.length === 2 && !!room!.sent.some((m) => m.type === 'join'))
   /* the frame's version is the same: only its component changed */
-  held.set('a', frame('a', 'p1', '<div data-doop-instance="btn">new</div>'))
+  held.set('a', frame('a', 'p1', '<div data-doodle-instance="btn">new</div>'))
   components = [{ ...BUTTON, rev: 2, renderRev: 2 }]
   roomSays(init(true))
   await until(() => htmlOf('a')?.includes('new') === true)
@@ -461,7 +461,7 @@ it('reads again on a rejoin the frames using a component whose markup changed me
 
 it('reads nothing again for a component whose stylesheet alone changed', async () => {
   components = [{ ...BUTTON, rev: 1 }]
-  held.set('a', frame('a', 'p1', '<div data-doop-instance="btn">x</div>'))
+  held.set('a', frame('a', 'p1', '<div data-doodle-instance="btn">x</div>'))
   await open()
   await until(() => htmlOf('a')?.includes('x') === true)
   const before = reads().length
@@ -534,10 +534,10 @@ it('keeps the pages it read on a rejoin of the room and catches up through the a
 })
 
 it('reads again the frames using a component that changed, and a frame the server rendered again', async () => {
-  held.set('a', frame('a', 'p1', '<div data-doop-instance="btn">old</div>'))
+  held.set('a', frame('a', 'p1', '<div data-doodle-instance="btn">old</div>'))
   await open()
   await until(() => htmlOf('a')?.includes('old') === true)
-  held.set('a', frame('a', 'p1', '<div data-doop-instance="btn">new</div>'))
+  held.set('a', frame('a', 'p1', '<div data-doodle-instance="btn">new</div>'))
   roomSays({
     type: 'component',
     id: 'btn',

@@ -1,4 +1,4 @@
-# doop - reference Index
+# doodle - reference Index
 
 Feature behaviour, files, routes, flags and tests. Read each page your change affects. Store, route and write-path
 changes can span actor canvases, frame storage and components. Search this folder if unsure.

@@ -62,7 +62,7 @@ export function openUpgradeFromUrl(): void {
 /* A workspace the upgrade modal made for checkout carries a placeholder name;
    the Workspace page asks for a real one when Stripe sends the person back
    paid. Per browser; a blocked storage just skips the question. */
-const NAME_AFTER_CHECKOUT = 'doop:name-after-checkout'
+const NAME_AFTER_CHECKOUT = 'doodle:name-after-checkout'
 
 export function noteNameAfterCheckout(workspaceId: string): void {
   try {

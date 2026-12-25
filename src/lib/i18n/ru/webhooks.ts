@@ -36,7 +36,7 @@ export const webhooks: Catalog['webhooks'] = {
   signingSecretRow: 'Секрет для подписи',
   copyNow: 'Скопируйте секрет сейчас. Он виден один раз и нужен для проверки входящих запросов.',
   signatureFormula:
-    'Подпись = «sha256=» + HMAC-SHA256(секрет, X-bong-doodle-Timestamp + «.» + исходное тело запроса). В документации есть готовая проверка.',
+    'Подпись = «sha256=» + HMAC-SHA256(секрет, X-Doodle-Timestamp + «.» + исходное тело запроса). В документации есть готовая проверка.',
   sendTest: 'Отправить тест',
   rotateSecret: 'Сменить секрет',
   turnOff: 'Выключить',

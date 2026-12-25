@@ -43,7 +43,7 @@ function readTokenFile(path: string): Token[] {
   try {
     parsed = JSON.parse(readFileSync(path, 'utf8'))
   } catch {
-    throw usage(`${path} is not JSON`, '`doop tokens pull -o tokens.json` writes the shape `push` reads')
+    throw usage(`${path} is not JSON`, '`doodle tokens pull -o tokens.json` writes the shape `push` reads')
   }
   const list = Array.isArray(parsed) ? parsed : (parsed as { tokens?: unknown }).tokens
   if (!Array.isArray(list))
@@ -73,7 +73,7 @@ function same(file: Token, canvas: Token): boolean {
 }
 
 async function pushTokens(context: Context): Promise<Outcome> {
-  const file = need(context.args[1], 'a token file', 'usage: doop tokens push <tokens.json> [--prune]')
+  const file = need(context.args[1], 'a token file', 'usage: doodle tokens push <tokens.json> [--prune]')
   const canvasId = context.canvasId()
   const wanted = readTokenFile(resolve(context.cwd, file))
   const { value } = await callJson<{ tokens: Token[] }>(context.connection, 'get_tokens', { canvas_id: canvasId })
@@ -126,6 +126,6 @@ export function tokens(context: Context): Promise<Outcome> {
   if (action === 'pull') return pullTokens(context)
   if (action === 'push') return pushTokens(context)
   throw usage(
-    'usage: doop tokens pull [--format json|css|tailwind|markdown] [-o file]\n       doop tokens push <tokens.json> [--prune]',
+    'usage: doodle tokens pull [--format json|css|tailwind|markdown] [-o file]\n       doodle tokens push <tokens.json> [--prune]',
   )
 }

@@ -1,4 +1,4 @@
-# RELEASE - doop
+# RELEASE - doodle
 
 ## Versioning (release-please)
 
@@ -67,7 +67,7 @@ in `.github/actions/setup-desktop`:
 - A `desktop-v*` tag (pushed by `release-please.yml` when a desktop release PR merges, or by
   hand) -> `dmg-macos` builds a universal (Apple Silicon + Intel) DMG
   of the Chromium shell with `desktop/scripts/macos-universal.sh` (below), `nsis-windows` builds
-  `doop_<version>_x64-setup.exe` with `bunx tauri build --bundles nsis`, `linux` builds the
+  `doodle_<version>_x64-setup.exe` with `bunx tauri build --bundles nsis`, `linux` builds the
   x64 AppImage, .deb and .rpm of the Chromium shell on Ubuntu 24.04 (`blacksmith-4vcpu-ubuntu-2404`) with
   `bun run build:chromium --bundles deb,rpm,appimage`. After `sign-linux` signs the Linux
   packages, the final `release` job attaches all installers to one GitHub Release.
@@ -96,19 +96,19 @@ in `.github/actions/setup-desktop`:
   `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` repo secrets exist (see
   `desktop/README.md`). Without them the DMG is unsigned - it still works, but downloaders must
   approve it via System Settings -> Privacy & Security.
-- Windows signing: Azure Artifact Signing (account `Doodle`, East US, profile `doop-public`). The
+- Windows signing: Azure Artifact Signing (account `Doodle`, East US, profile `doodle-public`). The
   `nsis-windows` job runs in the `desktop-release` environment, logs in through OIDC (app
-  registration `doop-desktop-signing`, federated on that environment; `AZURE_CLIENT_ID` /
+  registration `doodle-desktop-signing`, federated on that environment; `AZURE_CLIENT_ID` /
   `AZURE_TENANT_ID` repo variables, no secret) and passes a CI-only `signCommand` to Tauri
   (`desktop/scripts/sign-windows.ps1`: signtool + the pinned `Microsoft.ArtifactSigning.Client`
   dlib), so the app exe, installer and uninstaller are signed; `signtool verify` gates the job. PR
   builds and repos without the variables stay unsigned. Setup: `desktop/README.md`.
 - Connecting an OAuth integration (Meta, Linear, Slack) from the app opens the
-  provider in the system browser and returns over a `doop://integration/<id>` link; the app
+  provider in the system browser and returns over a `doodle://integration/<id>` link; the app
   finishes it under its own session (`shared/desktopConnect.ts`). This is web-only: shells from
-  0.2.1 already deliver any `doop://` link, and older shells open Integrations in the browser.
+  0.2.1 already deliver any `doodle://` link, and older shells open Integrations in the browser.
 - The macOS menu bar is the page's (`desktop/src-tauri/src/app_menu.rs`, `src/lib/appMenu.ts`, gated
-  on `window.__DOOP_APP_MENU__`, macOS only): the page sends File, Edit, View, Object, Text, Arrange
+  on `window.__DOODLE_APP_MENU__`, macOS only): the page sends File, Edit, View, Object, Text, Arrange
   and Help from the action registry (`app_menu_set`, labels in its language, each chord as the key
   equivalent) and then only changed enabled/checked state (`app_menu_state`); the shell keeps the
   app menu, Close Tab, the system Undo/Cut/Copy/Paste/Select All that text fields need, Full Screen
@@ -118,12 +118,12 @@ in `.github/actions/setup-desktop`:
   handling another event, so the shell hears every key press itself (`hear_keys`, an `NSEvent` local
   monitor) and a pick within a second of one is that key. A chord without ⌘, ⌃ or ⌥ (N, ⇧N, `[`)
   types text, so the menu fires it only mid-typing: it is a key equivalent only for a shell that
-  advertises `__DOOP_MENU_KEYS__`; an older one gets none and shows no hint, since it often called
+  advertises `__DOODLE_MENU_KEYS__`; an older one gets none and shows no hint, since it often called
   such a pick a click (N typed fast into a frame's text flew to the next frame).
   Until a page sets it the bar is the old fixed one, whose View menu (`view_menu.rs`,
-  `src/lib/viewMenu.ts`, `__DOOP_VIEW_MENU__`) an older page still drives. Needs a desktop release.
+  `src/lib/viewMenu.ts`, `__DOODLE_VIEW_MENU__`) an older page still drives. Needs a desktop release.
 - Server choice (`desktop/src-tauri/src/server.rs`, `src/components/ServerSettings.tsx`): the
-  sign-in screen's cog (shells advertising `__DOOP_SERVER_CHOOSE__`) points an official build at a
+  sign-in screen's cog (shells advertising `__DOODLE_SERVER_CHOOSE__`) points an official build at a
   self-hosted server. `server_choose` normalizes the address to an origin (https, or http on loopback only),
   checks `/api/locale-config` answers and takes the origin any redirect lands on, confirms natively, writes `server.json` in the app data dir and
   restarts; at launch the chosen origin gets `capabilities/default.json` as a runtime capability
@@ -131,7 +131,7 @@ in `.github/actions/setup-desktop`:
   (`check_on_launch`, every platform); macOS also has "Use doodle.bongbetic.com…" in the app menu. Official builds
   keep updating from the doodle.bongbetic.com feed whatever server is chosen. Tests: the Rust unit tests in
   `server.rs`, `serverSettings.test.tsx`.
-- The shell tells the page its platform via `window.__DOOP_DESKTOP_PLATFORM__` (read in
+- The shell tells the page its platform via `window.__DOODLE_DESKTOP_PLATFORM__` (read in
   `src/lib/shell.ts`); only macOS gets the overlay title bar / traffic-light inset.
 - The canvas handles pinch through Ctrl+wheel. WebKitGTK intercepted the gesture and scaled
   the entire app. Linux now uses Chromium. On Windows, wry ties WebView2 pinch handling
@@ -161,8 +161,8 @@ in `.github/actions/setup-desktop`:
   stays on the system-webview build in `desktop/src-tauri` (Tauri 2: WebView2, itself Chromium), which these
   notes call the WebKit build after its old macOS and Linux engines. On Linux the profile is
   `$XDG_DATA_HOME/com.bongbetic.doodle.desktop/cef` (defaults under `~/.local/share`). Linux users
-  sign in again because the web storage migration only runs on macOS. The app ships as `doop` / `com.bongbetic.doodle.desktop` with the executable
-  `doop-desktop`, exactly as the WebKit app did, so the updater swaps the bundle in place and
+  sign in again because the web storage migration only runs on macOS. The app ships as `doodle` / `com.bongbetic.doodle.desktop` with the executable
+  `doodle-desktop`, exactly as the WebKit app did, so the updater swaps the bundle in place and
   relaunches it by its old path. The Tauri 3 CLI bundles CEF for one architecture at a time
   (its universal target ships one architecture's framework), so `dmg-macos` runs
   `desktop/scripts/macos-universal.sh` as Electron apps do: an unsigned app per architecture
@@ -171,7 +171,7 @@ in `.github/actions/setup-desktop`:
   signed inside out (framework libraries, framework, five helpers, app) with the CEF entitlements
   (allow-jit, allow-unsigned-executable-memory, disable-library-validation) under the hardened
   runtime, notarized, packed with `create-dmg`, and tarred and signed with `tauri signer` for the
-  updater. The outputs keep the WebKit build's names (`doop_<version>_universal.dmg`,
+  updater. The outputs keep the WebKit build's names (`doodle_<version>_universal.dmg`,
   `doodle.app.tar.gz`), so the release job and the download link are unchanged; the app is about
   600 MB, Chromium for both architectures. The first macOS Chromium launch brings the
   WebKit app's cookies and localStorage over (`src/webkit_migration.rs`), so the switch keeps
@@ -183,7 +183,7 @@ in `.github/actions/setup-desktop`:
 ## Claude Desktop extension
 
 `bun run build:claude-extension` packages `claude-extension/manifest.json`, the Doodle logo,
-license and pinned `mcp-remote` runtime into `public/claude-extension/doop.mcpb`. Both `dev`
+license and pinned `mcp-remote` runtime into `public/claude-extension/doodle.mcpb`. Both `dev`
 and `build` run it automatically; Vite copies the download into the production `dist/`.
 Connect AI → Claude offers a prefilled **Add to Claude** link for public HTTPS servers.
 The shared endpoint check filters common local addresses while allowing public IPv6
@@ -205,26 +205,26 @@ submission or publication is performed by the build.
 
 ## VS Code extension
 
-`vscode-extension/` is the Doodle extension for VS Code and its forks (see its README), published as `doop.doop` by
+`vscode-extension/` is the Doodle extension for VS Code and its forks (see its README), published as `bongbetic.bong-doodle` by
 `.github/workflows/vscode-extension.yml`. Bump `version` in `vscode-extension/package.json`, merge, then push the
 tag `vscode-v<version>`: the workflow checks the tag matches, builds the VSIX, publishes it to the Visual Studio
 Marketplace (`VSCE_PAT` secret: an Azure DevOps token with Marketplace → Manage, all accessible organizations) and
 Open VSX, which Cursor, Windsurf and VSCodium read (`OVSX_PAT` secret), and attaches it to a GitHub Release. A store
 whose secret is missing is skipped with a warning. PRs touching the extension and manual runs build it and upload
-the VSIX as an artifact. The publisher (`doop` on marketplace.visualstudio.com/manage) and the Open VSX namespace
-(`ovsx create-namespace doop`) are made by hand, once. The extension id is also `EDITOR_EXTENSION_ID` in
+the VSIX as an artifact. The publisher (`doodle` on marketplace.visualstudio.com/manage) and the Open VSX namespace
+(`ovsx create-namespace doodle`) are made by hand, once. The extension id is also `EDITOR_EXTENSION_ID` in
 `shared/editorConnect.ts`, which the server checks sign-in links against. The server routes it needs (`/editor/*`)
 ship with the web app, so deploy the server before tagging.
 
-## doop CLI (npm)
+## doodle CLI (npm)
 
-The doop CLI is the npm package `@bongbetic/doodle-cli` (`bin`: `doop`), published by
+The doodle CLI is the npm package `@bongbetic/doodle-cli` (`bin`: `doodle`), published by
 `.github/workflows/publish-cli.yml`. `bun run pack:cli` (`scripts/pack-doodle-cli.mjs`) writes the package to
-`cli/dist`: the bundle Doodle serves at `/cli/doop.mjs` (one build, `scripts/doodle-cli-bundle.mjs`), its manifest
+`cli/dist`: the bundle Doodle serves at `/cli/doodle.mjs` (one build, `scripts/doodle-cli-bundle.mjs`), its manifest
 `cli/package.json`, `cli/README.md` and the `LICENSE` where the repository has one.
 
 The CLI has its own version, in `cli/package.json`, as the desktop app and the editor extension have theirs: it
-is released when the CLI changes, not when the app's version does. `doop --version` prints it, from the npm
+is released when the CLI changes, not when the app's version does. `doodle --version` prints it, from the npm
 package and from the file a server serves alike.
 
 To release: bump `version` in `cli/package.json`, merge, deploy the server if the CLI needs something new from
@@ -247,7 +247,7 @@ expires unless its first publish succeeds within two days, so set it up just bef
 ## Codex desktop setup
 
 Connect AI → Codex can register Doodle directly in the shared Codex config through
-`codex_add_mcp`. Browser sessions hand off to the installed app with a `doop://connect/codex`
+`codex_add_mcp`. Browser sessions hand off to the installed app with a `doodle://connect/codex`
 link; the app opens a review screen and writes only after the user clicks Add to Codex.
 The native capability marker gates older shells. Release the updated desktop binary
 and frontend together; no downloadable integration bundle is built. Codex still owns

@@ -27,17 +27,17 @@ it('accepts the production www alias and strips unsupported handoff parameters',
 
 it.each([
   'https://connect/vibe?origin=https://doodle.bongbetic.com',
-  'doop://connect/codex?origin=https://doodle.bongbetic.com',
-  'doop://connect/other?origin=https://doodle.bongbetic.com',
-  'doop://auth?origin=https://doodle.bongbetic.com',
-  'doop://connect:123/vibe?origin=https://doodle.bongbetic.com',
-  'doop://user@connect/vibe?origin=https://doodle.bongbetic.com',
-  'doop://connect/vibe?origin=https://doodle.bongbetic.com#fragment',
-  'doop://connect/vibe',
-  'doop://connect/vibe?origin=file:///tmp',
-  'doop://connect/vibe?origin=https://doodle.bongbetic.com/mcp',
-  'doop://connect/vibe?origin=https://user:secret@doodle.bongbetic.com',
-  'doop://connect/vibe?origin=https://doodle.bongbetic.com?token=secret',
+  'doodle://connect/codex?origin=https://doodle.bongbetic.com',
+  'doodle://connect/other?origin=https://doodle.bongbetic.com',
+  'doodle://auth?origin=https://doodle.bongbetic.com',
+  'doodle://connect:123/vibe?origin=https://doodle.bongbetic.com',
+  'doodle://user@connect/vibe?origin=https://doodle.bongbetic.com',
+  'doodle://connect/vibe?origin=https://doodle.bongbetic.com#fragment',
+  'doodle://connect/vibe',
+  'doodle://connect/vibe?origin=file:///tmp',
+  'doodle://connect/vibe?origin=https://doodle.bongbetic.com/mcp',
+  'doodle://connect/vibe?origin=https://user:secret@doodle.bongbetic.com',
+  'doodle://connect/vibe?origin=https://doodle.bongbetic.com?token=secret',
   'not a url',
 ])('ignores malformed or unrelated deep links: %s', (link) => {
   expect(vibeSetupTarget(link)).toBeNull()
@@ -45,7 +45,7 @@ it.each([
 
 it('only calls the native installer with no externally selected server or command', async () => {
   const invoke = vi.fn().mockResolvedValue(undefined)
-  vi.stubGlobal('__DOOP_VIBE_SETUP__', true)
+  vi.stubGlobal('__DOODLE_VIBE_SETUP__', true)
   vi.stubGlobal('__TAURI__', { core: { invoke } })
   expect(canAddToVibe()).toBe(true)
   await addToVibe()

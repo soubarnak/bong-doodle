@@ -88,7 +88,7 @@ export interface StreamHost<W extends StreamWriter = StreamWriter> extends Strea
   readonly leanFrames: boolean
   components(): readonly ComponentDef[]
   supplies(): CanvasSupplies
-  /** a chunk's own pass: its `<doop-use>` expanded (shared/framePipeline.ts `prepareChunk`) */
+  /** a chunk's own pass: its `<doodle-use>` expanded (shared/framePipeline.ts `prepareChunk`) */
   prepareChunk(
     piece: string,
     soFar: string,
@@ -124,7 +124,7 @@ export interface ChunkWrite<W extends StreamWriter = StreamWriter> {
 export interface ChunkOptions {
   start?: boolean
   done?: boolean
-  /** an agent's chunk: a `<doop-use>` its override markup leaves open is refused at once (no
+  /** an agent's chunk: a `<doodle-use>` its override markup leaves open is refused at once (no
    *  later chunk can close it), and the done chunk's whole pass refuses one left open anywhere
    *  (shared/writeRefusal.ts). Refused, nothing is written and the stream stays as it was */
   refuseUnclosed?: boolean
@@ -137,7 +137,7 @@ export interface ChunkOptions {
  * chunk's uses are expanded as it arrives; until the done chunk the document gets the canvas's
  * tokens and fonts once its top has settled, so a mid-stream screenshot shows them, except
  * while a token rename waits for the stream to close (the block stays as written, under the
- * names the frame uses). The done chunk settles the whole document: a `<doop-use>` split
+ * names the frame uses). The done chunk settles the whole document: a `<doodle-use>` split
  * across chunks, the component stylesheets, a main written in the stream, the faces of the
  * library fonts it names. The stream is kept as this chunk leaves it. `open` is the frame's
  * stream as the caller has already read it.
@@ -377,7 +377,7 @@ function appendChunk(
   const open = store.stream(command.frameId)
   const inline = chunkInlineData(command.chunk, { start: command.start, stream: open, html: prior })
   if (inline) return { ok: false, inline: inline.found, completes: inline.completes }
-  /* an agent's chunk (it names its surface) is refused for a <doop-use> it leaves open */
+  /* an agent's chunk (it names its surface) is refused for a <doodle-use> it leaves open */
   const opts = { start: command.start, done: command.done, refuseUnclosed: !!command.inline }
   const write = chunkWrite(store, command.frameId, prior, command.chunk, command.actor, opts, now(), open)
   let frame = writeHtml(store, before, prior, write.html, command.actor.name, now)

@@ -1,4 +1,4 @@
-# Publishes the doop CLI to npm as @bongbetic/doodle-cli (scripts/pack-doodle-cli.mjs).
+# Publishes the doodle CLI to npm as @bongbetic/doodle-cli (scripts/pack-doodle-cli.mjs).
 #
 # Push the tag `cli-v<version>`, where <version> is the one in cli/package.json (the CLI's own,
 # bumped when the CLI changes), once a server the CLI needs is deployed. A manual run packs the
@@ -41,10 +41,10 @@ jobs:
             exit 1
           fi
       - name: Run the packed CLI
-        run: node cli/dist/doop.mjs --version
+        run: node cli/dist/doodle.mjs --version
       - uses: actions/upload-artifact@v7
         with:
-          name: doop-cli
+          name: doodle-cli
           path: cli/dist
       - name: Publish to npm
         if: github.event_name == 'push'

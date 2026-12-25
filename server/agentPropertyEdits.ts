@@ -258,7 +258,7 @@ export function inspectFrameInstances(frame: Frame, raw: unknown) {
   } = parsed.data
   if (field && !part) return { error: 'Supply a part key with field.' }
   const ctx = contextFor(frame.canvasId)
-  const enabled = env.DOOP_COMPACT_FRAME_STORAGE
+  const enabled = env.DOODLE_COMPACT_FRAME_STORAGE
   const { refs, slots, mixed } = inspectReferences(frame.html)
   if (
     id === undefined &&

@@ -1,4 +1,4 @@
-//! C ABI around the Blitz HTML/CSS engine for the doop iOS canvas.
+//! C ABI around the Blitz HTML/CSS engine for the doodle iOS canvas.
 //!
 //! One `Doc` per frame. Swift owns the pointer, drives every call from a
 //! single serial queue, and frees it with `doodleblitz_doc_free`. Coordinates
@@ -600,7 +600,7 @@ pub extern "C" fn doodleblitz_doc_element_from_point(doc: *mut Doc, x: f32, y: f
 }
 
 /// The element a tap at a CSS point selects, or 0, as the web runtime's
-/// `probe` picks it: the drawing (`[data-doop-drawing]`) the hit is part of,
+/// `probe` picks it: the drawing (`[data-doodle-drawing]`) the hit is part of,
 /// so a text layer is selected whole rather than the run of bold inside it.
 /// Outside a drawing, a hit without a box of its own (inline formatting, whose
 /// glyphs live in the parent's inline layout) resolves to the nearest ancestor
@@ -632,7 +632,7 @@ fn self_or_ancestor(base: &BaseDocument, id: NodeId, matches: impl Fn(NodeId) ->
 fn is_drawing(base: &BaseDocument, id: NodeId) -> bool {
     base.get_node(id)
         .and_then(|n| n.element_data())
-        .is_some_and(|e| e.attrs().iter().any(|a| &*a.name.local == "data-doop-drawing"))
+        .is_some_and(|e| e.attrs().iter().any(|a| &*a.name.local == "data-doodle-drawing"))
 }
 
 fn has_box(base: &BaseDocument, id: NodeId) -> bool {
@@ -756,7 +756,7 @@ fn tag_of(base: &BaseDocument, id: NodeId) -> Option<String> {
 }
 
 /// `#id` when the element has one, otherwise a `tag:nth-of-type(n)` chain up
-/// to the nearest id or the root, matching the selectors doop stores on
+/// to the nearest id or the root, matching the selectors doodle stores on
 /// element comments.
 /// `CSS.escape()` for an identifier, so an id such as `a.b` or `1st` becomes a
 /// selector that matches that element and nothing else.

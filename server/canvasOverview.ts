@@ -97,7 +97,7 @@ export function frameSummary(f: Frame, images?: FrameImage[]) {
 /** Said instead of the notes on designing with a canvas, when it is read for reference: its tokens, components and
  *  fonts are named on it alone, and a frame elsewhere that names them gets nothing. */
 const REFERENCE_NOTE =
-  'You are reading this canvas as a reference, not designing on it. Its tokens, components and fonts are its own and do not exist on the canvas you design on: never write its var(--name) tokens or <doop-use> components there. Match its look with that canvas’s own instead: take its values (`tokens`, `existingStyle`, screenshots of its frames) into tokens there, with create_tokens for what it lacks, and build its components there, or bring one in with import_component when it is published in a shared library.'
+  'You are reading this canvas as a reference, not designing on it. Its tokens, components and fonts are its own and do not exist on the canvas you design on: never write its var(--name) tokens or <doodle-use> components there. Match its look with that canvas’s own instead: take its values (`tokens`, `existingStyle`, screenshots of its frames) into tokens there, with create_tokens for what it lacks, and build its components there, or bring one in with import_component when it is published in a shared library.'
 
 /** Only the full overview needs frame HTML. The pages and layout views use the frame index alone.
  *  `reference`: the agent reads it to follow, while designing on another canvas (a Doodle Agent run reading past its
@@ -192,7 +192,7 @@ export async function canvasOverview(
         ...(established ? [existingStyleBrief(established, { tokens: tokens.length > 0 })] : []),
         ...(activeComponents(c.components).length
           ? [
-              'This canvas has components. Anything they cover goes in through <doop-use> as shown in each entry’s usage, never redrawn by hand.',
+              'This canvas has components. Anything they cover goes in through <doodle-use> as shown in each entry’s usage, never redrawn by hand.',
             ]
           : []),
         ...(deletedInUse.length

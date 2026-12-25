@@ -16,8 +16,8 @@ import { DoodleError, postJson, serverUrl } from './server.ts'
    server the editor's own agents get, and the tickets that sign the canvas
    view in. */
 
-const KEY_PREFIX = 'doop.key:'
-const USER_PREFIX = 'doop.user:'
+const KEY_PREFIX = 'doodle.key:'
+const USER_PREFIX = 'doodle.user:'
 const SIGN_IN_TIMEOUT_MS = 5 * 60_000
 const REPLACED = 'Replaced by a newer sign-in.'
 const CANCELLED = 'Sign-in cancelled.'

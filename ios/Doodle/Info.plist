@@ -9,7 +9,7 @@
             <string>com.bongbetic.doodle.ios</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>doop</string>
+                <string>doodle</string>
             </array>
         </dict>
     </array>

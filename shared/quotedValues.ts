@@ -43,9 +43,9 @@ export function* valuesInTag(html: string, tag: string, start: number, end: numb
 }
 
 /** The attributes the component engine keeps markup in, as JSON: an instance's overrides on its
- *  root, and a `<doop-use>`'s in a template, a slot or a frame at rest. */
+ *  root, and a `<doodle-use>`'s in a template, a slot or a frame at rest. */
 export const holdsOverrides = (value: QuotedValue) =>
-  value.name === DOODLE_ATTR.overrides || (value.tag === 'doop-use' && value.name === 'overrides')
+  value.name === DOODLE_ATTR.overrides || (value.tag === 'doodle-use' && value.name === 'overrides')
 
 const ENTITIES: Record<string, string> = {
   amp: '&',

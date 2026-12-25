@@ -348,7 +348,7 @@ function agentSteps(
           {
             title: t('connect.codexSignInTitle'),
             body: t('connect.codexSignInBody'),
-            code: 'codex mcp login doop',
+            code: 'codex mcp login doodle',
           },
           pointAt,
         ],
@@ -365,7 +365,7 @@ function agentSteps(
           {
             title: t('connect.vibeSignInTitle'),
             body: t('connect.vibeSignInBody'),
-            code: '/mcp login doop',
+            code: '/mcp login doodle',
           },
           pointAt,
         ],
@@ -441,7 +441,7 @@ function AgentSteps({
      rest lives behind get_guide. The only thing this prompt knows that they don't is
      which canvas the human is looking at. */
   const prompt = canvasId
-    ? `Work on Doodle canvas ${canvasId}. Start with get_guide({ topic: "doop-instructions" }) and follow it.`
+    ? `Work on Doodle canvas ${canvasId}. Start with get_guide({ topic: "doodle-instructions" }) and follow it.`
     : ''
   const [mcpConnection, setMcpConnection] = useState<McpConnection>('browser')
   /* a browser keeps these steps open beside the new tab; the desktop shell's

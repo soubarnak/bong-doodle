@@ -1,7 +1,7 @@
 /**
  * A standalone shape's stroke spills past its box, as in Figma: its iframe
  * reaches a margin past the frame on every side (the runtime asks for it with
- * `doop:bleed-want`). The runtime keeps talking in the frame's own design px,
+ * `doodle:bleed-want`). The runtime keeps talking in the frame's own design px,
  * so code that measures the iframe element takes the margin back off here.
  */
 import { useCamera } from './camera'

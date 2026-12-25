@@ -46,8 +46,8 @@ beforeEach(async () => {
       { id: 'two', name: 'Two' },
     ],
     frames: [
-      frame('home', 'one', '<button data-doop-on="click" data-doop-action="navigate:detail">Open</button>'),
-      frame('detail', 'one', '<a data-doop-on="click" data-doop-action="overlay:ghost">Help</a>'),
+      frame('home', 'one', '<button data-doodle-on="click" data-doodle-action="navigate:detail">Open</button>'),
+      frame('detail', 'one', '<a data-doodle-on="click" data-doodle-action="overlay:ghost">Help</a>'),
       frame('other', 'two', '<p>elsewhere</p>'),
     ],
     createdAt: 0,
@@ -93,8 +93,8 @@ it('lists interactions and flags targets that are not on the canvas', async () =
 it('checks swap-overlay targets and reports overlay settings', async () => {
   const other = canvas.frames.find((f) => f.id === 'other')!
   other.html =
-    '<button data-doop-on="click" data-doop-action="swap-overlay:home" data-doop-overlay-position="anchor" data-doop-overlay-offset="0,40">Menu</button>' +
-    '<button data-doop-on="click" data-doop-action="swap-overlay:phantom">Gone</button>'
+    '<button data-doodle-on="click" data-doodle-action="swap-overlay:home" data-doodle-overlay-position="anchor" data-doodle-overlay-offset="0,40">Menu</button>' +
+    '<button data-doodle-on="click" data-doodle-action="swap-overlay:phantom">Gone</button>'
   const result = await client.callTool({ name: 'get_prototype', arguments: { canvas_id: canvas.id, agent_name: 'A' } })
   const data = payload(result) as {
     interactions: { frameId: string; action: string; targetName?: string | null; problem?: string; overlay?: unknown }[]

@@ -42,9 +42,9 @@ interface RunSetup {
  *  a global setup file afresh for every project that names it, so this lives on the process
  *  rather than in a module variable. */
 export function runSetup(): RunSetup {
-  const run = globalThis as typeof globalThis & { doopTestRun?: RunSetup }
-  run.doopTestRun ??= { made: [] }
-  return run.doopTestRun
+  const run = globalThis as typeof globalThis & { doodleTestRun?: RunSetup }
+  run.doodleTestRun ??= { made: [] }
+  return run.doodleTestRun
 }
 
 /** A run whose files start servers or Chromium sweeps what killed runs left of either; a unit run
@@ -193,7 +193,7 @@ function reportSharedFailures(servers: PooledServer[], vitest: Vitest): void {
       if (!failed.has(file) || index === 0) return
       console.error(
         `${name(file)} failed on shared server ${id}, after ${files.slice(0, index).map(name).join(', ')}. ` +
-          `Run it on a server of its own with DOOP_TEST_OWN_SERVER=1 to see whether one of those broke it.`,
+          `Run it on a server of its own with DOODLE_TEST_OWN_SERVER=1 to see whether one of those broke it.`,
       )
     })
 }
@@ -212,7 +212,7 @@ function reportSharedFailures(servers: PooledServer[], vitest: Vitest): void {
  * build aside before deleting it, so a copy either finds the whole build or fails, and a failed
  * copy builds afresh.
  *
- * CI builds afresh every time, as does DOOP_TEST_FRESH_BUILDS=1 or a checkout without git (the key
+ * CI builds afresh every time, as does DOODLE_TEST_FRESH_BUILDS=1 or a checkout without git (the key
  * comes from git), into a folder of the run's own that its end removes.
  */
 export async function keptBuild(
@@ -222,7 +222,7 @@ export async function keptBuild(
 ): Promise<string> {
   const hash = freshBuilds() ? undefined : key()
   const own = () => {
-    const dir = mkdtempSync(path.join(tmpdir(), `doop-test-${name}-`))
+    const dir = mkdtempSync(path.join(tmpdir(), `doodle-test-${name}-`))
     runSetup().made.push(dir)
     return dir
   }
@@ -231,7 +231,7 @@ export async function keptBuild(
     await build(dir)
     return dir
   }
-  const kept = path.join(tmpdir(), `doop-test-cache-${name}-${hash}`)
+  const kept = path.join(tmpdir(), `doodle-test-cache-${name}-${hash}`)
   if (existsSync(kept)) {
     const dir = own()
     try {
@@ -267,7 +267,7 @@ export async function keptBuild(
 }
 
 function freshBuilds(): boolean {
-  return !!process.env.CI || process.env.DOOP_TEST_FRESH_BUILDS === '1'
+  return !!process.env.CI || process.env.DOODLE_TEST_FRESH_BUILDS === '1'
 }
 
 /**
@@ -280,16 +280,16 @@ function freshBuilds(): boolean {
  *
  * Servers use it in place, without a copy: Node checks each entry against its source and drops
  * one that does not match, so a half-written entry or another run's is recompiled, never run. A
- * fresh build (CI, DOOP_TEST_FRESH_BUILDS=1, no git) gets one of the run's own, which the
+ * fresh build (CI, DOODLE_TEST_FRESH_BUILDS=1, no git) gets one of the run's own, which the
  * template's boot fills before any test server starts.
  */
 function keptCompileCache(hash: string | undefined): string {
   if (!hash) {
-    const dir = mkdtempSync(path.join(tmpdir(), 'doop-test-compile-cache-'))
+    const dir = mkdtempSync(path.join(tmpdir(), 'doodle-test-compile-cache-'))
     runSetup().made.push(dir)
     return dir
   }
-  const dir = path.join(tmpdir(), `doop-test-cache-compile-${hash}`)
+  const dir = path.join(tmpdir(), `doodle-test-cache-compile-${hash}`)
   mkdirSync(dir, { recursive: true })
   const now = new Date()
   utimesSync(dir, now, now)

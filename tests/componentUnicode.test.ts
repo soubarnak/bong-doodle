@@ -33,22 +33,22 @@ function canvasWithButton() {
   const main = actions.createFrame(canvas.id, { name: 'Buton main', html: '' }, actor)!
   actions.updateFrame(
     main.id,
-    { html: doc(`<button ${DOODLE_ATTR.component}="${def.id}"><span data-doop-prop="label">Aç</span></button>`) },
+    { html: doc(`<button ${DOODLE_ATTR.component}="${def.id}"><span data-doodle-prop="label">Aç</span></button>`) },
     actor,
   )
   return { canvas, def }
 }
 
 describe('a frame with a Turkish capital dotted I', () => {
-  it('expands every <doop-use>, those after the character included', () => {
+  it('expands every <doodle-use>, those after the character included', () => {
     const { canvas, def } = canvasWithButton()
     const page = actions.createFrame(canvas.id, { name: 'Sayfa', html: '' }, actor)!
     actions.updateFrame(
       page.id,
       {
         html: doc(
-          '<doop-use component="Buton" label="Önce"></doop-use><p>İş bulma</p>' +
-            '<doop-use component="Buton" label="İş emrini aç"></doop-use><doop-use component="Buton" label="İptal"></doop-use>',
+          '<doodle-use component="Buton" label="Önce"></doodle-use><p>İş bulma</p>' +
+            '<doodle-use component="Buton" label="İş emrini aç"></doodle-use><doodle-use component="Buton" label="İptal"></doodle-use>',
         ),
       },
       actor,
@@ -69,17 +69,17 @@ describe('a frame with a Turkish capital dotted I', () => {
 
 describe('the ASCII search', () => {
   it('ignores case and gives offsets into the string it was given', () => {
-    const text = 'İİ<DOOP-USE x></Doop-Use>'
-    expect(indexOfAscii(text, '<doop-use')).toBe(2)
-    expect(indexOfAscii(text, '</doop-use')).toBe(text.indexOf('</Doop-Use'))
-    expect(lastIndexOfAscii(text, '<doop-use')).toBe(2)
-    expect(indexOfAscii(text, '<doop-use', 3)).toBe(-1)
+    const text = 'İİ<DOODLE-USE x></Doodle-Use>'
+    expect(indexOfAscii(text, '<doodle-use')).toBe(2)
+    expect(indexOfAscii(text, '</doodle-use')).toBe(text.indexOf('</Doodle-Use'))
+    expect(lastIndexOfAscii(text, '<doodle-use')).toBe(2)
+    expect(indexOfAscii(text, '<doodle-use', 3)).toBe(-1)
   })
 
   it('folds an ASCII letter to its other case only', () => {
     /* "ſ" uppercases to S and the Kelvin sign lowercases to k: neither is the ASCII letter */
     expect(indexOfAscii('<ſcript><script>', '<script')).toBe(8)
-    expect(indexOfAscii('<doop-uKe>', '<doop-uke')).toBe(-1)
+    expect(indexOfAscii('<doodle-uKe>', '<doodle-uke')).toBe(-1)
     expect(lastIndexOfAscii('<script><ſcript>', '<script')).toBe(0)
   })
 
@@ -104,11 +104,11 @@ describe('the ASCII search', () => {
       '<script',
       '<<SCRIPT',
       'İ<ScRiPt>a</script><script>',
-      '<doop-use<DOOP-USE></doop-use></Doop-Use>',
-      'text <style>p{}</STYLE> <doop-user-chip>',
+      '<doodle-use<DOODLE-USE></doodle-use></Doodle-Use>',
+      'text <style>p{}</STYLE> <doodle-user-chip>',
     ]
     for (const text of texts)
-      for (const needle of ['<script', '</script', '<style', '<doop-use', '</doop-use', '<'])
+      for (const needle of ['<script', '</script', '<style', '<doodle-use', '</doodle-use', '<'])
         for (let from = -2; from <= text.length + 2; from++) {
           expect(indexOfAscii(text, needle, from), `${text} ${needle} ${from}`).toBe(slowIndexOf(text, needle, from))
           expect(lastIndexOfAscii(text, needle, from), `${text} ${needle} ${from}`).toBe(

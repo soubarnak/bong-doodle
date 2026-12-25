@@ -36,7 +36,7 @@ async function fetchBatch(canvasId: string, ids: readonly string[], signal: Abor
     signal,
     cache: 'no-store',
     // Attach diagnostics to the existing retry. Older servers ignore the header.
-    headers: fallback ? { 'X-Doop-Render-Fallback': fallback } : undefined,
+    headers: fallback ? { 'X-Doodle-Render-Fallback': fallback } : undefined,
   })
   if (!res.ok) throw new Error('Frame views unavailable')
   const page = (await res.json()) as FrameViewPage

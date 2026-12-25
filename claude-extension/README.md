@@ -13,7 +13,7 @@ Confirm the connector and sign in to Doodle. There is no file to download.
 In an updated Doodle desktop app on Linux, macOS or Windows, **Add to Claude** prepares the
 extension in the app's cache and opens Claude's install prompt directly. The Doodle
 server URL is prefilled, including for localhost. Confirm in Claude and approve
-the browser sign-in. This requires a shell with the `__DOOP_CLAUDE_EXTENSION__`
+the browser sign-in. This requires a shell with the `__DOODLE_CLAUDE_EXTENSION__`
 capability; older shells offer the online connector or manual installation.
 
 Manual fallback:

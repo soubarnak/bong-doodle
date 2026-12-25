@@ -12,7 +12,7 @@ import { canvasUrl, serverUrl } from './server.ts'
    (server/editorConnect.ts explains the partitioned cookie) and lands on the
    canvas. */
 
-export const VIEW_TYPE = 'doop.canvas'
+export const VIEW_TYPE = 'doodle.canvas'
 
 export interface CanvasRef {
   id: string
@@ -91,7 +91,7 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
 
   private async attach(panel: vscode.WebviewPanel, canvas: CanvasRef): Promise<void> {
     this.open.set(canvas.id, { panel, canvas })
-    panel.iconPath = vscode.Uri.joinPath(this.context.extensionUri, 'media', 'doop.svg')
+    panel.iconPath = vscode.Uri.joinPath(this.context.extensionUri, 'media', 'doodle.svg')
     panel.title = canvas.name
     if (panel.active) this.active = canvas
     panel.onDidChangeViewState(({ webviewPanel }) => {
@@ -103,7 +103,7 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
       if (this.active?.id === canvas.id) this.active = undefined
     })
     panel.webview.onDidReceiveMessage((message: { type?: string; title?: string }) => {
-      if (message.type === 'signIn') void vscode.commands.executeCommand('doop.signIn')
+      if (message.type === 'signIn') void vscode.commands.executeCommand('doodle.signIn')
       if (message.type === 'retry') void this.render(panel, canvas)
       if (message.type === 'openInBrowser') void vscode.env.openExternal(vscode.Uri.parse(canvasUrl(canvas.id)))
     })

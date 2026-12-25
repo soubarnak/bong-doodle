@@ -2,7 +2,7 @@ import { nanoid } from 'nanoid'
 import { useStore } from './store'
 import { t } from './i18n'
 
-const TOKEN_KEY = 'doop:clipboard-token'
+const TOKEN_KEY = 'doodle:clipboard-token'
 let latest = ''
 let pending: { token: string; done: Promise<boolean> } | undefined
 
@@ -20,7 +20,7 @@ export function writeCanvasClipboard(
   onWritten?: (token: string) => void,
   prepare?: () => Promise<void> | undefined,
 ): boolean {
-  const token = `doop:clipboard:${nanoid()}`
+  const token = `doodle:clipboard:${nanoid()}`
   latest = token
   const failed = () => {
     useStore.getState().pushNotice(t('stage.copyClipboardFailed'))

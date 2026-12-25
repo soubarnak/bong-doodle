@@ -488,7 +488,7 @@ it('keeps the label draft through an unsaved source edit and retries with the or
 it('retains the slot text draft and its original observation through a lock, retry and late edit', async () => {
   const frame = {
     ...visit('a'),
-    html: '<div data-doop-instance="button" data-doop-id="abc123"><b data-doop-part="hint">Hint</b></div>',
+    html: '<div data-doodle-instance="button" data-doodle-id="abc123"><b data-doodle-part="hint">Hint</b></div>',
   }
   useStore.getState().upsertFrame(frame)
   const start = () =>
@@ -507,7 +507,7 @@ it('retains the slot text draft and its original observation through a lock, ret
     version: 3,
     frame: { ...frame, updatedAt: 3, html: frame.html.replace('Hint', 'Changed') },
   })
-  const lock = { ...frame, html: frame.html.replace('<b ', '<b data-doop-locked="" '), updatedAt: 2 }
+  const lock = { ...frame, html: frame.html.replace('<b ', '<b data-doodle-locked="" '), updatedAt: 2 }
   useStore.getState().upsertFrame(lock)
   await write('Changed')
   expect(run).not.toHaveBeenCalled()
@@ -540,7 +540,7 @@ it('retains the slot text draft and its original observation through a lock, ret
 it('retains the part field draft and its original observation through a lock, retry and late edit', async () => {
   const frame = {
     ...visit('a'),
-    html: '<div data-doop-instance="button" data-doop-id="abc123"><b data-doop-part="hint">Hint</b></div>',
+    html: '<div data-doodle-instance="button" data-doodle-id="abc123"><b data-doodle-part="hint">Hint</b></div>',
   }
   useStore.getState().upsertFrame(frame)
   const start = () =>
@@ -560,7 +560,7 @@ it('retains the part field draft and its original observation through a lock, re
     version: 3,
     frame: { ...frame, updatedAt: 3, html: frame.html.replace('Hint', 'Changed') },
   })
-  const lock = { ...frame, html: frame.html.replace('<b ', '<b data-doop-locked="" '), updatedAt: 2 }
+  const lock = { ...frame, html: frame.html.replace('<b ', '<b data-doodle-locked="" '), updatedAt: 2 }
   useStore.getState().upsertFrame(lock)
   await write({ kind: 'literal', value: 'Changed' })
   expect(run).not.toHaveBeenCalled()
@@ -593,7 +593,7 @@ it('retains the part field draft and its original observation through a lock, re
 it.each([false, true])('queues detach behind another save and guards a changed target (%s)', async (changed) => {
   const frame = {
     ...visit('a'),
-    html: '<button data-doop-instance="button" data-doop-id="abc123">Old</button><button data-doop-instance="button" data-doop-id="def456">Keep</button>',
+    html: '<button data-doodle-instance="button" data-doodle-id="abc123">Old</button><button data-doodle-instance="button" data-doodle-id="def456">Keep</button>',
   }
   useStore.getState().upsertFrame(frame)
   const slow = deferred<PropertyReply>()
@@ -631,13 +631,13 @@ it.each(['reset', 'detach'])(
   async (operation) => {
     const frame = visit('a')
     const html = (label: string) =>
-      `<div data-doop-instance="button" data-doop-id="abc123"><span><b>${label}</b></span></div>`
+      `<div data-doodle-instance="button" data-doodle-id="abc123"><span><b>${label}</b></span></div>`
     const before = { ...frame, html: html('Pinned') }
     const detached = operation === 'detach'
     const after = {
       ...frame,
       html: detached
-        ? before.html.replace('data-doop-instance="button"', 'data-doop-detached-from="button.7"')
+        ? before.html.replace('data-doodle-instance="button"', 'data-doodle-detached-from="button.7"')
         : html('Default'),
       updatedAt: 2,
     }
@@ -671,7 +671,7 @@ it.each(['reset', 'detach'])(
       const locked = {
         ...current,
         updatedAt: current.updatedAt + 1,
-        html: current.html.replace('<b>', '<b data-doop-locked="">'),
+        html: current.html.replace('<b>', '<b data-doodle-locked="">'),
       }
       useStore.getState().upsertFrame(locked)
       await step()
@@ -693,7 +693,7 @@ it.each(['reset', 'detach'])(
 it('preserves descendant drafts and leaves a newer selection alone while a reset finishes', async () => {
   const frame = {
     ...visit('a'),
-    html: '<div data-doop-instance="owner" data-doop-id="ghi789"><span data-doop-instance="old" data-doop-id="abc123"><b data-doop-instance="badge" data-doop-id="def456">Old</b></span></div><p>Other</p>',
+    html: '<div data-doodle-instance="owner" data-doodle-id="ghi789"><span data-doodle-instance="old" data-doodle-id="abc123"><b data-doodle-instance="badge" data-doodle-id="def456">Old</b></span></div><p>Other</p>',
   }
   useStore.getState().upsertFrame(frame)
   const pick = (selector: string) => useStore.getState().setSelectedElement({ frameId: frame.id, selector })
@@ -729,7 +729,10 @@ it('preserves descendant drafts and leaves a newer selection alone while a reset
     frame: {
       ...frame,
       updatedAt: 2,
-      html: frame.html.replace(/<span.*<\/span>/, '<span data-doop-instance="old" data-doop-id="abc123">New</span>'),
+      html: frame.html.replace(
+        /<span.*<\/span>/,
+        '<span data-doodle-instance="old" data-doodle-id="abc123">New</span>',
+      ),
     },
   })
   await pending
@@ -740,7 +743,7 @@ it('preserves descendant drafts and leaves a newer selection alone while a reset
 it('preserves descendant drafts and leaves a newer selection alone while a swap finishes', async () => {
   const frame = {
     ...visit('a'),
-    html: '<div data-doop-instance="owner" data-doop-id="ghi789"><span data-doop-instance="old" data-doop-id="abc123"><b data-doop-instance="badge" data-doop-id="def456">Old</b></span></div><p>Other</p>',
+    html: '<div data-doodle-instance="owner" data-doodle-id="ghi789"><span data-doodle-instance="old" data-doodle-id="abc123"><b data-doodle-instance="badge" data-doodle-id="def456">Old</b></span></div><p>Other</p>',
   }
   useStore.getState().upsertFrame(frame)
   const pick = (selector: string) => useStore.getState().setSelectedElement({ frameId: frame.id, selector })
@@ -777,7 +780,7 @@ it('preserves descendant drafts and leaves a newer selection alone while a swap 
     frame: {
       ...frame,
       updatedAt: 2,
-      html: frame.html.replace(/<span.*<\/span>/, '<em data-doop-instance="new" data-doop-id="abc123">New</em>'),
+      html: frame.html.replace(/<span.*<\/span>/, '<em data-doodle-instance="new" data-doodle-id="abc123">New</em>'),
     },
   })
   await pending
@@ -788,7 +791,7 @@ it('preserves descendant drafts and leaves a newer selection alone while a swap 
 it('follows the same instance when actor HTML arrives before the swap reply', async () => {
   const frame = {
     ...visit('a'),
-    html: '<main data-doop-instance="owner" data-doop-id="ghi789"><span data-doop-instance="old" data-doop-id="abc123">Old</span></main>',
+    html: '<main data-doodle-instance="owner" data-doodle-id="ghi789"><span data-doodle-instance="old" data-doodle-id="abc123">Old</span></main>',
   }
   useStore.getState().upsertFrame(frame)
   const selector = 'body:nth-of-type(1) > main:nth-of-type(1) > span:nth-of-type(1)'
@@ -813,8 +816,8 @@ it('follows the same instance when actor HTML arrives before the swap reply', as
     ...moved,
     updatedAt: 3,
     html: moved.html.replace(
-      /<span data-doop-instance.*<\/span>/,
-      '<em data-doop-instance="new" data-doop-id="abc123">New</em>',
+      /<span data-doodle-instance.*<\/span>/,
+      '<em data-doodle-instance="new" data-doodle-id="abc123">New</em>',
     ),
   }
   useStore.getState().adoptActorFrames([updated])
@@ -827,7 +830,7 @@ it('follows the same instance when actor HTML arrives before the swap reply', as
 })
 
 it('recovers a committed reset receipt before the queued property draft can run', async () => {
-  const frame = { ...visit('a'), html: '<button data-doop-instance="button" data-doop-id="abc123">Pinned</button>' }
+  const frame = { ...visit('a'), html: '<button data-doodle-instance="button" data-doodle-id="abc123">Pinned</button>' }
   useStore.getState().upsertFrame(frame)
   const lost = deferred<PropertyReply>()
   const save = vi
@@ -865,13 +868,13 @@ it('recovers a committed reset receipt before the queued property draft can run'
 it('rechecks a missing CSS priority before sending, then freezes it for receipt recovery', async () => {
   const frame = {
     ...visit('a'),
-    html: '<div data-doop-instance="button" data-doop-id="abc123"><b data-doop-part="hint">Hint</b></div>',
+    html: '<div data-doodle-instance="button" data-doodle-id="abc123"><b data-doodle-part="hint">Hint</b></div>',
   }
   useStore.getState().upsertFrame(frame)
   const probe = vi
     .spyOn(frameBridge, 'requestFrame')
     .mockResolvedValueOnce(null)
-    .mockResolvedValueOnce({ type: 'doop:style-priority-result', important: true })
+    .mockResolvedValueOnce({ type: 'doodle:style-priority-result', important: true })
   const save = vi
     .spyOn(api, 'editProperty')
     .mockRejectedValueOnce(new Error('lost reply'))
@@ -907,7 +910,7 @@ it('rechecks a missing CSS priority before sending, then freezes it for receipt 
 it('keeps multi-layer drafts together, freezes individual priorities and rechecks every lock on undo and redo', async () => {
   const frame = {
     ...visit('a'),
-    html: '<div data-doop-instance="button" data-doop-id="abc123"><b data-doop-part="hint">A</b></div><div data-doop-instance="button" data-doop-id="def456"><i data-doop-part="hint">B</i></div>',
+    html: '<div data-doodle-instance="button" data-doodle-id="abc123"><b data-doodle-part="hint">A</b></div><div data-doodle-instance="button" data-doodle-id="def456"><i data-doodle-part="hint">B</i></div>',
   }
   useStore.getState().upsertFrame(frame)
   const session = editorSession()
@@ -935,7 +938,7 @@ it('keeps multi-layer drafts together, freezes individual priorities and recheck
   const probe = vi
     .spyOn(frameBridge, 'requestFrame')
     .mockResolvedValueOnce(null)
-    .mockResolvedValueOnce({ type: 'doop:style-priority-result', important: false })
+    .mockResolvedValueOnce({ type: 'doodle:style-priority-result', important: false })
   const save = vi.spyOn(api, 'editProperty')
   await write('block')
   expect(save).not.toHaveBeenCalled()
@@ -943,8 +946,8 @@ it('keeps multi-layer drafts together, freezes individual priorities and recheck
   discardProperty(keys[1]!)
   expect(session.propertyDrafts.getState()).toEqual({})
   probe
-    .mockResolvedValueOnce({ type: 'doop:style-priority-result', important: true })
-    .mockResolvedValueOnce({ type: 'doop:style-priority-result', important: false })
+    .mockResolvedValueOnce({ type: 'doodle:style-priority-result', important: true })
+    .mockResolvedValueOnce({ type: 'doodle:style-priority-result', important: false })
   save
     .mockRejectedValueOnce(new Error('lost'))
     .mockRejectedValueOnce(new Error('lost'))
@@ -978,7 +981,7 @@ it('keeps multi-layer drafts together, freezes individual priorities and recheck
     useStore.getState().upsertFrame({
       ...current,
       updatedAt: current.updatedAt + 1,
-      html: frame.html.replace('<i ', '<i data-doop-locked="" '),
+      html: frame.html.replace('<i ', '<i data-doodle-locked="" '),
     })
     await step()
     expect(save).toHaveBeenCalledTimes(count)

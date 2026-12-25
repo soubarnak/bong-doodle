@@ -8,7 +8,7 @@ struct AgentActivityAttributes: ActivityAttributes {
     let serverOrigin: String
 }
 
-/// The link a Live Activity or Safari banner opens: `doop://canvas/<id>?server=<origin>`.
+/// The link a Live Activity or Safari banner opens: `doodle://canvas/<id>?server=<origin>`.
 /// ContentView answers it by opening that canvas when the app is signed in
 /// to the same server.
 struct CanvasLink: Equatable {
@@ -17,7 +17,7 @@ struct CanvasLink: Equatable {
 
     static func url(canvasID: String, serverOrigin: String) -> URL? {
         var components = URLComponents()
-        components.scheme = "doop"
+        components.scheme = "doodle"
         components.host = "canvas"
         components.path = "/" + canvasID
         components.queryItems = [URLQueryItem(name: "server", value: serverOrigin)]
@@ -25,7 +25,7 @@ struct CanvasLink: Equatable {
     }
 
     static func parse(_ url: URL) -> CanvasLink? {
-        guard url.scheme == "doop", url.host == "canvas",
+        guard url.scheme == "doodle", url.host == "canvas",
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let server = components.queryItems?.first(where: { $0.name == "server" })?.value else { return nil }
         let id = String(url.path.dropFirst())

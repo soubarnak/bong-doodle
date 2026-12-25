@@ -20,16 +20,17 @@ import {
   type WebhookInfo,
 } from '../shared/webhooks.ts'
 import type { CanvasEvent } from './events.ts'
+import { bothHeaderNames } from '../shared/formerNames.ts'
 import type { AgentTask, Canvas, ElementComment, Frame } from '../shared/types.ts'
 
 /**
  * Outbound webhooks: the push counterpart of polling get_comments over MCP.
- * A person registers a URL and the events they care about; doop POSTs each
+ * A person registers a URL and the events they care about; doodle POSTs each
  * matching event on every canvas that person durably has access to (owner,
  * invited member, workspace member — the same rule as design-sync keys, so
  * a share-link visit never subscribes anyone to a canvas for good).
  *
- * Deliveries are signed (X-Doop-Signature, HMAC-SHA256 over
+ * Deliveries are signed (X-Doodle-Signature, HMAC-SHA256 over
  * `<timestamp>.<body>` with the hook's secret) and retried a few times from
  * memory on failure. There is no durable queue: an event that fails every
  * retry is dropped, and a hook that fails DISABLE_AFTER_FAILURES times in a
@@ -55,7 +56,7 @@ export const MAX_WEBHOOKS = 10
 export const RETRY_DELAYS_MS = [10_000, 60_000, 5 * 60_000]
 export const DISABLE_AFTER_FAILURES = 100
 const TIMEOUT_MS = 10_000
-const USER_AGENT = 'doop-webhooks/1'
+const USER_AGENT = 'doodle-webhooks/1'
 const allowPrivate = () => env.WEBHOOK_ALLOW_PRIVATE_URLS
 
 interface WebhookRecord extends WebhookInfo {
@@ -291,7 +292,7 @@ export function agentWebhookEmail(
   return {
     to: person.email,
     subject: `${hook.createdByAgent ?? 'An agent'} added a webhook to ${canvas.name || 'a canvas'}`,
-    text: `Hi ${person.name || 'there'},\n\nYour agent “${hook.createdByAgent ?? 'unknown'}” added a webhook on ${canvas.name || 'your canvas'} (${canvasLink(canvas.id)}). From now on doop sends these events on that canvas to ${hook.url}:\n\n  ${hook.events.join('\n  ')}\n\nIf you did not ask for this, remove it under Settings → Webhooks:\n${settingsLink('webhooks')}\n`,
+    text: `Hi ${person.name || 'there'},\n\nYour agent “${hook.createdByAgent ?? 'unknown'}” added a webhook on ${canvas.name || 'your canvas'} (${canvasLink(canvas.id)}). From now on Doodle sends these events on that canvas to ${hook.url}:\n\n  ${hook.events.join('\n  ')}\n\nIf you did not ask for this, remove it under Settings → Webhooks:\n${settingsLink('webhooks')}\n`,
   }
 }
 
@@ -479,10 +480,13 @@ async function post(
       headers: {
         'content-type': 'application/json',
         'user-agent': USER_AGENT,
-        'x-doop-event': String(payload.type),
-        'x-doop-delivery': String(payload.id),
-        'x-doop-timestamp': String(timestamp),
-        'x-doop-signature': sign(hook.secret, timestamp, body),
+        /* a receiver set up before the rename checks the signature under the former name */
+        ...bothHeaderNames({
+          'x-doodle-event': String(payload.type),
+          'x-doodle-delivery': String(payload.id),
+          'x-doodle-timestamp': String(timestamp),
+          'x-doodle-signature': sign(hook.secret, timestamp, body),
+        }),
       },
       body,
       redirect: 'manual',
@@ -605,7 +609,7 @@ export async function testWebhook(
     id: `evt_${nanoid(12)}`,
     type: 'ping',
     at: Date.now(),
-    message: 'Hello from doop — this webhook is wired up.',
+    message: 'Hello from Doodle — this webhook is wired up.',
   })
   if (!result) return undefined
   record(hook, ticket, result)

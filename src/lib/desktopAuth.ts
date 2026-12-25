@@ -1,7 +1,7 @@
 /* The desktop shell cannot finish a Google / Microsoft / SSO sign-in itself:
    identity providers refuse embedded webviews, so the provider round trip
    runs in the system browser and the resulting session is handed back to
-   the app over a doop:// deep link. This module holds the URL shapes both
+   the app over a doodle:// deep link. This module holds the URL shapes both
    ends agree on; the flow is:
 
      1. AuthPage (in the shell) mints a random challenge, remembers it as
@@ -21,7 +21,7 @@
         the challenge matches its pending sign-in — the server sets the
         session cookie in the webview — then lands on `target`.
 
-   The challenge is what stops an unsolicited doop://auth link (minted from
+   The challenge is what stops an unsolicited doodle://auth link (minted from
    someone else's browser session) from signing this app into a foreign
    account: without a matching pending sign-in the link is ignored. It also
    makes the link that launched the app safe to consume once — after the
@@ -32,6 +32,8 @@
    can use it freely. */
 
 import { safeRelativeTarget } from './safeTarget'
+
+import { formerSpelling } from '../../shared/formerNames'
 
 export const DESKTOP_SIGNIN_PATH = '/desktop/signin'
 export const DESKTOP_HANDOFF_PATH = '/desktop/handoff'
@@ -55,6 +57,8 @@ export interface DesktopSignInRequest extends ProviderRedirects {
   provider: DesktopSignInProvider
   /** random per-attempt value the app compares against its pending sign-in */
   challenge: string
+  /** the scheme the app that asked is registered for */
+  scheme?: string
 }
 
 /** 128 random bits, URL-safe. */
@@ -72,6 +76,7 @@ export function desktopSignInURL(origin: string, request: DesktopSignInRequest):
     challenge: request.challenge,
     to: request.callbackURL,
     newUserTo: request.newUserCallbackURL,
+    ...schemeParam(request.scheme),
   })
   return `${origin}${DESKTOP_SIGNIN_PATH}?${params}`
 }
@@ -86,11 +91,28 @@ export function parseDesktopSignInQuery(search: string): DesktopSignInRequest | 
   if (!provider || !challenge || !CHALLENGE_PATTERN.test(challenge)) return null
   const callbackURL = safeRelativeTarget(params.get('to')) ?? '/'
   const newUserCallbackURL = safeRelativeTarget(params.get('newUserTo')) ?? callbackURL
-  return { provider, challenge, callbackURL, newUserCallbackURL }
+  return { provider, challenge, callbackURL, newUserCallbackURL, scheme: schemeFrom(params) }
 }
 
 /** Registered by the shell (desktop/src-tauri/tauri.conf.json, plugins.deep-link). */
-export const DESKTOP_SCHEME = 'doop'
+export const DESKTOP_SCHEME = 'doodle'
+/** The only scheme an app from before the rename is registered for; one from after it answers to both. */
+export const FORMER_DESKTOP_SCHEME = formerSpelling(DESKTOP_SCHEME)
+
+/** Whether a link is one the desktop app answers to, under either name. */
+export function isDesktopLink(url: URL): boolean {
+  return url.protocol === `${DESKTOP_SCHEME}:` || url.protocol === `${FORMER_DESKTOP_SCHEME}:`
+}
+
+/** Only an older app's scheme is worth a word in a URL. */
+function schemeParam(scheme: string | undefined): { scheme?: string } {
+  return scheme === FORMER_DESKTOP_SCHEME ? { scheme } : {}
+}
+
+/** The scheme to answer on: one of the two, whatever the query says. */
+function schemeFrom(params: URLSearchParams): string {
+  return params.get('scheme') === FORMER_DESKTOP_SCHEME ? FORMER_DESKTOP_SCHEME : DESKTOP_SCHEME
+}
 
 export interface DesktopAuthLink {
   token: string
@@ -101,22 +123,27 @@ export interface DesktopAuthLink {
 
 /** Where the browser-side sign-in should return to: the handoff page,
  *  carrying the challenge and the in-app path the person was headed for. */
-export function desktopHandoffURL(challenge: string, to: string): string {
-  const params = new URLSearchParams({ challenge, to })
+export function desktopHandoffURL(challenge: string, to: string, scheme?: string): string {
+  const params = new URLSearchParams({ challenge, to, ...schemeParam(scheme) })
   return `${DESKTOP_HANDOFF_PATH}?${params}`
 }
 
 /** The handoff page's view of its own query; null without a challenge. */
-export function parseDesktopHandoffQuery(search: string): { challenge: string; to: string } | null {
+export function parseDesktopHandoffQuery(search: string): { challenge: string; to: string; scheme: string } | null {
   const params = new URLSearchParams(search)
   const challenge = params.get('challenge')
   if (!challenge || !CHALLENGE_PATTERN.test(challenge)) return null
-  return { challenge, to: safeRelativeTarget(params.get('to')) ?? '/' }
+  return { challenge, to: safeRelativeTarget(params.get('to')) ?? '/', scheme: schemeFrom(params) }
 }
 
-export function desktopAuthDeepLink(token: string, challenge: string, to: string): string {
+export function desktopAuthDeepLink(
+  token: string,
+  challenge: string,
+  to: string,
+  scheme: string = DESKTOP_SCHEME,
+): string {
   const params = new URLSearchParams({ token, challenge, to })
-  return `${DESKTOP_SCHEME}://auth?${params}`
+  return `${scheme}://auth?${params}`
 }
 
 /** Null for anything that is not a well-formed sign-in deep link. The
@@ -128,7 +155,7 @@ export function parseDesktopAuthDeepLink(url: string): DesktopAuthLink | null {
   } catch {
     return null
   }
-  if (parsed.protocol !== `${DESKTOP_SCHEME}:` || parsed.host !== 'auth') return null
+  if (!isDesktopLink(parsed) || parsed.host !== 'auth') return null
   const token = parsed.searchParams.get('token')
   const challenge = parsed.searchParams.get('challenge')
   if (!token || !challenge) return null
@@ -141,7 +168,7 @@ export function parseDesktopAuthDeepLink(url: string): DesktopAuthLink | null {
  *  reload that follows a redeem (so the replayed launch URL is recognised
  *  as spent) and a relaunch of the app (so a link that arrives cold — the
  *  app was quit while the browser was busy — still redeems). */
-const PENDING_KEY = 'doop-desktop-signin'
+const PENDING_KEY = 'doodle-desktop-signin'
 
 /** The browser side has this long to come back; the one-time token itself
  *  lives 2 minutes (server/auth.ts), this only bounds how long we listen. */

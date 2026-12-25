@@ -77,7 +77,7 @@ interface CallResult {
 
 async function connect(ownerId: string | undefined = OWNER_ID) {
   const server = buildMcpServer('Test Owner', ownerId)
-  const client = new Client({ name: 'doop-comment-write-test', version: '1.0.0' })
+  const client = new Client({ name: 'doodle-comment-write-test', version: '1.0.0' })
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   await server.connect(serverTransport)
   await client.connect(clientTransport)

@@ -1,6 +1,6 @@
 ---
 name: local-app
-description: Get the doop app running locally for the user to try a change in their own Chrome, seeded and signed in, several apps side by side (a branch next to main, dev or production build). Use when asked to "spin up the app", "prepare the app so I can test", "run it locally for me", "let me try this change", "compare with main", or before handing over a change that needs a manual look.
+description: Get the doodle app running locally for the user to try a change in their own Chrome, seeded and signed in, several apps side by side (a branch next to main, dev or production build). Use when asked to "spin up the app", "prepare the app so I can test", "run it locally for me", "let me try this change", "compare with main", or before handing over a change that needs a manual look.
 ---
 
 # Local app
@@ -33,7 +33,7 @@ the comment at the top of `scripts/local/index.ts`.
 2. To compare with main, start an app from a `main` worktree as well, in its own name:
 
    ```bash
-   git worktree add --detach ../doop-main origin/main && cd ../doop-main && bun install
+   git worktree add --detach ../doodle-main origin/main && cd ../doodle-main && bun install
    bun run local up main --prod     # match the branch's mode
    ```
 
@@ -47,4 +47,4 @@ the comment at the top of `scripts/local/index.ts`.
   only when you check the app yourself (the script then prints the link).
 - Leave the apps running when you hand over; the user stops them. `bun run local status` lists them,
   `bun run local down <name>` (or `--all`) stops them and keeps their data, `--delete` drops it too.
-- If `up` fails, the app's `server.log` and `web.log` are in `~/.doop-local/<name>/`.
+- If `up` fails, the app's `server.log` and `web.log` are in `~/.doodle-local/<name>/`.

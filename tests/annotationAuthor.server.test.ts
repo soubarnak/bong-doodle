@@ -3,7 +3,7 @@ import { Client, sharedServer, type Server } from './harness.ts'
 
 /**
  * An annotation is not an edit, against the REAL server (see ./harness.ts): a comment that
- * stamps a `data-doop-id` into a frame, and a token rename that rewrites the frames naming it,
+ * stamps a `data-doodle-id` into a frame, and a token rename that rewrites the frames naming it,
  * leave `updatedBy` as the design's last author and move `updatedAt` one step, so an agent
  * reading `get_frame` is not told the commenter just edited the frame (and keeps away from the
  * frame the comment asks it to change), while a save made against the older version is still
@@ -103,7 +103,7 @@ describe('an annotation leaves who last edited the frame', () => {
 
     const after = await frameNow(frameId)
     /* the stamp is in the frame: the annotation did happen */
-    expect(after.html).toContain(`data-doop-id="${comment.elementId}"`)
+    expect(after.html).toContain(`data-doodle-id="${comment.elementId}"`)
     /* REST: still the agent's design, and the version moved by one step, not to now */
     expect(after.updatedBy).toBe(AGENT)
     expect(after.updatedAt).toBe(before.updatedAt + 1)
@@ -118,7 +118,7 @@ describe('an annotation leaves who last edited the frame', () => {
       expectedUpdatedAt: before.updatedAt,
     })
     expect(stale.status).toBe(409)
-    expect((await frameNow(frameId)).html).toContain(`data-doop-id="${comment.elementId}"`)
+    expect((await frameNow(frameId)).html).toContain(`data-doodle-id="${comment.elementId}"`)
   })
 
   it('a token rename rewriting a frame keeps its updatedBy', async () => {

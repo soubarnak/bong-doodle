@@ -34,7 +34,7 @@ describe('seal / open', () => {
 
   it('stores plaintext when no key is configured', () => {
     stubEnv('BETTER_AUTH_SECRET', 'x')
-    stubEnv('BETTER_AUTH_URL', 'https://doop.example')
+    stubEnv('BETTER_AUTH_URL', 'https://doodle.example')
     stubEnv('SECRETS_ENCRYPTION_KEYS', undefined)
     stubEnv('NODE_ENV', 'production')
     expect(seal('sk-live-123')).toBe('sk-live-123')

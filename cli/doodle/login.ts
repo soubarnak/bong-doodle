@@ -20,7 +20,7 @@ import {
 import { CliError, EXIT } from './errors.ts'
 
 /**
- * `doop login` without a key: the person approves this CLI in their browser, and the server
+ * `doodle login` without a key: the person approves this CLI in their browser, and the server
  * hands it an agent key named after this machine (shared/cliConnect.ts has the whole flow).
  * The CLI listens on a port of the loopback address for the browser to come back to; with
  * `--no-browser`, or where it cannot listen, the person pastes the code the page shows. With
@@ -38,7 +38,7 @@ export interface SignedIn {
 }
 
 function page(title: string, body: string): string {
-  return `<!doctype html><meta charset="utf-8"><title>doop</title>
+  return `<!doctype html><meta charset="utf-8"><title>doodle</title>
 <body style="font: 16px system-ui, sans-serif; margin: 20vh auto; max-width: 28em; text-align: center">
 <h1 style="font-weight: 600; font-size: 24px">${title}</h1>
 <p>${body}</p>`
@@ -80,7 +80,7 @@ function waitForKey(listener: Server, state: string, trade: (code: string) => Pr
           new CliError(
             'nobody approved the sign-in within five minutes',
             EXIT.timeout,
-            'run `doop login` again, or `doop login --no-browser` to paste a code instead',
+            'run `doodle login` again, or `doodle login --no-browser` to paste a code instead',
           ),
         ),
       APPROVAL_TIMEOUT_MS,
@@ -91,7 +91,9 @@ function waitForKey(listener: Server, state: string, trade: (code: string) => Pr
       const code = url.searchParams.get('code')
       /* anything else that finds the port is not this sign-in, and the code is traded once */
       if (traded || url.pathname !== '/callback' || !code || url.searchParams.get('state') !== state) {
-        res.writeHead(400, { 'content-type': 'text/plain' }).end('This is not the sign-in the doop CLI is waiting for.')
+        res
+          .writeHead(400, { 'content-type': 'text/plain' })
+          .end('This is not the sign-in the doodle CLI is waiting for.')
         return
       }
       traded = true
@@ -103,7 +105,7 @@ function waitForKey(listener: Server, state: string, trade: (code: string) => Pr
             .end(
               page(
                 'Signed in.',
-                'The doop CLI has what it needs. You can close this tab and go back to your terminal.',
+                'The doodle CLI has what it needs. You can close this tab and go back to your terminal.',
               ),
             )
           resolve(signedIn)
@@ -111,7 +113,7 @@ function waitForKey(listener: Server, state: string, trade: (code: string) => Pr
         (error: unknown) => {
           res
             .writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
-            .end(page('That did not work.', 'The doop CLI could not finish signing in. Your terminal says why.'))
+            .end(page('That did not work.', 'The doodle CLI could not finish signing in. Your terminal says why.'))
           reject(error instanceof Error ? error : new Error(String(error)))
         },
       )
@@ -124,7 +126,7 @@ async function pasteCode(): Promise<string> {
     throw new CliError(
       'there is no terminal to paste the code into',
       EXIT.auth,
-      'run `doop login` where a browser can open, or sign in with a key: `doop login --key <key>`',
+      'run `doodle login` where a browser can open, or sign in with a key: `doodle login --key <key>`',
     )
   const prompt = createInterface({ input: process.stdin, output: process.stderr })
   try {
@@ -173,7 +175,7 @@ async function exchange(server: string, code: string, verifier: string): Promise
     throw new CliError(
       `${server} has no browser sign-in for the CLI`,
       EXIT.auth,
-      'make a key in Settings → Agent keys and run `doop login --key <key>`',
+      'make a key in Settings → Agent keys and run `doodle login --key <key>`',
     )
   throw new CliError(body.error, EXIT.auth)
 }
@@ -208,7 +210,7 @@ function refuseInCi(env: NodeJS.ProcessEnv): void {
     throw new CliError(
       'there is nobody to approve a browser sign-in in CI',
       EXIT.auth,
-      'make an agent key in Settings → Agent keys and set DOOP_API_KEY, or run `doop login --key <key>`',
+      'make an agent key in Settings → Agent keys and set DOODLE_API_KEY, or run `doodle login --key <key>`',
     )
 }
 
@@ -225,7 +227,7 @@ export async function browserLogin(server: string, env: NodeJS.ProcessEnv, noBro
     if (!noBrowser)
       say(
         'This machine gave the CLI no port to hear the browser on: paste the code instead ' +
-          '(or run `doop login --device` to approve from any device with nothing to paste).',
+          '(or run `doodle login --device` to approve from any device with nothing to paste).',
       )
     say(`Open this link on any device, sign in and approve:\n\n  ${cliConnectURL(server, request)}\n`)
     say('Then paste the code it shows here.')
@@ -233,8 +235,8 @@ export async function browserLogin(server: string, env: NodeJS.ProcessEnv, noBro
   }
   try {
     const url = cliConnectURL(server, { ...request, port: (listener.address() as AddressInfo).port })
-    say(`Approve the doop CLI in your browser to finish signing in:\n\n  ${url}\n`)
-    say('Waiting for the approval… (no browser on this machine? run `doop login --device`)')
+    say(`Approve the doodle CLI in your browser to finish signing in:\n\n  ${url}\n`)
+    say('Waiting for the approval… (no browser on this machine? run `doodle login --device`)')
     openBrowser(url, env)
     return await waitForKey(listener, request.state, (code) => exchange(server, code, verifier))
   } finally {
@@ -277,22 +279,22 @@ async function pollForKey(server: string, grant: CliDeviceGrant): Promise<Signed
       throw new CliError(
         'the sign-in was cancelled in the browser',
         EXIT.auth,
-        'run `doop login --device` to start again',
+        'run `doodle login --device` to start again',
       )
     /* before its time is up the server has forgotten the sign-in: it restarted, most likely */
     if (error === 'expired_token' && Date.now() < deadline - interval * 1000)
       throw new CliError(
         `${server} no longer knows this sign-in (it may have restarted)`,
         EXIT.auth,
-        'run `doop login --device` for a new code',
+        'run `doodle login --device` for a new code',
       )
     if (error === 'expired_token') break
     throw new CliError(body.error ?? `${server} could not finish the sign-in`, EXIT.auth)
   }
-  throw new CliError('nobody approved the sign-in in time', EXIT.timeout, 'run `doop login --device` for a new code')
+  throw new CliError('nobody approved the sign-in in time', EXIT.timeout, 'run `doodle login --device` for a new code')
 }
 
-/** `doop login --device`: the person approves on any device by typing the code printed here,
+/** `doodle login --device`: the person approves on any device by typing the code printed here,
  *  and nothing has to come back to this terminal by hand (shared/cliConnect.ts). */
 export async function deviceLogin(server: string, env: NodeJS.ProcessEnv): Promise<SignedIn> {
   refuseInCi(env)
@@ -304,7 +306,7 @@ export async function deviceLogin(server: string, env: NodeJS.ProcessEnv): Promi
     throw new CliError(
       body.error ?? `${server} has no device sign-in for the CLI`,
       EXIT.auth,
-      'run `doop login --no-browser` to paste a code instead',
+      'run `doodle login --no-browser` to paste a code instead',
     )
   say(`Open this page on any device, sign in and enter the code:\n\n  ${new URL(CLI_DEVICE_PATH, server).href}\n`)
   say(`  ${user_code}\n`)

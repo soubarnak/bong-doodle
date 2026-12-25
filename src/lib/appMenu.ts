@@ -12,7 +12,7 @@
    `app-menu` event; `key` says a key equivalent fired it rather than a click,
    and such a key keeps the canvas keyboard's rules (not in a field, not while
    presenting, never a key another handler owns). Shells older than this
-   (no `__DOOP_APP_MENU__`) keep their fixed View menu (viewMenu.ts). */
+   (no `__DOODLE_APP_MENU__`) keep their fixed View menu (viewMenu.ts). */
 
 import { firstChord, matchesChord, type Chord } from './actions/chords'
 import {
@@ -106,7 +106,7 @@ export function nativeAccelerator(chord: Chord): string | null {
    takes every shortcut it runs. One with no ⌘, ⌃ or ⌥ (N, ⇧N, [, ⌫) types or
    edits text, so the menu fires it only while someone is typing, and the page
    refuses it there only when it knows a key fired the pick. A shell from before
-   `__DOOP_MENU_KEYS__` often said a typed key was a click (N typed fast into a
+   `__DOODLE_MENU_KEYS__` often said a typed key was a click (N typed fast into a
    frame's text flew to the next frame): it gets no key equivalent for these,
    and its menu shows no hint for them. The canvas runs the keys either way. */
 function typesText(chord: Chord): boolean {
@@ -193,9 +193,9 @@ export function runNativeItem(id: string, key: boolean) {
 type Invoke = (command: string, args: Record<string, unknown>) => Promise<unknown>
 type Listen = <T>(event: string, handler: (e: { payload: T }) => void) => Promise<unknown>
 type AppMenuBridge = {
-  __DOOP_APP_MENU__?: boolean
+  __DOODLE_APP_MENU__?: boolean
   /** the shell's `key` is reliable: it hears every key press itself (app_menu.rs) */
-  __DOOP_MENU_KEYS__?: boolean
+  __DOODLE_MENU_KEYS__?: boolean
   __TAURI__?: { core?: { invoke?: Invoke }; event?: { listen?: Listen } }
 }
 
@@ -203,12 +203,12 @@ const bridge = globalThis as AppMenuBridge
 
 /* whether the shell can tell a typed key's pick from a click */
 function shellNamesKeys(): boolean {
-  return bridge.__DOOP_MENU_KEYS__ === true
+  return bridge.__DOODLE_MENU_KEYS__ === true
 }
 
 /** Whether this shell builds its menu bar from the page. */
 export function hasAppMenu(): boolean {
-  return bridge.__DOOP_APP_MENU__ === true && !!bridge.__TAURI__?.core?.invoke
+  return bridge.__DOODLE_APP_MENU__ === true && !!bridge.__TAURI__?.core?.invoke
 }
 
 const SYNC_DELAY_MS = 120

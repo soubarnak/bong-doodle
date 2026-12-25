@@ -42,7 +42,7 @@ function withoutComments(jsonc: string): string {
 export async function scratchRepo(
   probes: Iterable<readonly [file: string, source: string, ...unknown[]]>,
 ): Promise<string> {
-  const scratch = await mkdtemp(path.join(tmpdir(), 'doop-lint-'))
+  const scratch = await mkdtemp(path.join(tmpdir(), 'doodle-lint-'))
   const dir = path.join(scratch, 'repo')
   await mkdir(path.join(dir, 'scripts'), { recursive: true })
   /* the repo's own config, minus what needs the real project: type-aware rules want its tsconfig, and the schema

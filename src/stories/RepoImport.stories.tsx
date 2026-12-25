@@ -31,7 +31,7 @@ export const WhoBuildsIt: Story = { render: () => <Guide state={{ stage: 'connec
 
 /** Their own agent is Claude Code: a deep link plus the terminal command. */
 export const ClaudeCode: Story = {
-  render: () => <Guide state={{ stage: 'agent', cardIds: [], client: 'Claude Code (doop)' }} />,
+  render: () => <Guide state={{ stage: 'agent', cardIds: [], client: 'Claude Code (doodle)' }} />,
 }
 
 /** Their own agent is Claude (the connector). */

@@ -10,8 +10,8 @@ import { useStore } from '../src/lib/store.ts'
 /* How the browser saves a frame it holds the references of (src/lib/api.ts `patchFrame`),
    with the server played by the test. */
 
-const reference = '<doop-use component="ctag000001" id="abc123"></doop-use>'
-const instance = '<b data-doop-instance="ctag000001" data-doop-id="abc123">New</b>'
+const reference = '<doodle-use component="ctag000001" id="abc123"></doodle-use>'
+const instance = '<b data-doodle-instance="ctag000001" data-doodle-id="abc123">New</b>'
 const held: MappedText = {
   source: `<p>one</p>${reference}`,
   view: `<p>one</p>${instance}`,
@@ -41,7 +41,7 @@ afterEach(() => {
 const { html: _html, ...meta } = frame
 
 it('sends the instances an edit left alone as their references', async () => {
-  const stored = edited.replace('<p>', '<p data-doop-id="xyz789">')
+  const stored = edited.replace('<p>', '<p data-doodle-id="xyz789">')
   answers = [() => Response.json({ ...meta, updatedAt: 6, htmlEdit: htmlEdit(edited, stored) })]
   const saved = await api.updateFrame(frame.id, { html: edited }, 5)
   expect(bodies).toHaveLength(1)

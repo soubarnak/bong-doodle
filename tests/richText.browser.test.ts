@@ -18,7 +18,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     page = await pages.open()
     await page.goto(fixtureUrl('frameReplay.html'))
     await page.waitForFunction(() =>
-      (window as unknown as Fixture).messages?.some((m) => m.type === 'doop:frame-ready'),
+      (window as unknown as Fixture).messages?.some((m) => m.type === 'doodle:frame-ready'),
     )
     frame = page.frames().find((f) => f !== page.mainFrame())!
   })
@@ -30,11 +30,13 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     )
   }
   async function render(html: string) {
-    await send({ type: 'doop:html', html, reqId: 'render' })
+    await send({ type: 'doodle:html', html, reqId: 'render' })
     await frame.waitForSelector('#text')
-    await send({ type: 'doop:edit', on: true, x: 20, y: 20 })
+    await send({ type: 'doodle:edit', on: true, x: 20, y: 20 })
     await frame.waitForSelector('#text[contenteditable]')
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:text-state'))
+    await page.waitForFunction(() =>
+      (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:text-state'),
+    )
   }
   async function select(start: number, end: number) {
     await page.evaluate(() => {
@@ -52,17 +54,19 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     )
     await frame.waitForFunction(() => getSelection()!.toString().length > 0)
     // Wait for the selectionchange message before acting from the parent.
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:text-state'))
+    await page.waitForFunction(() =>
+      (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:text-state'),
+    )
   }
   async function format(command: TextFormatCommand) {
     await page.evaluate(() => {
       ;(window as unknown as Fixture).messages = []
     })
-    await send({ type: 'doop:text-format', command })
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:edited'))
+    await send({ type: 'doodle:text-format', command })
+    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:edited'))
   }
   let nextReq = 0
-  async function ask(type: 'doop:style' | 'doop:inspect', payload: Record<string, unknown>) {
+  async function ask(type: 'doodle:style' | 'doodle:inspect', payload: Record<string, unknown>) {
     const reqId = `req-${++nextReq}`
     await send({ ...payload, type, reqId })
     await page.waitForFunction(
@@ -72,11 +76,11 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     )
     return page.evaluate((reqId) => (window as unknown as Fixture).messages.find((m) => m.reqId === reqId)!.info, reqId)
   }
-  const style = (styles: StylePatch) => ask('doop:style', { selector: '#text', styles })
-  const inspect = () => ask('doop:inspect', { selector: '#text' })
+  const style = (styles: StylePatch) => ask('doodle:style', { selector: '#text', styles })
+  const inspect = () => ask('doodle:inspect', { selector: '#text' })
   async function savedHtml() {
     return page.evaluate(
-      () => (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:edited').at(-1)!.html!,
+      () => (window as unknown as Fixture).messages.filter((m) => m.type === 'doodle:edited').at(-1)!.html!,
     )
   }
 
@@ -109,60 +113,60 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
 
   it('scrolls to the spot a ⌘-clicked #link names, and to the top for a bare #', async () => {
     await send({
-      type: 'doop:html',
+      type: 'doodle:html',
       html: '<div style="height:2000px">Top</div><h2 id="pricing">Pricing</h2><div style="height:2000px"></div>',
       reqId: 'render',
     })
     await frame.waitForSelector('#pricing')
-    await send({ type: 'doop:anchor', id: 'pricing' })
+    await send({ type: 'doodle:anchor', id: 'pricing' })
     await frame.waitForFunction(() => Math.abs(document.querySelector('#pricing')!.getBoundingClientRect().top) < 2)
-    await send({ type: 'doop:anchor', id: '' })
+    await send({ type: 'doodle:anchor', id: '' })
     await frame.waitForFunction(() => scrollY === 0)
     // an element named top wins over the top of the document, as in a browser
     await frame.evaluate(() => {
       document.querySelector('#pricing')!.id = 'top'
     })
-    await send({ type: 'doop:anchor', id: 'top' })
+    await send({ type: 'doodle:anchor', id: 'top' })
     await frame.waitForFunction(() => Math.abs(document.querySelector('#top')!.getBoundingClientRect().top) < 2)
   })
 
   it('refuses the text of a wrapper around a linked child without an empty save', async () => {
-    const html = '<div id="text" data-doop-text>Hello <span data-doop-instance="card">Linked</span></div>'
-    await send({ type: 'doop:html', html, reqId: 'render' })
+    const html = '<div id="text" data-doodle-text>Hello <span data-doodle-instance="card">Linked</span></div>'
+    await send({ type: 'doodle:html', html, reqId: 'render' })
     await frame.waitForSelector('#text')
     const at = await frame.$eval('#text', (el) => {
       const rect = el.getBoundingClientRect()
       return { x: rect.left + 4, y: rect.top + 6 }
     })
-    await send({ type: 'doop:edit', on: true, protectInstances: true, ...at })
+    await send({ type: 'doodle:edit', on: true, protectInstances: true, ...at })
     await frameBarrier(page)
     expect(await frame.$('style[data-v-edit]')).toBeNull()
     expect(await frame.$('[contenteditable]')).toBeNull()
-    await send({ type: 'doop:edit', on: false })
+    await send({ type: 'doodle:edit', on: false })
     await frameBarrier(page)
     const events = await page.evaluate(() => (window as unknown as Fixture).messages.map((m) => m.type))
-    expect(events).toContain('doop:edit-esc')
-    expect(events).not.toContain('doop:edited')
+    expect(events).toContain('doodle:edit-esc')
+    expect(events).not.toContain('doodle:edited')
   })
 
   it('protects linked text on entry and while moving the caret between blocks', async () => {
     const html =
-      '<div data-doop-instance="card"><div id="text" style="height:45px">Linked text</div></div><div id="free">Ordinary text</div>'
-    await send({ type: 'doop:html', html, reqId: 'render' })
+      '<div data-doodle-instance="card"><div id="text" style="height:45px">Linked text</div></div><div id="free">Ordinary text</div>'
+    await send({ type: 'doodle:html', html, reqId: 'render' })
     await frame.waitForSelector('#text')
-    await send({ type: 'doop:edit', on: true, protectInstances: true, x: 20, y: 20 })
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:edit-esc'))
+    await send({ type: 'doodle:edit', on: true, protectInstances: true, x: 20, y: 20 })
+    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:edit-esc'))
     expect(await frame.$('[contenteditable]')).toBeNull()
     expect(
-      await page.evaluate(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:edited')),
+      await page.evaluate(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:edited')),
     ).toBe(false)
-    await send({ type: 'doop:edit', on: true, protectInstances: true, x: 20, y: 60 })
+    await send({ type: 'doodle:edit', on: true, protectInstances: true, x: 20, y: 60 })
     await frame.waitForSelector('#free[contenteditable]')
     await frame.click('#text')
     await frame.waitForFunction(() => !document.querySelector('style[data-v-edit]'))
     expect(await frame.$('[contenteditable]')).toBeNull()
     // A compatibility client still uses the old edit protocol.
-    await send({ type: 'doop:edit', on: true, x: 20, y: 20 })
+    await send({ type: 'doodle:edit', on: true, x: 20, y: 20 })
     await frame.waitForSelector('#text[contenteditable]')
   })
 
@@ -175,11 +179,11 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     const box = (await (await frame.frameElement())!.boundingBox())!
     await page.mouse.click(box.x + 20, box.y + 110)
     await frame.waitForFunction(() => !document.querySelector('style[data-v-edit]'))
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:edit-esc'))
+    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:edit-esc'))
     expect(await frame.$('[contenteditable]')).toBeNull()
     await frameBarrier(page)
     expect(
-      await page.evaluate(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:edited')),
+      await page.evaluate(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:edited')),
     ).toBe(false)
   })
 
@@ -198,14 +202,14 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     await frameBarrier(page)
     expect(await frame.$('style[data-v-edit]')).not.toBeNull()
     expect(
-      await page.evaluate(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:edit-esc')),
+      await page.evaluate(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:edit-esc')),
     ).toBe(false)
   })
 
   it("wears the canvas's cursor outside a text edit, and its own while editing", async () => {
     const cursor = (selector: string) => frame.$eval(selector, (el) => getComputedStyle(el).cursor)
     await send({
-      type: 'doop:html',
+      type: 'doodle:html',
       html: '<p id="text">Read <a id="link" href="https://example.com">the docs</a></p><button id="cta" style="cursor:pointer">Go</button>',
       reqId: 'render',
     })
@@ -214,27 +218,27 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     expect([await cursor('#link'), await cursor('#cta')]).toEqual(['pointer', 'pointer'])
 
     // on the canvas a link's hand must not show through the shield
-    await send({ type: 'doop:cursor', cursor: 'default' })
+    await send({ type: 'doodle:cursor', cursor: 'default' })
     await frame.waitForFunction(() => getComputedStyle(document.querySelector('#link')!).cursor === 'default')
     expect(await cursor('#cta')).toBe('default')
 
-    await send({ type: 'doop:edit', on: true, x: 20, y: 20 })
+    await send({ type: 'doodle:edit', on: true, x: 20, y: 20 })
     await frame.waitForSelector('#text[contenteditable]')
     // a click on the link places the caret, so it shows the text cursor
     expect([await cursor('#link'), await cursor('#cta')]).toEqual(['text', 'pointer'])
 
     await page.keyboard.press('End')
     await page.keyboard.type('!')
-    await send({ type: 'doop:edit', on: false })
+    await send({ type: 'doodle:edit', on: false })
     await frame.waitForFunction(() => !document.querySelector('style[data-v-edit]'))
     expect([await cursor('#link'), await cursor('#cta')]).toEqual(['default', 'default'])
     await expect.poll(savedHtml).not.toContain('cursor:default')
 
     // the chord held over a link: the canvas asks for the hand
-    await send({ type: 'doop:cursor', cursor: 'pointer' })
+    await send({ type: 'doodle:cursor', cursor: 'pointer' })
     await frame.waitForFunction(() => getComputedStyle(document.querySelector('#cta')!).cursor === 'pointer')
     // anything that could add a rule is refused, putting the design's cursors back
-    await send({ type: 'doop:cursor', cursor: 'default}body{display:none' })
+    await send({ type: 'doodle:cursor', cursor: 'default}body{display:none' })
     await frame.waitForFunction(() => getComputedStyle(document.querySelector('#link')!).cursor === 'pointer')
     expect(await frame.$eval('body', (el) => getComputedStyle(el).display)).toBe('block')
   })
@@ -244,13 +248,13 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     await format('insertUnorderedList')
     expect(await frame.$$eval('#text li', (items) => items.map((li) => li.textContent))).toEqual(['One', 'Two'])
     const html = await savedHtml()
-    await send({ type: 'doop:edit', on: false })
+    await send({ type: 'doodle:edit', on: false })
     await frame.waitForFunction(() => !document.querySelector('[contenteditable]'))
     expect(await frame.$('div#text ul')).not.toBeNull()
-    await send({ type: 'doop:html', html, reqId: 'reload' })
+    await send({ type: 'doodle:html', html, reqId: 'reload' })
     await frame.waitForSelector('div#text ul')
     expect(await frame.$$eval('#text li', (items) => items.map((li) => li.textContent))).toEqual(['One', 'Two'])
-    await send({ type: 'doop:edit', on: true, x: 50, y: 20 })
+    await send({ type: 'doodle:edit', on: true, x: 50, y: 20 })
     await frame.waitForSelector('#text[contenteditable]')
     await format('insertOrderedList')
     expect(await frame.$('#text ol')).not.toBeNull()
@@ -260,7 +264,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
 
   it('preserves existing list styling when applying inline formatting', async () => {
     await render(
-      '<div id="text" data-doop-text style="margin:0;font:24px Arial"><ul style="list-style:square;margin:0;padding-left:20px"><li>Hello</li></ul></div>',
+      '<div id="text" data-doodle-text style="margin:0;font:24px Arial"><ul style="list-style:square;margin:0;padding-left:20px"><li>Hello</li></ul></div>',
     )
     await format('bold')
     expect(await frame.$eval('#text ul', (el) => getComputedStyle(el).listStyleType)).toBe('square')
@@ -299,7 +303,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     })
     await page.keyboard.press('Enter')
     // the new line's typing save goes out before the marker is typed
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:edited'))
+    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:edited'))
     await page.evaluate(() => {
       ;(window as unknown as Fixture).messages = []
     })
@@ -308,14 +312,16 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     // The list is saved as one discrete edit, not left to the typing debounce.
     await page.waitForFunction(
       (tag) =>
-        (window as unknown as Fixture).messages.some((m) => m.type === 'doop:edited' && m.html?.includes(`<${tag}`)),
+        (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:edited' && m.html?.includes(`<${tag}`)),
       {},
       tag,
     )
     // Past the typing debounce: the conversion was saved once, not again by the space that made it.
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(
-      await page.evaluate(() => (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:edited').length),
+      await page.evaluate(
+        () => (window as unknown as Fixture).messages.filter((m) => m.type === 'doodle:edited').length,
+      ),
     ).toBe(1)
     await page.keyboard.type('Two')
     expect(await frame.$$eval(`#text ${tag} li`, (items) => items.map((li) => li.textContent))).toEqual(['Two'])
@@ -380,11 +386,11 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
   })
 
   it('leaves a marker that takes in locked text alone', async () => {
-    await render('<p id="text" style="margin:0;font:24px Arial">One<br><span data-doop-locked>1</span><i>.</i></p>')
+    await render('<p id="text" style="margin:0;font:24px Arial">One<br><span data-doodle-locked>1</span><i>.</i></p>')
     await caretAtEnd('#text i')
     await page.keyboard.type(' x')
     expect(await frame.$('#text ol')).toBeNull()
-    expect(await frame.$eval('#text [data-doop-locked]', (el) => el.textContent)).toBe('1')
+    expect(await frame.$eval('#text [data-doodle-locked]', (el) => el.textContent)).toBe('1')
   })
 
   it('leaves a marker in a text root inside a list item as text', async () => {
@@ -427,7 +433,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     })
     expect(await frame.$eval('#text', (el) => el.textContent)).toBe('<b>literal</b> world')
     expect(await frame.$('#text img')).toBeNull()
-    await send({ type: 'doop:edit', on: false })
+    await send({ type: 'doodle:edit', on: false })
     await expect.poll(savedHtml).toContain('&lt;b&gt;literal&lt;/b&gt;')
   })
 
@@ -449,7 +455,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     expect(await frame.$$eval('#text span', (runs) => runs.map((r) => r.getAttribute('style')))).toEqual([
       'font-size: 32px; color: rgb(255, 0, 0);',
     ])
-    await send({ type: 'doop:edit', on: false })
+    await send({ type: 'doodle:edit', on: false })
     await frame.waitForFunction(() => !document.querySelector('[contenteditable]'))
     expect(await inspect()).toMatchObject({ hasText: true, textMixed: { fontSize: true, color: true } })
     await expect.poll(savedHtml).toContain('<span style="font-size: 32px; color: rgb(255, 0, 0);">Hello</span> world')
@@ -473,21 +479,21 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     await render('<p id="text" style="margin:0;font:24px Arial;white-space:pre-wrap">One\nTwo</p>')
     await format('insertUnorderedList')
     expect(await inspect()).toMatchObject({ hasText: true, fontSize: 24 })
-    await send({ type: 'doop:edit', on: false })
+    await send({ type: 'doodle:edit', on: false })
     await frame.waitForFunction(() => !document.querySelector('[contenteditable]'))
     expect(await inspect()).toMatchObject({ hasText: true, textMixed: {} })
   })
 
   it('formats whole layers from the canvas: a mixed layer becomes uniform, a uniform one toggles off', async () => {
     await send({
-      type: 'doop:html',
+      type: 'doodle:html',
       html: '<p id="text" style="margin:0;font:24px Arial">Hello <b>world</b></p><p>Keep</p>',
       reqId: 'render',
     })
     await frame.waitForSelector('#text')
     const formatLayers = async (selectors: string[], command: TextFormatCommand) => {
       const reqId = `layers-${++nextReq}`
-      await send({ type: 'doop:text-format', selectors, command, reqId })
+      await send({ type: 'doodle:text-format', selectors, command, reqId })
       await page.waitForFunction(
         (reqId) => (window as unknown as Fixture).messages.some((m) => m.reqId === reqId),
         {},
@@ -516,8 +522,8 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     ])
     expect(await frame.$$eval('li', (items) => items.map((li) => li.textContent))).toEqual(['Hello world', 'Keep'])
     // Locked layers and edits in progress are left alone.
-    await send({ type: 'doop:html', html: '<p id="text" data-doop-locked>Hello</p>', reqId: 'locked' })
-    await frame.waitForSelector('#text[data-doop-locked]')
+    await send({ type: 'doodle:html', html: '<p id="text" data-doodle-locked>Hello</p>', reqId: 'locked' })
+    await frame.waitForSelector('#text[data-doodle-locked]')
     expect((await formatLayers(['#text'], 'bold')).selectors).toEqual(['#text'])
     expect(await frame.$('#text b')).toBeNull()
   })
@@ -533,7 +539,9 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
       const text = document.querySelector('#text span')!.firstChild!
       getSelection()!.setBaseAndExtent(text, 0, text, 5)
     })
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:text-state'))
+    await page.waitForFunction(() =>
+      (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:text-state'),
+    )
     await style({ 'font-size': '32px' })
     expect(await frame.$$eval('#text span', (runs) => runs.map((r) => r.getAttribute('style')))).toEqual([
       'font-family: Georgia; font-size: 32px;',
@@ -541,10 +549,10 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
   })
 
   it('takes the boldness of <b> runs along when a weight is set on the whole layer', async () => {
-    await render('<p id="text" style="margin:0;font:24px Arial">Hello <b data-doop-id="w">world</b></p>')
+    await render('<p id="text" style="margin:0;font:24px Arial">Hello <b data-doodle-id="w">world</b></p>')
     expect((await inspect())?.textMixed).toEqual({ fontWeight: true })
     await style({ 'font-weight': '400' })
-    expect(await frame.$eval('#text', (el) => el.innerHTML)).toBe('Hello <span data-doop-id="w">world</span>')
+    expect(await frame.$eval('#text', (el) => el.innerHTML)).toBe('Hello <span data-doodle-id="w">world</span>')
     expect((await inspect())?.textMixed).toEqual({})
   })
 
@@ -560,13 +568,13 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     // Nothing of the stand-in used to match the rule stays behind.
     expect(await frame.$eval('#text', (el) => el.children.length)).toBe(1)
 
-    await send({ type: 'doop:edit', on: false })
+    await send({ type: 'doodle:edit', on: false })
     await frame.waitForFunction(() => !document.querySelector('[contenteditable]'))
     await render(html)
     await frame.waitForFunction(() => !document.querySelector('#text span'))
     await select(0, 5)
     const gesture = (phase: 'begin' | 'commit') =>
-      ask('doop:style-gesture' as 'doop:style', { selector: '#text', phase })
+      ask('doodle:style-gesture' as 'doodle:style', { selector: '#text', phase })
     await gesture('begin')
     await style({ 'font-size': '40px' })
     expect((await run())[1]).toBe('40px')
@@ -577,7 +585,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
 
   it('copies the type of a layer formatted with ⌘B / ⌘I and pastes it over the formatting of another', async () => {
     await send({
-      type: 'doop:html',
+      type: 'doodle:html',
       html:
         '<p id="source" style="margin:0;font:24px Arial;text-decoration:underline"><b><i><s>Bold</s></i></b></p>' +
         '<p id="text" style="margin:0;font:16px Arial;background:red">Plain <b>and</b> <u>marked</u></p>',
@@ -586,7 +594,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     await frame.waitForSelector('#source')
     const reqId = `computed-${++nextReq}`
     await send({
-      type: 'doop:computed',
+      type: 'doodle:computed',
       selector: '#source',
       properties: ['font-weight', 'font-style', 'font-size', 'text-decoration-line'],
       fromTextRun: true,
@@ -614,7 +622,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
       'text-decoration-line': 'line-through underline',
     })
 
-    await ask('doop:style', {
+    await ask('doodle:style', {
       selector: '#text',
       styles: {
         'background-color': 'blue',
@@ -636,7 +644,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     await render('<p id="text" style="margin:0;font:24px Arial">Hello world</p>')
     await select(0, 5)
     const gesture = (phase: 'begin' | 'commit' | 'cancel') =>
-      ask('doop:style-gesture' as 'doop:style', { selector: '#text', phase })
+      ask('doodle:style-gesture' as 'doodle:style', { selector: '#text', phase })
     await gesture('begin')
     await style({ 'font-size': '30px' })
     await style({ 'font-size': '36px' })
@@ -646,10 +654,10 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     })
     await gesture('cancel')
     expect(await frame.$eval('#text', (el) => el.innerHTML)).toBe('Hello world')
-    await send({ type: 'doop:settle', reqId: 'settled' })
+    await send({ type: 'doodle:settle', reqId: 'settled' })
     await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.reqId === 'settled'))
     expect(
-      await page.evaluate(() => (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:edited')),
+      await page.evaluate(() => (window as unknown as Fixture).messages.filter((m) => m.type === 'doodle:edited')),
     ).toEqual([])
     await select(0, 5)
     await gesture('begin')
@@ -666,10 +674,10 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
     })
     await page.keyboard.type('!')
     await select(0, 5)
-    await ask('doop:style-gesture' as 'doop:style', { selector: '#text', phase: 'begin' })
+    await ask('doodle:style-gesture' as 'doodle:style', { selector: '#text', phase: 'begin' })
     await style({ 'font-size': '36px' })
-    await ask('doop:style-gesture' as 'doop:style', { selector: '#text', phase: 'cancel' })
-    await send({ type: 'doop:settle', reqId: 'settled' })
+    await ask('doodle:style-gesture' as 'doodle:style', { selector: '#text', phase: 'cancel' })
+    await send({ type: 'doodle:settle', reqId: 'settled' })
     await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.reqId === 'settled'))
     await new Promise((r) => setTimeout(r, 500))
     const html = await savedHtml()
@@ -679,8 +687,8 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
 
   it('keeps editing scoped to the item when a list holds a locked item', async () => {
     await send({
-      type: 'doop:html',
-      html: '<ul><li id="text">Editable</li><li data-doop-locked>Locked</li></ul>',
+      type: 'doodle:html',
+      html: '<ul><li id="text">Editable</li><li data-doodle-locked>Locked</li></ul>',
       reqId: 'render',
     })
     await frame.waitForSelector('#text')
@@ -688,21 +696,21 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
       const r = el.getBoundingClientRect()
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
     })
-    await send({ type: 'doop:edit', on: true, x: item.x, y: item.y })
+    await send({ type: 'doodle:edit', on: true, x: item.x, y: item.y })
     await frame.waitForSelector('[contenteditable]')
     expect(await frame.$eval('[contenteditable]', (el) => el.id)).toBe('text')
   })
 
   it('answers every selector afresh when a retagged layer shifts its neighbours', async () => {
     await send({
-      type: 'doop:html',
+      type: 'doodle:html',
       html: '<p style="margin:0">One</p><div style="margin:0">Two</div>',
       reqId: 'render',
     })
     await frame.waitForSelector('div')
     const reqId = 'shift'
     await send({
-      type: 'doop:text-format',
+      type: 'doodle:text-format',
       selectors: ['body > p:nth-of-type(1)', 'body > div:nth-of-type(1)'],
       command: 'insertUnorderedList',
       reqId,
@@ -741,7 +749,7 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
 
   it('keeps what a paragraph owed to its rules when a list turns it into a div', async () => {
     await send({
-      type: 'doop:html',
+      type: 'doodle:html',
       html:
         '<style>p.card{padding:10px;background:rgb(0, 128, 0);border:2px solid rgb(0, 0, 255)}</style>' +
         '<p id="text" class="card" style="font:24px Arial">One</p>',
@@ -752,10 +760,10 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
       const r = el.getBoundingClientRect()
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
     })
-    await send({ type: 'doop:edit', on: true, x: at.x, y: at.y })
+    await send({ type: 'doodle:edit', on: true, x: at.x, y: at.y })
     await frame.waitForSelector('#text[contenteditable]')
     await format('insertUnorderedList')
-    await send({ type: 'doop:edit', on: false })
+    await send({ type: 'doodle:edit', on: false })
     await frame.waitForSelector('div#text')
     const styles = await frame.$eval('div#text', (el) => {
       const cs = getComputedStyle(el)
@@ -767,11 +775,11 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
   })
 
   it('formats an existing list layer whole and shows its text in the panel', async () => {
-    await send({ type: 'doop:html', html: '<ul id="text"><li>One</li><li>Two</li></ul>', reqId: 'render' })
+    await send({ type: 'doodle:html', html: '<ul id="text"><li>One</li><li>Two</li></ul>', reqId: 'render' })
     await frame.waitForSelector('#text')
     expect(await inspect()).toMatchObject({ hasText: true, textMixed: {} })
     const reqId = 'list-layer'
-    await send({ type: 'doop:text-format', selectors: ['#text'], command: 'bold', reqId })
+    await send({ type: 'doodle:text-format', selectors: ['#text'], command: 'bold', reqId })
     await page.waitForFunction(
       (reqId) => (window as unknown as Fixture).messages.some((m) => m.reqId === reqId),
       {},
@@ -782,14 +790,14 @@ describe.skipIf(!findBrowserPath())('rich text editing', { timeout: 30_000 }, ()
 
   it('ignores commands after editing ends and on locked text', async () => {
     await render('<p id="text" style="margin:0;font:24px Arial">Hello world</p>')
-    await send({ type: 'doop:edit', on: false })
+    await send({ type: 'doodle:edit', on: false })
     await frame.waitForFunction(() => !document.querySelector('[contenteditable]'))
-    await send({ type: 'doop:text-format', command: 'bold' })
-    await send({ type: 'doop:html', html: '<p id="text" data-doop-locked>Hello world</p>' })
-    await frame.waitForSelector('#text[data-doop-locked]')
-    await send({ type: 'doop:edit', on: true, x: 20, y: 20 })
-    await send({ type: 'doop:text-format', command: 'bold' })
-    await send({ type: 'doop:settle', reqId: 'settled' })
+    await send({ type: 'doodle:text-format', command: 'bold' })
+    await send({ type: 'doodle:html', html: '<p id="text" data-doodle-locked>Hello world</p>' })
+    await frame.waitForSelector('#text[data-doodle-locked]')
+    await send({ type: 'doodle:edit', on: true, x: 20, y: 20 })
+    await send({ type: 'doodle:text-format', command: 'bold' })
+    await send({ type: 'doodle:settle', reqId: 'settled' })
     await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.reqId === 'settled'))
     expect(await frame.$('[contenteditable]')).toBeNull()
     expect(await frame.$('#text b')).toBeNull()

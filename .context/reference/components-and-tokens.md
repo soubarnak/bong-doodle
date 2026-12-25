@@ -15,10 +15,10 @@ page: [INDEX.md](INDEX.md).
   retains refused drafts in the current session. The legacy instance route remains available. See
   `tests/components.browser.test.ts` and `tests/support/agentPropertyEdit.ts`.
 
-- Components (`.context/specs/components.md`): a main is an element marked `data-doop-component`; an
-  instance is full markup marked `data-doop-instance`, so frame consumers need no changes. Every
+- Components (`.context/specs/components.md`): a main is an element marked `data-doodle-component`; an
+  instance is full markup marked `data-doodle-instance`, so frame consumers need no changes. Every
   whole-document write passes `prepareFrameHtml` (`shared/framePipeline.ts`, which reads and writes the canvas through a
-  `FrameWriteStore`; `server/components.ts` is the server's store for it): `<doop-use>` expands, a changed main
+  `FrameWriteStore`; `server/components.ts` is the server's store for it): `<doodle-use>` expands, a changed main
   becomes a revision, instances reconcile against the revision they were rendered from
   (`shared/componentEngine.ts`) and upgrade. A frame's row holds an instance as a reference, rendered
   from its component when the frame is read (Compact frame storage, in [frame-storage.md](frame-storage.md)), so a changed
@@ -30,7 +30,7 @@ page: [INDEX.md](INDEX.md).
   every instance where the change drops something a reference may assign (a slot or its name, a prop, an option) or
   the frame has no map (`server/frameMaps.ts`). Tests: `propagationSource.test.ts`. The components pass runs
   first on every write, then `withCanvasFaces` (`server/canvasFaces.ts`), so an expanded
-  `<doop-use>` naming a library family gets its face. A component's stylesheet and head tags are
+  `<doodle-use>` naming a library family gets its face. A component's stylesheet and head tags are
   composed into a frame where it is rendered, not stored in it (Lean frame storage, in [frame-storage.md](frame-storage.md)), so a change to its rules alone writes no frame using it. A definition's `renderRev`
   (`components.render_rev`, migration `0063_component_render_rev`, null meaning `rev`; set by
   `store.saveComponent`) is the revision its template or props last changed at: instances are
@@ -60,7 +60,7 @@ page: [INDEX.md](INDEX.md).
   anywhere on the card open the same menu. A component is renamed from that menu
   or a double-click on its name in that tab, or from its main's Layers row (`renameComponent`; instances are
   linked by id, so they follow). As in Figma, renaming an instance's row names that layer
-  alone (`data-doop-name`, kept as an override of that instance, still linked). Stored in `components`
+  alone (`data-doodle-name`, kept as an override of that instance, still linked). Stored in `components`
   (migration `0049_components`), one small row per definition; its earlier revisions are rows of
   `component_revisions` (migration `0062_component_revisions`, backfilled from the retired inline
   `components.history` column, which a later migration drops): inserted once, never updated, the
@@ -80,9 +80,9 @@ page: [INDEX.md](INDEX.md).
   `GET /api/canvases/:id/components/:componentId/revisions` lists them. Tests:
   `componentRevisions.test.ts`, `componentRevisions.server.test.ts`. Tests: `components.test.ts`, `componentsEdgeCases.test.ts`,
   `componentTools.chrome.test.ts`, `componentsRoutes.server.test.ts`, `components.browser.test.ts`. A bare
-  `data-doop-prop="name"` binds an element's text, except where there is none: on `img`, `source`,
+  `data-doodle-prop="name"` binds an element's text, except where there is none: on `img`, `source`,
   `video`, `audio`, `iframe` and `embed` it binds `src`, on `input` its `value` (`parseBindings`
-  takes the tag). A `<doop-use>` that renders nothing is reported, never dropped quietly: a main with
+  takes the tag). A `<doodle-use>` that renders nothing is reported, never dropped quietly: a main with
   no markup (`empty_template`), and on a whole write one never closed (`unclosed_use`), which is
   placed with no slot content so the ones after it still expand (mid-stream it waits for its
   end). That placement is a person's only (editor, REST, an idle stream's settling): an agent's
@@ -99,9 +99,9 @@ page: [INDEX.md](INDEX.md).
   is refused at once, since no later chunk closes it. A refused chunk leaves the stream open, its
   idle clock restarted. Mid-stream, the streaming agent's own edit is not a whole write; another
   agent's is refused unless it replaces the design (`replace`: MCP and resident
-  `set_frame_html`, the resident's rewrite commit). The scanner skips `<doop-use` text in
-  scripts, styles, textareas, titles and comments and in names like `<doop-user-chip>`. Tests:
-  `componentDrops.test.ts`, the `<doop-use>` cases in `inlineData.test.ts`, the refusal case in
+  `set_frame_html`, the resident's rewrite commit). The scanner skips `<doodle-use` text in
+  scripts, styles, textareas, titles and comments and in names like `<doodle-user-chip>`. Tests:
+  `componentDrops.test.ts`, the `<doodle-use>` cases in `inlineData.test.ts`, the refusal case in
   `actorCommands.test.ts`. A component's CSS is read with postcss
   (`shared/componentCss.ts`, behind the `server/componentCss.ts` entry): its tokenizer cuts the comments (a `/*` inside a string or an unquoted
   `url(…)` is text; typed in `shared/postcssTokenize.d.ts`), `postcss-safe-parser` reads the rules,
@@ -113,7 +113,7 @@ page: [INDEX.md](INDEX.md).
   text outside any rule, which the forgiving parser passes over (found as the gaps between the
   rules it read). A declaration inside a rule that does not read costs only itself and is not
   reported. A sheet read is remembered (the last 8, and each selector's compounds), since one frame
-  write reads its page's sheet once per main; a broken `sourceMappingURL` comment is never loaded. The CSS written for a component (its `data-doop-component-source`
+  write reads its page's sheet once per main; a broken `sourceMappingURL` comment is never loaded. The CSS written for a component (its `data-doodle-component-source`
   block) is kept apart from the page's: a rule of it naming nothing in the main is kept, scoped by
   its subject, when it is anchored to the component (a state, a script-added element), and left out
   as `css_not_kept` when not (`extractComponentCss`'s `own`, `sortUnmatched`, #517). Tests: `componentCssEscapes.fast.test.ts`,
@@ -123,9 +123,9 @@ page: [INDEX.md](INDEX.md).
   moves and changes of tag, so each instance keeps its fill. Nested instances own their own slots.
   Other elements match by tag and place, including renamed or ambiguous slots. See
   `componentPartKeys.test.ts`. Then `carryBindings` gives an element that took an
-  old key and has no `data-doop-prop` of its own the old element's bindings back (create's inferred
+  old key and has no `data-doodle-prop` of its own the old element's bindings back (create's inferred
   ones included), unless the new markup binds that prop elsewhere, `props` is passed without it, or the
-  text binding would land on an element that now holds elements. `data-doop-prop=""` binds nothing
+  text binding would land on an element that now holds elements. `data-doodle-prop=""` binds nothing
   there; a find + replace is left as written. A carried binding is reported as `binding_carried`, and
   a text, image or link prop that `props` lists (or, without `props`, that the old main bound) and
   that is bound to nothing now as `prop_unbound`, naming it and the instances that show the main's
@@ -137,13 +137,13 @@ page: [INDEX.md](INDEX.md).
   `set-component-part-field` for unbound text or one independent style and `swap-component-child`
   for keyed replacements. Agents send the corresponding `part_edit` or `child_swap` binding to
   `update_instances`. Up to 20 independent changes in a frame share one undo receipt. The server and
-  actor check identity, revision, assignment and value before patching `doop-use`. A child configured
+  actor check identity, revision, assignment and value before patching `doodle-use`. A child configured
   with properties in its parent's template keeps those values when editing the parent or a sibling.
   A keyed child can inherit declared props and static named slot fills from its parent's
   template. A local style or label edit leaves those fills on the parent, so replacing an
   icon in the main still updates the edited child. Its compact part stores `inheritProps: true`
-  alongside `use`, which holds only the local differences. In the rendered frame `data-doop-props` contains the effective values and
-  `data-doop-inherited` lists the names inherited from the parent on an edited child. This preserves
+  alongside `use`, which holds only the local differences. In the rendered frame `data-doodle-props` contains the effective values and
+  `data-doodle-inherited` lists the names inherited from the parent on an edited child. This preserves
   explicit pins even when they equal the template. Reset removes the pin. Legacy replacements
   keep their full assignment semantics. Swaps at configured positions, fills containing
   component references, explicit child IDs and structural overrides remain outside this path. A static slot can
@@ -152,7 +152,7 @@ page: [INDEX.md](INDEX.md).
   even when its values match the default.
 - Keep edit eligibility local to the selected path. Index the rendered document by instance ID
   and walk from the selection to its outer owner. Follow explicit slot fills to the innermost
-  saved `doop-use`, then keyed template children to the assignment on that reference. Recheck
+  saved `doodle-use`, then keyed template children to the assignment on that reference. Recheck
   the path and ID collisions against the latest source on save. The outer owner remains the unit
   of live publication. Unrelated references keep their exact bytes and need no template checks.
   Test each new slot shape beside a standalone instance and a directly placed child, including
@@ -170,7 +170,7 @@ page: [INDEX.md](INDEX.md).
   command's empty string clears the assignment. An inline edit back to the inherited value still
   removes the inferred override. See `actorComponentCommands.test.ts` and `components.test.ts`.
 - For a nested instance part such as a Logo inside a NavBar, `update_instances` and the
-  `<doop-use overrides>` attribute apply `attrs`, `style` and `tag` to the nested root.
+  `<doodle-use overrides>` attribute apply `attrs`, `style` and `tag` to the nested root.
   `foldNestedParts` merges them into the root part under `use` so prototype links appear in
   `get_prototype` and survive edits to either component. A null attribute removes it. The parent
   marker keeps the nested state while the part is hidden. Change content through `use` props or
@@ -201,11 +201,11 @@ page: [INDEX.md](INDEX.md).
   `done` chunk of a stream; the resident's `create_frame`, `set_frame_html`, `commit_frame_rewrite`)
   gets `componentWriteNotes(frame, { review: true })`, which adds what the frame should have reused:
   a block written out three or more times (`REUSE`: `create_component` on one copy, then
-  `<doop-use>` for the rest in `edit_frame_html`), colors the canvas has as tokens (`TOKENS`, `#hex → var(--name)`, aliases resolved), a
+  `<doodle-use>` for the rest in `edit_frame_html`), colors the canvas has as tokens (`TOKENS`, `#hex → var(--name)`, aliases resolved), a
   color palette declared on `:root` or tokens redefined there, and on a canvas with no tokens a frame
   hardcoding four or more colors. Doodle's own blocks (tokens, fonts, component CSS) are not counted;
   `edit_frame_html` stays quiet. `create_component` / `update_component` name rows a main repeats by
-  hand (make one a component, `<doop-use>` it in the main) and what `auto_props=false` costs.
+  hand (make one a component, `<doodle-use>` it in the main) and what `auto_props=false` costs.
   `get_canvas` and the resident kickoff say a canvas has no tokens yet (`NO_TOKENS_BRIEF`).
   `upload_asset` states its per-minute limit and its refusal says when to retry. Tests:
   `reuseNotes.test.ts`.
@@ -268,8 +268,8 @@ page: [INDEX.md](INDEX.md).
   typed design values (Paper's eleven types: color, opacity, radius, spacing, container,
   breakpoint, font family / weight / size, line height, letter spacing), each a CSS custom
   property frames use as `var(--name)`, with a value per theme (`canvas.tokenThemes`; a frame
-  switches with `data-doop-theme="dark"` on its `<html>`). `withTokenBlock` makes the
-  `<style data-doop-tokens>` block of the values a document names; it is composed in where a frame
+  switches with `data-doodle-theme="dark"` on its `<html>`). `withTokenBlock` makes the
+  `<style data-doodle-tokens>` block of the values a document names; it is composed in where a frame
   is rendered, not stored in it (Lean frame storage, in [frame-storage.md](frame-storage.md)), so a value change writes no frame. A
   rename (`var(--old)` in frames' source) or a theme rename still rewrites the frames naming it, as
   an annotation (sign-off stands, no version), every rename of one write in a single pass over the frames, within the
@@ -311,5 +311,5 @@ page: [INDEX.md](INDEX.md).
   text. Tokens and components in the same guidance: the brief (`DESIGN_BRIEF`) creates the canvas's
   tokens before the first frame and keeps `save_decision` for the why behind a choice (never a copy
   of the values); `FRAME_STYLES` says to use `var(--…)` and never a frame's own `:root` palette;
-  `COMPONENTS` says mains nest `<doop-use>` and the repetition rule holds inside them; the review
+  `COMPONENTS` says mains nest `<doodle-use>` and the repetition rule holds inside them; the review
   checklist has a Reuse item. Tests: `frameStyleGuidance.fast.test.ts`, `tokenComponentGuidance.fast.test.ts`.

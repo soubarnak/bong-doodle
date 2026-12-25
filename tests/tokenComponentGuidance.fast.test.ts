@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COMPONENTS, COMPOSE_CHECK, DESIGN_BRIEF, DOOP_GUIDE, FRAME_STYLES, SYSTEM_FIRST } from '../server/guide'
+import { COMPONENTS, COMPOSE_CHECK, DESIGN_BRIEF, DOODLE_GUIDE, FRAME_STYLES, SYSTEM_FIRST } from '../server/guide'
 import { RESIDENT_TOOLS, systemFor } from '../server/resident'
 import { AGENT_ROLES } from '../shared/agents'
 
@@ -24,16 +24,16 @@ describe('tokens and components in the agent guidance', () => {
 
   it('says components nest and that the repetition rule holds inside a main', () => {
     expect(COMPONENTS).toContain('Components nest, and every rule here applies inside a main too')
-    expect(COMPONENTS).toContain('<doop-use component="NavItem"')
+    expect(COMPONENTS).toContain('<doodle-use component="NavItem"')
     expect(COMPONENTS).toContain('auto_props=false skips the automatic text, image and link props')
   })
 
   it('adds reuse to the mandatory review', () => {
-    expect(DOOP_GUIDE).toContain('- **Reuse**:')
+    expect(DOODLE_GUIDE).toContain('- **Reuse**:')
   })
 
   it('opens the guide with the system: tokens, then components, then screens composed from them', () => {
-    expect(DOOP_GUIDE.indexOf(SYSTEM_FIRST)).toBeLessThan(DOOP_GUIDE.indexOf('## The room you'))
+    expect(DOODLE_GUIDE.indexOf(SYSTEM_FIRST)).toBeLessThan(DOODLE_GUIDE.indexOf('## The room you'))
     expect(SYSTEM_FIRST).toContain('the way a designer sets up a Figma file')
     expect(SYSTEM_FIRST).toContain('create_components')
     expect(SYSTEM_FIRST).toContain('never a copied frame')

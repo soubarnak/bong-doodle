@@ -4,7 +4,7 @@
    other time came out empty: WebGL is asked to keep what it drew (`preserveDrawingBuffer`).
 
    Off screen a loop keeps a graphics card busy for nobody. The runtime tells the editor that the
-   document draws (doop:draws), and the editor says when it is out of sight (hold.ts): the loop then
+   document draws (doodle:draws), and the editor says when it is out of sight (hold.ts): the loop then
    gets a frame a second, so what is still loading arrives and the picture stays recent.
 
    A browser keeps about sixteen WebGL contexts and drops the oldest for the next, which left scenes
@@ -36,7 +36,7 @@ function tellDraws(): void {
   for (const scene of scenes) if (!pictures.has(scene)) count++
   if (count === told) return
   told = count
-  postToEditor({ type: 'doop:draws', scenes: count })
+  postToEditor({ type: 'doodle:draws', scenes: count })
 }
 
 /** a canvas's picture as the person sees it: a rested one shows its last */

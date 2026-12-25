@@ -10,7 +10,7 @@ async function storageWith(vars: Record<string, string>) {
 }
 
 const BUCKET_ENV = {
-  BUCKET: 'doop-test',
+  BUCKET: 'doodle-test',
   ACCESS_KEY_ID: 'key',
   SECRET_ACCESS_KEY: 'secret',
   ENDPOINT: 'https://bucket.example',
@@ -72,7 +72,7 @@ describe('signed asset links', () => {
     const key = 'render/f1_42_2x_2026-12-06.png'
     const bucket = createServer((req, res) => {
       requests.push(`${req.method} ${req.url}`)
-      if (req.url !== `/doop-test/${key}`) res.statusCode = 404
+      if (req.url !== `/doodle-test/${key}`) res.statusCode = 404
       res.end()
     })
     bucket.listen(0, '127.0.0.1')
@@ -87,7 +87,7 @@ describe('signed asset links', () => {
       })
       expect(await storage.bucketObjectExists(key)).toBe(true)
       expect(await storage.bucketObjectExists('render/missing.png')).toBe(false)
-      expect(requests).toEqual([`HEAD /doop-test/${key}`, 'HEAD /doop-test/render/missing.png'])
+      expect(requests).toEqual([`HEAD /doodle-test/${key}`, 'HEAD /doodle-test/render/missing.png'])
     } finally {
       bucket.close()
       bucket.closeAllConnections()
@@ -102,12 +102,12 @@ describe('signed asset links', () => {
 
   it('knows its own links from other URLs, for the renderer that follows the redirect', async () => {
     const storage = await storageWith({ ...BUCKET_ENV, ASSET_REDIRECTS: 'true' })
-    expect(storage.isSignedLinkUrl(new URL('https://bucket.example/doop-test/abc.png?X-Amz-Signature=x'))).toBe(false)
+    expect(storage.isSignedLinkUrl(new URL('https://bucket.example/doodle-test/abc.png?X-Amz-Signature=x'))).toBe(false)
     const link = await storage.signedGetUrl('abc.png', { now: NOON })
     const origin = new URL(link!.url).origin
 
     expect(storage.isSignedLinkUrl(new URL(link!.url))).toBe(true)
-    expect(storage.isSignedLinkUrl(new URL(`${origin}/doop-test/abc.png`))).toBe(false)
+    expect(storage.isSignedLinkUrl(new URL(`${origin}/doodle-test/abc.png`))).toBe(false)
     expect(storage.isSignedLinkUrl(new URL('https://elsewhere.example/abc.png?X-Amz-Signature=x'))).toBe(false)
   })
 

@@ -47,7 +47,7 @@ describe.skipIf(!ACTORS)('browsers that read frames from the actor', { timeout: 
     frame = await json<Frame>(
       ada.post(`/api/canvases/${canvas.id}/frames`, {
         name: 'Hero',
-        html: '<main><h1>One</h1><doop-use component="Badge"></doop-use></main>',
+        html: '<main><h1>One</h1><doodle-use component="Badge"></doodle-use></main>',
       }),
     )
     /* the claim lands once the canvas is open */
@@ -78,7 +78,7 @@ describe.skipIf(!ACTORS)('browsers that read frames from the actor', { timeout: 
     expect(read.frames[0]).toMatchObject({ id: frame.id, name: 'Hero' })
     /* the instance written out, as the room sends a frame to a browser that composes */
     expect(read.frames[0]!.html).toContain('badge one')
-    expect(read.frames[0]!.html).not.toContain('<doop-use')
+    expect(read.frames[0]!.html).not.toContain('<doodle-use')
     /* rendered from the canvas's definitions in full: nothing for the browser to keep out */
     expect(read.components).toBeGreaterThan(0)
     expect(read.lost).toEqual([])

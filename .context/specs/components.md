@@ -8,16 +8,16 @@ through tools, and read them back in a short form.
 | Problem                                             | Decision                                                                       |
 | --------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Agents redraw components                            | Catalog in `get_canvas` and the resident prompt; a note on a screen using none |
-| Component payloads are expensive to read            | `get_frame` returns `<doop-use>`; the full form is opt-in                      |
+| Component payloads are expensive to read            | `get_frame` returns `<doodle-use>`; the full form is opt-in                    |
 | Override ID paths are intricate                     | Attributes are props; part-keyed overrides are there when needed               |
 | Agents read pre-override values                     | Instances read back with their real props and overridden parts                 |
 | Errors found only in a screenshot                   | Unknown names and values come back in the write's result, with what is valid   |
-| Markup or CSS dropped without a word                | A binding on `<doop-use>` and CSS rules not kept are named in the result       |
+| Markup or CSS dropped without a word                | A binding on `<doodle-use>` and CSS rules not kept are named in the result     |
 | Inferred props named `text`, `text-2`               | Named by what the element is, and listed in `create_component`'s result        |
 | Edits break the link, or get thrown away            | Any edit becomes the narrowest override that holds it; no detach needed        |
 | Sweeping edits have unknown blast radius            | `get_component` shows usage; `update_component` reports impact                 |
 | Variant explosion                                   | An enum prop is `data-<name>` on the root, and variants are CSS                |
-| Canvases that grew without components               | One copy made a component in place, the rest replaced with `<doop-use>`        |
+| Canvases that grew without components               | One copy made a component in place, the rest replaced with `<doodle-use>`      |
 | Components disconnected from code                   | Optional `code` mapping; compact form reads like JSX                           |
 | Libraries silently change consumers, or are one-way | Linked copies; updates shown, pulled on request                                |
 
@@ -30,7 +30,7 @@ deleted component loses nothing visually: deleting changes no frame's markup (se
 
 **At rest an instance is a reference** (compact frame storage, `server/frameRest.ts`). The `frames.html`
 and `frame_versions.html` columns hold each outermost instance as
-`<doop-use component="<id>" id="<element id>" …>` with its props, part overrides and slot content, the
+`<doodle-use component="<id>" id="<element id>" …>` with its props, part overrides and slot content, the
 form agents read, named by id so a rename cannot break it; an instance inside a main keeps its part key
 too, and slot content the part key of its slot beside the slot's name. The rest of the document is stored byte
 for byte.
@@ -61,7 +61,7 @@ for byte.
 - **A reference is never dropped.** A deleted component still renders (the frame was stored before the
   delete), frozen as it is. A hollow one renders from its newest kept revision that has markup, logged.
   One that cannot render at all, or whose template nests a component that cannot, stays in the frame as a
-  visible placeholder (`data-doop-lost-use`, the reference's source text in it as base64url, logged as
+  visible placeholder (`data-doodle-lost-use`, the reference's source text in it as base64url, logged as
   `[frames] … could not be rendered`); the next save stores it as the reference again, and a read or a
   write after the definition is repaired renders it. A write makes a placeholder a reference again only
   once the whole reference renders (`rendersWhole`): with a nested component still missing it would
@@ -70,23 +70,23 @@ for byte.
   `asset_refs` brought up to date (`persist.refreshAssetRefs`); a frame out of memory keeps the ones of
   its last write until it is written again.
 - **Both forms are read, always.** Existing frames are stored written out and go compact on their next
-  write; there is no backfill. `DOOP_COMPACT_FRAME_STORAGE=false` is the temporary switch back to storing
+  write; there is no backfill. `DOODLE_COMPACT_FRAME_STORAGE=false` is the temporary switch back to storing
   instances written out; reading is the same under either setting.
 - **Rolling the code back** past this needs the compact rows written out first (switch the setting off and
-  write each frame once): older code shows a `<doop-use>` it finds in a row as nothing until that frame's
+  write each frame once): older code shows a `<doodle-use>` it finds in a row as nothing until that frame's
   next write expands it.
 
 A component's **stylesheet and head tags are not stored in the frames using it** (lean frame storage,
 `shared/frameCompose.ts`). A frame's stored HTML is its source; `composeFrameHtml` puts each used
-component's `<style data-doop-component-css>` and marked head tags at the end of the head (and the token
+component's `<style data-doodle-component-css>` and marked head tags at the end of the head (and the token
 block first) wherever a document is rendered or handed on as self-contained: the browser before it posts a
 frame into its iframe, the server's renderer for every image and export, `get_frame` with
 `expand_components`, the version preview and everything sent to a client that does
 not compose (the native apps, older bundles). A frame stored before this still carries its blocks; they are
-replaced on compose and dropped on its next write. `DOOP_LEAN_FRAME_STORAGE=false` is the temporary switch
+replaced on compose and dropped on its next write. `DOODLE_LEAN_FRAME_STORAGE=false` is the temporary switch
 back to storing them.
 
-- **Main**: an element with `data-doop-component="<id>"`. Editing it with any tool edits the component.
+- **Main**: an element with `data-doodle-component="<id>"`. Editing it with any tool edits the component.
   A copy of a main elsewhere becomes an instance. If it disappears the component lives on with no main;
   a marker coming back (undo, restore) reclaims the role, and an update writes a new main.
 - **Definition** (`components` table, mirrored on `canvas.components`, keyed per canvas so a copied
@@ -95,7 +95,7 @@ back to storing them.
 - **`renderRev`** (`components.render_rev`, null meaning `rev`): the newest revision at which what an
   instance is rendered from (the template, the props) changed. A revision of the rules alone (CSS, head
   tags) raises `rev` and leaves it, so every revision from `renderRev` to `rev` renders the same markup.
-  Instances are marked with `renderRev` (`data-doop-rev`), and an instance is behind only when its mark is
+  Instances are marked with `renderRev` (`data-doodle-rev`), and an instance is behind only when its mark is
   older. `store.saveComponent` sets it on every save, by comparing with the definition it replaces
   (`rendersSame`): a revision is opened before its content is known, so no caller could. It rides wherever
   a definition does (canvas copy, the wire type, soft delete and restore); a library pull, an adoption and
@@ -113,18 +113,18 @@ back to storing them.
   `component` messages and REST answers carry a `WireComponentDef` (no `history`), and
   `GET /api/canvases/:id/components/:componentId/revisions` lists them. The old inline
   `components.history` column is no longer read or written; a later migration drops it.
-- **Instance**: root attributes `data-doop-instance`, `data-doop-rev`, `data-doop-id`, and when needed
-  `data-doop-props` / `data-doop-overrides` as JSON. Every element keeps its `data-doop-part` key.
+- **Instance**: root attributes `data-doodle-instance`, `data-doodle-rev`, `data-doodle-id`, and when needed
+  `data-doodle-props` / `data-doodle-overrides` as JSON. Every element keeps its `data-doodle-part` key.
   Slot content and nested instances are read from the DOM, not repeated in the marker.
   A nested instance's id is derived from its owner's id and part key, so it stays the same across
-  renders and through the short form without being stored. Detaching leaves `data-doop-detached-from`
+  renders and through the short form without being stored. Detaching leaves `data-doodle-detached-from`
   on the root and a frozen copy of the component's CSS scoped to it, one per revision per frame.
-- **Template markup**: `data-doop-prop` binds text, attributes, styles and custom properties;
-  `data-doop-if` makes elements conditional; `data-doop-slot` / `data-doop-slot-suggest` declare slots.
+- **Template markup**: `data-doodle-prop` binds text, attributes, styles and custom properties;
+  `data-doodle-if` makes elements conditional; `data-doodle-slot` / `data-doodle-slot-suggest` declare slots.
   Enum props exist only in the definition and set `data-<name>` on the root. Nested components are
-  `<doop-use>` by id, so a rename cannot break them. The template attributes mean nothing on a
-  `<doop-use>`: they are dropped with an `ignored_attribute` issue that says what to write instead.
-- **Inferred props** (`inferBindings`, only for markup with no `data-doop-prop` of its own): leaf text,
+  `<doodle-use>` by id, so a rename cannot break them. The template attributes mean nothing on a
+  `<doodle-use>`: they are dropped with an `ignored_attribute` issue that says what to write instead.
+- **Inferred props** (`inferBindings`, only for markup with no `data-doodle-prop` of its own): leaf text,
   image sources and link targets. A name comes from `data-name`, else the last class that is not a
   utility class, else what the element or its nearest ancestor is (`h1`-`h6` title, `button` / `a`
   label, `img` image, `li` item, otherwise text); a link's target is `link` or `<name>-link`.
@@ -132,20 +132,20 @@ back to storing them.
   (and any other binding) where an element lines up with the old main and binds nothing of its own
   (`carryBindings`), and names a prop left bound to nothing (`prop_unbound`).
 - **CSS**: what is passed as `css` to `create_component` / `update_component` sits in the main's frame
-  as `<style data-doop-component-source="<id>">`, the component's own CSS, kept apart from the page's.
+  as `<style data-doodle-component-source="<id>">`, the component's own CSS, kept apart from the page's.
   Its rules naming something in the main are kept as matched. One naming nothing in the main as it
   stands is kept too when it is anchored to the component (a compound names a class or id of the main's
   own elements, or the root's tag in an attribute state): a state the main is not in yet
   (`.faq-row[open] summary::after`, `details[open] > summary`), an element a script adds, one under a
   theme class (`html.dark .card.is-on`). It is scoped by its subject,
-  `:is(<selector>):where([data-doop-instance="<id>"], [data-doop-instance="<id>"] *)`, so only elements
+  `:is(<selector>):where([data-doodle-instance="<id>"], [data-doodle-instance="<id>"] *)`, so only elements
   of an instance are styled, and is named in a `css_unmatched` note in case it is a typo. A rule not
   anchored (a page's rule pasted along, `.hero h1`; a typo; a nested component's alone, `.btn .label`)
   is left out and named in `css_not_kept`. The rest of the main's frame stylesheet (a page a component
   was made from) is matched on what its selectors name, as the server has no CSSOM, over-keeping
   occasionally: a rule whose subject is inside a nested component is taken when its selector reaches
   there from one of the component's own elements (`.plan .btn`), and applies inside this component's
-  instances only; a bare `.btn` is the nested component's to carry. Matched rules are scoped with `:where([data-doop-instance="<id>"])`, which adds no specificity.
+  instances only; a bare `.btn` is the nested component's to carry. Matched rules are scoped with `:where([data-doodle-instance="<id>"])`, which adds no specificity.
   Inherited declarations and used custom properties from `html` / `body` / `:root` land on the instance
   root. Stylesheet links and the Tailwind CDN script are carried as `head`.
 
@@ -153,7 +153,7 @@ back to storing them.
 
 `prepareFrameHtml` runs synchronously inside every `actions.ts` write:
 
-1. Expand `<doop-use>` at string level (a parser would foster-parent one out of a `<table>`).
+1. Expand `<doodle-use>` at string level (a parser would foster-parent one out of a `<table>`).
 2. Fold a changed main into its definition: a new revision, reported as `changed`. One
    `update_component` call is one revision: when it changes props it opens the revision itself, and
    the main's write that follows fills it (`withinRevision`) rather than adding a second.
@@ -200,7 +200,7 @@ has what a write to it reads loaded first. A frame mid-stream catches up when it
 whose agent went silent. `update_component` reports `propagation: { status: 'queued' | 'deferred' | 'none',
 frames }`; `update_library_everywhere` loads each canvas, waits for its queue and reports the frames that
 now show the update. Queued work is in memory and needs no catch-up after a restart: a frame is current when
-it is read (the boot sweep `catchUpComponentsBehind` and its query are gone). `DOOP_DEFER_COMPONENT_PROPAGATION`
+it is read (the boot sweep `catchUpComponentsBehind` and its query are gone). `DOODLE_DEFER_COMPONENT_PROPAGATION`
 still skips the queue for frame writes: frames in memory then follow on their own next write, or the next
 read of their page. The `detach` task, and a changed main on a canvas whose frames live on an actor, still
 take in every frame: the canvas is loaded and held until the queue drains.
@@ -220,15 +220,15 @@ detach every instance on every frame in one synchronous request.
   everything that follows a main: `prepareInstances` skips them (no reconcile, no upgrade), the propagation
   queue drops deleted ids, and their stylesheet is still composed in (`componentClosure` finds the
   definition, deleted or not).
-  They read back in full, not as `<doop-use>` (`compactDocument`), and take no props or overrides
+  They read back in full, not as `<doodle-use>` (`compactDocument`), and take no props or overrides
   (`changeInstances` refuses; detaching one still works).
-- **New uses** are refused: a `<doop-use>` naming a deleted component is left out with a
+- **New uses** are refused: a `<doodle-use>` naming a deleted component is left out with a
   `deleted_component` issue, and `insert_instance` fails. A name resolves to the component in use first, so
   a new component may take a deleted one's name.
 - **Its main** is frozen: markup carrying the marker stays where it is as ordinary markup of that frame. An
   edit to it (an old client's save, a paste) changes only that frame, never the definition, and does not
   bring the component back (`prepareMains` skips it).
-- **Nested use**: a component built from a deleted one keeps rendering as it did. A `<doop-use>` that
+- **Nested use**: a component built from a deleted one keeps rendering as it did. A `<doodle-use>` that
   already wears a part key is a template's own, not a new use, so the outer component's main, its template
   and new instances of it still expand the deleted definition, frozen at its last revision.
 - **Restore** (`restoreComponent`): active again under its name, or `<name> (restored)` if that was given
@@ -274,8 +274,8 @@ The engine is synchronous, and what it costs is parsing. Every engine parse goes
 `parseFragment` in `server/workBudget.ts`, which charge the **operation** they run in: an
 `AsyncLocalStorage` context opened per HTTP request (middleware in `server/index.ts`), per MCP tool call
 (`withArgsCanvases`), per resident tool call (`execTool`), per frame of the propagation queue and for an
-idle stream's settling pass. An operation may hand the parser `DOOP_WORK_BUDGET_PARSE_MB` (96) of HTML and
-spend `DOOP_WORK_BUDGET_MS` (2000) inside it; the time is parser time, not wall time, so a tool call that
+idle stream's settling pass. An operation may hand the parser `DOODLE_WORK_BUDGET_PARSE_MB` (96) of HTML and
+spend `DOODLE_WORK_BUDGET_MS` (2000) inside it; the time is parser time, not wall time, so a tool call that
 awaits a render is not charged for the wait. Past either limit the parse throws `WorkBudgetError`, which
 names the operation and the canvas: REST answers 422 `work_budget_exceeded`, MCP and the resident agent
 return it as the tool's error, and the queue skips that frame and leaves it in memory as it was (its row,
@@ -339,7 +339,7 @@ instance; description and make-a-prop / make-a-slot on a main. Right-click and �
 - Placing is by click; no drag from the panel onto the canvas.
 - Selection outlines do not yet distinguish mains and instances; the Layers glyph and Design tab do.
 - The Components page frame for a main made from markup uses a default size until resized.
-- A component made from markup is not placed anywhere; the result says to write `<doop-use>` or call
+- A component made from markup is not placed anywhere; the result says to write `<doodle-use>` or call
   `insert_instance`.
 - A component cannot pass its props on to a component nested in it. The nested one takes fixed
   values, or the spot is a slot each instance fills.

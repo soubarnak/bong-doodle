@@ -170,7 +170,7 @@ describe.skipIf(!findBrowserPath())('frame rotate zones', () => {
     expect(nw.right).toBeLessThan(surface.left)
     expect(nw.bottom).toBeLessThan(surface.top)
     for (const corner of ['nw', 'ne', 'se', 'sw']) expect(await cursorOf(corner)).toBe('rotate')
-    await page.screenshot({ path: screenshotPath('doop-frame-rotate-zones.png') })
+    await page.screenshot({ path: screenshotPath('doodle-frame-rotate-zones.png') })
   })
 
   it('keeps the zones at screen size when zoomed in', async () => {
@@ -208,7 +208,7 @@ describe.skipIf(!findBrowserPath())('frame rotate zones', () => {
     await expect.poll(() => saves).toBe(before + 1)
     expect(saved.rotation).toBe(45)
     expect(await transform()).toBe('rotate(45deg)')
-    await page.screenshot({ path: screenshotPath('doop-frame-rotate-turned.png') })
+    await page.screenshot({ path: screenshotPath('doodle-frame-rotate-turned.png') })
   })
 
   it('turns the rotate cursors with the frame', async () => {

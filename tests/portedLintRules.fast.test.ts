@@ -11,7 +11,7 @@ import { ISOLATED_PROBES, NO_UNDEF_PROBES, PROCESS_ENV_PROBES } from './lintProb
  *   switches it on
  * - `eslint-js/no-restricted-syntax` banning `process.env` in the server: ESLint's rule from oxlint-plugin-eslint,
  *   a JS plugin
- * - `doop/isolated-functions` (scripts/lint-isolated-functions.mjs), a JS plugin of this repo
+ * - `doodle/isolated-functions` (scripts/lint-isolated-functions.mjs), a JS plugin of this repo
  *
  * The component layer, the other `no-restricted-syntax` list, is in componentLayerLint.fast.test.ts. Every report is
  * checked by file, line and message, and so is every file that must stay quiet.
@@ -19,7 +19,7 @@ import { ISOLATED_PROBES, NO_UNDEF_PROBES, PROCESS_ENV_PROBES } from './lintProb
 
 const NO_UNDEF = ['eslint(no-undef)']
 const PROCESS_ENV = ['eslint-js(no-restricted-syntax)']
-const ISOLATED = ['doop(isolated-functions)']
+const ISOLATED = ['doodle(isolated-functions)']
 const ALL = [...NO_UNDEF, ...PROCESS_ENV, ...ISOLATED]
 
 const PROBES = [...NO_UNDEF_PROBES, ...PROCESS_ENV_PROBES, ...ISOLATED_PROBES]

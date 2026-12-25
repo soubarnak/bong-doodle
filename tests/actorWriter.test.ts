@@ -47,11 +47,11 @@ describe.skipIf(!ACTORS)('how a canvas actor is filled', { timeout: 120_000 }, (
     const button = {
       ...def,
       rev: 1,
-      template: '<b data-doop-part="root" data-doop-prop="label">Buy</b>',
+      template: '<b data-doodle-part="root" data-doodle-prop="label">Buy</b>',
       props: [{ name: 'label', type: 'text' }],
     }
     const html =
-      '<!-- leave this alone --><doop-use component="cbutton001" id="abc123"></doop-use><p  id="sibling">Buy</p>'
+      '<!-- leave this alone --><doodle-use component="cbutton001" id="abc123"></doodle-use><p  id="sibling">Buy</p>'
     const target = frame(canvasId, 'screen', html)
     target.approval = {
       status: 'ready_for_dev',
@@ -97,10 +97,10 @@ describe.skipIf(!ACTORS)('how a canvas actor is filled', { timeout: 120_000 }, (
       source: { kind: 'browser', by, property: true, requestId: edit.requestId },
       frames: [{ id: target.id, htmlChanged: true, updatedAt: saved.version }],
     })
-    expect(JSON.stringify(saved.event)).not.toContain('doop-use')
+    expect(JSON.stringify(saved.event)).not.toContain('doodle-use')
     expect(await actor.frames([target.id])).toMatchObject([
       {
-        html: html.replace('></doop-use>', ' label="Pay"></doop-use>'),
+        html: html.replace('></doodle-use>', ' label="Pay"></doodle-use>'),
         updatedBy: 'Grace',
         updatedAt: saved.version,
         approval: { status: 'needs_review' },

@@ -9,9 +9,9 @@ let stranger: Client
 let canvasId: string
 beforeAll(async () => {
   server = await startServer({
-    DOOP_APNS_TEAM_ID: 'test',
-    DOOP_APNS_KEY_ID: 'test',
-    DOOP_APNS_PRIVATE_KEY: 'not-a-real-key',
+    DOODLE_APNS_TEAM_ID: 'test',
+    DOODLE_APNS_KEY_ID: 'test',
+    DOODLE_APNS_PRIVATE_KEY: 'not-a-real-key',
   })
   owner = await new Client(server).signUp('activity-owner@test.local', 'Owner')
   stranger = await new Client(server).signUp('activity-other@test.local', 'Other')

@@ -42,7 +42,7 @@ const frame = (id: string, pageId: string, html: string): Frame => ({
 })
 
 const home = frame('home', 'first', '<h1>Home</h1>')
-const target = frame('target', 'second', '<h1 id="one" data-doop-id="one000">One</h1>')
+const target = frame('target', 'second', '<h1 id="one" data-doodle-id="one000">One</h1>')
 
 /** The canvas as the room's init sends it: HTML only on `loaded` pages. */
 function wireCanvas(loaded: string[], all: Frame[] = [home, target]): WireCanvas {

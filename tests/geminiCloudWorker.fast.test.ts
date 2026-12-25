@@ -58,7 +58,7 @@ describe('Gemini cloud worker', () => {
         finish = resolve
       })
     })
-    const worker = createGeminiCloudWorker({ token: secret, origin: 'https://doop.example', runner })
+    const worker = createGeminiCloudWorker({ token: secret, origin: 'https://doodle.example', runner })
     const origin = await listen(worker.app)
     const post = (body: unknown, token = secret) =>
       fetch(`${origin}/runs`, {
@@ -81,7 +81,7 @@ describe('Gemini cloud worker', () => {
     const cancelled = deferred()
     const worker = createGeminiCloudWorker({
       token: secret,
-      origin: 'https://doop.example',
+      origin: 'https://doodle.example',
       runner: async (_job, _origin, signal) => {
         started.resolve()
         await new Promise<void>((resolve) =>
@@ -112,11 +112,11 @@ describe('Gemini cloud worker', () => {
   })
 
   it('restricts the CLI to Google login and the assigned MCP server', () => {
-    const settings = geminiWorkerSettings(job, 'https://doop.example')
+    const settings = geminiWorkerSettings(job, 'https://doodle.example')
     expect(settings.security.auth).toEqual({ selectedType: 'oauth-personal', enforcedType: 'oauth-personal' })
     expect(settings.tools.core).toEqual([])
-    expect(settings.mcp.allowed).toEqual(['doop'])
-    expect(settings.mcpServers.doop.httpUrl).toBe(`https://doop.example/gemini-cloud/mcp/${job.id}`)
+    expect(settings.mcp.allowed).toEqual(['doodle'])
+    expect(settings.mcpServers.doodle.httpUrl).toBe(`https://doodle.example/gemini-cloud/mcp/${job.id}`)
     expect(settings.hooksConfig.enabled).toBe(false)
     expect(settings.admin.extensions.enabled).toBe(false)
     expect(() => httpOrigin('https://user:secret@example.com/')).toThrow()
@@ -133,7 +133,7 @@ describe('Gemini cloud worker', () => {
     )
     stubEnv('GEMINI_WORKER_TOKEN', secret)
     stubEnv('GEMINI_API_KEY', 'must-not-reach-child')
-    const result = await runGeminiCli(job, 'https://doop.example', new AbortController().signal, {
+    const result = await runGeminiCli(job, 'https://doodle.example', new AbortController().signal, {
       executable: process.execPath,
       args: [script],
     })
@@ -151,7 +151,7 @@ describe('Gemini cloud worker', () => {
       directories.push(directory)
       const script = join(directory, 'cli.cjs')
       await writeFile(script, code)
-      const result = await runGeminiCli(job, 'https://doop.example', new AbortController().signal, {
+      const result = await runGeminiCli(job, 'https://doodle.example', new AbortController().signal, {
         executable: process.execPath,
         args: [script],
       })
@@ -170,7 +170,7 @@ describe('Gemini cloud worker', () => {
       `require('node:fs').writeFileSync(${JSON.stringify(marker)}, String(process.pid)); setInterval(() => {}, 1000);`,
     )
     const controller = new AbortController()
-    const run = runGeminiCli(job, 'https://doop.example', controller.signal, {
+    const run = runGeminiCli(job, 'https://doodle.example', controller.signal, {
       executable: process.execPath,
       args: [script],
     })
@@ -185,16 +185,16 @@ describe('Gemini cloud worker', () => {
   })
 
   it('rejects shared workers and hides configuration secrets in errors', () => {
-    stubEnv('DOOP_GEMINI_CLOUD_WORKERS', JSON.stringify({ alice: { url: 'https://worker.example', token: secret } }))
+    stubEnv('DOODLE_GEMINI_CLOUD_WORKERS', JSON.stringify({ alice: { url: 'https://worker.example', token: secret } }))
     expect(geminiCloudWorkerFor('bob')).toBeUndefined()
     expect(geminiCloudWorkerFor('alice')?.url).toBe('https://worker.example')
     stubEnv(
-      'DOOP_GEMINI_CLOUD_WORKERS',
+      'DOODLE_GEMINI_CLOUD_WORKERS',
       JSON.stringify({
         alice: { url: 'https://worker.example', token: secret },
         bob: { url: 'https://worker.example', token: secret },
       }),
     )
-    expect(() => geminiCloudWorkerFor('alice')).toThrow('Invalid DOOP_GEMINI_CLOUD_WORKERS configuration')
+    expect(() => geminiCloudWorkerFor('alice')).toThrow('Invalid DOODLE_GEMINI_CLOUD_WORKERS configuration')
   })
 })

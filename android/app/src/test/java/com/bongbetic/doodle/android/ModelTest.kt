@@ -23,10 +23,10 @@ class ModelTest {
     }
     @Test fun authCallbacksRequireMatchingFreshChallengeAndCannotReplayAmbiguousQueries() {
         val a=AuthAttempt("abc","https://doodle.bongbetic.com",1000)
-        assertEquals("hello+world",a.token(URI("doop://auth?challenge=abc&token=hello%2Bworld"),2000))
-        for(link in listOf("doop://auth?challenge=wrong&token=x","https://auth?challenge=abc&token=x","doop://auth?challenge=abc&token=","doop://auth?challenge=abc&token=a&token=b")) assertNull(a.token(URI(link),2000))
-        assertNull(a.token(URI("doop://auth?challenge=abc&token=x"),601001))
-        assertNull(a.token(URI("doop://auth?challenge=abc&token=x"),999))
+        assertEquals("hello+world",a.token(URI("doodle://auth?challenge=abc&token=hello%2Bworld"),2000))
+        for(link in listOf("doodle://auth?challenge=wrong&token=x","https://auth?challenge=abc&token=x","doodle://auth?challenge=abc&token=","doodle://auth?challenge=abc&token=a&token=b")) assertNull(a.token(URI(link),2000))
+        assertNull(a.token(URI("doodle://auth?challenge=abc&token=x"),601001))
+        assertNull(a.token(URI("doodle://auth?challenge=abc&token=x"),999))
         val generated=AuthAttempt.create("https://doodle.bongbetic.com")
         assertTrue(generated.challenge.matches(Regex("[0-9a-f]{32}")))
     }

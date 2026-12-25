@@ -77,7 +77,7 @@ describe.skipIf(!findBrowserPath())('capturing a Storybook story', () => {
     expect(built.css).toContain('.sb-root[data-size="sm"] { height: 28px; }')
     expect(built.css).toContain('.btn:hover { filter: brightness(1.1); }')
     expect(built.css).not.toContain('padding: 20px')
-    expect(built.html).toContain('data-doop-prop="label"')
+    expect(built.html).toContain('data-doodle-prop="label"')
     expect(kit.tokens).toEqual([
       { name: '--primary', type: 'color', value: '#0177d3', themes: { dark: '#7cc4ff' } },
       { name: '--radius', type: 'radius', value: '8px' },

@@ -74,12 +74,7 @@ export function extractSelectionColors(html: string, selectors: string[]): Selec
 /** Pure transformer that replaces every matching occurrence of `fromColor`
  *  with `toColor` inside the selected subtree(s) without touching elements
  *  outside the selection. */
-export function replaceSelectionColor(
-  html: string,
-  selectors: string[],
-  fromColor: string,
-  toColor: string,
-): string {
+export function replaceSelectionColor(html: string, selectors: string[], fromColor: string, toColor: string): string {
   const from = normalizeColor(fromColor)
   const to = normalizeColor(toColor)
   if (!html || !selectors.length || !from || !to || from === to) return html

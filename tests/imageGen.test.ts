@@ -374,7 +374,7 @@ describe('catalogue models through a custom provider', () => {
   }
 
   it('draws a picked model on the gateway’s Images API under the id it knows the model by', async () => {
-    stubEnv('DOOP_CUSTOM_PROVIDER_PRIVATE_HOSTS', 'true')
+    stubEnv('DOODLE_CUSTOM_PROVIDER_PRIVATE_HOSTS', 'true')
     mockedGetAccounts.mockResolvedValue([gateway([{ catalog: 'gemini-3.1-flash-image', id: 'google/nano-banana-2' }])])
     mockedGetImagePref.mockResolvedValue('gemini-3.1-flash-image')
     const fetchSpy = vi
@@ -401,7 +401,7 @@ describe('catalogue models through a custom provider', () => {
   })
 
   it('sends a GPT Image model its quality and fetches a hosted result', async () => {
-    stubEnv('DOOP_CUSTOM_PROVIDER_PRIVATE_HOSTS', 'true')
+    stubEnv('DOODLE_CUSTOM_PROVIDER_PRIVATE_HOSTS', 'true')
     mockedGetAccounts.mockResolvedValue([gateway([{ catalog: 'gpt-image-1.5' }])])
     mockedGetImagePref.mockResolvedValue('gpt-image-1.5')
     const png = Buffer.from(await tinyPng(), 'base64')
@@ -467,7 +467,7 @@ describe('catalogue models through a custom provider', () => {
   })
 
   it('reports the gateway’s refusal under its name', async () => {
-    stubEnv('DOOP_CUSTOM_PROVIDER_PRIVATE_HOSTS', 'true')
+    stubEnv('DOODLE_CUSTOM_PROVIDER_PRIVATE_HOSTS', 'true')
     mockedGetAccounts.mockResolvedValue([gateway([{ catalog: 'gpt-image-1.5' }])])
     mockedGetImagePref.mockResolvedValue('gpt-image-1.5')
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('no such route', { status: 404 }))

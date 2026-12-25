@@ -43,7 +43,7 @@ it('accepts the shorter server prefix when a worker cannot verify some outputs',
     requested.push(query)
     const ids = query.getAll('frameId')
     const server = query.get('renderer') === 'server'
-    expect(new Headers(init.headers).get('X-Doop-Render-Fallback')).toBe(server ? 'worker-unverified' : null)
+    expect(new Headers(init.headers).get('X-Doodle-Render-Fallback')).toBe(server ? 'worker-unverified' : null)
     return Response.json({
       version: 1,
       views: (server ? ids.slice(0, 1) : ids).map((frameId) => ({

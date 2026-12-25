@@ -25,7 +25,7 @@ const SHEET = `
 .site-header h2 { letter-spacing: 1px }
 .site-header > .bar a { color: gold }
 .elsewhere > .bar a { color: red }
-[data-doop-theme="dark"] .bar { background: black }
+[data-doodle-theme="dark"] .bar { background: black }
 .bar:hover a { text-decoration: underline }
 `
 
@@ -52,8 +52,8 @@ describe('a main taking CSS from its frame', () => {
   })
 
   it('keeps a theme condition on the document as a condition', () => {
-    expect(rawCss).toMatch(/\[data-doop-theme="dark"\] \.bar\s*\{/)
-    expect(css).toMatch(/\[data-doop-theme="dark"\] :where\(\[data-doop-instance="cmp"\]\)/)
+    expect(rawCss).toMatch(/\[data-doodle-theme="dark"\] \.bar\s*\{/)
+    expect(css).toMatch(/\[data-doodle-theme="dark"\] :where\(\[data-doodle-instance="cmp"\]\)/)
   })
 
   it('reports the rules it left behind', () => {
@@ -63,9 +63,9 @@ describe('a main taking CSS from its frame', () => {
   })
 
   it('reads a document condition by its value: a light page keeps the dark rule conditional', () => {
-    const light = FRAME.replace('<html>', '<html data-doop-theme="light">')
+    const light = FRAME.replace('<html>', '<html data-doodle-theme="light">')
     const result = extractComponentCss(SHEET, mainIn(light), 'cmp')
-    expect(result.rawCss).toMatch(/\[data-doop-theme="dark"\] \.bar\s*\{/)
+    expect(result.rawCss).toMatch(/\[data-doodle-theme="dark"\] \.bar\s*\{/)
     expect(result.rawCss).not.toMatch(/(^|\n)\.bar\s*\{\s*background: black/)
   })
 
@@ -122,14 +122,14 @@ describe('a main taking CSS from its frame', () => {
     })
 
     it('keeps a theme condition set on a part of the page, and cuts the wrapper around it', () => {
-      const frame = page((main) => `<div class="shell"><div data-doop-theme="light">${main}</div></div>`)
-      const css = kept('.shell [data-doop-theme="dark"] .bar a { color: teal }', frame)
-      expect(css).toMatch(/(^|\n)\[data-doop-theme="dark"\] \.bar a\s*\{/)
+      const frame = page((main) => `<div class="shell"><div data-doodle-theme="light">${main}</div></div>`)
+      const css = kept('.shell [data-doodle-theme="dark"] .bar a { color: teal }', frame)
+      expect(css).toMatch(/(^|\n)\[data-doodle-theme="dark"\] \.bar a\s*\{/)
     })
 
     it('still leaves a themed rule behind when the rest of what it names is not there', () => {
-      const frame = page((main) => `<div data-doop-theme="light">${main}</div>`)
-      expect(kept('.elsewhere [data-doop-theme="dark"] .bar a { color: teal }', frame)).not.toContain('teal')
+      const frame = page((main) => `<div data-doodle-theme="light">${main}</div>`)
+      expect(kept('.elsewhere [data-doodle-theme="dark"] .bar a { color: teal }', frame)).not.toContain('teal')
     })
 
     it('keeps a rule whose ancestor state is grouped in :is()', () => {
@@ -149,9 +149,9 @@ describe('a main taking CSS from its frame', () => {
     })
 
     it('keeps a direct relationship between two themes', () => {
-      const frame = page((main) => `<div data-doop-theme="light"><div data-doop-theme="light">${main}</div></div>`)
-      const css = kept('[data-doop-theme="dark"] > [data-doop-theme="light"] .bar a { color: teal }', frame)
-      expect(css).toMatch(/\[data-doop-theme="dark"\] > \[data-doop-theme="light"\] \.bar a/)
+      const frame = page((main) => `<div data-doodle-theme="light"><div data-doodle-theme="light">${main}</div></div>`)
+      const css = kept('[data-doodle-theme="dark"] > [data-doodle-theme="light"] .bar a { color: teal }', frame)
+      expect(css).toMatch(/\[data-doodle-theme="dark"\] > \[data-doodle-theme="light"\] \.bar a/)
     })
 
     it('does not turn an exclusion that names a state into one that always holds', () => {

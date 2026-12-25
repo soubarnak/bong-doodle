@@ -20,7 +20,7 @@ export interface PathInfo {
   parentBox?: Rect
 }
 
-/** what `doop:path` asks: a selector, or a point to find a shape at */
+/** what `doodle:path` asks: a selector, or a point to find a shape at */
 export type PathQuery = { selector: string } | { selector?: undefined; x: number; y: number }
 
 /* the path editor and a drawing being dragged out of place draw their own

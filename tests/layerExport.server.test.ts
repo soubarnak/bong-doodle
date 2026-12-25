@@ -6,7 +6,7 @@ import { Client, sharedServer, type Server } from './harness.ts'
 /** `/i/<frameId>.png?element=` / `?selector=`: the URL export_layer hands out. */
 
 const HTML = `<!doctype html><html><body style="margin:0">
-  <div data-doop-id="logo01" style="position:absolute;left:20px;top:10px;width:64px;height:32px;background:#e11"></div>
+  <div data-doodle-id="logo01" style="position:absolute;left:20px;top:10px;width:64px;height:32px;background:#e11"></div>
   <p class="tagline" style="position:absolute;left:0;top:100px;margin:0;width:150px;height:24px;background:#11e"></p>
 </body></html>`
 

@@ -29,7 +29,7 @@ export const viewQuery = z.strictObject({
 })
 
 export function deliveryMode(request: ViewRequest) {
-  return viewMode(request, env.DOOP_COMPACT_FRAME_STORAGE)
+  return viewMode(request, env.DOODLE_COMPACT_FRAME_STORAGE)
 }
 
 const maxPageBytes = 2 * 1024 * 1024

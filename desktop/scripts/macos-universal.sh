@@ -12,7 +12,7 @@
 # scripts/updater-config.sh), as with the WebKit build. Output keeps the paths
 # and names the WebKit universal build had:
 #   <target>/universal-apple-darwin/release/bundle/macos/doodle.app[.tar.gz[.sig]]
-#   <target>/universal-apple-darwin/release/bundle/dmg/doop_<version>_universal.dmg
+#   <target>/universal-apple-darwin/release/bundle/dmg/doodle_<version>_universal.dmg
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -97,11 +97,11 @@ fi
 
 # the DMG the WebKit build made: its background, window and icon positions
 # (src-tauri-chromium/tauri.conf.json > bundle > macOS > dmg)
-dmg=$bundle/dmg/doop_${version}_universal.dmg
+dmg=$bundle/dmg/doodle_${version}_universal.dmg
 mkdir -p "$work/dmg"
 ditto "$app" "$work/dmg/doodle.app"
 create-dmg \
-  --volname doop \
+  --volname doodle \
   --background src-tauri/dmg/background.png \
   --window-size 660 400 \
   --icon doodle.app 180 170 \

@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { credentialsPath } from './project.ts'
 
 /**
- * What `doop import paper` remembers of a Paper file between runs, in `paper-cache.json` beside
+ * What `doodle import paper` remembers of a Paper file between runs, in `paper-cache.json` beside
  * the credentials: its name, its artboards and its tokens. Paper rations MCP calls (a weekly limit
  * on its free plan), and all three cost a call each to ask again, so an import by name after the
  * first one is the one `get_jsx` call. Tokens are kept with the hash Paper sends with every answer

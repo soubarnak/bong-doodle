@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import { Agent, fetch } from 'undici'
+import { currentSettings } from '../shared/formerNames.ts'
 import { GEMINI_CLOUD_TIMEOUT_MS, geminiCloudResultSchema, httpOrigin } from '../shared/geminiCloud.ts'
 import type { LocalHarnessRequest } from './localAgentRuns.ts'
 
@@ -13,7 +14,7 @@ export function geminiCloudWorkerFor(userId: string): GeminiCloudWorker | undefi
      worker image (workers/gemini/Dockerfile), which has none of the server's
      environment and must not validate it */
   // eslint-disable-next-line eslint-js/no-restricted-syntax
-  const raw = process.env.DOOP_GEMINI_CLOUD_WORKERS
+  const raw = currentSettings(process.env).DOODLE_GEMINI_CLOUD_WORKERS
   if (!raw) return undefined
   try {
     const workers = z.record(z.string(), workerSchema).parse(JSON.parse(raw))
@@ -27,7 +28,7 @@ export function geminiCloudWorkerFor(userId: string): GeminiCloudWorker | undefi
     return Object.hasOwn(workers, userId) ? workers[userId] : undefined
   } catch {
     // Parsing errors can contain the supplied value, including worker secrets.
-    throw new Error('Invalid DOOP_GEMINI_CLOUD_WORKERS configuration')
+    throw new Error('Invalid DOODLE_GEMINI_CLOUD_WORKERS configuration')
   }
 }
 

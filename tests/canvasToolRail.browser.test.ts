@@ -14,9 +14,9 @@ describe.skipIf(!findBrowserPath())('desktop canvas tools', () => {
     await page.setViewport({ width: 1440, height: 900 })
     await page.evaluateOnNewDocument((layout) => {
       if (window.top !== window) return
-      localStorage.setItem('doop:panel-layout', layout)
-      localStorage.setItem('doop:layers-open', '0')
-      localStorage.setItem('doop:rulers', '1')
+      localStorage.setItem('doodle:panel-layout', layout)
+      localStorage.setItem('doodle:layers-open', '0')
+      localStorage.setItem('doodle:rulers', '1')
     }, layout)
     await openCanvasPage(page, [canvasFrame({ id: 'one', name: 'One', x: 0, y: 0, width: 160, height: 100 })], '', {
       pages: [{ id: 'home', name: 'Home' }],
@@ -141,7 +141,7 @@ describe.skipIf(!findBrowserPath())('desktop canvas tools', () => {
     await page.evaluateOnNewDocument(() => {
       if (window.top !== window) return
       localStorage.clear()
-      localStorage.setItem('doop:layers-open', '0')
+      localStorage.setItem('doodle:layers-open', '0')
     })
     await openCanvasPage(page, [canvasFrame({ id: 'one', name: 'One', x: 0, y: 0, width: 160, height: 100 })])
     await page.click(tools + ' [aria-label^="Comment"]')
@@ -162,9 +162,9 @@ describe.skipIf(!findBrowserPath())('desktop canvas tools', () => {
     await page.evaluateOnNewDocument(() => {
       if (window.top !== window) return
       localStorage.clear()
-      localStorage.setItem('doop:panel-layout', 'docked')
-      localStorage.setItem('doop:layers-open', '1')
-      localStorage.setItem('doop:canvas-panel-widths', JSON.stringify({ layers: 340, agents: 360 }))
+      localStorage.setItem('doodle:panel-layout', 'docked')
+      localStorage.setItem('doodle:layers-open', '1')
+      localStorage.setItem('doodle:canvas-panel-widths', JSON.stringify({ layers: 340, agents: 360 }))
     })
     await openCanvasPage(page, [canvasFrame({ id: 'one', name: 'One', x: 0, y: 0, width: 160, height: 100 })], '', {
       pages: [{ id: 'home', name: 'Home' }],
@@ -181,7 +181,7 @@ describe.skipIf(!findBrowserPath())('desktop canvas tools', () => {
     expect(await page.$(agentsPanel)).not.toBeNull()
     expect(await page.$eval(tools, (el) => el.getAttribute('aria-orientation'))).toBe('vertical')
     expect(await page.$eval('.stage', (el) => el.getBoundingClientRect().width)).toBeGreaterThan(250)
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('doop:canvas-panel-widths') ?? '{}'))).toEqual({
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('doodle:canvas-panel-widths') ?? '{}'))).toEqual({
       layers: 340,
       agents: 360,
     })

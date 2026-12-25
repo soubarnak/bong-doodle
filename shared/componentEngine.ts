@@ -91,7 +91,7 @@ export const hostParsers = { parse: parseHtml, parseFragment: parseHtmlFragment 
  *   diffing it against what the instance's own revision would have rendered,
  *   so a save from a client holding an older main is merged, not mistaken for
  *   overrides
- * - compact / expand: full markup ↔ `<doop-use>`
+ * - compact / expand: full markup ↔ `<doodle-use>`
  */
 
 type Element = Tree.Element
@@ -107,7 +107,7 @@ export interface EngineContext {
   /** a component as it was at a revision, when that revision is still kept */
   atRev(id: string, rev: number): Revision | undefined
   issues: ComponentIssue[]
-  /** Reading stored HTML back (server/frameRest.ts): what stands where a `<doop-use>`
+  /** Reading stored HTML back (server/frameRest.ts): what stands where a `<doodle-use>`
    *  cannot be rendered, in place of leaving it out. With it set, a reference is never
    *  dropped: a deleted component still renders (the frame was stored before the
    *  delete), and one that cannot render at all, or holds a component that cannot,
@@ -184,7 +184,7 @@ export function lostUsePlaceholder(use: string, name: string): string {
 /* wherever the attribute stands among the others: an editor may add its own (an element id) */
 const LOST_USE = new RegExp(`<div\\b[^>]*?\\s${DOODLE_ATTR.lostUse}="([A-Za-z0-9_-]*)"[^>]*>[^<]*</div>`, 'g')
 
-/** The component a `<doop-use>`'s source text names. */
+/** The component a `<doodle-use>`'s source text names. */
 function useRef(use: string): string {
   return /\bcomponent\s*=\s*["']([^"']*)["']/i.exec(use)?.[1] ?? ''
 }
@@ -248,7 +248,7 @@ function setChildrenFromHtml(el: Element, markup: string) {
 /* A template is parsed once and kept: rendering an instance clones the kept tree, and
    reading one (its part keys, its bindings) looks at it without changing it. A page of
    thousands of instances of a few components then costs a few parses, not thousands,
-   which is what makes expanding stored `<doop-use>` references on every page load
+   which is what makes expanding stored `<doodle-use>` references on every page load
    affordable (server/frameRest.ts). Bounded by count and by the markup held. */
 const MAX_KEPT_TEMPLATES = 1000
 const MAX_KEPT_TEMPLATE_CHARS = 16_000_000
@@ -706,7 +706,7 @@ export function renderInstance(
 
 const hasRootKinds = (part: PartOverride) => !!part.attrs || !!part.style || part.tag !== undefined
 
-/** The component a template's `<doop-use>` part renders (its swap, if the instance has one), and
+/** The component a template's `<doodle-use>` part renders (its swap, if the instance has one), and
  *  the key of that component's root: where an override of the part as an element lands. */
 function nestedTarget(
   use: Element,
@@ -729,7 +729,7 @@ export function normalizedAssignments(overrides: InstanceOverrides, def: Revisio
 /**
  * A part that is a nested instance is rendered as that instance's root element, so an `attrs`,
  * `style` or `tag` override on it is an override of that root, the same as the attribute written on
- * the template's `<doop-use>`: it is moved into the nested instance's own state (`use`), merged over
+ * the template's `<doodle-use>`: it is moved into the nested instance's own state (`use`), merged over
  * what that state already sets on its root, attribute by attribute. From there it reaches the
  * rendered markup and the nested marker, every later read keeps it, and it follows the nested
  * component through a change to its main, as any override of that root does. A root with no key
@@ -815,7 +815,7 @@ function clean(overrides: InstanceOverrides): InstanceOverrides {
   return out
 }
 
-/** The compact markup of a node list: instances collapse to `<doop-use>`, the rest serializes as it stands. */
+/** The compact markup of a node list: instances collapse to `<doodle-use>`, the rest serializes as it stands. */
 function compactChildren(el: ParentNode, ctx: EngineContext): string {
   const clone = fragmentIn(serialize(el), isElement(el) ? el.tagName : undefined)
   compactInTree(clone, ctx)
@@ -913,7 +913,7 @@ function cloneContent(el: Element): Tree.DocumentFragment {
 
 /** Read an instance's whole state from its markup: the marker's props and overrides,
  *  plus slot content and nested instances found in place. Nothing is diffed here, except that a
- *  nested instance matching the template's own `<doop-use>` is no override. */
+ *  nested instance matching the template's own `<doodle-use>` is no override. */
 export function readInstance(el: Element, def: Revision | undefined, ctx: EngineContext): InstanceState | undefined {
   const state = readMarker(el)
   if (!state) return undefined
@@ -956,7 +956,7 @@ export function readInstance(el: Element, def: Revision | undefined, ctx: Engine
       const nestedDef = ctx.atRev(attrOf(child, DOODLE_ATTR.instance)!, Number(attrOf(child, DOODLE_ATTR.rev)) || 0)
       const nested = readInstance(child, nestedDef, ctx)
       if (nested) {
-        /* the template's own <doop-use> is the main's value, not this instance's override:
+        /* the template's own <doodle-use> is the main's value, not this instance's override:
            recorded, it would pin every instance and the main's next change would stop here */
         const { use: _template, swap: _swap, inheritProps: _inheritProps, ...rest } = merged[key] ?? {}
         const swap = swappedFrom(info.el, nested, ctx)
@@ -1193,7 +1193,7 @@ function nestedAssignment(
   if (swap || !isTemplateUse(use, nested, ctx)) return { use: nested.overrides }
 }
 
-/** Whether a nested instance is exactly what the template's own `<doop-use>` renders. */
+/** Whether a nested instance is exactly what the template's own `<doodle-use>` renders. */
 function isTemplateUse(use: Element, nested: InstanceState, ctx: EngineContext): boolean {
   const def = ctx.find(nested.componentId)
   const defaults = def ? overridesFromUseAttrs(use, def, ctx) : {}
@@ -1222,7 +1222,7 @@ function comparableOverrides(overrides: InstanceOverrides): InstanceOverrides {
 }
 
 /** The component a nested instance was swapped to, when it is not the one the template's
- *  `<doop-use>` names (by id or name, as a reference resolves). */
+ *  `<doodle-use>` names (by id or name, as a reference resolves). */
 function swappedFrom(use: Element, nested: InstanceState, ctx: EngineContext): string | undefined {
   const template = ctx.find(attrOf(use, 'component') ?? '')
   if (!template || template.id === nested.componentId) return undefined
@@ -1378,7 +1378,7 @@ function attrText(name: string, value: string): string {
   return ` ${name}="${escapeAttr(value)}"`
 }
 
-/** The `<doop-use>` tag for an instance element, children and all. `reconcile` reads the state
+/** The `<doodle-use>` tag for an instance element, children and all. `reconcile` reads the state
  *  an edit to the markup implies, not only what the marker says: what a main's template needs,
  *  so a change inside a nested instance of the main lands in the same write. */
 function useTagFor(
@@ -1398,7 +1398,7 @@ function useTagFor(
   return useMarkup(ref, state, revision, inTemplate ? attrOf(el, DOODLE_ATTR.part) : undefined, withId)
 }
 
-/** The `<doop-use>` tag of an instance in this state. Named by its component's id it is a stored
+/** The `<doodle-use>` tag of an instance in this state. Named by its component's id it is a stored
  *  one, and says which slot each content is in by the slot's part key too. Named by the component's
  *  name it is for people and agents, who write a slot's name: no key is in it, at any depth. */
 export function useMarkup(
@@ -1431,23 +1431,23 @@ export function useMarkup(
   return name === state.componentId ? markup : withoutSlotKeys(markup)
 }
 
-/** The content of one slot in a `<doop-use>`: `key` for a stored one. */
+/** The content of one slot in a `<doodle-use>`: `key` for a stored one. */
 export function slotFill(name: string, key: string | undefined, content: string): string {
   return `<template${attrText('slot', name)}${key ? attrText(DOODLE_ATTR.slotKey, key) : ''}>${content}</template>`
 }
 
-/* Attributes that mean something on a template's own element and nothing on a `<doop-use>`: the
+/* Attributes that mean something on a template's own element and nothing on a `<doodle-use>`: the
    nested instance is written out in the main, so one of these would only ride along as an
    attribute override on its root. Each says what to write instead. */
 const TEMPLATE_ONLY_ATTRS: Record<string, string> = {
   [DOODLE_ATTR.prop]:
-    'a component cannot pass its props on to a component inside it. Give that one fixed values (label="…"), or put an element with data-doop-slot there and let each instance supply its own <doop-use>',
-  [DOODLE_ATTR.if]: 'put it on an element wrapped around the <doop-use>',
-  [DOODLE_ATTR.slot]: 'put it on an element wrapped around the <doop-use>, which is then the slot’s default content',
-  [DOODLE_ATTR.slotSuggest]: 'it belongs on the element that carries data-doop-slot',
+    'a component cannot pass its props on to a component inside it. Give that one fixed values (label="…"), or put an element with data-doodle-slot there and let each instance supply its own <doodle-use>',
+  [DOODLE_ATTR.if]: 'put it on an element wrapped around the <doodle-use>',
+  [DOODLE_ATTR.slot]: 'put it on an element wrapped around the <doodle-use>, which is then the slot’s default content',
+  [DOODLE_ATTR.slotSuggest]: 'it belongs on the element that carries data-doodle-slot',
 }
 
-/** Build an instance's state from a `<doop-use>`'s attributes, reporting what does not fit: its
+/** Build an instance's state from a `<doodle-use>`'s attributes, reporting what does not fit: its
  *  overrides (`overridesFromUseAttrs`), and its id, the one it names or a new one. */
 export function stateFromUseAttrs(use: Element, def: Revision, ctx: EngineContext): InstanceState {
   const overrides = overridesFromUseAttrs(use, def, ctx)
@@ -1460,7 +1460,7 @@ export function stateFromUseAttrs(use: Element, def: Revision, ctx: EngineContex
   }
 }
 
-/** An instance's overrides from a `<doop-use>`'s attributes, reporting what does not fit. Mints
+/** An instance's overrides from a `<doodle-use>`'s attributes, reporting what does not fit. Mints
  *  nothing: a caller that only needs the overrides (a nested instance, whose id is derived from
  *  its owner's) must not draw an id from the command's id stream (shared/elementId.ts
  *  `withIdStream`), or every id the command mints after it would move along. */
@@ -1576,7 +1576,7 @@ function serializeOuterWithoutSlot(el: Element): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Expanding `<doop-use>` at string level: a parser would foster-parent */
+/* Expanding `<doodle-use>` at string level: a parser would foster-parent */
 /* one out of a <table>, and the rest of the document stays byte-exact. */
 /* ------------------------------------------------------------------ */
 
@@ -1604,8 +1604,8 @@ interface UseSpan {
 
 /**
  * Is a position inside a tag, that is, in an attribute's value? An instance's marker keeps
- * rewritten children as markup in a JSON attribute (`data-doop-overrides`, an `html`
- * override), and that markup may hold a `<doop-use>` of its own: text of the attribute, not
+ * rewritten children as markup in a JSON attribute (`data-doodle-overrides`, an `html`
+ * override), and that markup may hold a `<doodle-use>` of its own: text of the attribute, not
  * an element of the document. Expanded where it stands it would break the attribute apart.
  * Answers for positions asked in rising order, walking the document's tags once.
  */
@@ -1639,8 +1639,8 @@ function tagWalker(html: string, opaque: [number, number][]): (at: number) => bo
   }
 }
 
-/** The next `tag` (`<doop-use` or `</doop-use`) from `from` that is one: followed by the end of
- *  its name (not `<doop-user-chip>`), and outside a script, style, textarea, title or comment. */
+/** The next `tag` (`<doodle-use` or `</doodle-use`) from `from` that is one: followed by the end of
+ *  its name (not `<doodle-user-chip>`), and outside a script, style, textarea, title or comment. */
 function nextTag(html: string, tag: string, from: number, opaque: [number, number][]): number {
   let at = indexOfAscii(html, tag, from)
   while (at !== -1) {
@@ -1652,7 +1652,7 @@ function nextTag(html: string, tag: string, from: number, opaque: [number, numbe
   return -1
 }
 
-/** The next complete `<doop-use>` from `from`. `lenient` (a whole write, nothing more to come)
+/** The next complete `<doodle-use>` from `from`. `lenient` (a whole write, nothing more to come)
  *  takes an open tag whose end never came as empty, so the ones after it still expand. */
 function nextUse(
   html: string,
@@ -1705,7 +1705,7 @@ function componentRefIn(openTag: string): string {
   return match?.[1] ?? match?.[2] ?? match?.[3] ?? ''
 }
 
-/** What a whole write does with a `<doop-use>` it leaves open: places it with no slot content. */
+/** What a whole write does with a `<doodle-use>` it leaves open: places it with no slot content. */
 function unclosedIssue(ref: string): ComponentIssue {
   return {
     code: 'unclosed_use',
@@ -1714,7 +1714,7 @@ function unclosedIssue(ref: string): ComponentIssue {
   }
 }
 
-/** The `<doop-use>` a whole write cannot read to its end (a quote never closed): the reader stops
+/** The `<doodle-use>` a whole write cannot read to its end (a quote never closed): the reader stops
  *  there, so it and everything after it stay as written. */
 function stuckUse(html: string, from: number, opaque: [number, number][]): string | undefined {
   /* one written in another tag's attribute is text of it, as nextUse has it. A walker of its own:
@@ -1744,7 +1744,7 @@ export function matchesUseRanges(html: string, ranges: ReadonlyMap<number, numbe
   return count === ranges.size
 }
 
-/** The component of each `<doop-use>` a whole write of this markup would leave open, in document
+/** The component of each `<doodle-use>` a whole write of this markup would leave open, in document
  *  order: what `expandUses` reports as `unclosed_use`, for markup that is parsed rather than
  *  expanded (a component's template). A tag nested in an open one counts towards its parent. */
 export function unclosedUses(html: string): string[] {
@@ -1765,10 +1765,10 @@ export function unclosedUses(html: string): string[] {
   return stuck === undefined ? refs : [...refs, stuck]
 }
 
-/** Every complete `<doop-use>` in the HTML, written out in full. One still missing
+/** Every complete `<doodle-use>` in the HTML, written out in full. One still missing
  *  its end (mid-stream) stays as it is until a later pass; on a whole write (`final`)
  *  nothing more is coming, so it is taken as empty and reported. */
-/** Every outermost `<doop-use>` as a placeholder that keeps its source text, nothing parsed
+/** Every outermost `<doodle-use>` as a placeholder that keeps its source text, nothing parsed
  *  and nothing rendered: what a frame is read as when rendering it failed. */
 export function placeholdUses(html: string): string {
   if (indexOfAscii(html, `<${USE_TAG}`) === -1) return html
@@ -1788,7 +1788,7 @@ export function placeholdUses(html: string): string {
 export const BALANCED_TAGS = [USE_TAG, 'template'] as const
 export type BalancedTag = (typeof BALANCED_TAGS)[number]
 
-const BALANCED_TAG = /<(\/?)(doop-use|template)(?=[\s/>]|$)/gi
+const BALANCED_TAG = /<(\/?)(doodle-use|template)(?=[\s/>]|$)/gi
 
 /** How a piece of HTML leaves one of the `BALANCED_TAGS`: `net`, how many more it opens than
  *  it closes; `low`, the most it has closed beyond what it opened at any point (0 or less). */
@@ -1801,7 +1801,7 @@ export interface TagCount {
  * How a piece of HTML opens and closes each `BALANCED_TAGS` tag, read the way `expandUses`
  * reads a document: tags inside a script, style, textarea, title or comment, and text inside
  * another tag's attribute (an instance's override JSON), are not tags. A self-closing
- * `<doop-use/>` is complete; a `<template/>` opens one, as the HTML parser has it.
+ * `<doodle-use/>` is complete; a `<template/>` opens one, as the HTML parser has it.
  */
 export function tagBalance(html: string): Record<BalancedTag, TagCount> {
   const balance: Record<BalancedTag, TagCount> = { [USE_TAG]: { net: 0, low: 0 }, template: { net: 0, low: 0 } }
@@ -1867,7 +1867,7 @@ export function expandUses(
 }
 
 /** Slot or override content, which is whole by the time it renders (a closed use's slot, an
- *  overrides string), mid-stream too: a <doop-use> it leaves open is placed empty, never left for
+ *  overrides string), mid-stream too: a <doodle-use> it leaves open is placed empty, never left for
  *  the parser to close, and its issue says no later chunk can close it (`inOverride`). */
 function expandOverride(html: string, ctx: EngineContext, depth: number | undefined): string {
   const from = ctx.issues.length
@@ -2100,7 +2100,7 @@ export function instanceEdits(
   return edits
 }
 
-/** Short form of a whole document: instances as `<doop-use>`, their CSS copies gone.
+/** Short form of a whole document: instances as `<doodle-use>`, their CSS copies gone.
  *  What agents read: a screen of 40 buttons costs 40 lines rather than 40 subtrees. */
 export function compactDocument(html: string, ctx: EngineContext): string {
   if (!html.includes(DOODLE_ATTR.instance) && !html.includes(DOODLE_ATTR.componentCss)) return html
@@ -2110,9 +2110,9 @@ export function compactDocument(html: string, ctx: EngineContext): string {
 /** Each instance `compactDocument` puts in short form, and that form. */
 export function compactEdits(html: string, ctx: EngineContext): (Located & { text: string })[] {
   if (!html.includes(DOODLE_ATTR.instance)) return []
-  /* an instance of a deleted component stays written out: as <doop-use> it would be a new
+  /* an instance of a deleted component stays written out: as <doodle-use> it would be a new
      use of it when the frame is written back, and those are refused. One of a hollow
-     component too, with its stylesheet: written back as <doop-use> it would render nothing */
+     component too, with its stylesheet: written back as <doodle-use> it would render nothing */
   const instances = findInstancesEverywhere(html).filter(
     (found) => !isDeleted(ctx.find(attrOf(found.el, DOODLE_ATTR.instance) ?? '')) && !holdsHollow(found.el, ctx),
   )
@@ -2137,7 +2137,7 @@ function insideMain(el: Element): boolean {
 }
 
 /** Is this instance, or one nested anywhere inside it, of a hollow component? Rendered again
- *  (or read back as <doop-use>) it would lose that instance, so it is left as written. */
+ *  (or read back as <doodle-use>) it would lose that instance, so it is left as written. */
 export function holdsHollow(el: Element, ctx: EngineContext): boolean {
   const stack: Element[] = [el]
   for (let node = stack.pop(); node; node = stack.pop()) {
@@ -2303,7 +2303,7 @@ export function templateElements(root: Element): Element[] {
   return order
 }
 
-/** The props a template's `data-doop-prop` bindings fill, in template order. */
+/** The props a template's `data-doodle-prop` bindings fill, in template order. */
 export function boundProps(root: Element | undefined): string[] {
   if (!root) return []
   const names = templateElements(root).flatMap((el) =>
@@ -2314,11 +2314,11 @@ export function boundProps(root: Element | undefined): string[] {
 
 /**
  * Carry the old bindings onto a rewritten template, after `alignParts`: an element that took an old
- * element's key and says nothing about props gets that element's `data-doop-prop` back. An agent
+ * element's key and says nothing about props gets that element's `data-doodle-prop` back. An agent
  * resending a main with a part added drops a binding create inferred (it never saw it written) and
  * every instance's value for it with it. A binding is carried only when `keeps` wants its prop, the
  * new markup binds that prop nowhere, and, for the text, the element still holds no elements, which
- * the text would replace. `data-doop-prop=""` says to bind nothing there. Returns the props carried.
+ * the text would replace. `data-doodle-prop=""` says to bind nothing there. Returns the props carried.
  */
 export function carryBindings(next: Element, previous: Element | undefined, keeps: (prop: string) => boolean) {
   if (!previous) return []
@@ -2475,7 +2475,7 @@ export function inferBindings(root: Element, limit = 12): string[] {
   const order: Element[] = []
   for (let el = stack.pop(); el; el = stack.pop()) {
     if (el.tagName === 'style' || el.tagName === 'script' || el.tagName === 'svg') continue
-    /* a nested component, written out or still `<doop-use>`: its content is its own */
+    /* a nested component, written out or still `<doodle-use>`: its content is its own */
     if (attrOf(el, DOODLE_ATTR.instance) || el.tagName === USE_TAG) continue
     order.push(el)
     stack.push(...elementKids(el).reverse())

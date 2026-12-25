@@ -75,7 +75,7 @@ describe('library faces on frame writes', () => {
     const frame = actions.createFrame(canvasId, { name: 'Hero', html }, agent)!
     const saved = store.getFrame(frame.id)!.html
     expect(saved).toContain(BRAND.url)
-    expect(saved).toContain('data-doop-webfonts')
+    expect(saved).toContain('data-doodle-webfonts')
     expect(saved).toContain('family=Space+Grotesk:')
     /* an uploaded family is never also linked from Google Fonts */
     expect(saved).not.toContain('family=Brand+Sans')
@@ -120,11 +120,11 @@ describe('library faces on frame writes', () => {
     expect(store.getFrame(frame.id)!.html).toContain(BRAND.url)
     expect(sent.at(-1)?.html).toContain(BRAND.url)
     actions.appendFrameHtml(frame.id, `<p style="font-family: 'Space Grotesk'">x</p>`, agent)
-    expect(store.getFrame(frame.id)!.html.split('data-doop-webfonts')).toHaveLength(2)
+    expect(store.getFrame(frame.id)!.html.split('data-doodle-webfonts')).toHaveLength(2)
     actions.appendFrameHtml(frame.id, '<footer>end</footer>', agent, { done: true })
     const saved = store.getFrame(frame.id)!.html
     expect(saved.split(BRAND.url)).toHaveLength(2)
-    expect(saved.split('data-doop-webfonts')).toHaveLength(2)
+    expect(saved.split('data-doodle-webfonts')).toHaveLength(2)
   })
 
   it('adds them when an unfinished stream goes idle', async () => {

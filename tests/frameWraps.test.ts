@@ -44,9 +44,9 @@ const { framedShapesDocument, htmlVerdict, shapeVerdict, shapesInside } = await 
 const { saveDrawing } = await import('../src/lib/drawing')
 
 const shell = (inner: string) =>
-  `<!doctype html>\n<html><head></head><body style="width:100%;height:100%;margin:0" data-doop-canvas-element="true">${inner}</body></html>`
+  `<!doctype html>\n<html><head></head><body style="width:100%;height:100%;margin:0" data-doodle-canvas-element="true">${inner}</body></html>`
 const rect = (attrs = '', style = 'position:absolute;left:0;top:0;width:100%;height:100%') =>
-  shell(`<div data-doop-drawing="rect" data-name="Rectangle" ${attrs} style="${style}"></div>`)
+  shell(`<div data-doodle-drawing="rect" data-name="Rectangle" ${attrs} style="${style}"></div>`)
 
 function frameWith(id: string, html: string, extra: Partial<Frame> = {}): Frame {
   return {
@@ -123,7 +123,7 @@ describe('shapesInside', () => {
     const other = frameWith('other', rect(), { x: 10, y: 10, pageId: 'p2' })
     const hidden = { ...frameWith('hidden', rect(), { x: 10, y: 10 }), hidden: true }
     const locked = { ...frameWith('locked', rect(), { x: 10, y: 10 }), locked: true }
-    const shapeLocked = frameWith('shapeLocked', rect('data-doop-locked=""'), { x: 10, y: 10 })
+    const shapeLocked = frameWith('shapeLocked', rect('data-doodle-locked=""'), { x: 10, y: 10 })
     const turned = { ...frameWith('turned', rect(), { x: 10, y: 10 }), rotation: 15 }
     const real = frameWith('real', '<!doctype html><html><head></head><body><section></section></body></html>', {
       x: 10,
@@ -137,7 +137,7 @@ describe('shapesInside', () => {
 
   it('skips a shape with comments or a component main, or one placed unreadably', () => {
     const commented = frameWith('a', rect(), { x: 10, y: 10, name: 'Pinned' })
-    const main = frameWith('b', rect('data-doop-component="cmp"'), { x: 50, y: 50, name: 'Main' })
+    const main = frameWith('b', rect('data-doodle-component="cmp"'), { x: 50, y: 50, name: 'Main' })
     const unreadable = frameWith('c', rect('', 'left:0;top:0;width:100%;height:100%'), {
       x: 90,
       y: 90,
@@ -183,7 +183,7 @@ describe('framedShapesDocument', () => {
     const built = framedShapesDocument(frameDoc, { x: 0, y: 0, width: 400, height: 400 }, [a, b])
     expect(built).not.toBeNull()
     const [first, second] = [...doc(built!.html).body.children] as HTMLElement[]
-    expect(first!.getAttribute('data-doop-drawing')).toBe('rect')
+    expect(first!.getAttribute('data-doodle-drawing')).toBe('rect')
     expect([first!.style.left, first!.style.top, first!.style.width, first!.style.height]).toEqual([
       '10px',
       '20px',
@@ -214,10 +214,10 @@ describe('framedShapesDocument', () => {
     const built = framedShapesDocument(frameDoc, { x: 0, y: 0, width: 400, height: 400 }, [back, front])
     const [first, second] = [...doc(built!.html).body.children] as HTMLElement[]
     /* back to front as inserted, each root its own stacking context */
-    expect(first!.getAttribute('data-doop-name')).toBe('Back')
+    expect(first!.getAttribute('data-doodle-name')).toBe('Back')
     expect(first!.style.getPropertyValue('isolation')).toBe('isolate')
     expect(first!.style.getPropertyValue('z-index')).toBe('auto')
-    expect(second!.getAttribute('data-doop-name')).toBe('Front')
+    expect(second!.getAttribute('data-doodle-name')).toBe('Front')
     expect(second!.style.getPropertyValue('isolation')).toBe('isolate')
     expect(second!.style.getPropertyValue('z-index')).toBe('auto')
   })
@@ -234,7 +234,7 @@ describe('framedShapesDocument', () => {
     }
     const built = framedShapesDocument(frameDoc, { x: 0, y: 0, width: 400, height: 400 }, [withCss])
     const layer = doc(built!.html).body.firstElementChild as HTMLElement
-    expect(layer.getAttribute('data-doop-name')).toBe('Dot')
+    expect(layer.getAttribute('data-doodle-name')).toBe('Dot')
     expect(built!.html).toContain('.dot')
   })
 })
@@ -260,7 +260,7 @@ describe('saveDrawing wrap', () => {
     const body = doc(input.html!).body
     expect(body.children).toHaveLength(2)
     /* the shell's name became the layer's, as on the canvas */
-    expect((body.children[1] as HTMLElement).getAttribute('data-doop-name')).toBe('Dot')
+    expect((body.children[1] as HTMLElement).getAttribute('data-doodle-name')).toBe('Dot')
     /* the created frame is up, the shells are gone locally */
     const created = useStore.getState().canvas!.frames.find((f) => f.name === 'Frame')!
     expect(useStore.getState().canvas!.frames).toHaveLength(1)

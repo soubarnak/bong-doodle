@@ -67,7 +67,7 @@ final class SelectionDOM {
         let result: Any?
         do {
             result = try await web.callAsyncJavaScript(
-                script + "\nreturn globalThis.doopEditSelection(html, selector, action, markup);",
+                script + "\nreturn globalThis.doodleEditSelection(html, selector, action, markup);",
                 arguments: ["html": selection.frame.html, "selector": selection.element?.selector ?? "", "action": action, "markup": markup],
                 in: nil, contentWorld: .defaultClient)
         } catch {

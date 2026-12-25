@@ -2,7 +2,7 @@
    Dragging the line between them sets how tall Recent tasks is; the chat
    takes the rest. Remembered per browser, like the panel widths. */
 
-const KEY = 'doop:agents-split'
+const KEY = 'doodle:agents-split'
 
 /** Recent tasks never shrinks below its heading and a row. */
 export const MIN_RECENT_PX = 64

@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "doop",
+  "name": "doodle",
   "version": "0.1.0",
   "description": "Doodle is a multiplayer design canvas for ChatGPT. Describe a landing page, app screen, slide or social post; ChatGPT designs it on a live canvas, previews it in the chat, and keeps editing as you give feedback.",
   "author": {

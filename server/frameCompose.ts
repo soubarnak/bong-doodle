@@ -24,7 +24,7 @@ import { store } from './store.ts'
  * someone renders, and back (shared/frameCompose.ts). Stored HTML carries no
  * component stylesheets, component head tags or token block; a frame stored
  * before that still carries them, stale or not, and composes to the same
- * document. `DOOP_LEAN_FRAME_STORAGE=false` is the temporary switch back to
+ * document. `DOODLE_LEAN_FRAME_STORAGE=false` is the temporary switch back to
  * storing the composed document; reads compose either way.
  */
 
@@ -60,7 +60,7 @@ export function sourceHtml(canvasId: string, html: string): string {
 /** A prepared (composed) document as the store keeps it: its source, unless
  *  lean storage is switched off. */
 export function storedHtml(canvasId: string, composed: string): string {
-  return storedForm(composed, store.getCanvas(canvasId)?.components ?? [], env.DOOP_LEAN_FRAME_STORAGE)
+  return storedForm(composed, store.getCanvas(canvasId)?.components ?? [], env.DOODLE_LEAN_FRAME_STORAGE)
 }
 
 /* Documents that are whole as given (a print shell, a component preview sheet):

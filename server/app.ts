@@ -1,6 +1,6 @@
 import { localAgentRouter } from './localAgent.ts'
 import express from 'express'
-import { emptyBodyByDefault, routeErrorAnswer } from './http.ts'
+import { acceptFormerHeaders, acceptFormerMarkup, emptyBodyByDefault, routeErrorAnswer } from './http.ts'
 import { liveActivitiesRouter, logLiveActivityRequests } from './liveActivities.ts'
 import * as imageDescriptions from './imageDescriptions.ts'
 import { notificationsRouter } from './notifications.ts'
@@ -57,6 +57,7 @@ export function createApp(trackRequests: express.RequestHandler): express.Expres
   /* Express 5 defaults to the simple query parser; keep Express 4's (qs: `a[b]=1` is an object) */
   app.set('query parser', 'extended')
 
+  app.use(acceptFormerHeaders)
   app.use(trackRequests)
   app.use(securityHeaders)
   app.get('/healthz', (_req, res) => res.json({ ok: true }))
@@ -73,6 +74,7 @@ export function createApp(trackRequests: express.RequestHandler): express.Expres
 
   app.use(express.json({ limit: '10mb' }))
   app.use(emptyBodyByDefault)
+  app.use(acceptFormerMarkup)
   mountEditorPublicRoutes(app)
   mountCliPublicRoutes(app)
   /* agent keys, not browser sessions: ahead of the session gate on /api */

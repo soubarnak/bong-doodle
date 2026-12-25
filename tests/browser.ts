@@ -197,9 +197,9 @@ export async function openBrowser(): Promise<TestBrowser> {
          focused, as it was alone in its own browser. */
       const session = await page.createCDPSession()
       await session.send('Emulation.setFocusEmulationEnabled', { enabled: true })
-      /* DOOP_TEST_CPU_THROTTLE=6 slows the page's main thread the way a busy
+      /* DOODLE_TEST_CPU_THROTTLE=6 slows the page's main thread the way a busy
          CI runner does, for chasing a race locally */
-      const rate = Number(process.env.DOOP_TEST_CPU_THROTTLE ?? '0')
+      const rate = Number(process.env.DOODLE_TEST_CPU_THROTTLE ?? '0')
       if (rate > 1) await session.send('Emulation.setCPUThrottlingRate', { rate })
       return page
     },
@@ -300,7 +300,7 @@ export async function waitForFrameZoom(page: Page, frameCount: number): Promise<
     (count) => {
       const stage = document.querySelector<HTMLElement>('.stage')!
       const density = Math.ceil(Number(stage.style.getPropertyValue('--zoom')))
-      const docs = [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-doop-frame]')]
+      const docs = [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-doodle-frame]')]
       return (
         docs.length === count &&
         docs.every((el) => Number(el.style.zoom || 1) === density) &&
@@ -334,7 +334,7 @@ export async function frameBarrier(page: Page, iframe = 'iframe'): Promise<void>
     await new Promise<void>((resolve, reject) => {
       /* the runtime answers with the root's fill and changes nothing; a document still loading has
          no runtime listening yet, so the request goes again until one answers */
-      const ask = () => win.postMessage({ type: 'doop:root-fill', reqId }, '*')
+      const ask = () => win.postMessage({ type: 'doodle:root-fill', reqId }, '*')
       const again = setInterval(ask, 50)
       const giveUp = setTimeout(() => {
         done()
@@ -358,7 +358,7 @@ export async function frameBarrier(page: Page, iframe = 'iframe'): Promise<void>
 }
 
 /**
- * Arms a wait for the next hit-test answer (`doop:probe-result`) from the
+ * Arms a wait for the next hit-test answer (`doodle:probe-result`) from the
  * frame in `iframe`: a click picks what is under it with a probe once its
  * double-click wait is over. Arm it before the click; the function it returns
  * resolves two animation frames after the page has taken the answer.
@@ -372,7 +372,7 @@ export async function nextProbeAnswer(page: Page, iframe: string): Promise<() =>
       /* added after the app's own listener, so the app has the answer first */
       ;(window as unknown as Record<string, Promise<void>>)[key] = new Promise<void>((resolve) => {
         addEventListener('message', function answered(event) {
-          if (event.source !== win || (event.data as { type?: unknown } | null)?.type !== 'doop:probe-result') return
+          if (event.source !== win || (event.data as { type?: unknown } | null)?.type !== 'doodle:probe-result') return
           removeEventListener('message', answered)
           resolve()
         })

@@ -3,10 +3,10 @@
  *  unstyled in the destination. The carried sheet holds what the subtree
  *  uses — rules whose selector matches something in it, the @keyframes and
  *  @font-face those name, the custom properties they read — and every rule
- *  is scoped to the moved markup through a `data-doop-carried-scope` mark on
+ *  is scoped to the moved markup through a `data-doodle-carried-scope` mark on
  *  its root, so a `.card` rule carried in cannot restyle the destination's
  *  own cards. Group rules (@media and the like) stay around what they
- *  enclosed. It travels as one `<style data-doop-carried>` in the
+ *  enclosed. It travels as one `<style data-doodle-carried>` in the
  *  destination head, deduplicated by content. Uploaded capture sheets participate in the same selection as inline sheets. */
 
 import { componentsUsedBy, syncComponentHead } from '../../shared/frameCompose'
@@ -320,7 +320,7 @@ function specificity(compound: string): Specificity {
    tag of these names, and :not() of a selector that matches nothing matches
    everything */
 function padding([ids, classes, types]: [number, number, number]): string {
-  return ':not(#\\0)'.repeat(ids) + ':not(.\\0)'.repeat(classes) + ':not(doop-nil)'.repeat(types)
+  return ':not(#\\0)'.repeat(ids) + ':not(.\\0)'.repeat(classes) + ':not(doodle-nil)'.repeat(types)
 }
 
 /* a complex selector's compounds and the combinators between them, split

@@ -41,8 +41,8 @@ function startCapture(
   const captureWindow: {
     URL: typeof URL
     setTimeout: typeof setTimeout
-    __doopCapture?: (mode: string, frozenView?: string) => void
-    __doopCaptureCleanup?: () => void
+    __doodleCapture?: (mode: string, frozenView?: string) => void
+    __doodleCaptureCleanup?: () => void
   } = { URL, setTimeout, ...viewport }
   runInNewContext(script, {
     window: captureWindow,
@@ -63,9 +63,9 @@ function startCapture(
       })
     },
   })
-  captureWindow.__doopCapture!('page', 'innerHeight' in viewport ? 'data:image/png;base64,test' : undefined)
+  captureWindow.__doodleCapture!('page', 'innerHeight' in viewport ? 'data:image/png;base64,test' : undefined)
   const status = toolbar!.querySelector('span')!
-  const cleanup = () => captureWindow.__doopCaptureCleanup!()
+  const cleanup = () => captureWindow.__doodleCaptureCleanup!()
   return { status, writeText, cleanup }
 }
 
@@ -279,7 +279,7 @@ describe('Chrome capture script', () => {
     const family = 'abc'.repeat(1_010_000)
     const { writeText } = capture('<p>Editable</p>', 1200, 900, () => ({ 'font-family': family }))
     const text = writeText.mock.calls[0]![0]
-    expect(text.startsWith('DOOP_CAPTURE_V2\n')).toBe(true)
+    expect(text.startsWith('DOODLE_CAPTURE_V2\n')).toBe(true)
     const result = parseWebCapture(text)
     expect(result.html.length).toBeLessThan(1500)
     expect(result.html).toContain('>Editable</p>')

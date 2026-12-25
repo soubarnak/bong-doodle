@@ -53,7 +53,7 @@ class MainActivity:ComponentActivity() {
     }
     override fun onNewIntent(intent:Intent) { super.onNewIntent(intent);setIntent(intent);handle(intent) }
     private fun handle(intent:Intent) {
-        intent.data?.let { if(it.scheme=="doop" && it.host=="auth") app.handleAuth(it) }
+        intent.data?.let { if(it.scheme=="doodle" && it.host=="auth") app.handleAuth(it) }
         intent.getStringExtra("canvasId")?.let { app.openBoard(it) }
     }
     override fun onStart() { super.onStart();app.updateForeground(true) }

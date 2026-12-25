@@ -100,7 +100,7 @@ describe.skipIf(!findBrowserPath())('a dragged frame', { timeout: 60_000 }, () =
     await page.setViewport({ width: 1000, height: 700, deviceScaleFactor: 1 })
     /* no pixel grid, which fades in from 300% and would tell the zooms apart */
     await page.evaluateOnNewDocument(() =>
-      localStorage.setItem('doop:view-options', JSON.stringify({ pixelGrid: false })),
+      localStorage.setItem('doodle:view-options', JSON.stringify({ pixelGrid: false })),
     )
     await page.goto(fixtureUrl('rulers.html'))
     await page.waitForFunction(() => !!(window as unknown as { rulersHarness?: unknown }).rulersHarness)

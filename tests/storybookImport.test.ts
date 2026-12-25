@@ -193,7 +193,7 @@ describe('importing a Storybook from captures', () => {
     expect(def.rawCss).not.toContain('Brand Sans Variable')
     expect(def.rawCss).toContain('/a/pic1.png')
     expect(def.rawCss).not.toContain('base64')
-    expect(def.rawCss).toContain('[data-doop-theme="dark"]')
+    expect(def.rawCss).toContain('[data-doodle-theme="dark"]')
     expect(fonts.added).toEqual(['Brand Sans Variable.woff2:3'])
 
     const tokens = new Map(store.getTokens(canvas.id).map((t) => [t.name, t]))

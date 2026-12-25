@@ -2,7 +2,11 @@ import { env } from '../env.ts'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import express from 'express'
+import { formerSpelling } from '../../shared/formerNames.ts'
 import { canvasAppBanner } from '../../shared/iosApp.ts'
+
+/** Files that sites, scripts and docs outside this server link to by name. */
+const LINKED_FILES = ['doodle-sync.js', 'cli/doodle.mjs', 'cli/doodle-storybook.mjs']
 
 export function mountStaticRoutes(app: express.Express): void {
   /* robots + minimal sitemap for every deployment */
@@ -25,6 +29,8 @@ export function mountStaticRoutes(app: express.Express): void {
     /* Vite gives every asset a content hash. Keep the rest of dist revalidated. */
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }))
     app.use(express.static(dist))
+    for (const file of LINKED_FILES)
+      app.get(`/${formerSpelling(file)}`, (_req, res) => res.sendFile(file, { root: dist }))
     /* a missing bundle or source map is a 404, not the app shell: HTML served
        as a .js or .map breaks module loads and source map resolution */
     app.get('/assets/{*splat}', (_req, res) => res.sendStatus(404))

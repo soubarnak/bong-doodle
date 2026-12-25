@@ -21,7 +21,7 @@ import {
  * Frames as local files. `pull` writes a frame's HTML to disk, the agent edits it with its own
  * tools, `push` sends it back. The state file remembers the hash both sides last agreed on, so a
  * frame somebody changed on the canvas in the meantime is a conflict rather than an overwrite.
- * That includes a comment left on an element: it stamps a data-doop-id into the frame, which a
+ * That includes a comment left on an element: it stamps a data-doodle-id into the frame, which a
  * push from the older file would strip, taking the comment's anchor with it.
  * A push goes to the agent API with the version the file came from (`If-Match`), so the server
  * refuses a stale one in the same step as the write.
@@ -200,7 +200,7 @@ async function pushOne(context: Context, project: Project, file: string): Promis
         throw new CliError(
           `the frame behind ${file} is gone from the canvas`,
           EXIT.notFound,
-          `to push it as a new frame, remove "${file}" from .doop/state.json and run \`doop push ${file}\``,
+          `to push it as a new frame, remove "${file}" from .doodle/state.json and run \`doodle push ${file}\``,
         )
       throw error
     })
@@ -222,7 +222,7 @@ async function pushOne(context: Context, project: Project, file: string): Promis
   }
   hear(context, written)
   /* what the canvas stored is the file's new base. Where it differs from what was sent (a
-     component instance rests as a <doop-use> reference, escaped markup is decoded), the file
+     component instance rests as a <doodle-use> reference, escaped markup is decoded), the file
      takes that form so the next push starts from what is there */
   const stored = written.html_changed ? await readFrame(context, written.frame.id) : { ...written.frame, html }
   if (written.html_changed) writeFileSync(path, stored.html)
@@ -273,13 +273,13 @@ export async function pushFrames(context: Context, project: Project, files: stri
 /* diff, frames                                                        */
 
 function unifiedDiff(canvasHtml: string, path: string, label: string): string {
-  const dir = mkdtempSync(join(tmpdir(), 'doop-diff-'))
+  const dir = mkdtempSync(join(tmpdir(), 'doodle-diff-'))
   try {
     const remote = join(dir, 'canvas.html')
     writeFileSync(remote, canvasHtml)
     const git = spawnSync('git', ['diff', '--no-index', '--no-color', remote, path], { encoding: 'utf8' })
     const ran = git.error ? spawnSync('diff', ['-u', remote, path], { encoding: 'utf8' }) : git
-    if (ran.error) throw new CliError('doop diff needs git or diff on the PATH')
+    if (ran.error) throw new CliError('doodle diff needs git or diff on the PATH')
     return ran.stdout.split(remote).join(`canvas/${label}`)
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -294,7 +294,7 @@ export async function diff(context: Context): Promise<Outcome> {
   const parts: { file: string; diff: string }[] = []
   for (const file of files) {
     const tracked = project.frames[file]
-    if (!tracked) throw usage(`${file} is not a pulled frame`, '`doop frames` shows which files are tracked')
+    if (!tracked) throw usage(`${file} is not a pulled frame`, '`doodle frames` shows which files are tracked')
     const path = join(project.root, file)
     if (!existsSync(path)) continue
     const remote = await readFrame(context, tracked.id)

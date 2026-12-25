@@ -92,8 +92,8 @@ it.each([
   'https://[::ffff:7f00:1]',
   'https://[::ffff:c0a8:102]',
   'https://[::ffff:ac10:102]',
-  'https://doop.local',
-  'https://doop.home.arpa',
+  'https://doodle.local',
+  'https://doodle.home.arpa',
   'http://design.acme.com',
 ])('explains how to make %s reachable instead of suggesting a direct cloud connection', async (origin) => {
   await openChatGPT(origin, 'local-canvas')

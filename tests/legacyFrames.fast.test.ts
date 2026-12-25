@@ -29,7 +29,7 @@ const token = (name: string, value: string): DesignToken => ({
 const button = {
   id: 'cbutton',
   name: 'Button',
-  template: '<b data-doop-part="a"></b>',
+  template: '<b data-doodle-part="a"></b>',
   head: [],
 } as unknown as ComponentDef
 const frame = (id: string, html: string) => ({ id, canvasId: 'c', name: id, html }) as Frame
@@ -72,7 +72,7 @@ beforeEach(() => {
     frames: [
       frame('direct', '<p style="color:var(--ink)">a</p>'),
       frame('aliased', '<p style="color:var(--text)">a</p>'),
-      frame('instance', '<b data-doop-instance="cbutton" data-doop-rev="1"></b>'),
+      frame('instance', '<b data-doodle-instance="cbutton" data-doodle-rev="1"></b>'),
       frame('plain', '<p>nothing shared</p>'),
     ],
   } as Canvas
@@ -116,7 +116,7 @@ describe('legacy restyles', () => {
     await enqueue(canvas.id, { tokens: true }, actor)
     const [first] = delivered
     expect(first!.frame.html).toContain('--ink:#222')
-    expect(canvas.frames[0]!.html).not.toContain('data-doop-tokens')
+    expect(canvas.frames[0]!.html).not.toContain('data-doodle-tokens')
   })
 
   it('leaves out a frame a viewer was never sent with its HTML', async () => {

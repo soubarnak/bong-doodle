@@ -34,9 +34,9 @@ import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
  */
 
 export interface WriteSettings {
-  /** component stylesheets are not stored in frames (the server's `DOOP_LEAN_FRAME_STORAGE`) */
+  /** component stylesheets are not stored in frames (the server's `DOODLE_LEAN_FRAME_STORAGE`) */
   leanFrames: boolean
-  /** frames are stored with their instances as references (`DOOP_COMPACT_FRAME_STORAGE`) */
+  /** frames are stored with their instances as references (`DOODLE_COMPACT_FRAME_STORAGE`) */
   compactFrames: boolean
 }
 

@@ -221,7 +221,7 @@ page: [INDEX.md](INDEX.md).
   the sign-in form read through `src/lib/emailChange.ts`. Once the address is changed, the old one gets a
   notice and `account_email_changed` sets the PostHog person's email, before the usual
   `afterEmailVerification` work for the new address (`ADMIN_EMAILS`, workspace invites). Tests:
-  `emailChange.server.test.ts` (mail read back through `GET /test/mail`, a `DOOP_TEST_HOOKS` route that
+  `emailChange.server.test.ts` (mail read back through `GET /test/mail`, a `DOODLE_TEST_HOOKS` route that
   production never serves), `changeEmailDialog.test.tsx`, the provider case in
   `oidcAccountLinking.server.test.ts`, the domain case in `signupRestrictions.server.test.ts`.
 - Account deletion: Settings → Your account ends with a Delete account card

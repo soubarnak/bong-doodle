@@ -24,7 +24,7 @@ export class CanvasViews {
 
   constructor(canvasId?: string, userId?: string) {
     if (!canvasId || !userId) return
-    this.key = 'doop:canvas-views:' + JSON.stringify([userId, canvasId])
+    this.key = 'doodle:canvas-views:' + JSON.stringify([userId, canvasId])
     try {
       const saved = JSON.parse(localStorage.getItem(this.key) ?? '[]')
       if (Array.isArray(saved)) this.cameras = saved.slice(0, MAX_PAGE_CAMERAS).filter(valid)

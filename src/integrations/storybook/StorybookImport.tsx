@@ -42,8 +42,8 @@ const ago = (at: number | null) => {
 function cliCommand(canvasId: string) {
   const origin = typeof location === 'undefined' ? 'https://doodle.bongbetic.com' : location.origin
   return [
-    `curl -fsSL ${origin}/cli/doodle-storybook.mjs -o doop-storybook.mjs`,
-    `DOOP_KEY=<agent key> node doop-storybook.mjs push http://localhost:6006 \\`,
+    `curl -fsSL ${origin}/cli/doodle-storybook.mjs -o doodle-storybook.mjs`,
+    `DOODLE_KEY=<agent key> node doodle-storybook.mjs push http://localhost:6006 \\`,
     `  --canvas ${canvasId} --server ${origin}`,
   ].join('\n')
 }

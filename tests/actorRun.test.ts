@@ -125,7 +125,12 @@ describe.skipIf(!ACTORS)('a canvas command run for real in its actor', { timeout
       answer: { ok: false, revision: before.revision, refusal: { kind: 'not_found' } },
     })
     const needs = await actor.run(
-      { type: 'write-frame', frameId: 'shown', patch: { html: '<doop-use component="Shared"></doop-use>' }, by: 'Ada' },
+      {
+        type: 'write-frame',
+        frameId: 'shown',
+        patch: { html: '<doodle-use component="Shared"></doodle-use>' },
+        by: 'Ada',
+      },
       SETTINGS,
       { requestId: 'needs' },
     )
@@ -188,7 +193,7 @@ describe.skipIf(!ACTORS)('a canvas command run for real in its actor', { timeout
         {
           type: 'write-frame',
           frameId: 'shown',
-          patch: { html: '<main><doop-use component="Badge"></doop-use></main>' },
+          patch: { html: '<main><doodle-use component="Badge"></doodle-use></main>' },
           by: 'Ada',
         },
         SETTINGS,
@@ -196,7 +201,7 @@ describe.skipIf(!ACTORS)('a canvas command run for real in its actor', { timeout
       ),
     )
     const [before] = await actor.frames(['shown'])
-    expect(before!.html).toContain('<doop-use')
+    expect(before!.html).toContain('<doodle-use')
     const streamed = committed(
       await actor.run(
         {

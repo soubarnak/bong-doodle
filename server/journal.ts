@@ -336,7 +336,7 @@ export class WriteBoundaryError extends Error {
 type BoundaryCheck = 'off' | 'warn' | 'throw'
 
 function boundaryCheck(): BoundaryCheck {
-  if (env.DOOP_WRITE_BOUNDARY) return env.DOOP_WRITE_BOUNDARY
+  if (env.DOODLE_WRITE_BOUNDARY) return env.DOODLE_WRITE_BOUNDARY
   return env.NODE_ENV === 'development' ? 'warn' : 'off'
 }
 
@@ -345,7 +345,7 @@ const warned = new Set<string>()
 /**
  * Called by every store write: it must be inside a transaction, or marked as outside one.
  * A write that is neither has escaped the all-or-nothing guarantee without anyone deciding
- * so (a timer, a job continuing after its request was answered). DOOP_WRITE_BOUNDARY says
+ * so (a timer, a job continuing after its request was answered). DOODLE_WRITE_BOUNDARY says
  * what happens then.
  */
 export function requireBoundary(what: string) {

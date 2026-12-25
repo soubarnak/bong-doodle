@@ -15,7 +15,7 @@ import { Client, startServer, type Server } from './harness.ts'
 import { reactMarkup } from './support/jsxOracle.ts'
 
 /*
- * `doop import paper`, end to end and to the pixel: the built CLI reads artboards from an MCP
+ * `doodle import paper`, end to end and to the pixel: the built CLI reads artboards from an MCP
  * server standing in for Paper (tests/fixtures/paper/fakePaper.mjs), lands them as frames on a
  * real server, and each frame as Doodle's renderer draws it is compared, pixel by pixel, with the
  * same JSX rendered by React in the same Chromium.
@@ -68,18 +68,18 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
   let home = ''
   let work = ''
 
-  async function doop(args: string[], env: Record<string, string> = { PAPER_FILE: 'fixture' }): Promise<string> {
-    return (await doopSays(args, env)).stdout
+  async function doodle(args: string[], env: Record<string, string> = { PAPER_FILE: 'fixture' }): Promise<string> {
+    return (await doodleSays(args, env)).stdout
   }
 
-  async function doopSays(args: string[], env: Record<string, string>): Promise<{ stdout: string; stderr: string }> {
-    return run('node', [join(process.cwd(), 'public/cli/doop.mjs'), ...args], {
+  async function doodleSays(args: string[], env: Record<string, string>): Promise<{ stdout: string; stderr: string }> {
+    return run('node', [join(process.cwd(), 'public/cli/doodle.mjs'), ...args], {
       cwd: work,
       env: {
         ...process.env,
-        DOOP_CONFIG_DIR: home,
-        DOOP_SERVER: server.base,
-        DOOP_AGENT_NAME: 'Importer',
+        DOODLE_CONFIG_DIR: home,
+        DOODLE_SERVER: server.base,
+        DOODLE_AGENT_NAME: 'Importer',
         PAPER_MCP: `node "${join(FIXTURES, 'fakePaper.mjs')}"`,
         PAPER_PICTURE: picture,
         ...env,
@@ -161,10 +161,10 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
     server = await startServer()
     const owner = await new Client(server).signUp('paper-import@test.dev', 'Importer')
     const { secret } = (await (await owner.post('/api/agent-keys', { name: 'CLI' })).json()) as { secret: string }
-    home = mkdtempSync(join(tmpdir(), 'doop-paper-home-'))
-    work = mkdtempSync(join(tmpdir(), 'doop-paper-work-'))
-    await doop(['login', '--key', secret])
-    await doop(['link', '--create', 'From Paper'])
+    home = mkdtempSync(join(tmpdir(), 'doodle-paper-home-'))
+    work = mkdtempSync(join(tmpdir(), 'doodle-paper-work-'))
+    await doodle(['login', '--key', secret])
+    await doodle(['link', '--create', 'From Paper'])
     browser = await launchBrowser()
   }, 180_000)
 
@@ -176,7 +176,7 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
   })
 
   it('lands every artboard as a frame that renders pixel for pixel as the design does', async () => {
-    const { data } = JSON.parse(await doop(['import', 'paper', '--all', '--json'])) as {
+    const { data } = JSON.parse(await doodle(['import', 'paper', '--all', '--json'])) as {
       data: {
         imported: { name: string; width: number; height: number; frame: string; assets: number }[]
         tokens: number
@@ -184,7 +184,7 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
     }
     /* the two tokens the designs name are the canvas's now; the one nothing names stayed in Paper */
     expect(data.tokens).toBe(2)
-    expect(await doop(['tokens', 'pull', '--format', 'css'])).not.toContain('--color-unused')
+    expect(await doodle(['tokens', 'pull', '--format', 'css'])).not.toContain('--color-unused')
     const designs = readdirSync(FIXTURES).filter((file) => file.endsWith('.jsx'))
     expect(data.imported.map((entry) => entry.name).sort()).toEqual(
       designs.map((file) => file.replace('.jsx', '')).sort(),
@@ -193,7 +193,7 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
     for (const entry of data.imported) {
       const jsx = readFileSync(join(FIXTURES, `${entry.name}.jsx`), 'utf8').replaceAll('__PICTURE__', picture)
       const shot = join(work, `${entry.name}.png`)
-      await doop(['export', entry.frame, '--format', 'png', '--scale', '1', '-o', shot])
+      await doodle(['export', entry.frame, '--format', 'png', '--scale', '1', '-o', shot])
       const difference = await compare(await reactPixels(jsx, entry.width, entry.height), readFileSync(shot))
       expect(difference, entry.name).toEqual({
         width: entry.width,
@@ -216,15 +216,15 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
     /* the picture is Doodle's own copy now, not the address Paper served it from */
     const card = data.imported.find((entry) => entry.name === 'card')
     expect(card?.assets).toBe(1)
-    const html = await doop(['call', 'get_frame', `frame_id=${card?.frame}`])
+    const html = await doodle(['call', 'get_frame', `frame_id=${card?.frame}`])
     expect(html).not.toContain(picture)
     expect(html).toMatch(/src=\\?"[^"]*\/a\//)
   }, 180_000)
 
   it('imports only the artboards named, and says which exist when one does not', async () => {
-    const one = JSON.parse(await doop(['import', 'paper', 'hero', '--json'])) as { data: { imported: unknown[] } }
+    const one = JSON.parse(await doodle(['import', 'paper', 'hero', '--json'])) as { data: { imported: unknown[] } }
     expect(one.data.imported).toHaveLength(1)
-    await expect(doop(['import', 'paper', 'nope'])).rejects.toMatchObject({
+    await expect(doodle(['import', 'paper', 'nope'])).rejects.toMatchObject({
       code: 5,
       stderr: expect.stringContaining('it has: card, hero, pricing'),
     })
@@ -233,12 +233,12 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
   it('hosts an AVIF picture and still reports an unsupported upload', async () => {
     const source = picture.replace('photo.png', 'photo.avif')
     const args = ['import', 'paper', 'card', '--json']
-    const { data } = JSON.parse(await doop(args, { PAPER_FILE: 'fixture', PAPER_PICTURE: source })) as {
+    const { data } = JSON.parse(await doodle(args, { PAPER_FILE: 'fixture', PAPER_PICTURE: source })) as {
       data: { imported: { frame: string; assets: number }[] }
     }
     const [card] = data.imported
     expect(card?.assets).toBe(1)
-    const html = await doop(['call', 'get_frame', `frame_id=${card?.frame}`])
+    const html = await doodle(['call', 'get_frame', `frame_id=${card?.frame}`])
     expect(html).not.toContain(source)
     const path = html.match(/\/a\/[\w-]+\.avif/)?.[0]
     expect(path).toBeDefined()
@@ -246,91 +246,91 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
     expect(copy.headers.get('content-type')).toBe('image/avif')
     expect(await copy.arrayBuffer()).toEqual(await (await fetch(source)).arrayBuffer())
     await expect(
-      doop(['import', 'paper', 'card'], { PAPER_FILE: 'fixture', PAPER_PICTURE: source.replace('photo', 'invalid') }),
+      doodle(['import', 'paper', 'card'], { PAPER_FILE: 'fixture', PAPER_PICTURE: source.replace('photo', 'invalid') }),
     ).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('unsupported file type') })
   })
 
   it('asks which file when Paper has none open, and names the ones it has', async () => {
-    await expect(doop(['import', 'paper', '--all'], {})).rejects.toMatchObject({
+    await expect(doodle(['import', 'paper', '--all'], {})).rejects.toMatchObject({
       code: 2,
       stderr: expect.stringContaining('it has: Fixture'),
     })
   })
 
   it('imports nothing it was not asked for, and says how to ask', async () => {
-    await expect(doop(['import', 'paper'])).rejects.toMatchObject({
+    await expect(doodle(['import', 'paper'])).rejects.toMatchObject({
       code: 2,
       stderr: expect.stringContaining('--all'),
     })
-    const fresh = mkdtempSync(join(tmpdir(), 'doop-paper-twin-'))
+    const fresh = mkdtempSync(join(tmpdir(), 'doodle-paper-twin-'))
     try {
-      const env = { PAPER_FILE: 'fixture', PAPER_TWIN: '1', DOOP_CONFIG_DIR: fresh }
-      await expect(doop(['import', 'paper', 'card', '-o', 'twin'], env)).rejects.toMatchObject({
+      const env = { PAPER_FILE: 'fixture', PAPER_TWIN: '1', DOODLE_CONFIG_DIR: fresh }
+      await expect(doodle(['import', 'paper', 'card', '-o', 'twin'], env)).rejects.toMatchObject({
         code: 2,
         stderr: expect.stringMatching(/2 artboards are named "card"[\s\S]*9-0\s+card/),
       })
-      await doop(['import', 'paper', '9-0', '-o', 'twin'], env)
+      await doodle(['import', 'paper', '9-0', '-o', 'twin'], env)
       expect(readdirSync(join(work, 'twin'))).toEqual(['card.html'])
       /* with no Paper set up at all, it says to sign in, whatever a `paper` on the PATH answers */
       await expect(
-        doop(['import', 'paper', 'list'], { PAPER_MCP: '', DOOP_CONFIG_DIR: mkdtempSync(join(fresh, 'none-')) }),
-      ).rejects.toMatchObject({ code: 4, stderr: expect.stringContaining('doop import paper login') })
+        doodle(['import', 'paper', 'list'], { PAPER_MCP: '', DOODLE_CONFIG_DIR: mkdtempSync(join(fresh, 'none-')) }),
+      ).rejects.toMatchObject({ code: 4, stderr: expect.stringContaining('doodle import paper login') })
     } finally {
       rmSync(fresh, { recursive: true, force: true })
     }
   })
 
   it('imports an artboard by id and a file link in one call, on a machine that never saw the file', async () => {
-    const fresh = mkdtempSync(join(tmpdir(), 'doop-paper-id-'))
+    const fresh = mkdtempSync(join(tmpdir(), 'doodle-paper-id-'))
     const log = join(fresh, 'calls.log')
     try {
       const args = ['import', 'paper', '--file', 'https://app.paper.design/file/FILE1/p-1-0', '-o', 'by-link']
-      const env = { PAPER_LOG: log, DOOP_CONFIG_DIR: fresh }
+      const env = { PAPER_LOG: log, DOODLE_CONFIG_DIR: fresh }
       const size = ['--width', '1440', '--height', '6220']
-      const out = await doop([...args, '--id', '2-0', ...size], env)
+      const out = await doodle([...args, '--id', '2-0', ...size], env)
       expect(out).toMatch(/converted\s+Paper 2-0\s+1440×900/)
-      expect(await doop([...args, '--id', '4-0', ...size], env)).toMatch(/converted\s+Paper 4-0\s+1440×6220/)
+      expect(await doodle([...args, '--id', '4-0', ...size], env)).toMatch(/converted\s+Paper 4-0\s+1440×6220/)
       expect(readFileSync(log, 'utf8').trim().split('\n')).toEqual(['get_jsx', 'get_jsx'])
-      await expect(doop([...args, '--id', '4-0', '--width', '1440'], env)).rejects.toMatchObject({
+      await expect(doodle([...args, '--id', '4-0', '--width', '1440'], env)).rejects.toMatchObject({
         code: 2,
         stderr: expect.stringContaining('pass --width and --height'),
       })
-      await expect(doop(['import', 'paper', 'hero', '--id', '2-0'])).rejects.toMatchObject({ code: 2 })
+      await expect(doodle(['import', 'paper', 'hero', '--id', '2-0'])).rejects.toMatchObject({ code: 2 })
     } finally {
       rmSync(fresh, { recursive: true, force: true })
     }
   })
 
   it('asks Paper for one thing, the markup, once it knows the file', async () => {
-    const fresh = mkdtempSync(join(tmpdir(), 'doop-paper-cache-'))
+    const fresh = mkdtempSync(join(tmpdir(), 'doodle-paper-cache-'))
     const log = join(fresh, 'calls.log')
-    const env = { PAPER_LOG: log, DOOP_CONFIG_DIR: fresh }
+    const env = { PAPER_LOG: log, DOODLE_CONFIG_DIR: fresh }
     const calls = () => {
       const made = readFileSync(log, 'utf8').trim().split('\n')
       rmSync(log)
       return made
     }
     try {
-      await doop(['import', 'paper', 'pricing', '--file=fixture', '-o', 'first'], env)
+      await doodle(['import', 'paper', 'pricing', '--file=fixture', '-o', 'first'], env)
       expect(calls()).toEqual(['list_resources', 'get_basic_info', 'get_jsx', 'get_tokens'])
-      await doop(['import', 'paper', 'pricing', '--file=fixture', '-o', 'second'], env)
+      await doodle(['import', 'paper', 'pricing', '--file=fixture', '-o', 'second'], env)
       expect(calls()).toEqual(['get_jsx'])
       expect(readFileSync(join(work, 'second/pricing.html'), 'utf8')).toContain('--color-accent:#7C8CFF')
       /* an artboard it has not heard of is looked for in a fresh list */
-      await expect(doop(['import', 'paper', 'nope', '--file', 'fixture', '-o', 'third'], env)).rejects.toMatchObject({
+      await expect(doodle(['import', 'paper', 'nope', '--file', 'fixture', '-o', 'third'], env)).rejects.toMatchObject({
         code: 5,
       })
       expect(calls()).toEqual(['get_basic_info'])
       /* the list comes from memory, and an id from it imports that artboard */
-      const listed = await doop(['import', 'paper', 'list', '--file', 'fixture'], env)
+      const listed = await doodle(['import', 'paper', 'list', '--file', 'fixture'], env)
       expect(listed).toMatch(/^ID\s+NAME\s+SIZE\s+POSITION$/m)
       expect(listed).toMatch(/^1-0\s+card\s+640×400\s+0, 0$/m)
       expect(listed).toMatch(/^3-0\s+pricing\s+390×844\s+4000, 0$/m)
-      await doop(['import', 'paper', '3-0', '--file', 'fixture', '-o', 'by-id'], env)
+      await doodle(['import', 'paper', '3-0', '--file', 'fixture', '-o', 'by-id'], env)
       expect(calls()).toEqual(['get_jsx'])
       expect(readdirSync(join(work, 'by-id'))).toEqual(['pricing.html'])
       /* asked to, it lists the artboards again */
-      await doop(['import', 'paper', 'pricing', '--file', 'fixture', '--refresh', '-o', 'fourth'], env)
+      await doodle(['import', 'paper', 'pricing', '--file', 'fixture', '--refresh', '-o', 'fourth'], env)
       expect(calls()).toEqual(['get_basic_info', 'get_jsx'])
     } finally {
       rmSync(fresh, { recursive: true, force: true })
@@ -339,7 +339,7 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
 
   it('keeps what it read when Paper stops answering part way', async () => {
     await expect(
-      doop(['import', 'paper', '--all', '-o', 'partial'], { PAPER_FILE: 'fixture', PAPER_LIMIT: '1' }),
+      doodle(['import', 'paper', '--all', '-o', 'partial'], { PAPER_FILE: 'fixture', PAPER_LIMIT: '1' }),
     ).rejects.toMatchObject({
       code: 1,
       stdout: expect.stringContaining(
@@ -406,13 +406,13 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
     try {
       /* with nothing kept, the server's refusal says how to sign in */
       await expect(
-        doop(['import', 'paper', 'hero', '-o', 'remote'], { PAPER_MCP: `${base}/mcp` }),
+        doodle(['import', 'paper', 'hero', '-o', 'remote'], { PAPER_MCP: `${base}/mcp` }),
       ).rejects.toMatchObject({
         code: 4,
-        stderr: expect.stringContaining('doop import paper login'),
+        stderr: expect.stringContaining('doodle import paper login'),
       })
 
-      const login = await doopSays(['import', 'paper', 'login'], { PAPER_MCP: `${base}/mcp`, CI: '' })
+      const login = await doodleSays(['import', 'paper', 'login'], { PAPER_MCP: `${base}/mcp`, CI: '' })
       expect(login.stderr).toContain(`${base}/approve`)
       expect(login.stderr).toContain('ABCD-EFGH')
       expect(login.stdout).toContain(`signed in to Paper at ${base}/mcp`)
@@ -421,10 +421,10 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
       expect(kept).not.toContain('for-the-login-client')
 
       /* signed in, that server is the Paper it reads, with no PAPER_MCP */
-      const out = await doop(['import', 'paper', 'hero', '-o', 'remote'], { PAPER_MCP: '', PAPER_FILE: 'fixture' })
+      const out = await doodle(['import', 'paper', 'hero', '-o', 'remote'], { PAPER_MCP: '', PAPER_FILE: 'fixture' })
       expect(out).toMatch(/converted\s+hero\s+1440×900/)
 
-      expect(await doop(['import', 'paper', 'logout'], {})).toContain('signed out of Paper')
+      expect(await doodle(['import', 'paper', 'logout'], {})).toContain('signed out of Paper')
       expect(readdirSync(home)).not.toContain('paper.json')
     } finally {
       remote.close()
@@ -432,7 +432,7 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
   })
 
   it('prefers the current markup, then remembered dimensions, then flags', async () => {
-    const fresh = mkdtempSync(join(tmpdir(), 'doop-paper-resized-'))
+    const fresh = mkdtempSync(join(tmpdir(), 'doodle-paper-resized-'))
     try {
       writeFileSync(
         join(fresh, 'paper-cache.json'),
@@ -446,11 +446,11 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
           },
         }),
       )
-      const out = await doop(
+      const out = await doodle(
         ['import', 'paper', 'hero', 'notes', '--width', '800', '--height', '600', '-o', 'resized'],
         {
           PAPER_FILE: 'fixture',
-          DOOP_CONFIG_DIR: fresh,
+          DOODLE_CONFIG_DIR: fresh,
         },
       )
       expect(out).toMatch(/converted\s+hero\s+1440×900/)
@@ -465,7 +465,7 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
       mkdirSync(join(work, dir), { recursive: true })
       cpSync(join(FIXTURES, 'hero.jsx'), join(work, dir, 'hero.jsx'))
     }
-    await doop(['import', 'jsx', 'a/hero.jsx', 'b/hero.jsx', '-o', 'twice'])
+    await doodle(['import', 'jsx', 'a/hero.jsx', 'b/hero.jsx', '-o', 'twice'])
     expect(readdirSync(join(work, 'twice')).sort()).toEqual(['hero-2.html', 'hero.html'])
   })
 
@@ -479,11 +479,11 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
         <p>./photo.png</p>
       </div>`,
     )
-    const { data } = JSON.parse(await doop(['import', 'jsx', 'designs/shot.jsx', '--json'])) as {
+    const { data } = JSON.parse(await doodle(['import', 'jsx', 'designs/shot.jsx', '--json'])) as {
       data: { imported: { frame: string; assets: number }[] }
     }
     expect(data.imported[0]?.assets).toBe(2)
-    const html = await doop(['call', 'get_frame', `frame_id=${data.imported[0]?.frame}`])
+    const html = await doodle(['call', 'get_frame', `frame_id=${data.imported[0]?.frame}`])
     expect(html).not.toContain(picture)
     expect(html).not.toMatch(/src=\\?"\.\/photo\.png/)
     expect(html).toMatch(/alt=\\?"\.\/photo\.png/)
@@ -491,7 +491,7 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
   })
 
   it('converts JSX files to HTML files without touching the canvas', async () => {
-    const out = await doop(['import', 'jsx', join(FIXTURES, 'hero.jsx'), '-o', 'converted'])
+    const out = await doodle(['import', 'jsx', join(FIXTURES, 'hero.jsx'), '-o', 'converted'])
     expect(out).toMatch(/converted\s+hero\s+1440×900/)
     expect(readFileSync(join(work, 'converted/hero.html'), 'utf8')).toContain('Bread worth<br>getting up for.')
   })

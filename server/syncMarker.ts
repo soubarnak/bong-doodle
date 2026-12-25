@@ -1,6 +1,6 @@
 import { indexOfAscii } from '../shared/asciiSearch.ts'
 
-export const SYNC_PAGE_META = 'doop-sync-page'
+export const SYNC_PAGE_META = 'doodle-sync-page'
 
 /** Which key/page a synced frame belongs to: `<keyId>/<page>` or undefined.
  *  The marker carries the key's public id, never its secret — frame HTML is

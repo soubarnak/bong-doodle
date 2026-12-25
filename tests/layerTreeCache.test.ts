@@ -35,7 +35,7 @@ describe('one parse per frame HTML', () => {
   })
 
   it('answers a menu’s questions about the tree’s HTML without parsing it again', () => {
-    const html = page('<div data-doop-locked=""><p data-doop-instance="card">hello</p></div>')
+    const html = page('<div data-doodle-locked=""><p data-doodle-instance="card">hello</p></div>')
     layerTreeOf({ id: 'menu', html })
     parses.mockClear()
     expect(isElementHidden(html, `div > ${P}`)).toBe(false)

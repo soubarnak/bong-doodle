@@ -149,7 +149,7 @@ function jsonField(body: unknown, field: string): string | undefined {
  *  is SIGNUP_EMAIL_DOMAINS, lowercased; empty allows every domain. */
 export function emailChangeGuard({ allowedDomains }: { allowedDomains: string[] }) {
   return {
-    id: 'doop-email-change',
+    id: 'doodle-email-change',
     hooks: {
       before: [
         {

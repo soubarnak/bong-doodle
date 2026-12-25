@@ -202,7 +202,7 @@ export async function runResidentTool(
           return read.error ? fail(read.error) : ok(JSON.stringify(read))
         }
         const approval = `Status: ${JSON.stringify({ ...actions.frameStatusView(f), approval: f.approval ?? null })}`
-        /* instances read as <doop-use>: a long way down from their full markup */
+        /* instances read as <doodle-use>: a long way down from their full markup */
         const source = compactFrameHtml(f)
         const query = String(raw.query || '').trim()
         const limit = Math.max(1000, Math.min(Number(raw.limit) || 20_000, MAX_HTML_READ_CHARS))

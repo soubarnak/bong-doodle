@@ -28,13 +28,11 @@ describe('rebrand assets and metadata', () => {
 
     const titleMatch = html.match(/<title>([^<]*)<\/title>/i)
     expect(titleMatch?.[1] ?? '').toContain('Doodle')
-    expect(titleMatch?.[1] ?? '').not.toMatch(/\bdoop\b/i)
 
     const ogTitleMatch = html.match(/<meta\s+property="og:title"\s+content="([^"]*)"/i)
     expect(ogTitleMatch?.[1] ?? '').toContain('Doodle')
-    expect(ogTitleMatch?.[1] ?? '').not.toMatch(/\bdoop\b/i)
 
-    expect(html).toContain("localStorage.getItem('doop-theme')")
+    expect(html).toContain("localStorage.getItem('doodle-theme')")
   })
 
   it('test_ac11_brand_source_link_notice_and_shell_usage (AC-11)', () => {

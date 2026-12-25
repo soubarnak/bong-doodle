@@ -915,7 +915,7 @@ struct CommentDraft: Equatable {
 struct SelectedElement: Equatable, Sendable {
     var frameID: String
     var nodeID: UInt64
-    /// A CSS path that doop's comment anchors and agents resolve.
+    /// A CSS path that doodle's comment anchors and agents resolve.
     var selector: String
     /// `tag#id.class` for the chip.
     var label: String

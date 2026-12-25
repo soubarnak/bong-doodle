@@ -50,7 +50,7 @@ shutdown.attach(server, wss)
 
 server.listen({ port: PORT, host: HOST }, () => {
   const displayHost = HOST?.includes(':') ? `[${HOST}]` : (HOST ?? 'localhost')
-  console.log(`⟡ doop server     http://${displayHost}:${PORT}`)
+  console.log(`⟡ doodle server     http://${displayHost}:${PORT}`)
   startRoomEviction()
   startBackfills(data)
   console.log(`⟡ mcp endpoint      http://localhost:${PORT}/mcp`)

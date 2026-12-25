@@ -134,7 +134,7 @@ describe.skipIf(!findBrowserPath())('a closed frame menu', () => {
     await page.setViewport({ width: 1400, height: 900 })
     /* the Layers rows render on every selection change, menus and all: the
        frames on the stage are the ones a selection leaves alone */
-    await page.evaluateOnNewDocument(() => localStorage.setItem('doop:layers-open', '0'))
+    await page.evaluateOnNewDocument(() => localStorage.setItem('doodle:layers-open', '0'))
     await countFrameMenuRenders(page)
     await openCanvasPage(page, [
       canvasFrame({ id: 'one', name: 'One', x: 0, y: 40, width: 200, height: 120 }),

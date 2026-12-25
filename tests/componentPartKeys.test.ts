@@ -27,7 +27,7 @@ import { DOODLE_ATTR } from '../shared/doodleAttrs.ts'
  */
 const actor = { name: 'Tester', kind: 'agent', color: '#000', clientId: 'x' } as unknown as Actor
 
-/** The key on the element whose `label` (a `<doop-use>`) or text is `label`. */
+/** The key on the element whose `label` (a `<doodle-use>`) or text is `label`. */
 function keyOf(template: string, label: string): string | undefined {
   const tag = new RegExp(`<[^>]*\\blabel="${label}"[^>]*>|<[^>]*>${label}<`).exec(template)?.[0] ?? ''
   return new RegExp(`${DOODLE_ATTR.part}="([a-z]+)"`).exec(tag)?.[1]
@@ -37,12 +37,12 @@ function footer() {
   const canvas = store.createCanvas('parts', 'owner-parts')
   createComponentFromHtml(
     canvas.id,
-    { name: 'Button', html: '<button class="b"><span data-doop-prop="label">Go</span></button>' },
+    { name: 'Button', html: '<button class="b"><span data-doodle-prop="label">Go</span></button>' },
     actor,
   )
   const def = createComponentFromHtml(
     canvas.id,
-    { name: 'Step Footer', html: '<div class="f"><doop-use component="Button" label="Skip"></doop-use></div>' },
+    { name: 'Step Footer', html: '<div class="f"><doodle-use component="Button" label="Skip"></doodle-use></div>' },
     actor,
   ).component
   return { canvas, def }
@@ -52,7 +52,10 @@ describe('a nested instance added to a main', () => {
   it('in front of a keyed one leaves that one its key', () => {
     const { canvas, def } = footer()
     const skip = keyOf(def.template, 'Skip')!
-    const sent = def.template.replace('<doop-use', '<doop-use component="Button" label="Previous"></doop-use><doop-use')
+    const sent = def.template.replace(
+      '<doodle-use',
+      '<doodle-use component="Button" label="Previous"></doodle-use><doodle-use',
+    )
     const after = updateComponent(canvas.id, 'Step Footer', { html: sent }, actor).component
     expect(keyOf(after.template, 'Skip')).toBe(skip)
     expect(keyOf(after.template, 'Previous')).toBeDefined()
@@ -63,7 +66,7 @@ describe('a nested instance added to a main', () => {
     const { canvas, def } = footer()
     const sent = def.template.replace(
       '</div>',
-      '<doop-use component="Button" label="Next"></doop-use><doop-use component="Button" label="Done"></doop-use></div>',
+      '<doodle-use component="Button" label="Next"></doodle-use><doodle-use component="Button" label="Done"></doodle-use></div>',
     )
     const after = updateComponent(canvas.id, 'Step Footer', { html: sent }, actor).component
     const keys = ['Skip', 'Next', 'Done'].map((label) => keyOf(after.template, label))
@@ -123,7 +126,7 @@ describe('a main read back in short form and saved', () => {
     const main = store.getFrame(def.mainFrameId!)!
     const ids = () =>
       [...store.getFrame(main.id)!.html.matchAll(new RegExp(`<button[^>]*${DOODLE_ATTR.instance}[^>]*>`, 'g'))].map(
-        ([tag]) => /data-doop-id="([^"]+)"/.exec(tag)?.[1],
+        ([tag]) => /data-doodle-id="([^"]+)"/.exec(tag)?.[1],
       )
     const before = ids()
     expect(before[0]).toBeDefined()
@@ -133,8 +136,8 @@ describe('a main read back in short form and saved', () => {
 })
 
 describe('slot identity across a main rewrite', () => {
-  const actionsSlot = '<div data-doop-slot="actions" data-doop-part="a"></div>'
-  const unkeyed = '<div data-doop-slot="actions"></div>'
+  const actionsSlot = '<div data-doodle-slot="actions" data-doodle-part="a"></div>'
+  const unkeyed = '<div data-doodle-slot="actions"></div>'
 
   function alignedKeys(before: string, after: string) {
     const root = parseTemplateRoot(`<section>${after}</section>`)!
@@ -150,7 +153,7 @@ describe('slot identity across a main rewrite', () => {
     createComponentFromHtml(canvas.id, { name: 'FlowStep', html: `<section>${unkeyed}</section>` }, actor)
     const frame = actions.createFrame(
       canvas.id,
-      { name: 'Instance', html: `<doop-use component="FlowStep" id="abc123">${fill}</doop-use>` },
+      { name: 'Instance', html: `<doodle-use component="FlowStep" id="abc123">${fill}</doodle-use>` },
       actor,
     )!
     expect(compactFrameHtml(frame)).toContain(fill)
@@ -162,21 +165,21 @@ describe('slot identity across a main rewrite', () => {
 
   it('follows reordered names and leaves the ordinary sibling its key', () => {
     const before =
-      actionsSlot + '<div data-doop-part="b">Note</div><div data-doop-part="c" data-doop-slot="info"></div>'
-    const after = `<div data-doop-slot="info"></div>${unkeyed}<div>Note</div>`
+      actionsSlot + '<div data-doodle-part="b">Note</div><div data-doodle-part="c" data-doodle-slot="info"></div>'
+    const after = `<div data-doodle-slot="info"></div>${unkeyed}<div>Note</div>`
     expect(alignedKeys(before, after)).toEqual(['c', 'a', 'b'])
   })
 
   it('matches across host tag changes but respects a key written on the slot or claimed elsewhere', () => {
-    expect(alignedKeys(actionsSlot, '<footer data-doop-slot="actions"></footer>')).toEqual(['a'])
-    expect(alignedKeys(actionsSlot, '<footer data-doop-slot="actions" data-doop-part="b"></footer>')).toEqual(['b'])
-    expect(alignedKeys(actionsSlot, `${unkeyed}<p data-doop-part="a"></p>`)).toEqual([undefined, 'a'])
+    expect(alignedKeys(actionsSlot, '<footer data-doodle-slot="actions"></footer>')).toEqual(['a'])
+    expect(alignedKeys(actionsSlot, '<footer data-doodle-slot="actions" data-doodle-part="b"></footer>')).toEqual(['b'])
+    expect(alignedKeys(actionsSlot, `${unkeyed}<p data-doodle-part="a"></p>`)).toEqual([undefined, 'a'])
   })
 
   it('does not guess across parents for ambiguous, empty or changed names', () => {
-    const duplicate = '<div data-doop-slot="actions" data-doop-part="b"></div>'
-    const empty = '<div data-doop-slot=""></div>'
-    const renamed = '<div data-doop-slot="other"></div>'
+    const duplicate = '<div data-doodle-slot="actions" data-doodle-part="b"></div>'
+    const empty = '<div data-doodle-slot=""></div>'
+    const renamed = '<div data-doodle-slot="other"></div>'
     expect(alignedKeys(actionsSlot + duplicate, `<footer>${unkeyed}</footer>`)).toEqual([undefined, undefined])
     expect(alignedKeys(actionsSlot, `<footer>${unkeyed}${unkeyed}</footer>`)).toEqual([undefined, undefined, undefined])
     expect(alignedKeys(actionsSlot.replace('actions', ''), `<footer>${empty}</footer>`)).toEqual([undefined, undefined])
@@ -185,7 +188,7 @@ describe('slot identity across a main rewrite', () => {
   })
 
   it('ignores slot names and part keys inside nested instances', () => {
-    const child = `<article data-doop-instance="child">${actionsSlot}</article>`
+    const child = `<article data-doodle-instance="child">${actionsSlot}</article>`
     expect(alignedKeys(child, `<footer>${unkeyed}</footer>`)).toEqual([undefined, undefined])
     expect(alignedKeys(actionsSlot, `${child}<footer>${unkeyed}</footer>`)).toEqual([undefined, undefined, 'a'])
   })

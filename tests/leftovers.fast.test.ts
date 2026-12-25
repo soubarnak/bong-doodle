@@ -58,13 +58,13 @@ describe('planCleanup', () => {
     expect(planCleanup([windowed, ownProfile], [], NOW).end).toEqual([])
   })
 
-  it('deletes doop-test folders past three hours and keeps younger ones', () => {
+  it('deletes doodle-test folders past three hours and keeps younger ones', () => {
     const folders = [
-      { name: 'doop-test-old', modifiedMs: NOW - 181 * MINUTE },
-      { name: 'doop-test-template-old', modifiedMs: NOW - 5 * 60 * MINUTE },
-      { name: 'doop-test-live', modifiedMs: NOW - 170 * MINUTE },
+      { name: 'doodle-test-old', modifiedMs: NOW - 181 * MINUTE },
+      { name: 'doodle-test-template-old', modifiedMs: NOW - 5 * 60 * MINUTE },
+      { name: 'doodle-test-live', modifiedMs: NOW - 170 * MINUTE },
     ]
-    expect(planCleanup([], folders, NOW).remove).toEqual(['doop-test-old', 'doop-test-template-old'])
+    expect(planCleanup([], folders, NOW).remove).toEqual(['doodle-test-old', 'doodle-test-template-old'])
   })
 
   it('deletes a puppeteer profile no process names once it is ten minutes old', () => {
@@ -85,8 +85,8 @@ describe('planCleanup', () => {
 
   it('leaves every other folder alone, however old', () => {
     const folders = [
-      { name: 'doop-cli-home-x', modifiedMs: 0 },
-      { name: 'my-doop-test-notes', modifiedMs: 0 },
+      { name: 'doodle-cli-home-x', modifiedMs: 0 },
+      { name: 'my-doodle-test-notes', modifiedMs: 0 },
       { name: 'puppeteer_dev_chrome_profile-', modifiedMs: 0 },
     ]
     expect(planCleanup([], folders, NOW).remove).toEqual([])
@@ -159,8 +159,8 @@ describe('cleanUpLeftovers', () => {
       utimesSync(folder, at, at)
       return folder
     }
-    const old = make('doop-test-killed', 4 * 60)
-    const live = make('doop-test-running', 5)
+    const old = make('doodle-test-killed', 4 * 60)
+    const live = make('doodle-test-running', 5)
     const profile = make('puppeteer_dev_chrome_profile-zzzzzz', 60)
     const unrelated = make('something-else', 24 * 60)
 

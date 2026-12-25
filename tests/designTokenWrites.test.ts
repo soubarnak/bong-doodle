@@ -66,9 +66,9 @@ function setup() {
 }
 
 /* These cases follow the token block as it is written into the stored document, which
-   is what DOOP_LEAN_FRAME_STORAGE=false still does. With lean storage (the default) the
+   is what DOODLE_LEAN_FRAME_STORAGE=false still does. With lean storage (the default) the
    block is composed in on read and a value change writes no frame: leanFrameStorage.test.ts. */
-beforeEach(() => stubEnv('DOOP_LEAN_FRAME_STORAGE', 'false'))
+beforeEach(() => stubEnv('DOODLE_LEAN_FRAME_STORAGE', 'false'))
 afterEach(() => unstubAllEnvs())
 
 describe('design tokens on frame writes', () => {
@@ -133,7 +133,7 @@ describe('design tokens on frame writes', () => {
     )!
     expect(actions.setTokenThemes(canvasId, ['night'], human, [{ from: 'dark', to: 'night' }])).toEqual(['night'])
     expect(store.getTokens(canvasId).find((t) => t.name === '--color-ink')!.themes).toEqual({ night: '#eee' })
-    expect(store.getFrame(frame.id)!.html).toContain('[data-doop-theme="night"]{--color-ink:#eee}')
+    expect(store.getFrame(frame.id)!.html).toContain('[data-doodle-theme="night"]{--color-ink:#eee}')
     expect(() => actions.setTokenThemes(canvasId, ['default'], human)).toThrow(/invalid theme name/)
     expect(() => actions.setTokenThemes(canvasId, ['night'], human, [{ from: 'nope', to: 'x' }])).toThrow(/no theme/)
   })
@@ -145,7 +145,7 @@ describe('design tokens on frame writes', () => {
       canvasId,
       {
         name: 'Dark',
-        html: '<html data-doop-theme="dark"><head></head><body style="color:var(--color-ink)"></body></html>',
+        html: '<html data-doodle-theme="dark"><head></head><body style="color:var(--color-ink)"></body></html>',
       },
       human,
     )!
@@ -154,8 +154,8 @@ describe('design tokens on frame writes', () => {
     expect(store.getTokenThemes(canvasId)).toEqual(['dark'])
     actions.setTokenThemes(canvasId, ['night'], human, [{ from: 'dark', to: 'night' }])
     const html = store.getFrame(frame.id)!.html
-    expect(html).toContain('<html data-doop-theme="night">')
-    expect(html).toContain('[data-doop-theme="night"]{--color-ink:#eee}')
+    expect(html).toContain('<html data-doodle-theme="night">')
+    expect(html).toContain('[data-doodle-theme="night"]{--color-ink:#eee}')
   })
 
   it('declares no theme for an edit it refuses', () => {
@@ -399,14 +399,14 @@ describe('renames reach component definitions', () => {
       canvasId,
       {
         name: 'Chip',
-        html: '<span class="chip" data-doop-theme="dark" style="padding:var(--spacing-4)">New</span>',
-        css: '.chip{color:var(--color-ink)} [data-doop-theme=dark] .chip{border-color:var(--color-ink)}',
+        html: '<span class="chip" data-doodle-theme="dark" style="padding:var(--spacing-4)">New</span>',
+        css: '.chip{color:var(--color-ink)} [data-doodle-theme=dark] .chip{border-color:var(--color-ink)}',
       },
       human,
     )
     const screen = actions.createFrame(
       canvasId,
-      { name: 'Screen', html: '<html><head></head><body><doop-use component="Chip"></doop-use></body></html>' },
+      { name: 'Screen', html: '<html><head></head><body><doodle-use component="Chip"></doodle-use></body></html>' },
       human,
     )!
     return { canvasId, def: component, screen }
@@ -435,16 +435,16 @@ describe('renames reach component definitions', () => {
     expect(store.getFrame(after.mainFrameId!)!.html).toContain('padding:var(--space-4)')
     /* the instance's mark moved through both revisions in the one pass: no override */
     const html = store.getFrame(screen.id)!.html
-    expect(html).toContain(`data-doop-rev="${after.renderRev ?? after.rev}"`)
-    expect(html).not.toContain('data-doop-overrides')
+    expect(html).toContain(`data-doodle-rev="${after.renderRev ?? after.rev}"`)
+    expect(html).not.toContain('data-doodle-overrides')
   })
 
   it('follows a theme rename into a definition’s markup and rules', () => {
     const { canvasId, def } = withChip()
     actions.setTokenThemes(canvasId, ['night'], human, [{ from: 'dark', to: 'night' }])
     const after = definition(canvasId, def.id)
-    expect(after.template).toContain('data-doop-theme="night"')
-    expect(after.rawCss).toContain('[data-doop-theme="night"] .chip')
+    expect(after.template).toContain('data-doodle-theme="night"')
+    expect(after.rawCss).toContain('[data-doodle-theme="night"] .chip')
     expect(`${after.template}${after.css}${after.rawCss}`).not.toContain('dark')
   })
 
@@ -454,8 +454,8 @@ describe('renames reach component definitions', () => {
     actions.setTokenThemes(canvasId, ['night'], human, [{ from: 'dark', to: 'night' }])
     const renamed = definition(canvasId, def.id)
     let html = store.getFrame(screen.id)!.html
-    expect(html).toContain(`data-doop-rev="${renamed.renderRev ?? renamed.rev}"`)
-    expect(html).not.toContain('data-doop-overrides')
+    expect(html).toContain(`data-doodle-rev="${renamed.renderRev ?? renamed.rev}"`)
+    expect(html).not.toContain('data-doodle-overrides')
     /* a later change to the component still reaches the instance */
     updateComponent(canvasId, def.id, { css: '.chip{color:red}' }, human)
     const main = store.getFrame(renamed.mainFrameId!)!
@@ -464,9 +464,9 @@ describe('renames reach component definitions', () => {
     html = store.getFrame(screen.id)!.html
     expect(html).toContain('>Fresh<')
     expect(html).toContain('padding:var(--space-4)')
-    expect(html).not.toContain('data-doop-overrides')
+    expect(html).not.toContain('data-doodle-overrides')
     /* and the definition kept the new names through the main's write */
-    expect(definition(canvasId, def.id).template).toContain('data-doop-theme="night"')
+    expect(definition(canvasId, def.id).template).toContain('data-doodle-theme="night"')
   })
 
   it('leaves a definition linked to a library, and one that names nothing renamed, alone', () => {

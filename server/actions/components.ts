@@ -69,7 +69,7 @@ export function prepareWrite(
     frame && frameMapOf(frame) && frame.html === priorHtml ? patchFrame(canvas, frame, html, by, options) : undefined
   if (patched?.icons) warmHostedIcons(patched.icons)
   if (patched) return recordPrepared(canvasId, frameId, by, patched.prepared, carried)
-  /* faces after the components: an expanded <doop-use> may name a library family. The
+  /* faces after the components: an expanded <doodle-use> may name a library family. The
      font scan reads the composed document (a component's rules, a font token's value);
      what is kept is its source (shared/framePipeline.ts) */
   const prepared = prepareFrameDocument(

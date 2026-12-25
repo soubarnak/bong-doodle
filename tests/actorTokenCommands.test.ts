@@ -226,8 +226,8 @@ function expectSame(run: Run) {
 }
 
 const page = (body: string, theme = '') =>
-  `<!doctype html><html${theme ? ` data-doop-theme="${theme}"` : ''}><head><style>h1 { color: var(--brand) }</style></head><body>${body}</body></html>`
-const BADGE = '<span class="badge"><b class="badge-label" data-doop-prop="label">New</b></span>'
+  `<!doctype html><html${theme ? ` data-doodle-theme="${theme}"` : ''}><head><style>h1 { color: var(--brand) }</style></head><body>${body}</body></html>`
+const BADGE = '<span class="badge"><b class="badge-label" data-doodle-prop="label">New</b></span>'
 
 describe.skipIf(!!sqliteUnavailable)('a design token command run by the server and as a canvas actor’s dry run', () => {
   let themed: string
@@ -256,7 +256,7 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
       {
         name: 'Themed',
         html: page(
-          '<main style="padding: var(--space); border-color: var(--accent)"><h1>Hi</h1><doop-use component="Badge" label="One"></doop-use></main>',
+          '<main style="padding: var(--space); border-color: var(--accent)"><h1>Hi</h1><doodle-use component="Badge" label="One"></doodle-use></main>',
           'dark',
         ),
       },
@@ -272,7 +272,7 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
     const second = actions.createCanvasPage(canvas.id, 'Second', human)!.page
     broken = actions.createFrame(canvas.id, { name: 'Broken', html: '', pageId: second.id }, human)!.id
     store.getFrame(broken)!.html = page(
-      `<main style="color: var(--brand)">${lostUsePlaceholder('<doop-use component="Gone" label="Lost"></doop-use>', 'Gone')}</main>`,
+      `<main style="color: var(--brand)">${lostUsePlaceholder('<doodle-use component="Gone" label="Lost"></doodle-use>', 'Gone')}</main>`,
     )
     await propagation.whenIdle()
   })
@@ -310,7 +310,7 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
     )
     expectSame(run)
     expect(run.changed).toHaveLength(1)
-    expect(store.getFrame(run.changed[0]!)!.html).toContain('data-doop-fonts')
+    expect(store.getFrame(run.changed[0]!)!.html).toContain('data-doodle-fonts')
   })
 
   it('changes a value, and writes no frame where frames are stored lean', async () => {
@@ -343,7 +343,7 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
       human,
     )!.id
     await propagation.whenIdle()
-    expect(store.getFrame(titled)!.html).not.toContain('data-doop-fonts')
+    expect(store.getFrame(titled)!.html).not.toContain('data-doodle-fonts')
     const tokens = [{ name: '--font-title', type: 'fontFamily', value: 'var(--font-brand)' }]
     const run = await bothHosts(
       { type: 'create-tokens', tokens, by: human.name },
@@ -351,11 +351,11 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
     )
     expectSame(run)
     expect(run.changed).toContain(titled)
-    expect(store.getFrame(titled)!.html).toContain('data-doop-fonts')
+    expect(store.getFrame(titled)!.html).toContain('data-doodle-fonts')
   })
 
   it('rewrites every frame naming a changed token where frames are stored with their blocks', async () => {
-    stubEnv('DOOP_LEAN_FRAME_STORAGE', 'false')
+    stubEnv('DOODLE_LEAN_FRAME_STORAGE', 'false')
     try {
       const edits = [{ name: '--space', value: '14px' }]
       const run = await bothHosts(
@@ -413,7 +413,7 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
        the reference back in place of its placeholder */
     expect(run.changed).toContain(broken)
     expect(store.getFrame(broken)!.html).toContain(DOODLE_ATTR.lostUse)
-    expect(restingHtml(store.getFrame(broken)!.html, defs())).toContain('<doop-use component="Gone"')
+    expect(restingHtml(store.getFrame(broken)!.html, defs())).toContain('<doodle-use component="Gone"')
     expect(store.getTokens(canvas.id).find((t) => t.name === '--accent')?.value).toBe('var(--primary)')
     expect(store.getTokens(canvas.id).find((t) => t.name === '--ring')?.value).toContain('var(--primary)')
     /* the Badge's rules name it: both hosts give it the same revision, with the new name */
@@ -462,7 +462,7 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
     )
     expectSame(run)
     expect(run.changed).toEqual([themed])
-    expect(store.getFrame(themed)!.html).toContain('data-doop-theme="night"')
+    expect(store.getFrame(themed)!.html).toContain('data-doodle-theme="night"')
     expect(store.getTokens(canvas.id).find((t) => t.name === '--brand')?.themes).toHaveProperty('night')
   })
 
@@ -507,7 +507,7 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
     )
     const swatched = actions.createFrame(
       canvas.id,
-      { name: 'Swatched', html: page('<main><doop-use component="Swatch"></doop-use></main>') },
+      { name: 'Swatched', html: page('<main><doodle-use component="Swatch"></doodle-use></main>') },
       human,
     )!.id
     const edits = [
@@ -525,7 +525,7 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
     const html = store.getFrame(swatched)!.html
     expect(defs().find((def) => def.name === 'Swatch')!.template).toContain('var(--ink-b)')
     expect(html).toContain('color: var(--ink-b)')
-    expect(html).not.toContain('data-doop-overrides')
+    expect(html).not.toContain('data-doodle-overrides')
   })
 
   it('reads each frame once for a batch that renames a token and sets a font', async () => {
@@ -606,8 +606,8 @@ describe.skipIf(!!sqliteUnavailable)('a design token command run by the server a
       '<main><p>No tokens</p></main>',
       '<main><p style="font-family: &quot;Brand   Sans&quot;">Library family, spaced</p></main>',
       '<main><p style="font-family: Inter">Hosted family</p></main>',
-      '<html data-doop-theme="night"><body><p>Themed only</p></body></html>',
-      '<html><head><style data-doop-tokens>:root{--x:1px}</style></head><body><p>Stale block</p></body></html>',
+      '<html data-doodle-theme="night"><body><p>Themed only</p></body></html>',
+      '<html><head><style data-doodle-tokens>:root{--x:1px}</style></head><body><p>Stale block</p></body></html>',
     ]
     for (const batch of renames)
       for (const html of documents)

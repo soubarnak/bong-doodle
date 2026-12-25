@@ -72,7 +72,7 @@ function activeInfo(): HitInfo | null {
 }
 
 function postActive(): void {
-  postToEditor({ type: 'doop:active', hit: activeInfo() })
+  postToEditor({ type: 'doodle:active', hit: activeInfo() })
   postTextState()
 }
 
@@ -128,7 +128,7 @@ function hasRangeIn(el: Element): boolean {
 }
 
 /** how many edited documents this runtime has sent: the editor names the one
- *  a document it sends back was built from (see doop:html in commands.ts) */
+ *  a document it sends back was built from (see doodle:html in commands.ts) */
 export let editsSent = 0
 
 let savesStopped = false
@@ -193,7 +193,7 @@ export function setEdit(on: boolean, protect = false): void {
 /** edit mode ended from inside the frame: the editor hears it as Escape */
 export function endEditFromFrame(): void {
   setEdit(false)
-  postToEditor({ type: 'doop:edit-esc' })
+  postToEditor({ type: 'doodle:edit-esc' })
 }
 
 export function installEdit(): void {
@@ -266,7 +266,7 @@ export function installEdit(): void {
       ev.preventDefault()
       ev.stopPropagation()
       endEditFromFrame()
-      postToEditor({ type: 'doop:context-menu', x: ev.clientX - bleed, y: ev.clientY - bleed })
+      postToEditor({ type: 'doodle:context-menu', x: ev.clientX - bleed, y: ev.clientY - bleed })
     },
     true,
   )

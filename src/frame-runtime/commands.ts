@@ -68,7 +68,7 @@ import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
 /** the document's look changed outside a render: the editor refreshes what it measured */
 function notifyFrameUpdated(): void {
-  postToEditor({ type: 'doop:frame-updated' })
+  postToEditor({ type: 'doodle:frame-updated' })
 }
 
 export function installFrameUpdates(): void {
@@ -196,7 +196,7 @@ function setLock(selector: unknown, locked: unknown): boolean {
 }
 
 /* where a stored selector is now: comment pins, the outlines of a pick */
-function locate(d: EditorMessageOf<'doop:locate'>): void {
+function locate(d: EditorMessageOf<'doodle:locate'>): void {
   let found: Rect | null = null
   /* undefined, not null, until the selector resolves: the reply's box keeps its old value */
   let target: Element | null | undefined
@@ -207,7 +207,7 @@ function locate(d: EditorMessageOf<'doop:locate'>): void {
     /* bad selector -> null */
   }
   const canSize = !!target && sizable(target)
-  answer('doop:locate-result', d.reqId, {
+  answer('doodle:locate-result', d.reqId, {
     selector: d.selector,
     rect: found,
     sizable: canSize,
@@ -232,7 +232,7 @@ type EditorReply = Parameters<typeof postToEditor>[0]
    while the overview was rendering. This estimates readiness, not paint
    completion. A newer request supersedes any outstanding sample. */
 let zoomSample = 0
-function zoomReady({ since, timeout, reqId }: EditorMessageOf<'doop:zoom-ready'>) {
+function zoomReady({ since, timeout, reqId }: EditorMessageOf<'doodle:zoom-ready'>) {
   cancelAnimationFrame(zoomSample)
   let fresh = 0
   function sample(time: number) {
@@ -240,27 +240,27 @@ function zoomReady({ since, timeout, reqId }: EditorMessageOf<'doop:zoom-ready'>
     if (performance.timeOrigin + now - since >= timeout) return
     fresh = time + performance.timeOrigin >= since && now - time < 45 ? fresh + 1 : 0
     if (fresh < 2) zoomSample = requestAnimationFrame(sample)
-    else answer('doop:zoom-ready-result', reqId, {})
+    else answer('doodle:zoom-ready-result', reqId, {})
   }
   zoomSample = requestAnimationFrame(sample)
 }
 
 /* The prototype's own messages are proto.ts's to hear, session replay's
    replay.ts's; everything else the editor sends is handled here. */
-type CommandType = Exclude<EditorMessage['type'], ProtoMessageType | 'doop:replay'>
+type CommandType = Exclude<EditorMessage['type'], ProtoMessageType | 'doodle:replay'>
 
 /* One handler per message the editor sends (protocol.ts): a message added
    there without a handler here is a type error. The fields are the editor's
    (frameBridge posts them typed); the checks some handlers make on them are
    the ones they always made. */
 const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) => void } = {
-  'doop:runtime-port': (_d, ev) => {
+  'doodle:runtime-port': (_d, ev) => {
     if (!runtimePort && ev.ports && ev.ports[0]) adoptRuntimePort(ev.ports[0])
   },
-  'doop:inspect': (d) => answer('doop:inspect-result', d.reqId, { info: inspect(d.selector) }),
+  'doodle:inspect': (d) => answer('doodle:inspect-result', d.reqId, { info: inspect(d.selector) }),
   /* one Design panel edit across every layer picked in this frame: begun,
      previewed and committed as one undo step, then read back per layer */
-  'doop:design-selection': (d) => {
+  'doodle:design-selection': (d) => {
     const selectors = d.targets.map((target) => target.selector)
     if (d.phase === 'begin' || d.phase === 'apply') beginPanelEdit(selectors)
     const edit = panelEditFor(selectors)
@@ -272,47 +272,47 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
     }
     if (edit && (d.phase === 'apply' || d.phase === 'commit' || d.phase === 'cancel'))
       endStyleEdit(edit.selector, d.phase === 'cancel')
-    if (d.phase === 'begin' || d.phase === 'preview') return answer('doop:design-selection-result', d.reqId, {})
+    if (d.phase === 'begin' || d.phase === 'preview') return answer('doodle:design-selection-result', d.reqId, {})
     const layers = selectors.flatMap((selector) => {
       const info = !isLocked(styleTarget(selector)) && inspect(selector)
       return info ? [{ selector, info }] : []
     })
-    answer('doop:design-selection-result', d.reqId, { layers })
+    answer('doodle:design-selection-result', d.reqId, { layers })
   },
-  'doop:root-fill': (d) => answer('doop:root-fill-result', d.reqId, { fill: rootFill() }),
-  'doop:outlines': (d) => setOutlines(d.on === true),
-  'doop:hold': (d) => setHeld(d.on === true),
-  'doop:unseen': (d) => setUnseen(d.on === true),
-  'doop:rest': (d) => {
+  'doodle:root-fill': (d) => answer('doodle:root-fill-result', d.reqId, { fill: rootFill() }),
+  'doodle:outlines': (d) => setOutlines(d.on === true),
+  'doodle:hold': (d) => setHeld(d.on === true),
+  'doodle:unseen': (d) => setUnseen(d.on === true),
+  'doodle:rest': (d) => {
     if (d.on) return restScenes()
     /* what the person changed meanwhile is saved from this document before the next one starts */
     flushStyleSave()
     goStale()
   },
-  'doop:interact': (d) => setInteracting(d.on === true),
-  'doop:bleed': (d) => {
+  'doodle:interact': (d) => setInteracting(d.on === true),
+  'doodle:bleed': (d) => {
     if (typeof d.px === 'number') setBleed(d.px)
   },
-  'doop:computed': (d) => {
+  'doodle:computed': (d) => {
     if (!Array.isArray(d.properties)) return
-    answer('doop:computed-result', d.reqId, {
+    answer('doodle:computed-result', d.reqId, {
       values: computedValues(d.selector, d.properties, d.fromTextRun === true),
     })
   },
-  'doop:settle': (d) => {
+  'doodle:settle': (d) => {
     flushStyleSave()
     // Undo must receive all pending saves before this acknowledgement.
     if (runtimePort) sendToEditor({ event: 'settled', reqId: d.reqId })
   },
-  'doop:part-preview': (d) => {
+  'doodle:part-preview': (d) => {
     const selectors = d.targets.map(({ selector }) => selector)
     if (d.phase === 'begin' || d.phase === 'apply') {
       if (!selectors.length || selectors.some((s) => !styleTarget(s) || isLocked(styleTarget(s))))
-        return answer('doop:part-preview-result', d.reqId, {})
+        return answer('doodle:part-preview-result', d.reqId, {})
       beginPanelEdit(selectors, true)
     }
     const edits = partPreview(selectors)
-    if (!edits) return answer('doop:part-preview-result', d.reqId, {})
+    if (!edits) return answer('doodle:part-preview-result', d.reqId, {})
     let valid = true
     if (d.phase === 'apply' || d.phase === 'preview') {
       for (const { selector, styles, geometry } of d.targets) {
@@ -331,9 +331,9 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
       : undefined
     if (!valid || d.phase === 'commit' || d.phase === 'cancel' || d.phase === 'apply')
       endStyleEdit(selectors.at(-1), true)
-    answer('doop:part-preview-result', d.reqId, { patches, info: inspect(selectors.at(-1)) })
+    answer('doodle:part-preview-result', d.reqId, { patches, info: inspect(selectors.at(-1)) })
   },
-  'doop:style-priority': (d) => {
+  'doodle:style-priority': (d) => {
     const el = styleTarget(d.selector)
     const owner = el?.closest('[' + DOODLE_ATTR.instance + ']')
     const important =
@@ -343,34 +343,34 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
       owner?.getAttribute(DOODLE_ATTR.id) === d.instanceId
         ? sheetOutranksInline(el, d.name, d.value)
         : null
-    answer('doop:style-priority-result', d.reqId, { important })
+    answer('doodle:style-priority-result', d.reqId, { important })
   },
-  'doop:style': (d) => {
+  'doodle:style': (d) => {
     if (!d.styles || typeof d.styles !== 'object') return
     const applied = applyStyle(d.selector, d.styles, d.uniformText === true)
-    answer('doop:style-result', d.reqId, { ok: applied, info: applied ? inspect(d.selector) : null })
+    answer('doodle:style-result', d.reqId, { ok: applied, info: applied ? inspect(d.selector) : null })
   },
-  'doop:replace-image': (d) => {
+  'doodle:replace-image': (d) => {
     const replaced = replaceImage(d.selector, d.image, d.url)
-    answer('doop:replace-image-result', d.reqId, { ok: replaced, info: replaced ? inspect(d.selector) : null })
+    answer('doodle:replace-image-result', d.reqId, { ok: replaced, info: replaced ? inspect(d.selector) : null })
   },
-  'doop:nudge': (d) => {
-    if (Array.isArray(d.selectors)) answer('doop:nudge-result', d.reqId, { ok: nudge(d.selectors, d.dx, d.dy) })
+  'doodle:nudge': (d) => {
+    if (Array.isArray(d.selectors)) answer('doodle:nudge-result', d.reqId, { ok: nudge(d.selectors, d.dx, d.dy) })
   },
-  'doop:geometry': (d) => {
+  'doodle:geometry': (d) => {
     const changed = editGeometry(d.selector, d.edit)
-    answer('doop:geometry-result', d.reqId, { ok: changed, info: changed ? inspect(d.selector) : null })
+    answer('doodle:geometry-result', d.reqId, { ok: changed, info: changed ? inspect(d.selector) : null })
   },
-  'doop:style-gesture': (d) => {
+  'doodle:style-gesture': (d) => {
     const changed =
       d.phase === 'begin'
         ? beginStyleEdit(d.selector, d.followers)
         : d.phase === 'commit' || d.phase === 'cancel'
           ? endStyleEdit(d.selector, d.phase === 'cancel')
           : false
-    answer('doop:style-gesture-result', d.reqId, { info: changed ? inspect(d.selector) : null })
+    answer('doodle:style-gesture-result', d.reqId, { info: changed ? inspect(d.selector) : null })
   },
-  'doop:html': (d) => {
+  'doodle:html': (d) => {
     if (typeof d.html !== 'string' || editing) return
     /* A document built from one of our own edits (a hosted font's link
        added to it on save) left before any edit made since: one whose save
@@ -379,32 +379,32 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
        older document. It is dropped; the newer edit's save comes back the
        same way, built from that one. */
     if (typeof d.basis === 'number' && (d.basis !== editsSent || styleSavePending())) {
-      if (d.reqId) answer('doop:html-result', d.reqId, { outdated: true })
+      if (d.reqId) answer('doodle:html-result', d.reqId, { outdated: true })
       return
     }
     const shown = render(d.html)
     notifyFrameUpdated()
     protoHtmlChanged()
-    if (d.reqId) answer('doop:html-result', d.reqId, shown ? {} : { stale: true })
+    if (d.reqId) answer('doodle:html-result', d.reqId, shown ? {} : { stale: true })
   },
-  'doop:text-format': (d) => {
+  'doodle:text-format': (d) => {
     if (Array.isArray(d.selectors))
-      answer('doop:text-format-result', d.reqId, { selectors: formatLayers(d.selectors, d.command) })
+      answer('doodle:text-format-result', d.reqId, { selectors: formatLayers(d.selectors, d.command) })
     else formatText(d.command)
   },
-  'doop:anchor': (d) => {
+  'doodle:anchor': (d) => {
     if (typeof d.id === 'string') scrollToAnchor(d.id)
   },
   /* a wheel over a cover the editor lays on the frame (the prototype
      player's comment mode): the document scrolls as if it had the wheel */
-  'doop:scroll-by': (d) => {
+  'doodle:scroll-by': (d) => {
     if (typeof d.dx !== 'number' || typeof d.dy !== 'number') return
     const scroller = document.scrollingElement || document.documentElement
     scroller.scrollBy(d.dx, d.dy)
-    answer('doop:scroll-by-result', d.reqId, {})
+    answer('doodle:scroll-by-result', d.reqId, {})
   },
-  'doop:cursor': (d) => setCanvasCursor(d.cursor),
-  'doop:edit': (d) => {
+  'doodle:cursor': (d) => setCanvasCursor(d.cursor),
+  'doodle:edit': (d) => {
     if (!d.on || typeof d.x !== 'number' || typeof d.y !== 'number') return setEdit(!!d.on, d.protectInstances)
     const target = document.elementFromPoint(viewX(d.x), viewX(d.y))
     const dblEl = editableText(target, !!d.protectInstances)
@@ -419,51 +419,55 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
       else selectAllIn(dblEl)
     }
   },
-  'doop:rename': (d) => answer('doop:rename-result', d.reqId, { ok: rename(d.selector, d.name, d.elementId) }),
-  'doop:visibility': (d) => answer('doop:visibility-result', d.reqId, { ok: setVisibility(d.selector, d.hidden) }),
-  'doop:lock': (d) => answer('doop:lock-result', d.reqId, { ok: setLock(d.selector, d.locked) }),
-  'doop:probe': (d) => answer('doop:probe-result', d.reqId, { hit: probe(d.x, d.y, d.grouped === true, d.selected) }),
-  'doop:link-hit': (d) => answer('doop:link-hit-result', d.reqId, { href: linkHrefAt(d.x, d.y) }),
-  'doop:enter-group': (d) => {
+  'doodle:rename': (d) => answer('doodle:rename-result', d.reqId, { ok: rename(d.selector, d.name, d.elementId) }),
+  'doodle:visibility': (d) => answer('doodle:visibility-result', d.reqId, { ok: setVisibility(d.selector, d.hidden) }),
+  'doodle:lock': (d) => answer('doodle:lock-result', d.reqId, { ok: setLock(d.selector, d.locked) }),
+  'doodle:probe': (d) =>
+    answer('doodle:probe-result', d.reqId, { hit: probe(d.x, d.y, d.grouped === true, d.selected) }),
+  'doodle:link-hit': (d) => answer('doodle:link-hit-result', d.reqId, { href: linkHrefAt(d.x, d.y) }),
+  'doodle:enter-group': (d) => {
     /* a double-click: the layer one level into a picked group, or null
        when the point is on no picked group (the double-click edits instead) */
     const shallow = probeTarget(d.x, d.y, true, d.selected, false)
     const inner = probeTarget(d.x, d.y, true, d.selected, true)
-    answer('doop:enter-group-result', d.reqId, { hit: inner && inner !== shallow ? hitInfo(inner) : null })
+    answer('doodle:enter-group-result', d.reqId, { hit: inner && inner !== shallow ? hitInfo(inner) : null })
   },
-  'doop:context-hit': (d) => answer('doop:context-hit-result', d.reqId, { hit: contextHit(d.x, d.y, d.selected) }),
-  'doop:drawing-hit': (d) =>
-    answer('doop:drawing-hit-result', d.reqId, { hit: drawingHit(d.x, d.y, d.standalone, d.selected) }),
-  'doop:move-hit': (d) => answer('doop:move-hit-result', d.reqId, { hit: moveHit(d.x, d.y, d.selected) }),
+  'doodle:context-hit': (d) => answer('doodle:context-hit-result', d.reqId, { hit: contextHit(d.x, d.y, d.selected) }),
+  'doodle:drawing-hit': (d) =>
+    answer('doodle:drawing-hit-result', d.reqId, { hit: drawingHit(d.x, d.y, d.standalone, d.selected) }),
+  'doodle:move-hit': (d) => answer('doodle:move-hit-result', d.reqId, { hit: moveHit(d.x, d.y, d.selected) }),
   // where the body's absolute layers are placed from, for new drawings
-  'doop:placement-origin': (d) =>
-    answer('doop:placement-origin-result', d.reqId, { origin: placementOrigin(document.body) }),
-  'doop:layer-placement': (d) =>
-    answer('doop:layer-placement-result', d.reqId, { styles: layerPlacement(d.selector, d.target) }),
-  'doop:move-target': (d) =>
-    answer('doop:move-target-result', d.reqId, { result: moveTarget(d.selector, d.x, d.y, d.at) }),
-  'doop:path': (d) => answer('doop:path-result', d.reqId, { hit: pathInfo(d) }),
-  'doop:path-editing': (d) => {
+  'doodle:placement-origin': (d) =>
+    answer('doodle:placement-origin-result', d.reqId, { origin: placementOrigin(document.body) }),
+  'doodle:layer-placement': (d) =>
+    answer('doodle:layer-placement-result', d.reqId, { styles: layerPlacement(d.selector, d.target) }),
+  'doodle:move-target': (d) =>
+    answer('doodle:move-target-result', d.reqId, { result: moveTarget(d.selector, d.x, d.y, d.at) }),
+  'doodle:path': (d) => answer('doodle:path-result', d.reqId, { hit: pathInfo(d) }),
+  'doodle:path-editing': (d) => {
     setPathEditing(d.selector || null)
-    answer('doop:path-editing-result', d.reqId, {})
+    answer('doodle:path-editing-result', d.reqId, {})
   },
-  'doop:image-crop-target': (d) => answer('doop:image-crop-target-result', d.reqId, { hit: imageCropTarget(d) }),
-  'doop:crop-editing': (d) => {
+  'doodle:image-crop-target': (d) => answer('doodle:image-crop-target-result', d.reqId, { hit: imageCropTarget(d) }),
+  'doodle:crop-editing': (d) => {
     setCropEditing(d.selector || null, d.kind)
-    answer('doop:crop-editing-result', d.reqId, {})
+    answer('doodle:crop-editing-result', d.reqId, {})
   },
-  'doop:drawing-moving': (d) => {
+  'doodle:drawing-moving': (d) => {
     setMovingDrawing(d.selector || null)
-    answer('doop:drawing-moving-result', d.reqId, {})
+    answer('doodle:drawing-moving-result', d.reqId, {})
   },
-  'doop:hover': (d) =>
-    answer('doop:hover-result', d.reqId, { hit: d.text ? textHoverProbe(d.x, d.y) : hoverProbe(d.x, d.y, d.selected) }),
-  'doop:measure': (d) => answer('doop:measure-result', d.reqId, { measure: measure(d.selector, d.x, d.y, d.selected) }),
-  'doop:select': (d) => answer('doop:select-result', d.reqId, { hit: describe(d.selector) }),
-  'doop:snapshot': (d) => {
+  'doodle:hover': (d) =>
+    answer('doodle:hover-result', d.reqId, {
+      hit: d.text ? textHoverProbe(d.x, d.y) : hoverProbe(d.x, d.y, d.selected),
+    }),
+  'doodle:measure': (d) =>
+    answer('doodle:measure-result', d.reqId, { measure: measure(d.selector, d.x, d.y, d.selected) }),
+  'doodle:select': (d) => answer('doodle:select-result', d.reqId, { hit: describe(d.selector) }),
+  'doodle:snapshot': (d) => {
     /* the document as it stands, script-made elements included, for an
        export of what the person sees */
-    const reply = (html: string | null): void => answer('doop:snapshot-result', d.reqId, { html })
+    const reply = (html: string | null): void => answer('doodle:snapshot-result', d.reqId, { html })
     try {
       exportSnapshot().then(reply, () => {
         reply(null)
@@ -472,8 +476,8 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
       reply(null)
     }
   },
-  'doop:locate': locate,
-  'doop:zoom-ready': zoomReady,
+  'doodle:locate': locate,
+  'doodle:zoom-ready': zoomReady,
 }
 
 function handle(d: EditorMessage, ev: MessageEvent): void {

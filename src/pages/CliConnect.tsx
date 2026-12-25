@@ -15,7 +15,7 @@ type Phase =
   | { kind: 'code'; code: string }
   | { kind: 'failed'; error: string }
 
-/* Step 2 of signing the doop CLI in (shared/cliConnect.ts): the person, signed in, confirms
+/* Step 2 of signing the doodle CLI in (shared/cliConnect.ts): the person, signed in, confirms
    the CLI that sent them here. The server mints an exchange code, which the browser hands to
    the CLI on this machine or, where the CLI could not listen, shows for pasting. Asking first
    matters: the link that opened this page could have come from anywhere, and the key the

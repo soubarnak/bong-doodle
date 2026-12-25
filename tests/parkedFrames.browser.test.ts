@@ -18,7 +18,7 @@ const frame = (id: string, x: number, pageId = 'first'): Frame => ({
   width: 600,
   height: 400,
   /* the script measures the page once, as a chart sizing itself from its box would */
-  html: `<body style="margin:0"><div data-doop-id="aaaaaa" style="position:absolute;left:100px;top:50px;width:200px;height:100px">Target</div><output></output><script>document.querySelector('output').textContent = String(document.body.clientWidth)</script></body>`,
+  html: `<body style="margin:0"><div data-doodle-id="aaaaaa" style="position:absolute;left:100px;top:50px;width:200px;height:100px">Target</div><output></output><script>document.querySelector('output').textContent = String(document.body.clientWidth)</script></body>`,
   createdAt: 0,
   updatedAt: 0,
   updatedBy: 'Tester',
@@ -112,7 +112,7 @@ describe.skipIf(!findBrowserPath())('frames far off screen', { timeout: 30_000 }
     await page.evaluate(() => window.rulersHarness.viewport({ x: 40, y: 40, zoom: 1.25 }))
     await expect.poll(() => density('near')).toBe(2)
     expect(await density('far')).toBe(1)
-    expect(await page.$('[data-doop-park] iframe[title="far"]')).toBeTruthy()
+    expect(await page.$('[data-doodle-park] iframe[title="far"]')).toBeTruthy()
     await page.evaluate(() => window.rulersHarness.viewport({ x: -4960, y: 40, zoom: 1.25 }))
     await expect.poll(() => density('far')).toBe(2)
     expect(await parked('near')).toBe(true)
@@ -155,7 +155,7 @@ describe.skipIf(!findBrowserPath())('frames far off screen', { timeout: 30_000 }
   it('sharpens directly when the visible frame cannot acknowledge the zoom', async () => {
     await open(() => {
       window.addEventListener('message', (event) => {
-        if (event.data?.type === 'doop:zoom-ready-result') event.stopImmediatePropagation()
+        if (event.data?.type === 'doodle:zoom-ready-result') event.stopImmediatePropagation()
       })
     })
     await page.evaluate(() => {
@@ -175,7 +175,7 @@ describe.skipIf(!findBrowserPath())('frames far off screen', { timeout: 30_000 }
 
   it('sharpens at the zoom limit even while wheel events keep arriving', async () => {
     const near = await doc('near')
-    await near.waitForSelector('[data-doop-id="aaaaaa"]')
+    await near.waitForSelector('[data-doodle-id="aaaaaa"]')
     // Keep the text at (100, 50) on screen as we hit the limit.
     await page.evaluate(
       (zoom) => window.rulersHarness.viewport({ x: 100 - 100 * zoom, y: 80 - 50 * zoom, zoom }),
@@ -236,7 +236,7 @@ describe.skipIf(!findBrowserPath())('frames far off screen', { timeout: 30_000 }
           }),
       )
     expect(await intersection()).toBe(1)
-    const park = await page.$eval('[data-doop-park]', (el) => ({
+    const park = await page.$eval('[data-doodle-park]', (el) => ({
       opacity: getComputedStyle(el).opacity,
       inert: (el as HTMLElement).inert,
     }))
@@ -337,7 +337,7 @@ describe.skipIf(!findBrowserPath())('frames far off screen', { timeout: 30_000 }
   })
 
   it('answers a layer picked in a parked frame from its document', async () => {
-    await page.evaluate(() => window.rulersHarness.pick('far', '[data-doop-id="aaaaaa"]'))
+    await page.evaluate(() => window.rulersHarness.pick('far', '[data-doodle-id="aaaaaa"]'))
     await expect
       .poll(() => page.evaluate(() => window.rulersHarness.picked()))
       .toEqual({ frameId: 'far', selector: 'body:nth-of-type(1) > div:nth-of-type(1)' })

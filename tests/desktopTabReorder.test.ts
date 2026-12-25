@@ -58,6 +58,6 @@ it('persists the new order under the signed-in account', () => {
   setTabsUser('u1')
   seed(['a', 'b', 'c'])
   moveTab('a', 2)
-  const stored = JSON.parse(localStorage.getItem('doop-open-tabs:u1') ?? '[]') as { id: string }[]
+  const stored = JSON.parse(localStorage.getItem('doodle-open-tabs:u1') ?? '[]') as { id: string }[]
   expect(stored.map((t) => t.id)).toEqual(['b', 'c', 'a'])
 })

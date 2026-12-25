@@ -80,7 +80,7 @@ it.runIf(process.env.COMPONENT_METRICS === '1')(
       throw new Error('Use test:actors with the isolated local runtime')
     const env = await benchEnv()
     if (actors) delete env.DURABLE_ACTORS_CONTROL_PLANE_URL
-    env.DOOP_TEST_COMPONENT_CUTOVER = 'true'
+    env.DOODLE_TEST_COMPONENT_CUTOVER = 'true'
     let server = await startServer(env)
     try {
       const email = 'delivery@example.test'
@@ -226,7 +226,7 @@ it.runIf(process.env.COMPONENT_METRICS === '1')(
       const frame = all.frames.find((f) => f.name === ICON_FRAME)!
       const source = jobs.flatMap((job) => job.inputs).find((v) => v.frameId === frame.id)!.source
       const icon = defs.find((d) => d.name === 'Icon')!
-      const instanceId = /<doop-use [^>]*id="([^"]+)"[^>]*name="ic037"/.exec(source)![1]
+      const instanceId = /<doodle-use [^>]*id="([^"]+)"[^>]*name="ic037"/.exec(source)![1]
       const command = {
         type: 'set-component-property',
         canvasId: canvas.id,

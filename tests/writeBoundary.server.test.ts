@@ -8,7 +8,7 @@ import { until } from './support/until.ts'
    memory, tells the room nothing, and stores nothing, which the canvas's rows in the
    database, read before and after, prove. One that lands is stored whole, which a reboot on
    the same data directory proves. The harness runs every server with
-   DOOP_WRITE_BOUNDARY=throw, so a store write outside any boundary fails the request. */
+   DOODLE_WRITE_BOUNDARY=throw, so a store write outside any boundary fails the request. */
 
 interface Seen {
   frames: { id: string; name: string; html: string }[]
@@ -140,7 +140,7 @@ async function reboot() {
   await server.settleWrites()
   const dataDir = server.dataDir
   await server.stop({ keepData: true })
-  server = await startServer({ DOOP_WORK_BUDGET_PARSE_MB: '1' }, dataDir)
+  server = await startServer({ DOODLE_WORK_BUDGET_PARSE_MB: '1' }, dataDir)
 }
 
 async function mcpCall(name: string, args: Record<string, unknown>) {
@@ -159,7 +159,7 @@ async function mcpCall(name: string, args: Record<string, unknown>) {
 }
 
 beforeAll(async () => {
-  server = await startServer({ DOOP_WORK_BUDGET_PARSE_MB: '1' })
+  server = await startServer({ DOODLE_WORK_BUDGET_PARSE_MB: '1' })
   owner = await new Client(server).signUp('owner@boundary.test', 'Owner')
   key = ((await (await owner.post('/api/agent-keys', { name: 'agent' })).json()) as { secret: string }).secret
   canvasId = ((await (await owner.post('/api/canvases', { name: 'Boundary' })).json()) as { id: string }).id
@@ -231,7 +231,7 @@ describe('a request that lands', () => {
     const made = await mcpCall('create_frame', {
       canvas_id: canvasId,
       name: 'From an agent',
-      html: doc('<doop-use component="Chip"></doop-use>'),
+      html: doc('<doodle-use component="Chip"></doodle-use>'),
       agent_name: 'Tester',
     })
     expect(made.isError).toBe(false)
@@ -270,14 +270,14 @@ describe('a canvas write that rejects', () => {
     await server.settleWrites()
     const dataDir = server.dataDir
     await server.stop({ keepData: true })
-    server = await startServer({ DOOP_WORK_BUDGET_PARSE_MB: mb }, dataDir)
+    server = await startServer({ DOODLE_WORK_BUDGET_PARSE_MB: mb }, dataDir)
   }
 
   it('a refused restore answers 422, and leaves the frame, its history and the room as they were', async () => {
     /* a design too heavy for the 1 MB budget to restore, written under a larger one, then
        replaced so that it is the version filed */
     await restartWithBudget('64')
-    const heavyBody = `<doop-use component="Chip"></doop-use><p>${'lorem ipsum '.repeat(60_000)}</p>`
+    const heavyBody = `<doodle-use component="Chip"></doodle-use><p>${'lorem ipsum '.repeat(60_000)}</p>`
     const made = await owner.post(`/api/canvases/${canvasId}/frames`, { name: 'Heavy', html: doc(heavyBody) })
     expect(made.status).toBe(200)
     const frameId = ((await made.json()) as { id: string }).id

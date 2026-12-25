@@ -1,6 +1,6 @@
 /**
  * Resizing a pasted image. The image is a standalone canvas
- * element: a shell whose one layer is an `<img data-doop-drawing="image">`
+ * element: a shell whose one layer is an `<img data-doodle-drawing="image">`
  * placed by percentages of the shell.
  *
  * - A plain resize scales the whole image, its proportions locked: every

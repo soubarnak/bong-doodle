@@ -24,7 +24,7 @@ export interface AgentLaunch {
 }
 
 /* First match wins: Claude Code's and the desktop extension's names contain
-   "Claude" too. Names as they reach Doodle: "Claude Code (doop)", "Doodle for
+   "Claude" too. Names as they reach Doodle: "Claude Code (doodle)", "Doodle for
    Claude Desktop", "Claude", "ChatGPT", "Cursor", "Codex", "Mistral Vibe". */
 const KINDS: ReadonlyArray<readonly [RegExp, AgentLaunchKind]> = [
   [/claude code/, 'claude-code'],

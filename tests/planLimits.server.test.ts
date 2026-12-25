@@ -20,7 +20,7 @@ let canvasId: string
 
 beforeAll(async () => {
   server = await startServer({
-    STRIPE_SECRET_KEY: 'sk_test_doop_fake',
+    STRIPE_SECRET_KEY: 'sk_test_doodle_fake',
     STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
     STRIPE_PRICE_TEAM_MONTHLY: 'price_month',
   })
@@ -77,7 +77,7 @@ function activate(workspaceId: string) {
       },
     },
   })
-  const signature = new Stripe('sk_test_doop_fake').webhooks.generateTestHeaderString({
+  const signature = new Stripe('sk_test_doodle_fake').webhooks.generateTestHeaderString({
     payload,
     secret: WEBHOOK_SECRET,
   })

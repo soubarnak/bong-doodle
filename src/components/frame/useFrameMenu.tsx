@@ -61,7 +61,7 @@ export function useFrameMenu({
     const now = useStore.getState()
     const picks = now.selectedElement?.frameId === frame.id ? pickedSelectors(now) : []
     const selected = picks.length > 1 ? picks : []
-    void requestFrame(frame.id, 'doop:context-hit', { x: menuProbe.x, y: menuProbe.y, selected }).then((reply) => {
+    void requestFrame(frame.id, 'doodle:context-hit', { x: menuProbe.x, y: menuProbe.y, selected }).then((reply) => {
       const store = useStore.getState()
       const live = store.canvas?.frames.find((f) => f.id === frame.id)
       if (cancelled || menuProbe.request !== menuRequest.current || store.ctxMenu?.frameId !== frame.id) return

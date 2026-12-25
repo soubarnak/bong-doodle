@@ -1,14 +1,14 @@
-import { DESKTOP_SCHEME } from './desktopAuth'
+import { DESKTOP_SCHEME, isDesktopLink } from './desktopAuth'
 
 export const VIBE_SETUP_PATH = '/desktop/connect/vibe'
 
 type VibeBridge = {
-  __DOOP_VIBE_SETUP__?: boolean
+  __DOODLE_VIBE_SETUP__?: boolean
   __TAURI__?: { core?: { invoke: (command: string) => Promise<void> } }
 }
 
 const bridge = globalThis as VibeBridge
-export const canAddToVibe = () => bridge.__DOOP_VIBE_SETUP__ === true && !!bridge.__TAURI__?.core
+export const canAddToVibe = () => bridge.__DOODLE_VIBE_SETUP__ === true && !!bridge.__TAURI__?.core
 
 export async function addToVibe(): Promise<void> {
   if (!canAddToVibe()) throw new Error('Update Doodle Desktop to add Vibe directly, or use the manual setup below.')
@@ -46,7 +46,7 @@ export function vibeSetupTarget(link: string): string | null {
   try {
     const url = new URL(link)
     if (
-      url.protocol !== `${DESKTOP_SCHEME}:` ||
+      !isDesktopLink(url) ||
       url.host !== 'connect' ||
       url.pathname !== '/vibe' ||
       url.username ||

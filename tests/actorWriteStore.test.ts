@@ -162,7 +162,7 @@ const blank = (name: string) => {
 const page = (body: string, css = '') =>
   `<!doctype html><html><head><style>${css}</style></head><body>${body}</body></html>`
 const badgeMain = (id: string, label = 'badge-label') =>
-  `<span class="badge" data-doop-component="${id}"><i class="badge-dot"></i><b class="${label}" data-doop-prop="label">New</b></span>`
+  `<span class="badge" data-doodle-component="${id}"><i class="badge-dot"></i><b class="${label}" data-doodle-prop="label">New</b></span>`
 
 describe.skipIf(!!sqliteUnavailable)('a frame write prepared over a canvas actor’s store and over the server’s', () => {
   let mains: string
@@ -193,7 +193,7 @@ describe.skipIf(!!sqliteUnavailable)('a frame write prepared over a canvas actor
   })
 
   it('writes nested references out, a main that nests one included', () => {
-    const cardMain = `<article class="card" data-doop-component="${card}"><h3 data-doop-prop="title">Title</h3><div data-doop-slot="body"><p>Body</p></div><doop-use component="Badge" label="Open"></doop-use></article>`
+    const cardMain = `<article class="card" data-doodle-component="${card}"><h3 data-doodle-prop="title">Title</h3><div data-doodle-slot="body"><p>Body</p></div><doodle-use component="Badge" label="Open"></doodle-use></article>`
     write(
       mains,
       page(
@@ -204,11 +204,11 @@ describe.skipIf(!!sqliteUnavailable)('a frame write prepared over a canvas actor
     const result = write(
       screen,
       page(
-        '<main><doop-use component="Card" title="One"><p>Slot copy</p><doop-use component="Badge" label="In the slot"></doop-use></doop-use><doop-use component="Badge" label="Alone"></doop-use></main>',
+        '<main><doodle-use component="Card" title="One"><p>Slot copy</p><doodle-use component="Badge" label="In the slot"></doodle-use></doodle-use><doodle-use component="Badge" label="Alone"></doodle-use></main>',
       ),
     )
     expect(result.issues).toEqual([])
-    expect(result.html).not.toContain('<doop-use')
+    expect(result.html).not.toContain('<doodle-use')
     expect(result.html).toContain('In the slot')
   })
 
@@ -236,15 +236,15 @@ describe.skipIf(!!sqliteUnavailable)('a frame write prepared over a canvas actor
     const other = frame('Elsewhere')
     const result = write(other, page(`<main>${badgeMain(badge, 'badge-label strong wide')}</main>`))
     expect(result.changed).toEqual([])
-    expect(result.html).toContain(`data-doop-instance="${badge}"`)
-    expect(result.html).not.toContain('data-doop-component=')
+    expect(result.html).toContain(`data-doodle-instance="${badge}"`)
+    expect(result.html).not.toContain('data-doodle-component=')
     expect(defs().find((def) => def.id === badge)!.mainFrameId).toBe(mains)
   })
 
   it('reports a component the canvas does not have the same way', () => {
     const result = write(
       frame('Unknown'),
-      page('<main><doop-use component="Nowhere" label="x"></doop-use><p>Kept</p></main>'),
+      page('<main><doodle-use component="Nowhere" label="x"></doodle-use><p>Kept</p></main>'),
     )
     expect(result.issues.map((issue) => issue.code)).toEqual(['unknown_component'])
   })
@@ -258,12 +258,12 @@ describe.skipIf(!!sqliteUnavailable)('a frame write prepared over a canvas actor
   it('finds a main that stands inside what a stored reference carries, as the server does', () => {
     const panel = blank('Panel')
     const chip = blank('Chip')
-    const panelMain = `<section class="panel" data-doop-component="${panel}"><div class="panel-inner"><p>Static</p></div></section>`
+    const panelMain = `<section class="panel" data-doodle-component="${panel}"><div class="panel-inner"><p>Static</p></div></section>`
     write(mains, html(mains).replace('</body>', `${panelMain}</body>`))
     const holder = frame('Holder')
-    write(holder, page('<main><doop-use component="Panel"></doop-use></main>'))
+    write(holder, page('<main><doodle-use component="Panel"></doodle-use></main>'))
     /* a client rewrites what the instance holds, and what it puts there is Chip's main */
-    const chipMain = `<i class="chip" data-doop-component="${chip}">c</i>`
+    const chipMain = `<i class="chip" data-doodle-component="${chip}">c</i>`
     const rewritten = html(holder).replace(/<p[^>]*>Static<\/p>/, chipMain)
     expect(rewritten).not.toBe(html(holder))
     write(holder, rewritten)
@@ -272,58 +272,58 @@ describe.skipIf(!!sqliteUnavailable)('a frame write prepared over a canvas actor
     /* at rest the instance is a reference and the main is inside its overrides: the marker
        is there only as JSON inside an attribute, its quotes escaped twice over */
     const atRest = restingHtml(html(holder), defs())
-    expect(atRest).toContain('<doop-use')
-    expect(atRest).not.toContain(`data-doop-component="${chip}"`)
-    expect(atRest).toContain(`data-doop-component=\\&quot;${chip}\\&quot;`)
-    expect(html(holder)).toContain(`data-doop-component="${chip}"`)
+    expect(atRest).toContain('<doodle-use')
+    expect(atRest).not.toContain(`data-doodle-component="${chip}"`)
+    expect(atRest).toContain(`data-doodle-component=\\&quot;${chip}\\&quot;`)
+    expect(html(holder)).toContain(`data-doodle-component="${chip}"`)
     expect(new ActorWriteStore(mirrored(), canvas.id, SETTINGS).frameHoldsMain(holder, chip)).toBe(true)
     expect(new ActorWriteStore(mirrored(), canvas.id, SETTINGS).frameHoldsMain(holder, badge)).toBe(false)
 
     /* so a copy of that main pasted into another frame is an instance on both sides */
     const result = write(frame('Pasted'), page(`<main>${chipMain}</main>`))
     expect(result.changed).toEqual([])
-    expect(result.html).toContain(`data-doop-instance="${chip}"`)
+    expect(result.html).toContain(`data-doodle-instance="${chip}"`)
     expect(defs().find((def) => def.id === chip)!.mainFrameId).toBe(holder)
   })
 
   it('does not find a main in the slot of a reference that does not render, as the server does not', () => {
     const tag = blank('Tag')
-    const tagMain = `<i class="tag" data-doop-component="${tag}">t</i>`
+    const tagMain = `<i class="tag" data-doodle-component="${tag}">t</i>`
     const lost = frame('Lost')
     /* stored: a reference to a component the canvas does not have, with Tag's main in its slot */
-    const stored = `<main><doop-use component="cgone00000" id="abc123">${tagMain}</doop-use></main>`
+    const stored = `<main><doodle-use component="cgone00000" id="abc123">${tagMain}</doodle-use></main>`
     /* the server holds that frame as it reads it: the reference a placeholder */
     actions.updateFrame(lost, { html: wakingHtml(stored, defs(), 'test') }, human)
     store.saveComponent(canvas.id, { ...defs().find((def) => def.id === tag)!, mainFrameId: lost })
-    expect(html(lost)).toContain('data-doop-lost-use')
-    expect(html(lost)).not.toContain(`data-doop-component="${tag}"`)
+    expect(html(lost)).toContain('data-doodle-lost-use')
+    expect(html(lost)).not.toContain(`data-doodle-component="${tag}"`)
     /* while what is stored has the main's marker as written, in the reference's slot */
-    expect(restingHtml(html(lost), defs())).toContain(`data-doop-component="${tag}"`)
+    expect(restingHtml(html(lost), defs())).toContain(`data-doodle-component="${tag}"`)
     expect(new ActorWriteStore(mirrored(), canvas.id, SETTINGS).frameHoldsMain(lost, tag)).toBe(false)
 
     /* so Tag's main is nowhere to be found, and one written to another frame is the main */
     const result = write(frame('Claims'), page(`<main>${tagMain}</main>`))
     expect(result.changed.map((def) => def.id)).toEqual([tag])
-    expect(result.html).toContain(`data-doop-component="${tag}"`)
+    expect(result.html).toContain(`data-doodle-component="${tag}"`)
   })
 
   it('finds a main in a frame that also holds a reference it cannot render, as the server does', () => {
     const solo = blank('Solo')
-    const soloMain = `<i class="solo" data-doop-component="${solo}">s</i>`
+    const soloMain = `<i class="solo" data-doodle-component="${solo}">s</i>`
     const home = frame('Home')
     write(home, page(`<main>${soloMain}</main>`))
     expect(defs().find((def) => def.id === solo)!.mainFrameId).toBe(home)
     /* the server holds the frame as it reads it: the main, and a placeholder for the lost reference */
-    const placeholder = wakingHtml('<doop-use component="cgone00000" id="abc999"></doop-use>', defs(), 'test')
+    const placeholder = wakingHtml('<doodle-use component="cgone00000" id="abc999"></doodle-use>', defs(), 'test')
     actions.updateFrame(home, { html: html(home).replace('</main>', `${placeholder}</main>`) }, human)
-    expect(html(home)).toContain('data-doop-lost-use')
+    expect(html(home)).toContain('data-doodle-lost-use')
     expect(defs().find((def) => def.id === solo)!.mainFrameId).toBe(home)
-    expect(restingHtml(html(home), defs())).toContain('<doop-use component="cgone00000"')
+    expect(restingHtml(html(home), defs())).toContain('<doodle-use component="cgone00000"')
     /* a copy of the main pasted elsewhere is an instance on both sides: the frame is looked
        into as it is shown, and one reference that cannot render does not stop that */
     const result = write(frame('Copy'), page(`<main>${soloMain}</main>`))
     expect(result.changed).toEqual([])
-    expect(result.html).toContain(`data-doop-instance="${solo}"`)
+    expect(result.html).toContain(`data-doodle-instance="${solo}"`)
     expect(defs().find((def) => def.id === solo)!.mainFrameId).toBe(home)
   })
 })
@@ -389,8 +389,8 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
     const first = new ActorWriteStore(base, 'canvas', SETTINGS)
     first.saveComponent(definition(2))
     first.saveComponent({ ...definition(0), id: 'cother0000', name: 'Other' })
-    const behind = '<b data-doop-instance="cabcdefghi" data-doop-rev="1" data-doop-id="abc123">1</b>'
-    frameRow(base, 'styled', `<main><style data-doop-component-css="cabcdefghi">b{}</style>${behind}</main>`)
+    const behind = '<b data-doodle-instance="cabcdefghi" data-doodle-rev="1" data-doodle-id="abc123">1</b>'
+    frameRow(base, 'styled', `<main><style data-doodle-component-css="cabcdefghi">b{}</style>${behind}</main>`)
     const store = new ActorWriteStore(base, 'canvas', SETTINGS)
     /* a component's stylesheet block is no main's marker */
     expect(store.frameHoldsMain('styled', 'cabcdefghi')).toBe(false)
@@ -413,19 +413,19 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
   it('says no without rendering only a frame that does not name the component, and asks the rendered frame otherwise', () => {
     const base = actorDatabase()
     new ActorWriteStore(base, 'canvas', SETTINGS).saveComponent(definition(1))
-    const use = '<doop-use component="cabcdefghi" id="abc123"></doop-use>'
-    frameRow(base, 'without', '<main><b data-doop-component="cother0000">x</b><p>plain</p></main>')
-    frameRow(base, 'named', `<main>${use}<b data-doop-component="cother0000">x</b></main>`)
-    frameRow(base, 'plain', `<main>${use}<b data-doop-component="cabcdefghi">now</b></main>`)
+    const use = '<doodle-use component="cabcdefghi" id="abc123"></doodle-use>'
+    frameRow(base, 'without', '<main><b data-doodle-component="cother0000">x</b><p>plain</p></main>')
+    frameRow(base, 'named', `<main>${use}<b data-doodle-component="cother0000">x</b></main>`)
+    frameRow(base, 'plain', `<main>${use}<b data-doodle-component="cabcdefghi">now</b></main>`)
     frameRow(
       base,
       'entity',
-      `<main><doop-use component="cabcdefghi" id="abc124" title="&lt;b data-doop-component=&quot;cabcdefghi&quot;&gt;"></doop-use></main>`,
+      `<main><doodle-use component="cabcdefghi" id="abc124" title="&lt;b data-doodle-component=&quot;cabcdefghi&quot;&gt;"></doodle-use></main>`,
     )
     frameRow(
       base,
       'json',
-      `<main><doop-use component="cabcdefghi" id="abc125" overrides="{&quot;x&quot;:&quot;&lt;b data-doop-component=\\&quot;cabcdefghi\\&quot;&gt;&quot;}"></doop-use></main>`,
+      `<main><doodle-use component="cabcdefghi" id="abc125" overrides="{&quot;x&quot;:&quot;&lt;b data-doodle-component=\\&quot;cabcdefghi\\&quot;&gt;&quot;}"></doodle-use></main>`,
     )
     const store = new ActorWriteStore(base, 'canvas', SETTINGS)
     expect(renders(() => expect(store.frameHoldsMain('without', 'cabcdefghi')).toBe(false))).toBe(0)
@@ -446,7 +446,7 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
     frameRow(
       db,
       'mains',
-      '<main><b data-doop-component="cabcdefghi">now</b><doop-use component="cabcdefghi" id="abc123"></doop-use></main>',
+      '<main><b data-doodle-component="cabcdefghi">now</b><doodle-use component="cabcdefghi" id="abc123"></doodle-use></main>',
     )
     /* kept with the actor's definitions, which every write is handed */
     const definitions = new ActorDefinitions(db)
@@ -486,7 +486,7 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
     frameRow(
       db,
       'frame',
-      '<main><doop-use component="cabcdefghi" id="abc123"></doop-use><b data-doop-component="cabcdefghi">x</b></main>',
+      '<main><doodle-use component="cabcdefghi" id="abc123"></doodle-use><b data-doodle-component="cabcdefghi">x</b></main>',
     )
     const definitions = new ActorDefinitions(db)
     const store = new ActorWriteStore(db, 'canvas', SETTINGS, { definitions })
@@ -495,8 +495,8 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
        out once */
     expect(renders(() => expect(store.frameHoldsMain('frame', 'cabcdefghi')).toBe(true))).toBe(1)
     expect(renders(() => expect(store.frameHoldsMain('frame', 'cabcdefghi')).toBe(true))).toBe(0)
-    expect(renders(() => expect(store.readHtml('frame')).toContain('data-doop-lost-use'))).toBe(1)
-    expect(renders(() => expect(store.readHtml('frame')).not.toContain('<doop-use'))).toBe(0)
+    expect(renders(() => expect(store.readHtml('frame')).toContain('data-doodle-lost-use'))).toBe(1)
+    expect(renders(() => expect(store.readHtml('frame')).not.toContain('<doodle-use'))).toBe(0)
     /* and so is a refusal: the same one, again */
     const refusal = () => {
       try {
@@ -518,9 +518,9 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
     frameRow(
       db,
       'mains',
-      '<main><b data-doop-component="cabcdefghi">now</b><doop-use component="cgone00000" id="abc123"></doop-use></main>',
+      '<main><b data-doodle-component="cabcdefghi">now</b><doodle-use component="cgone00000" id="abc123"></doodle-use></main>',
     )
-    frameRow(db, 'plain', '<main><b data-doop-component="cabcdefghi">now</b></main>')
+    frameRow(db, 'plain', '<main><b data-doodle-component="cabcdefghi">now</b></main>')
     const definitions = new ActorDefinitions(db)
     const refusal = (store: ActorWriteStore) => {
       try {
@@ -552,7 +552,7 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
     frameRow(
       base,
       'behind',
-      '<main><b data-doop-instance="cabcdefghi" data-doop-rev="1" data-doop-id="abc123">1</b></main>',
+      '<main><b data-doodle-instance="cabcdefghi" data-doodle-rev="1" data-doodle-id="abc123">1</b></main>',
     )
     /* the definitions read; a definition's earlier states, asked for mid-render, do not */
     const { db } = watched(base, (sql) => sql.includes('from "component_revisions"'))
@@ -588,7 +588,7 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
     frameRow(
       base,
       'mains',
-      '<main><b data-doop-component="cabcdefghi">now</b><doop-use component="cabcdefghi" id="abc123"></doop-use></main>',
+      '<main><b data-doodle-component="cabcdefghi">now</b><doodle-use component="cabcdefghi" id="abc123"></doodle-use></main>',
     )
     const { db, count } = watched(base)
     const store = new ActorWriteStore(db, 'canvas', SETTINGS)
@@ -600,7 +600,7 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
     /* no definition's earlier states were read for it, and the frame is rendered once for both */
     expect(count('"component_revisions"')).toBe(0)
     const rendered = store.frameHtml('mains')
-    expect(rendered).not.toContain('<doop-use')
+    expect(rendered).not.toContain('<doodle-use')
     expect(store.frameHtml('mains')).toBe(rendered)
     expect(count('from "frames"')).toBe(1)
   })
@@ -610,14 +610,14 @@ describe.skipIf(!!sqliteUnavailable)('a canvas actor’s write store', () => {
     new ActorWriteStore(db, 'canvas', SETTINGS).saveComponent(definition(1))
     /* a main beside a reference to a component the canvas does not have */
     const stored =
-      '<main><b data-doop-component="cabcdefghi">now</b><doop-use component="cgone00000" id="abc123"></doop-use></main>'
+      '<main><b data-doodle-component="cabcdefghi">now</b><doodle-use component="cgone00000" id="abc123"></doodle-use></main>'
     frameRow(db, 'mains', stored)
     const store = new ActorWriteStore(db, 'canvas', SETTINGS)
     expect(() => store.frameHtml('mains')).toThrow(UnrenderableFrameError)
     expect(() => rederiveFromMains(store, 'mains', new Set(['cabcdefghi']), 'Ada')).toThrow(/cannot be rendered whole/)
     expect(store.saved).toEqual([])
     /* a reader is still shown it, the reference as a placeholder, and the main is found */
-    expect(store.readHtml('mains')).toContain('data-doop-lost-use')
+    expect(store.readHtml('mains')).toContain('data-doodle-lost-use')
     expect(store.frameHoldsMain('mains', 'cabcdefghi')).toBe(true)
   })
 })

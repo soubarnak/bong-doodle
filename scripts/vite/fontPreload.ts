@@ -18,7 +18,7 @@ const PRELOADED_FONT = 'inter-latin-wght-normal.woff2'
 export function fontPreload(): Plugin {
   let base = '/'
   return {
-    name: 'doop:font-preload',
+    name: 'doodle:font-preload',
     apply: 'build',
     configResolved(config) {
       base = config.base

@@ -49,7 +49,7 @@ export function postTextState(): void {
   TEXT_FORMAT_COMMANDS.forEach((command) => {
     state[command] = document.queryCommandState(command)
   })
-  postToEditor({ type: 'doop:text-state', state })
+  postToEditor({ type: 'doodle:text-state', state })
   // The Design panel shows the selected run's styles: tell it when the run changes.
   const key = range.collapsed
     ? ''
@@ -62,7 +62,7 @@ export function postTextState(): void {
       range.endOffset
   if (key !== lastTextSelection) {
     lastTextSelection = key
-    postToEditor({ type: 'doop:text-selection' })
+    postToEditor({ type: 'doodle:text-selection' })
   }
 }
 

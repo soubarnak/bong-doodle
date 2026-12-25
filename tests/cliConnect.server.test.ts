@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createHash } from 'node:crypto'
 import { Client, startServer, type Server } from './harness.ts'
 
-/* The doop CLI's browser sign-in (server/cliConnect.ts) against the real server: the signed-in
+/* The doodle CLI's browser sign-in (server/cliConnect.ts) against the real server: the signed-in
    approval, and the one-time trade of the code and its verifier for an agent key. */
 
 let server: Server
@@ -60,7 +60,7 @@ describe('cli connect', () => {
 
     /* the key is an ordinary agent key, named after the machine */
     const listed = (await (await owner.get('/api/agent-keys')).json()) as { name: string }[]
-    expect(listed.map((entry) => entry.name)).toContain('doop CLI on test machine')
+    expect(listed.map((entry) => entry.name)).toContain('doodle CLI on test machine')
     const mcp = await post(
       '/mcp',
       { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_profile', arguments: {} } },
@@ -82,7 +82,7 @@ describe('cli connect', () => {
   })
 })
 
-/* `doop login --device` (RFC 8628): the CLI starts a sign-in with no credential, the person
+/* `doodle login --device` (RFC 8628): the CLI starts a sign-in with no credential, the person
    types its user code on the page and approves, and the CLI's poll is answered with a key. */
 describe('cli device sign-in', () => {
   interface Grant {
@@ -130,7 +130,7 @@ describe('cli device sign-in', () => {
     expect(body.key).toMatch(/^dpk_/)
     expect(body.user).toEqual({ name: 'CLI Person', email: 'cli-connect@test.dev' })
     const listed = (await (await owner.get('/api/agent-keys')).json()) as { name: string }[]
-    expect(listed.map((entry) => entry.name)).toContain('doop CLI on build box')
+    expect(listed.map((entry) => entry.name)).toContain('doodle CLI on build box')
 
     expect(await poll(grant)).toMatchObject({ status: 400, body: { error: 'expired_token' } })
   })

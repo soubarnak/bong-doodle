@@ -423,10 +423,10 @@ export interface State {
   setStream(frameId: string, actor: StreamActor | null): void
 }
 
-const LAYERS_OPEN_KEY = 'doop:layers-open'
+const LAYERS_OPEN_KEY = 'doodle:layers-open'
 /* the key predates the Inspector sharing the flag: kept so a closed panel stays closed */
-const PROPERTIES_CLOSED_KEY = 'doop:element-panel-closed'
-const RULERS_KEY = 'doop:rulers'
+const PROPERTIES_CLOSED_KEY = 'doodle:element-panel-closed'
+const RULERS_KEY = 'doodle:rulers'
 /* Allow time to render and verify a large export before clearing the notice. */
 const BUSY_NOTICE_MAX_MS = 5 * 60_000
 

@@ -70,7 +70,7 @@ describe('reuse notes on frame writes', () => {
     const reuse = notes.filter((note) => note.startsWith('REUSE:'))
     expect(reuse).toHaveLength(1)
     expect(reuse[0]).toContain('3 blocks in this frame share one structure')
-    expect(reuse[0]).toContain('then replace each other copy with <doop-use component=')
+    expect(reuse[0]).toContain('then replace each other copy with <doodle-use component=')
     expect(reuse[0]).toContain('in edit_frame_html')
     expect(reuse[0]).not.toContain('replace_matching')
   })
@@ -95,7 +95,7 @@ describe('reuse notes on frame writes', () => {
     const canvasId = canvasWithTokens()
     /* the frame names the token; the managed block it gets holds the literal */
     expect(write(canvasId, page(`<h1 style="color:var(--color-ink)">Hi</h1>`))).toEqual([])
-    expect(renderedHtml(store.getCanvas(canvasId)!.frames.at(-1)!.id)).toContain('data-doop-tokens')
+    expect(renderedHtml(store.getCanvas(canvasId)!.frames.at(-1)!.id)).toContain('data-doodle-tokens')
   })
 
   it('flags a palette declared on :root, and a token redefined there', () => {
@@ -185,13 +185,13 @@ describe('reuse inside components', () => {
       auto_props: false,
     })
     expect(created.note).toContain('3 elements inside “Sidebar” share one structure')
-    expect(created.note).toContain('update_component “Sidebar” with a <doop-use> for each')
+    expect(created.note).toContain('update_component “Sidebar” with a <doodle-use> for each')
     expect(created.note).toContain('auto_props=false')
     /* built from nested instances, the same main says nothing */
     await run('create_component', { name: 'NavItem', html: row('Overview', '12'), css: '.nav-item{display:flex}' })
     const nested = await run('create_component', {
       name: 'Rail',
-      html: `<aside class="rail"><doop-use component="NavItem"></doop-use><doop-use component="NavItem"></doop-use><doop-use component="NavItem"></doop-use></aside>`,
+      html: `<aside class="rail"><doodle-use component="NavItem"></doodle-use><doodle-use component="NavItem"></doodle-use><doodle-use component="NavItem"></doodle-use></aside>`,
       css: '.rail{display:flex}',
     })
     expect(nested.note).not.toContain('REUSE')
@@ -244,7 +244,10 @@ describe('the component system notes', () => {
     await componentOn(canvasId, 'Badge', '<span class="badge">New</span>')
     const ignored = systemNotes(write(canvasId, screen))
     expect(ignored).toEqual([expect.stringContaining('components are Button, Badge, and this screen uses none')])
-    const composed = screen.replace('<button class="btn">Start</button>', '<doop-use component="Button"></doop-use>')
+    const composed = screen.replace(
+      '<button class="btn">Start</button>',
+      '<doodle-use component="Button"></doodle-use>',
+    )
     expect(systemNotes(write(canvasId, composed))).toEqual([])
   })
 
@@ -255,7 +258,9 @@ describe('the component system notes', () => {
       systemNotes(write(canvasId, page('<h1>Summer sale</h1><p>Up to 40% off</p><img src="/a/x.jpg" alt="">'))),
     ).toEqual([])
     /* a shape drawn on the canvas */
-    expect(systemNotes(write(canvasId, screen.replace('<body>', '<body data-doop-canvas-element="true">')))).toEqual([])
+    expect(systemNotes(write(canvasId, screen.replace('<body>', '<body data-doodle-canvas-element="true">')))).toEqual(
+      [],
+    )
     /* a small write, not a review */
     expect(systemNotes(write(canvasId, screen, false))).toEqual([])
     /* a demo frame */

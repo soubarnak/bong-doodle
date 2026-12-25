@@ -24,7 +24,7 @@ describe.skipIf(!findBrowserPath())('frame runtime: styles a design script made'
     await page.waitForFunction(
       () =>
         (window as unknown as Fixture).testReady &&
-        (window as unknown as Fixture).messages.some((m) => m.type === 'doop:frame-ready'),
+        (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:frame-ready'),
       { timeout: 60_000 },
     )
   }, 60_000)
@@ -32,13 +32,13 @@ describe.skipIf(!findBrowserPath())('frame runtime: styles a design script made'
   async function render(html: string): Promise<void> {
     const reqId = `req-${++seq}`
     await page.evaluate((message) => document.querySelector('iframe')!.contentWindow!.postMessage(message, '*'), {
-      type: 'doop:html',
+      type: 'doodle:html',
       html,
       reqId,
     })
     await page.waitForFunction(
       (reqId) =>
-        (window as unknown as Fixture).messages.some((m) => m.type === 'doop:html-result' && m.reqId === reqId),
+        (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:html-result' && m.reqId === reqId),
       {},
       reqId,
     )
@@ -157,7 +157,7 @@ describe.skipIf(!findBrowserPath())('frame runtime: styles a design script made'
   it('leaves them out of the document an edit saves', async () => {
     await render(DESIGN)
     await page.evaluate((message) => document.querySelector('iframe')!.contentWindow!.postMessage(message, '*'), {
-      type: 'doop:edit',
+      type: 'doodle:edit',
       on: true,
     })
     const frame = page.frames().find((f) => f !== page.mainFrame())!
@@ -167,12 +167,12 @@ describe.skipIf(!findBrowserPath())('frame runtime: styles a design script made'
       ;(window as unknown as Fixture).messages = []
     })
     await page.evaluate((message) => document.querySelector('iframe')!.contentWindow!.postMessage(message, '*'), {
-      type: 'doop:edit',
+      type: 'doodle:edit',
       on: false,
     })
-    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doop:edited'))
+    await page.waitForFunction(() => (window as unknown as Fixture).messages.some((m) => m.type === 'doodle:edited'))
     const saved = await page.evaluate(
-      () => (window as unknown as Fixture).messages.find((m) => m.type === 'doop:edited')!.html!,
+      () => (window as unknown as Fixture).messages.find((m) => m.type === 'doodle:edited')!.html!,
     )
     expect(saved).toContain('edited')
     expect(saved).not.toContain('<style id="gen"')

@@ -94,11 +94,11 @@ export function useFrameSelection({
 
   /** Hit-test the document for the probe; only the latest probe's answer
    *  lands (cancelProbe drops the one in flight). */
-  function askProbe(at: FrameRequests['doop:probe']['send'], selectedIds = useStore.getState().selectedIds) {
+  function askProbe(at: FrameRequests['doodle:probe']['send'], selectedIds = useStore.getState().selectedIds) {
     const request = ++probeReq.current
     const win = iframeRef.current?.contentWindow
     if (!win) return
-    void askFrameWindow(win, 'doop:probe', at).then((reply) => {
+    void askFrameWindow(win, 'doodle:probe', at).then((reply) => {
       /* A click in another frame can change the selection while this
          frame's timer or request is pending, without cancelling its probe. */
       if (!reply || request !== probeReq.current || selectedIds !== useStore.getState().selectedIds) return
@@ -258,7 +258,7 @@ export function useFrameSelection({
     selectSel.current = wantedSel
     const win = iframeRef.current?.contentWindow
     if (!win) return
-    void askFrameWindow(win, 'doop:select', { selector: wantedSel }).then((reply) => {
+    void askFrameWindow(win, 'doodle:select', { selector: wantedSel }).then((reply) => {
       if (!reply || request !== selectReq.current) return
       /* the answer is only acted on while the asked-for element is still
          the live selection — a surface click in the meantime has moved on */

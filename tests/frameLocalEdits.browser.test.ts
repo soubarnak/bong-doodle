@@ -86,6 +86,31 @@ describe.skipIf(!findBrowserPath())('local frame edits', () => {
     expect(saved.html).toContain('Remote text')
   })
 
+  it('starts a fresh document when a script changes, and that one still saves edits', async () => {
+    const first = await seedFrame()
+    const scripted = (color: string) =>
+      saved.html.replace('</body>', `<script>document.body.style.background = '${color}'</script></body>`)
+    const plain = saved.html
+    const show = async (html: string) => {
+      saved = { ...saved, html }
+      await page.evaluate((next) => window.elementPanelHarness.remote(next), saved)
+    }
+    await show(scripted('red'))
+    await first.waitForFunction(() => document.body.style.background === 'red')
+    saved.html = plain
+    await show(scripted('blue'))
+    const background = async () => {
+      const frame = await (await page.$('iframe'))?.contentFrame()
+      return frame?.evaluate(() => document.body?.style.background).catch(() => undefined)
+    }
+    await expect.poll(background).toBe('blue')
+    expect(await page.$$('iframe')).toHaveLength(1)
+    await page.evaluate(() => window.elementPanelHarness.geometry('#target', { kind: 'rotate', value: 20 }))
+    await expect.poll(() => saved.html).toContain('rotate: 20deg')
+    expect(saved.html).toContain("'blue'")
+    expect(await background()).toBe('blue')
+  })
+
   it('does not replay locally saved HTML, but still renders undo', async () => {
     const frame = await seedFrame()
     await page.evaluate(() => window.elementPanelHarness.select('#target'))

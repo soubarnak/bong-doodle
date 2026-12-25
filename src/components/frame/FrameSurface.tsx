@@ -57,7 +57,7 @@ export function FrameSurface({
   remoteEditor,
 }: SurfaceProps) {
   const standalone = isCanvasElement(frame.html)
-  const { homeRef, runtimeReady, syncCursor, bleed, problems, shownHtml } = frameDocument
+  const { homeRef, generation, runtimeReady, syncCursor, bleed, problems, shownHtml } = frameDocument
   // Drop excess density before the first document if the camera zoomed out
   // during startup. Zooming in after placement waits for the camera to settle.
   useLayoutEffect(() => {
@@ -68,13 +68,22 @@ export function FrameSurface({
     if (Number(iframe.style.zoom) > density) setFrameDensity(iframe, density)
   }, [homeRef, iframeRef, runtimeReady])
 
+  // A fresh document takes the place of a sharp one: it starts as sharp, rather
+  // than blurred until the camera next settles.
+  useLayoutEffect(() => {
+    const iframe = iframeRef.current
+    const { zoom } = useCamera.getState().viewport
+    if (generation > 0 && FRAME_DOCUMENTS_TAKE_ZOOM_AS_DENSITY && iframe && zoom > 1)
+      setFrameDensity(iframe, layoutZoomFor(zoom, MAX_ZOOM))
+  }, [iframeRef, generation])
+
   // The backing layer is only valid for this exact document and size.
   useLayoutEffect(() => {
     const iframe = iframeRef.current
     return () => {
       if (iframe) discardZoomPreview(iframe)
     }
-  }, [iframeRef, frameDocument.runtimeDocument, frame.html, frame.width, frame.height, editing])
+  }, [iframeRef, generation, frameDocument.runtimeDocument, frame.html, frame.width, frame.height, editing])
   const { dragging, imageDrag, dropTarget, duping, dupKeyHeld } = drag
   const { linkHovered, startLink, finishLink, cancelLink, isLinkClick } = links
   const { onPointerMove, leaveHover, onCameraMove } = inspection
@@ -215,6 +224,7 @@ export function FrameSurface({
           style={{ left: -bleed, top: -bleed, ...(bleed ? { pointerEvents: 'none' } : null) }}
         >
           <iframe
+            key={generation}
             ref={iframeRef}
             className="relative block border-none bg-transparent"
             data-bleed={bleed || undefined}

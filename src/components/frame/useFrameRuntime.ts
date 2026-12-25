@@ -40,6 +40,18 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
   const [problems, setProblems] = useState<FrameProblem[]>([])
   /* Private to the bootstrap runtime, established before the first design renders. */
   const runtimePort = useRef<MessagePort | null>(null)
+  /* which iframe element the frame is on: a new key gives the design a fresh document */
+  const [generation, setGeneration] = useState(0)
+  const replaced = useRef<Window | null>(null)
+  const startFresh = useEffectEvent(() => {
+    replaced.current = iframeRef.current?.contentWindow ?? null
+    unpark(homeRef.current)
+    runtimePort.current?.close()
+    runtimePort.current = null
+    setProblems([])
+    setRuntimeReady(false)
+    setGeneration((n) => n + 1)
+  })
 
   const saveEdit = useEffectEvent(onEdit)
   const resetDocument = useEffectEvent(onReady)
@@ -83,6 +95,7 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
           saveEdit(relay.html, relay.discrete === true, typeof relay.edit === 'number' ? relay.edit : null)
         return
       }
+      if (relay?.event === 'stale') return startFresh()
       if (relay?.event === 'settled') {
         if (typeof relay.reqId === 'number') finishFrameSettle(iframe.contentWindow, relay.reqId)
         return
@@ -141,6 +154,8 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
     const frameWindow = () => iframeRef.current?.contentWindow
     const unsubscribe = onFrameMessage(frameWindow, (message) => {
       const win = frameWindow()
+      /* the old document can still speak until its iframe is gone; a new port is not for it */
+      if (win && win === replaced.current) return
       if (message.type === 'doop:frame-ready' && win) {
         /* a fresh document wears no canvas cursor yet: forget what the last
            one was sent, and send it once the first render has settled (the
@@ -188,5 +203,5 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
     return () => unregisterFrameWindow(frame.id, win)
   }, [runtimeReady, frame.id, iframeRef])
 
-  return { homeRef, runtimeReady, bleed, problems, syncCursor }
+  return { homeRef, generation, runtimeReady, bleed, problems, syncCursor }
 }

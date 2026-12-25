@@ -86,8 +86,9 @@ export interface FrameRequests {
     send: { selector: string; phase: 'begin' | 'commit' | 'cancel'; followers: string[] }
     reply: { info: ElementInfo | null }
   }
-  /** show this document; `basis` is the edit a document built from one of the runtime's own was made from */
-  'doop:html': { send: { html: string; basis?: number }; reply: { outdated?: true } }
+  /** show this document; `basis` is the edit a document built from one of the runtime's own was made from.
+   *  `stale`: a script that already ran here changed, so only a fresh frame document can show it */
+  'doop:html': { send: { html: string; basis?: number }; reply: { outdated?: true; stale?: true } }
   /** with `selectors`, whole layers (answered with their selectors afterwards); without, the edited text's selection */
   'doop:text-format': {
     send: { command: TextFormatCommand; selectors?: string[] }
@@ -267,3 +268,5 @@ export type RuntimePortMessage =
   | { event: 'side-button'; direction: SideButtonStep }
   /** `doop:settle` answered, after the saves it waited for */
   | { event: 'settled'; reqId: ReqId | undefined }
+  /** the design's scripts changed under it: this document cannot show it, and a fresh one is needed */
+  | { event: 'stale' }

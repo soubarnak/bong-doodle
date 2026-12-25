@@ -10,7 +10,7 @@ import { clearTimeout, requestAnimationFrame, setTimeout } from './timers'
    defined`) and a 3D design stayed blank. */
 
 /** set on every script the runtime has swapped in, so an edit does not run it again */
-const RAN = 'data-v-ran'
+export const RAN = 'data-v-ran'
 
 /** the types a browser runs as a classic script; anything else unknown is data to it */
 const CLASSIC = /^((text|application)\/(x-)?(java|ecma)script|text\/(javascript1\.[0-5]|jscript|livescript))$/
@@ -53,13 +53,57 @@ function isWaiting(script: HTMLScriptElement): boolean {
   return script.isConnected && !script.hasAttribute(RAN)
 }
 
+/** a script's attributes and text: two alike are the same script to an edit */
+export function scriptKey(script: HTMLScriptElement): string {
+  const attributes = [...script.attributes].filter((a) => a.name !== RAN).map((a) => `${a.name}=${a.value}`)
+  return attributes.sort().join('\n') + '\n\n' + script.textContent
+}
+
+/** how many of each script (by `scriptKey`) this document has run or read */
+const started = new Map<string, number>()
+let anyRan = false
+
+/** whether a script of the design has run in this document */
+export function scriptsRan(): boolean {
+  return anyRan
+}
+
+function countKeys(scripts: Iterable<HTMLScriptElement>): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const script of scripts) counts.set(scriptKey(script), (counts.get(scriptKey(script)) ?? 0) + 1)
+  return counts
+}
+
+/** Whether `doc` changes or drops a script that has already run here (or one that such a script may have read). */
+export function outlivesScripts(doc: Document): boolean {
+  if (!anyRan) return false
+  const next = countKeys(doc.scripts)
+  for (const [key, count] of started) if ((next.get(key) ?? 0) < count) return true
+  return false
+}
+
+/* A script that took itself out of the document, or whose element an edit
+   replaced, comes back with the design's HTML. It has run already. */
+function skipFinished(waiting: HTMLScriptElement[]): HTMLScriptElement[] {
+  const present = countKeys(document.querySelectorAll<HTMLScriptElement>(`script[${RAN}]`))
+  return waiting.filter((script) => {
+    const key = scriptKey(script)
+    const seen = present.get(key) ?? 0
+    if (seen >= (started.get(key) ?? 0)) return true
+    present.set(key, seen + 1)
+    script.setAttribute(RAN, '1')
+    return false
+  })
+}
+
 /* A fresh copy in the script's place: a cloned or imported script never runs. */
 function start(old: HTMLScriptElement, when: Timing): void {
   const script = document.createElement('script')
   for (const attr of old.attributes) script.setAttribute(attr.name, attr.value)
   script.textContent = old.textContent
   script.setAttribute(RAN, '1')
-  if (when !== 'inert') unannounced = true
+  started.set(scriptKey(script), (started.get(scriptKey(script)) ?? 0) + 1)
+  if (when !== 'inert') anyRan = unannounced = true
   if (when !== 'inert' && when !== 'inline') {
     /* A script a page adds is async unless told otherwise. Several told so
        load side by side and still run in the order they were added. */
@@ -105,9 +149,8 @@ function run(): void {
 
 /** Run what the last render brought in, without starting again what already ran. */
 export function runScripts(): void {
-  queue = [...document.querySelectorAll<HTMLScriptElement>(`script:not([${RAN}]):not([data-v-boot])`)].filter(
-    (script) => script !== replayScript,
-  )
+  const waiting = document.querySelectorAll<HTMLScriptElement>(`script:not([${RAN}]):not([data-v-boot])`)
+  queue = skipFinished([...waiting].filter((script) => script !== replayScript))
   run()
 }
 

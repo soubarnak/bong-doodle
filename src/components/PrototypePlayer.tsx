@@ -1235,6 +1235,8 @@ function ProtoScreen({
 }) {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const [booted, setBooted] = useState(false)
+  /* which iframe element the screen is on: a design whose scripts changed starts again in a fresh one */
+  const [generation, setGeneration] = useState(0)
   /* each document the runtime has shown: comment pins are located again */
   const [rendered, setRendered] = useState(0)
   const [shown, setShown] = useState(false)
@@ -1256,16 +1258,25 @@ function ProtoScreen({
        before the design's HTML: a later one could be a design script's,
        asking for a port of its own. */
     let port: MessagePort | null = null
+    /* the old document can still speak until its iframe is gone */
+    let replaced: Window | null = null
     function onPortMessage(ev: MessageEvent) {
       const relay = ev.data as RuntimePortMessage | undefined
       if (relay?.event === 'prototype-fullscreen') return latest.current.onFullScreen()
+      if (relay?.event === 'stale') {
+        replaced = screenWindow() ?? null
+        setBooted(false)
+        setShown(false)
+        setGeneration((n) => n + 1)
+        return
+      }
       if (relay?.event !== 'side-button') return
       if (relay.direction === 'back' || relay.direction === 'forward') latest.current.onSideButton(relay.direction)
     }
     const screenWindow = () => iframeRef.current?.contentWindow
     const unsubscribe = onFrameMessage(screenWindow, (data) => {
       const win = screenWindow()
-      if (!win) return
+      if (!win || win === replaced) return
       if (data.type === 'doop:frame-ready') {
         if (!port) {
           const channel = new MessageChannel()
@@ -1293,7 +1304,7 @@ function ProtoScreen({
       port?.close()
       latest.current.register(key, null)
     }
-  }, [entry.key])
+  }, [entry.key, generation])
 
   /* a screen on a page this browser has not read waits for that page, so it
      never shows a blank or old copy of the frame; the page is kept here and in
@@ -1332,6 +1343,7 @@ function ProtoScreen({
   return (
     <div className="relative overflow-hidden bg-white" style={box}>
       <iframe
+        key={generation}
         ref={iframeRef}
         className="block border-none bg-white"
         title={frame.name}

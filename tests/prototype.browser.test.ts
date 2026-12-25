@@ -164,6 +164,20 @@ describe.skipIf(!findBrowserPath())('prototype player', { timeout: 30_000 }, () 
     await page.waitForFunction(() => !document.querySelector('[data-proto-overlay]'))
   })
 
+  it('starts a screen again when its script changes, with its triggers on', async () => {
+    const scripted = (label: string) =>
+      doc(`<button id="go" data-doop-on="click" data-doop-action="navigate:detail">Open</button>
+           <script>document.getElementById('go').title = '${label}'</script>`)
+    const canvas = { ...CANVAS, frames: [{ ...CANVAS.frames[0]!, html: scripted('one') }, ...CANVAS.frames.slice(1)] }
+    await page.evaluate((canvas) => (window as unknown as Fixture).seed(canvas), canvas)
+    await page.evaluate(() => (window as unknown as Fixture).play('home'))
+    await (await screen('home')).waitForSelector('#go[title="one"]')
+    await page.evaluate((html) => (window as unknown as Fixture).editFrame('home', html), scripted('two'))
+    const title = async () => (await screen('home')).$eval('#go', (el) => (el as HTMLElement).title).catch(() => '')
+    await expect.poll(title).toBe('two')
+    await clickUntil(await screen('home'), '#go', async () => (await current()) === 'DETAIL')
+  })
+
   it('re-renders a frame edited live and flashes hotspots on a miss', async () => {
     await page.evaluate((canvas) => (window as unknown as Fixture).seed(canvas), CANVAS)
     await page.evaluate(() => (window as unknown as Fixture).play('home'))

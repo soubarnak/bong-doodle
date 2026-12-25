@@ -111,8 +111,9 @@ export function useFrameDocument({
     surfaceRef,
     onEdit: saveEdited,
     onReady() {
-      // The new document counts edits from zero again.
+      // The new document counts edits from zero again, and shows nothing yet.
       savedEdit.current = null
+      localHtml.current = null
     },
   })
   const { runtimeReady } = runtime
@@ -157,6 +158,8 @@ export function useFrameDocument({
         return requestFrame(frame.id, 'doop:html', { html: composed, basis }).then((reply) => {
           /* outdated: the runtime has edited since; that edit's save comes back instead */
           if (!reply || reply.outdated) return
+          /* stale: the frame is about to start a fresh document, which this effect then posts to */
+          if (reply.stale) return
           /* the runtime shows documents in the order they were posted: a crop
              being dragged follows each one, even one a newer post overtakes */
           setShownHtml(html)

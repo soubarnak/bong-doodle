@@ -20,7 +20,11 @@ page: [INDEX.md](INDEX.md).
   Scripts run in the order a browser runs a page's (`scripts.ts`): an inline script waits for the external ones
   above it, `defer` and modules run after the document, `async` ones when they load, and `DOMContentLoaded` and
   `load` are sent once they have run. A script that does not load or throws is said on the frame
-  (`doop:script-problem`, `FrameProblems.tsx`), never written into the design (`tests/frameRuntimeScripts.browser.test.ts`). A production build (Vite's `isProduction`: `vite build`, the fixture build,
+  (`doop:script-problem`, `FrameProblems.tsx`), never written into the design (`tests/frameRuntimeScripts.browser.test.ts`). What a script draws survives an edit (`scenes.ts`, `tests/frameRuntimeScenes.browser.test.ts`): a `<canvas>` takes
+  only the attributes the design itself changed, one a script made stands aside in the morph, and neither its size and
+  style nor a script-made canvas is saved. A script that has run cannot be taken back, so when one changes, or an edit
+  removes a canvas it draws on, the runtime leaves its document alone and sends `stale` down its port; `useFrameRuntime`
+  and `PrototypePlayer` then mount a fresh iframe. The old document gets `pagehide`, where a design can stop its loops. A production build (Vite's `isProduction`: `vite build`, the fixture build,
   `build-storybook`) minifies it, local names included, and fails if a character above U+00FF is left
   in it (V8 would hold the script as a two-byte string and compile it slower); the dev server, vitest
   and Storybook's dev server keep it readable. Every module

@@ -372,10 +372,10 @@ const handlers: { [T in CommandType]: (d: EditorMessageOf<T>, ev: MessageEvent) 
       if (d.reqId) answer('doop:html-result', d.reqId, { outdated: true })
       return
     }
-    render(d.html)
+    const shown = render(d.html)
     notifyFrameUpdated()
     protoHtmlChanged()
-    if (d.reqId) answer('doop:html-result', d.reqId, {})
+    if (d.reqId) answer('doop:html-result', d.reqId, shown ? {} : { stale: true })
   },
   'doop:text-format': (d) => {
     if (Array.isArray(d.selectors))

@@ -1,6 +1,7 @@
 import { bleedSheet } from './bleed'
 import { logicalNames } from './cssValues'
 import { protoSheet } from './proto'
+import { noteStyleEdit } from './scenes'
 import { stillSheet, vCursorSheet, vOutlineSheet, vSheet } from './sheets'
 import type { StylePatch } from './types'
 
@@ -97,6 +98,7 @@ export function patchStyle(
   context?: Element,
 ): void {
   const style = el.style
+  noteStyleEdit(el, Object.keys(styles))
   for (const k in styles) {
     if (!Object.prototype.hasOwnProperty.call(styles, k)) continue
     if (styles[k] === null || styles[k] === '') style.removeProperty(k)

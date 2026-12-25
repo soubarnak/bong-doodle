@@ -131,8 +131,16 @@ function hasRangeIn(el: Element): boolean {
  *  a document it sends back was built from (see doop:html in commands.ts) */
 export let editsSent = 0
 
+let savesStopped = false
+
+/** this document no longer shows the design: nothing in it may be saved over the newer one */
+export function stopSaves(): void {
+  savesStopped = true
+}
+
 /** the document goes to the editor's save path; discrete marks one undo step */
 export function postEdited(discrete?: boolean): void {
+  if (savesStopped) return
   if (editing) editedInSession = true
   if (runtimePort) {
     editsSent++

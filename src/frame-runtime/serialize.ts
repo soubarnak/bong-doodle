@@ -2,6 +2,7 @@ import { bleedSheet } from './bleed'
 import { restoreCropBgInClone } from './cropVisibility'
 import { isScriptMadeStyle } from './designHead'
 import { replayScript } from './replay'
+import { dropSceneState } from './scenes'
 import { clearTimeout, setTimeout } from './timers'
 import { stillSheet, vCursorSheet, vOutlineSheet, vSheet } from './sheets'
 import { serializeText } from './paragraphs'
@@ -49,6 +50,7 @@ function cleanClone(root: HTMLElement): HTMLElement {
 export function serialize(): string {
   const root = document.documentElement.cloneNode(true) as HTMLElement
   dropScriptMadeStyles(root)
+  dropSceneState(root)
   return '<!doctype html>\n' + cleanClone(root).outerHTML
 }
 

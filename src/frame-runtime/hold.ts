@@ -16,7 +16,10 @@
    on a canvas of hundreds the messages alone made a zoom lag. So the runtime
    says once that its document animates (doodle:animates), on the browser's own
    event when a CSS animation or an SVG <animate> starts. A frame whose only
-   animations are a script's Web Animations goes unheld. */
+   animations are a script's Web Animations goes unheld.
+
+   A video or a sound counts too, though only while its frame is out of sight: one plays on evenly under a zoom, and
+   stopping it there would be seen. */
 
 import { postToEditor } from './channel'
 import { setSlow } from './drawing'
@@ -31,6 +34,8 @@ let told = false
 /* why the animations are held: either is enough */
 let zooming = false
 let unseen = false
+/* the videos and sounds stopped while the frame is out of sight. One the design starts again meanwhile plays on. */
+const silenced = new Set<HTMLMediaElement>()
 
 function tellAnimates(): void {
   if (told) return
@@ -42,6 +47,19 @@ export function installHold(): void {
   window.addEventListener('animationstart', tellAnimates, true)
   /* an SVG <animate>'s start, which does not bubble */
   window.addEventListener('beginEvent', tellAnimates, true)
+  /* nor does a video's or a sound's */
+  window.addEventListener('play', started, true)
+}
+
+function started(event: Event): void {
+  tellAnimates()
+  if (unseen && event.target instanceof HTMLMediaElement) silence(event.target)
+}
+
+function silence(media: HTMLMediaElement): void {
+  if (media.paused || media.ended || silenced.has(media)) return
+  silenced.add(media)
+  media.pause()
 }
 
 /** the canvas zooms */
@@ -58,6 +76,13 @@ export function setUnseen(on: boolean): void {
   unseen = on
   setSlow(on)
   hold()
+  if (on) {
+    for (const media of document.querySelectorAll<HTMLMediaElement>('video, audio')) silence(media)
+    return
+  }
+  /* one taken out of the page meanwhile stays quiet; a browser that refuses the start has its own reason */
+  for (const media of silenced) if (media.isConnected) media.play().catch(() => undefined)
+  silenced.clear()
 }
 
 function hold(): void {

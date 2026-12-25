@@ -195,8 +195,9 @@ page: [INDEX.md](INDEX.md).
   pins and grips stay in the world until the frame is a full stage away, then the box takes
   `display: none` to avoid unnecessary style and hit testing work.
   Stationary documents avoid the per-iframe position updates that slow the camera on large pages.
-  They keep their design dimensions, scripts and measurements. They can also keep running animations
-  and using browser memory. The camera, stage resize and `FrameStack`'s `onDrawn` update the positions.
+  They keep their design dimensions, scripts and measurements. They also keep using browser memory.
+  Out of sight, endless animations stop, scripts draw slowly and a video or sound that plays is paused, then goes on
+  when the frame is back (`setUnseen` in `src/frame-runtime/hold.ts`). The camera, stage resize and `FrameStack`'s `onDrawn` update the positions.
   Before unmount, `unpark` returns the iframe to its box so React removes them together. An open
   comment thread follows the camera while its pin has no box and measures the pin again when it returns.
   Session replay stops recording a parked document (`data-doodle-park`, `src/lib/frameReplay.ts`) and

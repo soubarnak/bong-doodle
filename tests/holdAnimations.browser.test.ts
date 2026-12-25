@@ -33,6 +33,25 @@ const FRAME: Frame = {
   updatedBy: 'Tester',
 }
 
+/** seconds of silence, 8 kHz mono */
+function silentWav(seconds: number): Buffer {
+  const length = 8000 * seconds
+  const header = Buffer.alloc(44)
+  header.write('RIFF', 0)
+  header.writeUInt32LE(36 + length, 4)
+  header.write('WAVEfmt ', 8)
+  header.writeUInt32LE(16, 16)
+  header.writeUInt16LE(1, 20)
+  header.writeUInt16LE(1, 22)
+  header.writeUInt32LE(8000, 24)
+  header.writeUInt32LE(8000, 28)
+  header.writeUInt16LE(1, 32)
+  header.writeUInt16LE(8, 34)
+  header.write('data', 36)
+  header.writeUInt32LE(length, 40)
+  return Buffer.concat([header, Buffer.alloc(length, 128)])
+}
+
 interface Clocks {
   /** each animation's speed, CSS first */
   rates: number[]
@@ -173,6 +192,29 @@ describe.skipIf(!findBrowserPath())('animations while the canvas zooms', { timeo
     await viewport(0.8)
     await expect.poll(paused).toBe(true)
     await expect.poll(paused, { timeout: 2_000 }).toBe(false)
+  })
+
+  it('stops a sound or a video while its frame is out of sight and starts it again when it is back', async () => {
+    const audio = `data:audio/wav;base64,${silentWav(2).toString('base64')}`
+    const sound: Frame = {
+      ...FRAME,
+      id: 'm',
+      name: 'Sound',
+      x: 500,
+      html: `<body><audio id="loop" muted loop src="${audio}"></audio><audio id="off" muted loop src="${audio}"></audio></body>`,
+    }
+    await seed([FRAME, sound])
+    const frame = await frameDoc('Sound')
+    await frame.waitForSelector('#off')
+    await frame.evaluate(() => document.querySelector<HTMLAudioElement>('#loop')!.play())
+    const playing = () => frame.evaluate(() => [...document.querySelectorAll('audio')].map((media) => !media.paused))
+    expect(await playing()).toEqual([true, false])
+
+    await viewport(1, -6000)
+    await expect.poll(playing).toEqual([false, false])
+    await viewport(1, 40)
+    /* only the one that played comes back */
+    await expect.poll(playing).toEqual([true, false])
   })
 
   it('holds nothing while the canvas pans', async () => {

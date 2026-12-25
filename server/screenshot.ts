@@ -1063,7 +1063,7 @@ export function renderFrame(
   /* nor can it wait for a scene to be drawn */
   if (/<canvas\b/i.test(frame.html) || signalsReady(frame.html)) return onSession()
   const shot = quickShot(frame, scale, opts)
-  if (!canCarrySettleMarker(shot.html)) return onSession()
+  if (!canCarrySettleMarker(frame.html)) return onSession()
   return quick.capture(shot).catch((error: unknown) => {
     console.warn(`[renderer] screenshot endpoint failed, rendering on a session: ${errorText(error)}`)
     return onSession()

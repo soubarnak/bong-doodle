@@ -80,7 +80,7 @@ describe('T5 rebrand copy, email identity, and MCP identity', () => {
 
   it('test_ac14_mcp_server_identifies_bong_doodle', () => {
     const mcpSource = readRepoFile('server/mcp.ts')
-    expect(mcpSource).toMatch(/new McpServer\(\{\s*name:\s*'[^']*bong-doodle[^']*'/i)
+    expect(mcpSource).toMatch(/new McpServer\(\s*\{\s*name:\s*'[^']*bong-doodle[^']*'/i)
     expect(mcpSource).toMatch(/product:\s*'bong-doodle'/)
   })
 

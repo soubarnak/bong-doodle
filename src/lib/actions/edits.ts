@@ -37,7 +37,15 @@ import {
 } from '../layers'
 import { FLEX_ITEM_STYLE, flexItemStyle, groupStyle, planGroup, type GroupPlan } from '../groupLayout'
 import { isLayerLocked, saveFrameHtml, setFramesHidden, setLayersHidden, standaloneSelector } from '../layerEdits'
-import { groupableCanvasShapes, groupCanvasShapes, selectedCanvasGroup, ungroupCanvasGroup } from '../canvasGroups'
+import {
+  combineCanvasShapes,
+  combineLayers,
+  groupableCanvasShapes,
+  groupCanvasShapes,
+  selectedCanvasGroup,
+  ungroupCanvasGroup,
+} from '../canvasGroups'
+import type { CombineKind } from '../combineShapes'
 import {
   alignBoxes,
   distributeEdges,
@@ -268,6 +276,35 @@ export function groupSelection(kind: 'group' | 'frame'): boolean {
   if (!p || p.standalone || p.frame.locked) return false
   if (p.selectors.some((s) => isLayerLocked(p.frame, s))) return false
   void groupKeepingLayout(p, kind === 'group' ? t('actions.groupName') : t('actions.frameName'))
+  return true
+}
+
+/** Two or more shapes are picked, on the canvas or inside one frame. */
+export function canCombine(): boolean {
+  const p = pickedLayers()
+  return p && !p.standalone ? p.selectors.length > 1 : !!groupableCanvasShapes(selectedFrames())
+}
+
+/** Union, subtract, intersect or exclude: the picked shapes become one path. */
+export function combineSelection(kind: CombineKind): boolean {
+  const p = pickedLayers()
+  const name = t('actions.combinedName')
+  if (!p || p.standalone) {
+    const shapes = groupableCanvasShapes(selectedFrames())
+    if (!shapes) return false
+    void combineCanvasShapes(shapes, kind, name).catch(() => notice(t('actions.combineFailed')))
+    return true
+  }
+  if (p.selectors.length < 2 || p.frame.locked || p.selectors.some((s) => isLayerLocked(p.frame, s))) return false
+  void combineLayers(p.frame.html, p.selectors, kind, name)
+    .then((made) => {
+      if ('notice' in made) return notice(made.notice)
+      const live = unchangedFrame(p.frame)
+      if (!live) return
+      saveFrameHtml(live, made.html)
+      pickAfterRewrite(live, [made.selector])
+    })
+    .catch(() => notice(t('actions.combineFailed')))
   return true
 }
 

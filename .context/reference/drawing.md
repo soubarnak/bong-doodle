@@ -63,7 +63,12 @@ page: [INDEX.md](INDEX.md).
   refuses once someone else (as the room reports, `src/lib/theirSaves.ts`) has saved a frame it would overwrite or delete since its own save (`noteSaved`); this browser's later steps and their undo do not count. It checks again before each write, and each write is conditional on the newest version this browser knows, so a save landing meanwhile is a conflict, not overwritten. Refused
   too: moving the frame's corner under comments pinned to the frame (they are frame-relative), splitting a
   group turned or flipped as a whole, and splitting one whose wrapper has comments; a hidden group splits into hidden shapes. A split is tracked whole, so an undo pressed meanwhile waits for it, and
-  it selects the new shapes only if the selection and page are still the ones it started from. Tests: `canvasGroups.test.ts`. A
+  it selects the new shapes only if the selection and page are still the ones it started from. Tests: `canvasGroups.test.ts`.
+  Combining (⌥⇧U/S/I/E, `src/lib/combineShapes.ts`) makes one path of the picked shapes, on the canvas or side by side in
+  one frame: union, intersect and exclude keep the front shape's colors, subtract cuts the front ones out of the backmost
+  and keeps its. The outlines go through paper.js, loaded on the first use. Plain boxes, circles and one-path drawings
+  with a flat color combine; text, gradients, pictures, turned layers and shapes with comments or a component main are
+  refused with a word. A box's border becomes the path's stroke; its shadow is not carried. Tests: `combineShapes.test.ts`. A
   click picks the outermost canvas group around the hit, a double-click on a picked group goes one
   level in, and with a layer inside picked clicks pick its siblings (`groupLevel`); comments still
   pin to the element under the pointer. Drops (`src/frame-runtime/drop.ts`, canvas drags of layers and

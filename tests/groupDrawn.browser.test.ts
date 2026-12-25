@@ -83,6 +83,44 @@ describe.skipIf(!findBrowserPath())('grouping drawn layers', { timeout: 30_000 }
     expect(q).toEqual([90, 70])
   })
 
+  it('makes one shape of two overlapping ones, and undo brings both back', async () => {
+    const pair =
+      '<div id="p" style="position:absolute;left:40px;top:40px;width:80px;height:80px;background:var(--brand)"></div>' +
+      '<div id="q" style="position:absolute;left:90px;top:70px;width:80px;height:80px;background:blue;border-radius:50%"></div>'
+    await seedFrames([layerFrame(pair)])
+    const iframe = (await (await page.waitForSelector('iframe[title="Layers"]'))!.contentFrame())!
+    await iframe.waitForSelector('#q')
+    const combine = async (key: KeyInput) => {
+      await page.evaluate(() => window.drawingHarness.pickMany('layers', ['#p', '#q']))
+      await page.keyboard.down('Alt')
+      await page.keyboard.down('Shift')
+      await page.keyboard.press(key)
+      await page.keyboard.up('Shift')
+      await page.keyboard.up('Alt')
+      await expect.poll(html, { timeout: 5000 }).toContain('data-doodle-drawing="path"')
+      await iframe.waitForSelector('svg path')
+    }
+    const undone = async () => {
+      await page.evaluate(() => window.drawingHarness.undo())
+      await expect.poll(html).not.toContain('<svg')
+      await iframe.waitForSelector('#q')
+    }
+    await combine('KeyU')
+    expect(html()).toMatch(/left: 40px; top: 40px; width: 130px; height: 110px/)
+    expect(html()).toContain('fill="blue"')
+    expect(html()).not.toContain('id="p"')
+    await undone()
+    await combine('KeyS')
+    expect(html()).toMatch(/left: 40px; top: 40px; width: 80px; height: 80px/)
+    expect(html()).toContain('fill="var(--brand)"')
+    await undone()
+    await combine('KeyI')
+    /* a corner of the box reaches a little way into the circle */
+    expect(await iframe.$eval('svg', (el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(30)
+    await undone()
+    expect(html()).toContain('id="p"')
+  })
+
   it('picks a group with a click and goes into it with a double-click', async () => {
     await seedFrames([layerFrame(SHAPES)])
     await page.evaluate(() => window.drawingHarness.viewport({ x: 0, y: 0, zoom: 1 }))

@@ -17,6 +17,8 @@ import { buildLayerTree, elementHtml, placeElement, setElementsHidden, type Laye
 import { isStackLocked, standaloneDocument, standaloneSelector } from './layerEdits'
 import { carriedCss, newScope, renameInCss, scopeMarkup, withCarriedCss } from './styleCarry'
 import { DOODLE_ATTR } from '../../shared/doodleAttrs'
+import { combineShapes, readShape, type CombineKind, type DrawnShape } from './combineShapes'
+import { t } from './i18n'
 
 const GROUP = 'group'
 const COMPONENT_MAIN = `[${DOODLE_ATTR.component}]`
@@ -198,15 +200,126 @@ export function groupCanvasShapes(shapes: Frame[], name: string): boolean {
     height: Math.round(box.height),
     hidden: false,
   }
+  takeShells(host, patch, others, scopes, groupPath)
+  return true
+}
+
+/* what the person is told when another person's save got in the way */
+interface TakeWords {
+  failed: string
+  stayed: (name: string) => string
+  unsure: (name: string) => string
+}
+
+const GROUP_WORDS: TakeWords = {
+  failed: 'Couldn’t group the shapes',
+  stayed: (name) => `“${name}” changed while grouping and stayed out of the group`,
+  unsure: (name) => `“${name}” changed while grouping; check the group for a second copy`,
+}
+
+const combineChanged = (name: string) => `“${name}” changed while it was combined, so it stays on the canvas as well`
+const COMBINE_WORDS: TakeWords = {
+  failed: 'Couldn’t combine the shapes',
+  stayed: combineChanged,
+  unsure: combineChanged,
+}
+
+/* `host` takes `patch` and the other shapes' frames go, one undo step */
+function takeShells(
+  host: Frame,
+  patch: ShellPatch,
+  others: Frame[],
+  scopes: Map<string, string>,
+  selector: string,
+  words = GROUP_WORDS,
+) {
   const store = useStore.getState()
-  const hostAfter = { ...host, ...patch }
   store.patchFrameLocal(host.id, patch)
   for (const f of others) store.removeFrame(f.id)
   store.select(host.id)
-  store.setSelectedElement({ frameId: host.id, selector: groupPath })
-  const entry = recordShellRewrite({ before: host, after: hostAfter }, [], others)
-  trackSave(saveGroup(host, patch, others, scopes, entry))
+  store.setSelectedElement({ frameId: host.id, selector })
+  const entry = recordShellRewrite({ before: host, after: { ...host, ...patch } }, [], others)
+  trackSave(saveGroup(host, patch, others, scopes, entry, words))
+}
+
+/** Shapes on the canvas (`shapes` back to front, from
+ *  `groupableCanvasShapes`) made one: the frontmost frame becomes it and the
+ *  others' frames go, one undo step. Refused, with a word, for a shape with
+ *  comments or a component main, or one that has no plain outline. */
+export async function combineCanvasShapes(shapes: Frame[], kind: CombineKind, name: string): Promise<boolean> {
+  const host = shapes.at(-1)
+  const others = shapes.slice(0, -1)
+  if (!host || !others.length) return false
+  const keeps = shapes.find((f) => hasComments(f.id) || holdsMain(f.html))
+  if (keeps) {
+    notice(t('actions.combineKeeps', { name: keeps.name }))
+    return false
+  }
+  const drawn: DrawnShape[] = []
+  for (const shape of shapes) {
+    const el = elementOf(shapeOf(shape)?.html ?? '')
+    const at = el && boxIn(el, shape)
+    const read = at && readShape(el, { ...at, x: shape.x + at.x, y: shape.y + at.y })
+    if (!read) {
+      notice(t('actions.combineUnread', { name: shape.name }))
+      return false
+    }
+    drawn.push(read)
+  }
+  const made = await combineShapes(drawn, kind, name)
+  const current = useStore.getState().canvas?.frames
+  if (shapes.some((shape) => current?.find((f) => f.id === shape.id) !== shape)) return false
+  if (!made) {
+    notice(t('actions.combineEmpty'))
+    return false
+  }
+  Object.assign(made.el.style, { left: '0px', top: '0px', width: '100%', height: '100%' })
+  const html = standaloneDocument(made.el.outerHTML, { measured: false })
+  const selector = buildLayerTree(html)[0]?.selector
+  if (!selector) return false
+  takeShells(host, { html, name, ...made.box, hidden: false }, others, new Map(), selector, COMBINE_WORDS)
   return true
+}
+
+/** Layers side by side in one frame (`selectors`), made one where the
+ *  frontmost sat; the new document, or the word to show. */
+export async function combineLayers(
+  html: string,
+  selectors: string[],
+  kind: CombineKind,
+  name: string,
+): Promise<{ html: string; selector: string } | { notice: string }> {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const picked = selectors.map((selector) => doc.querySelector<HTMLElement | SVGElement>(selector))
+  const layers = picked.filter((el) => el !== null)
+  if (
+    layers.length < 2 ||
+    layers.length !== picked.length ||
+    layers.some((el) => el.parentElement !== layers[0]!.parentElement)
+  )
+    return { notice: t('actions.combineApart') }
+  layers.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+  const drawn: DrawnShape[] = []
+  for (const el of layers) {
+    /* only px: a percentage is of a box this cannot measure */
+    const at = boxIn(el, { x: 0, y: 0, width: NaN, height: NaN })
+    const read = at && Object.values(at).every(Number.isFinite) ? readShape(el, at) : null
+    const label = el.getAttribute(DOODLE_ATTR.name) ?? el.getAttribute('data-name') ?? el.localName
+    if (!read) return { notice: t('actions.combineUnread', { name: label }) }
+    const id = el.getAttribute(DOODLE_ATTR.id)
+    if (el.matches(COMPONENT_MAIN) || (id && useStore.getState().comments.some((c) => c.elementId === id)))
+      return { notice: t('actions.combineKeeps', { name: label }) }
+    drawn.push(read)
+  }
+  const made = await combineShapes(drawn, kind, name)
+  if (!made) return { notice: t('actions.combineEmpty') }
+  const front = layers.at(-1)!
+  made.el.id = `doodle-drawing-${crypto.randomUUID()}`
+  /* the stacking the front layer was given by hand stays with the new one */
+  if (front.style.zIndex) made.el.style.zIndex = front.style.zIndex
+  front.replaceWith(doc.importNode(made.el, true))
+  for (const el of layers.slice(0, -1)) el.remove()
+  return { html: '<!doctype html>\n' + doc.documentElement.outerHTML, selector: `#${made.el.id}` }
 }
 
 /* The group first, conditional on the version the press saw: refused, the
@@ -219,6 +332,7 @@ async function saveGroup(
   others: Frame[],
   scopes: Map<string, string>,
   entry: ReturnType<typeof recordShellRewrite>,
+  words: TakeWords,
 ) {
   let saved: Frame
   try {
@@ -231,7 +345,7 @@ async function saveGroup(
     if (remote?.id === host.id) s.upsertFrame(remote)
     else restore(host)
     for (const f of others) restore(f)
-    s.pushNotice(errorMessage(err, 'Couldn’t group the shapes'))
+    s.pushNotice(errorMessage(err, words.failed))
     return
   }
   let html = patch.html
@@ -247,11 +361,11 @@ async function saveGroup(
         noteSaved(entry, saved)
         useStore.getState().patchFrameLocal(host.id, { html })
         keepShell(entry, f.id, { html })
-        notice(`“${f.name}” changed while grouping and stayed out of the group`)
+        notice(words.stayed(f.name))
       } catch {
         /* the group was saved again meanwhile: it may still hold the copy */
         keepShell(entry, f.id, {})
-        notice(`“${f.name}” changed while grouping; check the group for a second copy`)
+        notice(words.unsure(f.name))
       }
     }
   }

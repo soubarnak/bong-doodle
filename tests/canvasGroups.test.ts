@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Canvas, ElementComment, Frame } from '../shared/types'
+import { stubPaperContext } from './paperContext'
+
+stubPaperContext()
 
 let nextId = 0
 let version = 100
@@ -39,8 +42,14 @@ const { useStore } = await import('../src/lib/store')
 const { ApiError } = await import('../src/lib/api')
 const { clearHistory, recordUpdate, undo, redo } = await import('../src/lib/history')
 const { noteTheirSave } = await import('../src/lib/theirSaves')
-const { groupableCanvasShapes, groupCanvasShapes, selectedCanvasGroup, ungroupCanvasGroup } =
-  await import('../src/lib/canvasGroups')
+const {
+  combineCanvasShapes,
+  combineLayers,
+  groupableCanvasShapes,
+  groupCanvasShapes,
+  selectedCanvasGroup,
+  ungroupCanvasGroup,
+} = await import('../src/lib/canvasGroups')
 
 const shell = (inner: string) =>
   `<!doctype html>\n<html><head></head><body style="width:100%;height:100%;margin:0" data-doodle-canvas-element="true">${inner}</body></html>`
@@ -498,5 +507,50 @@ describe('ungroupCanvasGroup', () => {
     })
     expect(await ungroupCanvasGroup(live('b')!)).toBe(false)
     expect(createFrame.mock.calls.filter(([, i]) => i.name === 'Back')).toHaveLength(0)
+  })
+})
+
+describe('combining shapes into one', () => {
+  const fill = (color: string) =>
+    rect('', `position:absolute;left:0;top:0;width:100%;height:100%;background-color:${color}`)
+
+  it('keeps the front frame, drops the others, and comes back with one undo', async () => {
+    const back = frameWith('back', fill('red'), { z: 1 })
+    const front = frameWith('front', fill('blue'), { z: 2, x: 50, y: 50 })
+    hold(back, front)
+    expect(await combineCanvasShapes([back, front], 'union', 'Combined shape')).toBe(true)
+    const made = useStore.getState().canvas!.frames
+    expect(made).toHaveLength(1)
+    expect(made[0]).toMatchObject({ id: 'front', name: 'Combined shape', x: 0, y: 0, width: 150, height: 150 })
+    expect(made[0]!.html).toContain('fill="blue"')
+    expect(made[0]!.html).toContain('width: 100%')
+    await vi.waitFor(() => expect(deleteFrame).toHaveBeenCalledWith('back', back.updatedAt))
+    await undo()
+    await vi.waitFor(() => expect(useStore.getState().canvas!.frames).toHaveLength(2))
+    expect(useStore.getState().canvas!.frames.find((f) => f.id === 'front')!.html).toBe(front.html)
+  })
+
+  it('refuses a shape it cannot read, changing nothing', async () => {
+    const back = frameWith('back', fill('red'), { z: 1 })
+    const plain = frameWith('plain', rect(), { z: 2 })
+    hold(back, plain)
+    expect(await combineCanvasShapes([back, plain], 'union', 'Combined')).toBe(false)
+    expect(useStore.getState().canvas!.frames).toEqual([back, plain])
+  })
+
+  it('combines layers of one frame where the front one sat', async () => {
+    const layer = (id: string, left: number, color: string, more = '') =>
+      `<div id="${id}" style="position:absolute;left:${left}px;top:0px;width:40px;height:40px;background-color:${color}">${more}</div>`
+    const html = `<!doctype html><html><head></head><body>${layer('a', 0, 'red')}${layer('b', 20, 'blue')}<p>After</p></body></html>`
+    const made = await combineLayers(html, ['#b', '#a'], 'subtract', 'Combined')
+    if ('notice' in made) throw new Error(made.notice)
+    const body = new DOMParser().parseFromString(made.html, 'text/html').body
+    expect([...body.children].map((el) => el.localName)).toEqual(['svg', 'p'])
+    const svg = body.querySelector<SVGSVGElement>(made.selector)!
+    expect(svg.style.width).toBe('20px')
+    expect(svg.querySelector('path')!.getAttribute('fill')).toBe('red')
+    expect(await combineLayers(html.replace('></div>', '>x</div>'), ['#a', '#b'], 'union', 'x')).toHaveProperty(
+      'notice',
+    )
   })
 })

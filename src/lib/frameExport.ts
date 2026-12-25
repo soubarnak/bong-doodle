@@ -7,6 +7,7 @@ import {
   fullFrameRenderScale,
 } from '../../shared/exportScale'
 import { MAX_LAYER_SELECTOR_CHARS } from '../../shared/elementId'
+import type { VideoSettings } from '../../shared/videoExport'
 import type { Frame } from '../../shared/types'
 import { isDesktopShell } from './shell'
 import { inspectElement } from './frameBridge'
@@ -440,6 +441,54 @@ export async function downloadFramesPdf(canvasId: string, frames: readonly Frame
     },
   )
   report(outcome.text, outcome.warnings, outcome.downloads)
+}
+
+/** Have the server film a frame, then download the file. The toast counts up while it is made, which takes about
+ *  as long as a few plays of it, or minutes for a heavy scene. */
+export async function downloadFrameVideo(frame: Frame, settings: VideoSettings): Promise<void> {
+  const label = settings.format === 'mp4' ? 'MP4' : 'WebM'
+  const say = (progress: number) =>
+    useStore
+      .getState()
+      .pushNotice(t('panels.exportingVideo', { label, percent: String(Math.round(progress * 100)) }), { busy: true })
+  const make = async (): Promise<Fetched> => {
+    try {
+      const started = await fetch(`/api/frames/${encodeURIComponent(frame.id)}/video`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settings),
+      })
+      if (!started.ok) return { ok: false, message: await failureOf(started, label) }
+      let status = (await started.json()) as VideoProgress
+      while (!status.file) {
+        if (status.state === 'failed')
+          return { ok: false, message: status.error ?? t('panels.exportFailed', { label }) }
+        say(status.progress)
+        await delay(VIDEO_ASK_MS)
+        const asked = await fetch(`/api/videos/${encodeURIComponent(status.id)}`)
+        if (!asked.ok) return { ok: false, message: await failureOf(asked, label) }
+        status = (await asked.json()) as VideoProgress
+      }
+      return await fetchFile(status.file, label, `${exportName(frame)}.${settings.format}`)
+    } catch {
+      return { ok: false, message: t('panels.exportFailed', { label }) }
+    }
+  }
+  const outcome = await tracked([frame.id], () => {
+    say(0)
+    return exportOutcome(make())
+  })
+  report(outcome.text)
+}
+
+const VIDEO_ASK_MS = 1_000
+
+interface VideoProgress {
+  id: string
+  state: 'waiting' | 'making' | 'ready' | 'failed'
+  progress: number
+  error?: string
+  file?: string
 }
 
 export interface PrintPdfOptions {

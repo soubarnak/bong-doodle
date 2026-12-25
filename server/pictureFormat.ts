@@ -1,7 +1,7 @@
 import sharp from 'sharp'
 
 /** The smaller picture formats a render is offered in, made from its PNG. */
-export const SMALL_FORMATS = ['webp', 'avif'] as const
+const SMALL_FORMATS = ['webp', 'avif'] as const
 export type SmallFormat = (typeof SMALL_FORMATS)[number]
 
 export function isSmallFormat(ext: string): ext is SmallFormat {

@@ -399,6 +399,45 @@ export function onDrawnFrame<T>(frame: Frame, work: (page: Page, shoot: () => Pr
   })
 }
 
+/* a slow scene is a second a picture without a graphics card */
+const FILM_START_MS = 60_000
+const FILM_PICTURE_MS = 1_000
+
+/** A frame loaded with `prepare` run in its page ahead of its own scripts, for `work` to photograph again and again.
+ *  Its CSS animations stand at their start until `work` moves them. */
+export function filmFrame<T>(
+  frame: Frame,
+  scale: number,
+  pictures: number,
+  prepare: () => void,
+  work: (page: Page, shoot: (size: { width: number; height: number }) => Promise<string>) => Promise<T>,
+): Promise<T> {
+  const timeoutMs = FILM_START_MS + pictures * FILM_PICTURE_MS
+  return renderer.withPage(
+    'filming the frame',
+    timeoutMs,
+    async (page) => {
+      const client = await page.createCDPSession()
+      await client.send('Animation.enable')
+      await client.send('Animation.setPlaybackRate', { playbackRate: 0 })
+      await page.evaluateOnNewDocument(prepare)
+      await page.goto('about:blank')
+      await loadFrameInto(page, frame, { picture: true })
+      await page.setViewport(frameViewport(frame.width, frame.height, scale))
+      await settleFonts(page.mainFrame())
+      return work(page, async ({ width, height }) => {
+        const shot = await client.send('Page.captureScreenshot', {
+          format: 'jpeg',
+          quality: 92,
+          clip: { x: 0, y: 0, width, height, scale: 1 },
+        })
+        return shot.data
+      })
+    },
+    { priority: 'background', leaseMs: timeoutMs + 10_000 },
+  )
+}
+
 const MAX_PROBLEMS = 30
 
 async function inspectOn(page: Page, frame: Frame, options: InspectOptions, picture = false): Promise<FrameInspection> {

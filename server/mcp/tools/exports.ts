@@ -21,6 +21,9 @@ import {
 } from '../../printExport.ts'
 import { DEFAULT_BLEED_MM, MAX_BLEED_MM } from '../../../shared/printSizes.ts'
 import { layerExport } from '../../layerExport.ts'
+import { startVideo, waitForVideo, type VideoStatus } from '../../videoJobs.ts'
+import { rendererAvailable } from '../../screenshot.ts'
+import { store } from '../../store.ts'
 import {
   DEFAULT_EXPORT_SCALE,
   MAX_EXPORT_SCALE,
@@ -30,12 +33,16 @@ import {
   fullFrameRenderScale,
   parseExportScale,
 } from '../../../shared/exportScale.ts'
+import { MAX_VIDEO_SECONDS, VIDEO_FORMATS, VIDEO_RATES, videoSettings } from '../../../shared/videoExport.ts'
 import type { Frame } from '../../../shared/types.ts'
 import { text, err } from '../responses.ts'
 import type { ToolContext } from '../context.ts'
 
 /** A PDF returned inline as base64; beyond this, export fewer frames. */
 const MAX_MCP_PDF_BYTES = 15_000_000
+
+/** How long a call may wait for a video: agent apps give up on a tool after about a minute. */
+const VIDEO_WAIT_MS = 45_000
 
 export function registerExportTools(server: McpServer, ctx: ToolContext): void {
   const { owner, ownerId, canvasFor, frameFor, noFrame } = ctx
@@ -124,24 +131,54 @@ export function registerExportTools(server: McpServer, ctx: ToolContext): void {
     }
   }
 
+  /* export_frame's video: made on the server, handed over as a link that works for a while */
+  const videoResult = (status: VideoStatus | null) => {
+    if (!status) return err('That video is no longer kept. Call export_frame again without video_id.')
+    if (status.state === 'failed') return err(status.error ?? 'The video could not be made.')
+    if (!status.file)
+      return text({
+        video_id: status.id,
+        made: `${Math.round(status.progress * 100)}%`,
+        next: 'Still being made. Call export_frame again with the same frame_id and format and this video_id.',
+      })
+    return text({
+      video_url: `${env.BETTER_AUTH_URL}${status.file}`,
+      width: status.width,
+      height: status.height,
+      bytes: status.bytes,
+      codec: status.codec,
+      note: 'The link works for 20 minutes and shows the design as it is now: download the file to keep it. It has no sound.',
+    })
+  }
+  const exportVideo = async (frame: Frame, raw: Parameters<typeof videoSettings>[0], videoId?: string) => {
+    if (videoId) return videoResult(await waitForVideo(videoId, VIDEO_WAIT_MS))
+    if (!rendererAvailable()) return err('This server has no browser to make videos with.')
+    const source = await store.renderableFrame(frame.id)
+    if (!source) return noFrame(frame.id)
+    const started = startVideo(source, videoSettings(raw), ownerId ?? `mcp:${owner ?? 'anonymous'}`)
+    if (!started.ok) return err(started.error)
+    return videoResult(await waitForVideo(started.status.id, VIDEO_WAIT_MS))
+  }
+
   const downloads = extensions.flatMap(({ publicFrameExport }) => publicFrameExport ?? [])
   const formats = downloads.map(({ format }) => format)
   const descriptions = downloads.map(({ description }) => description)
   server.registerTool(
     'export_frame',
     {
-      title: `Export frame as ${['image', ...formats.map((f) => f.toUpperCase())].join(', ')} or PDF`,
+      title: `Export frame as ${['image', 'video', ...formats.map((f) => f.toUpperCase())].join(', ')} or PDF`,
       description:
         "Export the frame's CURRENT design. PNG/JPG/WebP/AVIF return public URLs for publishing it elsewhere (CMS media library, social post, og:image; the URL re-renders when the frame changes) at `scale` (default 2x; 1, 3 or 4 for other sizes). " +
         [
           ...descriptions,
+          'MP4/WEBM film the frame for `seconds`, its animations and scripts at their true pace, and return a link to the file.',
           'PDF returns the file itself (an embedded application/pdf resource): vector, text selectable, one page per frame sized to the frame; pass frame_ids to put several frames of the same canvas into one multi-page PDF (pages in the order given: frame_id first, then frame_ids as listed). PRINT-PDF is the file for a print shop: PDF/X in CMYK through the print profile, solid colors mapped in print_colors at their exact inks, pure black as black ink only, TrimBox/BleedBox from bleed_mm and crop marks, plus a preflight list (low-resolution images, too much ink).',
         ].join(' '),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       inputSchema: {
         frame_id: z.string(),
         format: z
-          .enum(['png', 'jpg', 'webp', 'avif', ...formats, 'pdf', 'print-pdf'])
+          .enum(['png', 'jpg', 'webp', 'avif', ...VIDEO_FORMATS, ...formats, 'pdf', 'print-pdf'])
           .optional()
           .describe('default png'),
         quality: z.number().min(1).max(100).optional().describe('jpg, webp and avif only, default 90'),
@@ -151,8 +188,19 @@ export function registerExportTools(server: McpServer, ctx: ToolContext): void {
           .max(MAX_EXPORT_SCALE)
           .optional()
           .describe(
-            `pictures only: pixel density, default ${DEFAULT_EXPORT_SCALE} (a 1080x1350 frame at 2 is 2160x2700). Above 2 a very large frame comes down to fit the render limit; the returned width and height are what you get.`,
+            `pixel density of pictures (default ${DEFAULT_EXPORT_SCALE}) and videos (default 1, at most 2) (a 1080x1350 frame at 2 is 2160x2700). Above 2 a very large frame comes down to fit the render limit; the returned width and height are what you get.`,
           ),
+        seconds: z
+          .number()
+          .min(0.5)
+          .max(MAX_VIDEO_SECONDS)
+          .optional()
+          .describe('mp4/webm only: length, default 5; the length of one loop suits a design that repeats'),
+        fps: z
+          .union(VIDEO_RATES.map((rate) => z.literal(rate)))
+          .optional()
+          .describe('mp4/webm only: default 30'),
+        video_id: z.string().optional().describe('mp4/webm only: the id of a video an earlier call is still making'),
         frame_ids: z
           .array(z.string())
           .max(MAX_PDF_FRAMES)
@@ -193,9 +241,11 @@ export function registerExportTools(server: McpServer, ctx: ToolContext): void {
           ),
       },
     },
-    async ({ frame_id, format, quality, scale, frame_ids, bleed_mm, crop_marks, pdfx, profile, print_colors }) => {
+    async ({ frame_id, format, quality, scale, frame_ids, seconds, fps, video_id, ...print }) => {
+      const { bleed_mm, crop_marks, pdfx, profile, print_colors } = print
       const f = await frameFor(frame_id, 'view')
       if (!f) return noFrame(frame_id)
+      if (format === 'mp4' || format === 'webm') return exportVideo(f, { format, seconds, rate: fps, scale }, video_id)
       if (format === 'pdf') return exportPdf(f, frame_ids ?? [])
       if (format === 'print-pdf')
         return exportPrintPdf(

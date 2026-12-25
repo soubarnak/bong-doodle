@@ -987,7 +987,7 @@ sets are `design`, `components`, `review`, `code` and `3d`; without `tools` it g
 | `list_frame_versions`    | Earlier states of a frame, newest first, with author and time                                                       |
 | `restore_frame_version`  | Put a frame back to an earlier state; the replaced design is kept as a version                                      |
 | `get_frame_screenshot`   | Render the frame as a JPEG so the agent can inspect it and refine the design                                        |
-| `export_frame`           | PNG/JPG URLs that re-render when the design changes, or a vector PDF                                                |
+| `export_frame`           | Picture URLs that re-render when the design changes, an MP4 or WebM film of it, or a vector PDF                     |
 | **Prototypes**           |                                                                                                                     |
 | `get_prototype`          | Each page's flow start and every interaction (trigger, action, target), flagging links to missing frames            |
 | `set_prototype_start`    | Choose the frame a page's clickable prototype starts on                                                             |

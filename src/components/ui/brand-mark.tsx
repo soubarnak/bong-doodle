@@ -1,6 +1,16 @@
 import { useId, type JSX } from 'react'
 import { cn } from '@/lib/utils'
-import { CodeIcon, ImageIcon, PdfIcon, PuzzleIcon, RadioTowerIcon, ServerIcon, VectorIcon, WebIcon } from './icons'
+import {
+  CodeIcon,
+  ImageIcon,
+  PdfIcon,
+  PlayIcon,
+  PuzzleIcon,
+  RadioTowerIcon,
+  ServerIcon,
+  VectorIcon,
+  WebIcon,
+} from './icons'
 import canvaLogo from './brand/canva.svg'
 import linearLogo from './brand/linear.svg'
 import linearArt from './brand/app/linear.svg'
@@ -416,6 +426,7 @@ export type AppIconBrand =
   | 'jpg'
   | 'webp'
   | 'avif'
+  | 'video'
   | 'svg'
   | 'html'
 
@@ -564,6 +575,7 @@ const APP_TILES: Record<AppIconBrand, AppTile> = {
   jpg: { tile: '#0891b2', art: chromeGlyph(ImageIcon) },
   webp: { tile: '#0f766e', art: chromeGlyph(ImageIcon) },
   avif: { tile: '#4d7c0f', art: chromeGlyph(ImageIcon) },
+  video: { tile: '#9f1239', art: chromeGlyph(PlayIcon) },
   svg: { tile: '#d97706', art: chromeGlyph(VectorIcon) },
   html: { tile: '#2563eb', art: chromeGlyph(CodeIcon) },
   /* Slack's four colors, one per quadrant of the mark */

@@ -58,6 +58,15 @@ page: [INDEX.md](INDEX.md).
   fallback. Tests: `exportScale.fast.test.ts`, the scale and SVG cases in `frameExport.test.ts`,
   `frameRaster.browser.test.ts` (the SVG opened as a page in a wide window), `exportOptions.test.tsx`
   and `mcpPdfExport.chrome.test.ts`.
+- **Video** (MP4 or WebM, up to 15 s and 4K, no sound; `shared/videoExport.ts` holds the settings): the frame's page is
+  loaded once in the server's Chrome with a clock of its own (`server/frameClock.ts`: `performance.now`, `Date`, timers,
+  animation frames, CSS and SVG animations and `<video>`), put at each picture's moment and photographed, so a slow scene
+  films at its true pace. A second page out of the frame's reach encodes the pictures with the browser's own encoder and
+  `mediabunny` (`server/frameVideo.ts`): an MP4 holds H.264, or VP9 where the browser has no H.264 encoder. Filming outlasts
+  a request, so `POST /api/frames/:id/video` starts one, `GET /api/videos/:id` says how far it is and `/file` hands it
+  over; one is made at a time and a finished one is kept in memory for 20 minutes (`server/videoJobs.ts`). MCP
+  `export_frame` takes `format: "mp4"|"webm"` and waits up to 45 s, then hands back a `video_id` to ask again with.
+  Workers and OffscreenCanvas keep the real time. Tests: `frameVideo.chrome.test.ts`, `videoExport.server.test.ts`.
 - `pdf-lib` 1.17.1 - joins the vector PDF export (`server/pdfExport.ts`): headless Chrome prints
   each frame onto a page of its own size (inside an iframe of the frame's size, as the canvas shows
   it, so content taller than the frame is clipped rather than paginated: bare, Chrome moved a block

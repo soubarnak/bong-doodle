@@ -1,6 +1,8 @@
 import type express from 'express'
 import { extensions } from '../extensions.ts'
 import { fitExportScale, fullFrameRenderScale, parseExportScale } from '../../shared/exportScale.ts'
+import { videoSettings } from '../../shared/videoExport.ts'
+import { store } from '../store.ts'
 import { requireCanvas, requireFrame } from '../middleware/canvasAccess.ts'
 import { sendRenderFailure } from '../middleware/errors.ts'
 import { loadCanvas } from '../middleware/canvasLoading.ts'
@@ -25,6 +27,39 @@ export function mountExportRoutes(app: express.Express): void {
     } catch (e) {
       sendRenderFailure(res, e)
     }
+  })
+
+  /* A frame as a video: started here, asked after by its id, then fetched (server/videoJobs.ts).
+     The id is the file's key, as a frame's own id is its picture's. */
+  app.post('/api/frames/:id/video', async (req, res) => {
+    const allowed = await requireFrame(req, res, req.params.id, 'view')
+    if (!allowed) return
+    const { rendererAvailable } = await import('../screenshot.ts')
+    if (!rendererAvailable()) return res.status(503).json({ error: 'This server has no browser to make videos with.' })
+    const frame = await store.renderableFrame(allowed.id)
+    if (!frame) return res.status(404).json({ error: 'frame not found' })
+    const { startVideo } = await import('../videoJobs.ts')
+    const started = startVideo(frame, videoSettings(req.body ?? {}), req.user?.id ?? req.ip ?? 'unknown')
+    if (!started.ok) return res.set('Retry-After', '60').status(started.status).json({ error: started.error })
+    return res.status(202).json(started.status)
+  })
+
+  app.get('/api/videos/:id', async (req, res) => {
+    const { videoStatus } = await import('../videoJobs.ts')
+    const status = videoStatus(req.params.id)
+    if (!status) return res.status(404).json({ error: 'This video is no longer kept. Make it again.' })
+    return res.set('Cache-Control', 'no-store').json(status)
+  })
+
+  app.get('/api/videos/:id/file', async (req, res) => {
+    const { videoFile } = await import('../videoJobs.ts')
+    const file = videoFile(req.params.id)
+    if (!file) return res.status(404).json({ error: 'This video is no longer kept. Make it again.' })
+    return res
+      .set('Cache-Control', 'no-store')
+      .set('Content-Disposition', `attachment; filename="${file.fileName}"`)
+      .type(file.mime)
+      .send(file.body)
   })
 
   /* Vector PDF of frames on a canvas, a page per frame: ?frames=<id>,<id>

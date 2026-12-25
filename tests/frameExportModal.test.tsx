@@ -116,7 +116,7 @@ it('hands focus from the frame menu to a persistent export dialog and dismisses 
   expect(dialog.textContent).toContain('Download SVG')
   expect(dialog.textContent).toContain('Download JPG')
   expect(dialog.textContent).toContain('Download HTML')
-  expect(dialog.querySelectorAll('[data-slot="choice-row"]')).toHaveLength(5)
+  expect(dialog.querySelectorAll('[data-slot="choice-row"]')).toHaveLength(8)
   expect(dialog.textContent).toContain('Download PDF')
   expect(dialog.textContent).not.toContain('Copy image URL')
   await act(async () => {
@@ -210,4 +210,48 @@ it('downloads the frame as an HTML file from the export dialog', async () => {
     createObjectURL.mockRestore()
     click.mockRestore()
   }
+})
+
+it('makes a video with what is picked and says how far it is', async () => {
+  const film = vi.spyOn(frameExport, 'downloadFrameVideo').mockResolvedValue(undefined)
+  const dialog = await openExportDialog()
+  const button = (label: string) =>
+    Array.from(document.querySelectorAll('button')).find((item) => item.textContent?.includes(label))!
+  expect(dialog.textContent).toContain('Make a video')
+  await act(async () => button('Make a video').click())
+  const settings = document.querySelector('[role="dialog"]')!
+  expect(settings.textContent).toContain('MP4')
+  expect(settings.textContent).toContain('5 seconds')
+  expect(settings.textContent).toContain('100 × 100')
+  await act(async () => button('Make video').click())
+  expect(film).toHaveBeenCalledWith(frame, { format: 'mp4', seconds: 5, rate: 30, scale: 1 })
+  expect(document.querySelector('[role="dialog"]')).toBeNull()
+  film.mockRestore()
+
+  /* the export itself: started, asked after, fetched and saved */
+  const asked: string[] = []
+  const answers = [
+    { id: 'v1', state: 'making', progress: 0.4 },
+    { id: 'v1', state: 'ready', progress: 1, file: '/f' },
+  ]
+  vi.stubGlobal('fetch', async (url: string) => {
+    asked.push(url)
+    return url === '/f' ? new Response('film') : Response.json(answers.shift())
+  })
+  const notices: string[] = []
+  const stop = useStore.subscribe((state) => state.notice && notices.push(state.notice.text))
+  const saved: string[] = []
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:film')
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    saved.push(this.download)
+  })
+  try {
+    await frameExport.downloadFrameVideo(frame, { format: 'webm', seconds: 3, rate: 24, scale: 1 })
+  } finally {
+    stop()
+    vi.unstubAllGlobals()
+  }
+  expect(asked).toEqual(['/api/frames/export-frame/video', '/api/videos/v1', '/f'])
+  expect(notices).toContain('Making WebM: 40%')
+  expect(saved).toEqual(['Poster.webm'])
 })

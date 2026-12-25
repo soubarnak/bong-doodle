@@ -13,6 +13,7 @@ import {
 import { isExportFormat, setExportSettings, useExportSettings } from '../lib/exportSettings'
 import { useStore } from '../lib/store'
 import { ExportOptions } from './ExportOptions'
+import { VideoExportModal } from './VideoExportModal'
 import { Fragment, useState } from 'react'
 import { useExportTargets } from '../integrations/optionalIntegrations'
 import type { ExportTarget } from '../integrations'
@@ -50,8 +51,10 @@ export function FrameExportModal({
     Dialog: React.ComponentType<{ frames: Frame[]; onClose(): void }>
     frames: Frame[]
   } | null>(null)
+  const [filming, setFilming] = useState(false)
   const t = useT()
   const settings = useExportSettings()
+  if (filming) return <VideoExportModal frame={frame} onClose={onClose} />
   if (dialog) return <dialog.Dialog frames={dialog.frames} onClose={onClose} />
 
   /* the row picked is remembered as the format, so the Inspector's Export
@@ -163,6 +166,12 @@ export function FrameExportModal({
         />
         {!element && (
           <>
+            <ChoiceRow
+              icon={<AppIcon brand="video" />}
+              title={t('panels.frameExportVideo')}
+              description={t('panels.frameExportVideoHint')}
+              onClick={() => setFilming(true)}
+            />
             {targets.filter((target) => 'format' in target).map(row)}
             <ChoiceRow
               icon={<AppIcon brand="pdf" />}

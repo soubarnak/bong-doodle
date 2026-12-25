@@ -642,7 +642,7 @@ them; the rest is open to you. get_guide({ topic: "comments-and-agents" }) has b
 ## Exports
 
 Every frame result carries image_url, a public render of its current HTML. export_frame
-gives PNG, JPG or PDF, export_layer one element (get_guide export).
+gives a picture, a video or a PDF, export_layer one element (get_guide export).
 
 ## Multiplayer etiquette
 
@@ -874,6 +874,8 @@ CURRENT html (/i/<frameId>.png?scale=2; use .jpg?quality=90 for JPEG, append &do
 for an attachment). The export_frame tool returns the same URLs on demand. Use it when a human asks to publish a design elsewhere: download the
 image and upload it wherever they need (a CMS media library, a social post, an og:image).
 The URL re-renders on change, so an embedded link stays current as the frame iterates.
+A design that moves can be handed over as a video: format "mp4" or "webm" with seconds films it with its
+animations and scripts at their true pace, without sound; the link works for 20 minutes.
 For print, a client handoff or a deck, export_frame with format "pdf" returns the PDF file itself
 (an embedded application/pdf resource, not a URL): vector, text selectable, one page per frame
 at the frame's own size. Pass frame_ids to bind several frames of one canvas into one multi-page

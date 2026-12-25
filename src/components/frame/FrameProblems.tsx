@@ -1,6 +1,6 @@
 import type { MissingPart } from '../../frame-runtime/missing'
 import { useT } from '../../lib/i18n'
-import { scenesWaitForTap } from '../../lib/liveScenes'
+import { canDraw3D, scenesWaitForTap } from '../../lib/liveScenes'
 import { useRestedFrames } from '../../lib/restedFrames'
 import { useStore } from '../../lib/store'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
@@ -29,6 +29,8 @@ function shortAddress(url: string): string {
 }
 
 function scriptText({ kind, detail }: FrameProblem, t: ReturnType<typeof useT>): string {
+  /* three.js and the like say WebGL when they get no context */
+  if (kind === 'error' && /webgl/i.test(detail) && !canDraw3D()) return t('stage.frameNo3D')
   if (kind === 'error') return t('stage.frameScriptError', { message: detail })
   return detail ? t('stage.frameScriptMissing', { address: shortAddress(detail) }) : t('stage.frameModuleMissing')
 }

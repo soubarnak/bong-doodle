@@ -206,5 +206,6 @@ export const stage: Catalog['stage'] = {
   frameFontFix: 'Selecione o texto que a usa',
   frameSceneRested: 'O 3D deste frame está parado: há muitas cenas à vista',
   frameSceneTap: 'Toque no frame para ver o 3D em movimento',
+  frameNo3D: 'O 3D precisa de aceleração gráfica. Ative-a nas configurações do navegador ou do computador.',
   frameSceneWake: 'Selecione o frame para reproduzi-lo',
 }

@@ -203,5 +203,6 @@ export const stage: Catalog['stage'] = {
   frameFontFix: '选中使用它的文字',
   frameSceneRested: '此画框的 3D 已静止：视野中的场景太多',
   frameSceneTap: '点按画框以播放 3D',
+  frameNo3D: '3D 需要图形加速。请在浏览器或电脑设置中开启。',
   frameSceneWake: '选中画框即可播放',
 }

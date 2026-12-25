@@ -54,3 +54,15 @@ export function planScenes(
   }
   return { rest, wake }
 }
+
+let graphics: boolean | undefined
+
+/** Whether this browser can draw 3D at all: it cannot with graphics acceleration off or an unsupported card. */
+export function canDraw3D(): boolean {
+  graphics ??= (() => {
+    const context = document.createElement('canvas').getContext('webgl')
+    context?.getExtension('WEBGL_lose_context')?.loseContext()
+    return context !== null
+  })()
+  return graphics
+}

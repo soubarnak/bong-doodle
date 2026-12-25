@@ -46,3 +46,11 @@ it('says that a frame’s 3D is standing still', async () => {
   await act(async () => noteRested('f1', true))
   expect(host.textContent).toContain('3D is standing still')
 })
+
+it('says so where the browser cannot draw 3D, and keeps other script errors as they are', async () => {
+  /* happy-dom gives no WebGL context */
+  await show({ problems: [{ kind: 'error', detail: 'Error: Error creating WebGL context.' }] })
+  expect(host.textContent).toBe('3D needs graphics acceleration. Turn it on in your browser’s or computer’s settings.')
+  await show({ problems: [{ kind: 'error', detail: 'THREE is not defined' }] })
+  expect(host.textContent).toContain('THREE is not defined')
+})

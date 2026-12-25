@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid'
+import type { TimingReport } from '../../shared/timings'
 import type { PropertyCommand, ReferenceChange } from '../../shared/componentPropertyCommand'
 import type { InstanceChange as InstanceChangeInput } from '../../shared/componentCommands'
 import { SEND_WHOLE, compactSave, editedHtml, type HtmlEdit } from '../../shared/compactSave'
@@ -1449,6 +1450,7 @@ export const adminApi = {
   updateInstanceSettings: (patch: InstanceSettingsPatch) =>
     req<AdminInstanceSettings>('/api/admin/instance-settings', { method: 'PATCH', body: JSON.stringify(patch) }),
   stats: () => req<AdminStats>('/api/admin/stats'),
+  timings: () => req<TimingReport>('/api/admin/timings'),
   users: () => req<AdminUser[]>('/api/admin/users'),
   workspaces: () => req<AdminWorkspace[]>('/api/admin/workspaces'),
   /** runs the workspace's own addMember: access, canvas list and seats follow at once */

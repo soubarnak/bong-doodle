@@ -7,6 +7,7 @@ import { placeInHead } from '../shared/htmlSlots.ts'
 import { previewMoment, signalsReady } from '../shared/previewTiming.ts'
 import { composedHtml, isWholeDocument } from './frameCompose.ts'
 import { checksOn, type FrameChecks } from './frameCheck.ts'
+import { timed } from './timings.ts'
 import { guardPublicPageRequests, RENDERED_PAGE_POLICY } from './publicUrl.ts'
 import { isSignedLinkUrl } from './storage.ts'
 import { withHostedIcons } from './iconProxy.ts'
@@ -1073,6 +1074,11 @@ export function renderFrame(
   scale: number = 1,
   options: RenderOptions = {},
 ): Promise<Buffer> {
+  const what = options.layer ? 'layer' : /<canvas\b/i.test(frame.html) ? 'frame with a canvas' : 'frame'
+  return timed('picture', what, () => drawFrame(frame, scale, options))
+}
+
+async function drawFrame(frame: Frame, scale: number, options: RenderOptions): Promise<Buffer> {
   const moment = options.delayMs === undefined ? previewMoment(frame.html) : undefined
   /* a frame that names its moment is shown as it is then, not with its animations run to their end */
   const opts = moment === undefined ? options : { ...options, delayMs: moment, finishAnimations: false }

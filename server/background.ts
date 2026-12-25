@@ -6,6 +6,7 @@ import { startMcpTokenPrune } from './mcpTokens.ts'
 import { startPreviewCheck } from './previewCheck.ts'
 import { extensions } from './extensions.ts'
 import { startStallWatchdog } from './stallWatchdog.ts'
+import { startTimings } from './timings.ts'
 import { startMemoryLog } from './memoryLog.ts'
 import { outsideOperation } from './journal.ts'
 import { db, dbPool } from './db/index.ts'
@@ -44,6 +45,7 @@ export function startBackfills(data: persist.Hydrated): void {
 export function startBackgroundJobs(sockets: () => number): void {
   /* from here on a blocked event loop is noticed from outside it (server/stallWatchdog.ts) */
   startStallWatchdog()
+  startTimings()
   /* and what it holds against what it has loaded, and how busy it was, every few minutes (production) */
   startMemoryLog(env.MEMORY_LOG_MS, { pool: dbPool(), sockets })
   /* automations fire from here: one tick a minute over the due rows */

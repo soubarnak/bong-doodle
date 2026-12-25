@@ -64,7 +64,8 @@ export const admin: Catalog['admin'] = {
 
   feedbackNav: 'Agent 反馈',
   feedbackTab: '反馈 · {count}',
-  feedbackEmpty: '尚无 Agent 提交反馈。当 Doodle 阻碍操作时 Agent 会调用 report_issue，提出建议时会调用 share_feedback。',
+  feedbackEmpty:
+    '尚无 Agent 提交反馈。当 Doodle 阻碍操作时 Agent 会调用 report_issue，提出建议时会调用 share_feedback。',
   feedbackKind: '类型',
   feedbackAll: '全部 · {count}',
   feedbackIssues: '问题 · {count}',
@@ -107,4 +108,18 @@ export const admin: Catalog['admin'] = {
   refusalWorkspaceNotFound: '该工作区已不存在。',
   refusalInvalid: '无法识别该更改。',
   saveFailed: '保存失败，请重试。',
+  speedTab: '速度',
+  speedPictures: '图片',
+  speedAgents: '代理调用',
+  speedSaves: '保存',
+  speedReads: '读取',
+  speedRefresh: '刷新',
+  speedSince: '自服务器启动（{time}）起统计。数据取自每类最近 400 次。',
+  speedFailed: '无法加载耗时数据，请重试。',
+  speedEmpty: '服务器启动后还没有这类操作。',
+  speedWhat: '操作',
+  speedCount: '次数',
+  speedMedian: '通常',
+  speedP95: '每 20 次有 1 次超过',
+  speedSlowest: '最慢',
 }

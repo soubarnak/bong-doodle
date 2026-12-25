@@ -105,6 +105,10 @@ page: [INDEX.md](INDEX.md).
   `page:load` are named in both too (`room join`, with the frame count when the whole canvas is sent), though their
   parsing stays unscoped work. Tests:
   `stallWatchdog.test.ts`.
+- Timings (`server/timings.ts`): every request, agent call and frame render is timed in memory, by route pattern and
+  tool name, never by canvas or person. Admin → Speed (`TimingsTable.tsx`, `GET /api/admin/timings`) shows how often each
+  ran since the process started, and the median, the 95th percentile and the slowest of its latest 400. Test:
+  `timings.server.test.ts`.
 - Memory log line (`server/memoryLog.ts`): every `MEMORY_LOG_MS` (5 min in production, off
   elsewhere; 0 switches it off) the server reports these counters.
   - Memory: V8 heap used and resident set size as `process.memoryUsage()` reads them (between

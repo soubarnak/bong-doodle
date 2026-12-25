@@ -10,6 +10,7 @@ import * as workspaces from './workspaces.ts'
 import { loadOidcConfig, loginProvidersConfig } from './auth.ts'
 import { getInstanceSettings, ssoAdminSignedIn, updateInstanceSettings } from './instanceSettings.ts'
 import { isInstanceSettingsPatch } from '../shared/instanceSettings.ts'
+import { timingReport } from './timings.ts'
 import { countCanvasesAndFrames, countCanvasesByOwner, readAllCanvases } from './canvasRows.ts'
 
 /**
@@ -71,6 +72,11 @@ adminRouter.get('/stats', async (req, res) => {
     countCanvasesAndFrames(),
   ])
   res.json({ users: users?.n ?? 0, canvases, frames, agentFeedback: reports?.n ?? 0 })
+})
+
+/** How long pictures, agents' calls, saves and reads have taken since the server started. */
+adminRouter.get('/timings', (_req, res) => {
+  res.json(timingReport())
 })
 
 /** Accounts, for the "view as" picker and (later) ban/role management. */

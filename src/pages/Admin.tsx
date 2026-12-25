@@ -19,8 +19,10 @@ import {
   GridIcon,
   LockIcon,
   MessageSquareIcon,
+  PulseIcon,
   UsersIcon,
 } from '../components/ui/icons'
+import { TimingsTable } from '../components/TimingsTable'
 import { SignInSettings } from '../components/SignInSettings'
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Button } from '../components/ui/button'
@@ -65,9 +67,9 @@ const LINK_TITLE = {
   edit: 'admin.linkAccessEdit',
 } as const satisfies Record<SharedAccess, PlainMessageKey>
 
-type Tab = 'canvases' | 'users' | 'feedback' | 'signin'
+type Tab = 'canvases' | 'users' | 'feedback' | 'speed' | 'signin'
 function isTab(value: string | null): value is Tab {
-  return value === 'canvases' || value === 'users' || value === 'feedback' || value === 'signin'
+  return value === 'canvases' || value === 'users' || value === 'feedback' || value === 'speed' || value === 'signin'
 }
 
 /* the header's search, for the tabs that are lists */
@@ -199,6 +201,14 @@ export function Admin() {
           </DashNavItem>
           <DashNavItem
             density="rail"
+            icon={<PulseIcon size="rail" />}
+            active={tab === 'speed'}
+            onClick={() => setTab('speed')}
+          >
+            {t('admin.speedTab')}
+          </DashNavItem>
+          <DashNavItem
+            density="rail"
             icon={<LockIcon size="rail" />}
             active={tab === 'signin'}
             onClick={() => setTab('signin')}
@@ -262,6 +272,9 @@ export function Admin() {
               <TabsTrigger value="feedback">
                 <MessageSquareIcon size="rail" /> {t('admin.feedbackTab', { count: stats?.agentFeedback ?? '…' })}
               </TabsTrigger>
+              <TabsTrigger value="speed">
+                <PulseIcon size="rail" /> {t('admin.speedTab')}
+              </TabsTrigger>
               <TabsTrigger value="signin">
                 <LockIcon size="rail" /> {t('admin.signInTab')}
               </TabsTrigger>
@@ -315,6 +328,8 @@ export function Admin() {
             </>
           ) : tab === 'feedback' ? (
             <AgentFeedbackList q={q} />
+          ) : tab === 'speed' ? (
+            <TimingsTable />
           ) : tab === 'signin' ? (
             <SignInSettings />
           ) : (

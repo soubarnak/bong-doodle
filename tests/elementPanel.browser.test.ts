@@ -662,6 +662,52 @@ describe.skipIf(!findBrowserPath())('element design controls', () => {
     await page.waitForSelector('[aria-label="Detach from brand"]')
   })
 
+  it('edits a gradient by its handles over the layer, one undo step a drag', async () => {
+    const frame = await seedPanel(
+      '<body style="margin:0"><div id="box" style="margin:40px;width:120px;height:80px;border:10px solid #000;background:linear-gradient(90deg,#30289d,#ffa746)"></div></body>',
+      '#box',
+    )
+    const image = () => frame.$eval('#box', (el) => getComputedStyle(el).backgroundImage)
+    const centre = (selector: string) =>
+      page.$eval(selector, (el) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return { x: x + width / 2, y: y + height / 2 }
+      })
+    const drag = async (selector: string, dx: number, dy: number) => {
+      const { x, y } = await centre(selector)
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x + dx, y + dy, { steps: 4 })
+      await page.mouse.up()
+    }
+    expect(await page.$('[data-gradient-handles]')).toBeNull()
+    await page.click('[data-fill="gradient"] [aria-label="Edit fill"]')
+    await page.waitForSelector('[data-gradient-stop="1"]')
+
+    // The line spans the box inside the borders.
+    const first = await centre('[data-gradient-stop="0"]')
+    const last = await centre('[data-gradient-stop="1"]')
+    expect(last.y - first.y).toBeCloseTo(0)
+    const span = last.x - first.x
+    expect(span).toBeGreaterThan(0)
+
+    await drag('[data-gradient-stop="1"]', -span / 4, 0)
+    await expect.poll(image).toContain('75%')
+    // The editor stays open through a press on the canvas.
+    expect(await page.$('[aria-label="Gradient angle"]')).not.toBeNull()
+    await page.evaluate(() => window.elementPanelHarness.undo())
+    await expect.poll(image).not.toContain('75%')
+
+    // From the right of the centre to below it on the left.
+    const middle = { x: (first.x + last.x) / 2, y: first.y }
+    const turn = await centre('[data-gradient-turn]')
+    await drag('[data-gradient-turn]', middle.x - 40 - turn.x, 40)
+    await expect.poll(image).toContain('225deg')
+    await expect.poll(() => saved.html).toContain('225deg')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('[data-gradient-handles]'))
+  })
+
   it('keeps background color and opacity editable alongside an image fill', async () => {
     const frame = await seedPanel(
       `<body><img id="photo" src="${originalUrl}" style="width:120px;height:80px;object-fit:contain;background-color:rgba(255,0,0,.5)"></body>`,

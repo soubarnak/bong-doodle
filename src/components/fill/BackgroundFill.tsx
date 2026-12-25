@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Frame } from '../../../shared/types'
 import { useT } from '@/lib/i18n'
-import type { StylePatch } from '@/lib/frameBridge'
+import type { ElementInfo, StylePatch } from '@/lib/frameBridge'
 import { withOpacity } from '@/lib/fillOpacity'
 import { cn } from '@/lib/utils'
 import { ImageFill, ImageSettings, ImageSizing, resolveImage } from '../ImageFill'
@@ -19,7 +19,7 @@ type Props = {
   frame: Frame
   guarded: boolean
   selector: string
-  info: Background
+  info: Background & Partial<Pick<ElementInfo, 'borderWidths'>>
   apply: (patch: StylePatch) => void
   renderColor: (stop: Stop, edit: (patch: Partial<Stop>) => void, swatch?: ReactNode) => ReactNode
 }
@@ -178,6 +178,7 @@ export function BackgroundFill({ info, apply, ...props }: Props) {
               open={openRow === fills.length - i}
               setOpen={(open) => showPicker(fills.length - i, open)}
               multiple={fills.length > 1}
+              inset={info.borderWidths ?? []}
               fill={fill}
               canCrop={!props.guarded && info.image?.kind === 'background'}
               replace={(next) => replace(i, next)}
@@ -194,6 +195,7 @@ type RowProps = Omit<Props, 'info' | 'apply'> & {
   open: boolean
   setOpen: (open: boolean) => void
   multiple: boolean
+  inset: readonly (number | null)[]
   fill: Fill
   canCrop: boolean
   replace: (fill: Fill) => void
@@ -207,6 +209,7 @@ function FillRow({
   open,
   setOpen,
   multiple,
+  inset,
   fill,
   canCrop,
   replace,
@@ -340,6 +343,10 @@ function FillRow({
           sideOffset={multiple ? 40 : 24}
           aria-label={type === 'image' ? t('inspector.imageFillSettings') : t('inspector.editFill')}
           onEscapeKeyDown={(e) => e.stopPropagation()}
+          /* the gradient's handles on the canvas belong to this editor */
+          onInteractOutside={(e) => {
+            if (e.target instanceof Element && e.target.closest('[data-gradient-handles]')) e.preventDefault()
+          }}
           onCloseAutoFocus={(event) => {
             // Radix restores focus on a timer. Don't take it back from
             // another field or grip the user has already moved to.
@@ -410,6 +417,14 @@ function FillRow({
                 <GradientEditor
                   gradient={fill.gradient}
                   selected={fill.gradient.stops[selected] ? selected : 0}
+                  /* one that fills its layer's box: a tiled or shifted one has no single line to draw */
+                  layer={
+                    guarded ||
+                    fill.settings['background-size'] !== 'auto' ||
+                    fill.settings['background-origin'] !== 'padding-box'
+                      ? undefined
+                      : { frameId: frame.id, selector, inset }
+                  }
                   select={select}
                   renderColor={renderColor}
                   change={(patch) => replace({ ...fill, source: undefined, gradient: { ...fill.gradient, ...patch } })}

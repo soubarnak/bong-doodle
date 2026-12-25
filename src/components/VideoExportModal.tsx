@@ -69,7 +69,7 @@ export function VideoExportModal({ frame, onClose }: { frame: Frame; onClose: ()
           onChange={(scale) => change({ scale: Number(scale) })}
         />
       </div>
-      {size.scale < settings.scale && <p className="mt-3 text-label text-ink-muted">{t('panels.videoFitted')}</p>}
+      {size.scale < settings.scale && <p className="mt-3 text-label text-ink-soft">{t('panels.videoFitted')}</p>}
       <ModalActions>
         <Button variant="ghost" onClick={onClose}>
           {t('common.cancel')}
@@ -93,7 +93,7 @@ function Choice({
 }) {
   return (
     <div className="grid gap-1.5">
-      <span className="text-label text-ink-muted">{label}</span>
+      <span className="text-label text-ink-soft">{label}</span>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger size="sm" aria-label={label}>
           <SelectValue>{options.find(([option]) => option === value)?.[1]}</SelectValue>

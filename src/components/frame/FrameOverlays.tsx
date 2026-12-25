@@ -3,6 +3,7 @@ import { linkedLayers } from '../../lib/layerTargets'
 import type { FrameLayerProps } from './frameLayerProps'
 import type { ReactNode } from 'react'
 import { ImageCropEditor } from '../ImageCropEditor'
+import { GradientHandles, useGradientOnCanvas } from '../fill/GradientHandles'
 import { PathEditor } from '../PathEditor'
 import { FRAME_COMMENT_SELECTOR } from '../../../shared/comments'
 import { cn } from '@/lib/utils'
@@ -60,6 +61,10 @@ export function FrameOverlays({
     selection
   const { pathEdit, cropEdit, activeHit, closePathEdit, closeCropEdit } = edit
   const { dragging, shapeMoving, startRotate } = drag
+  /* a gradient's own handles take the place of the grips they would lie on */
+  const gradientOpen = useGradientOnCanvas(
+    (s) => !!probe && s.open?.frameId === frame.id && s.open.selector === probe.selector,
+  )
   const showElements = !editing && !pathEdit && !cropEdit && !dragging && !elementMove.moving
   /* the picked element's grips and rotate zones: only where a drag can
      change the box, and never on a locked layer or frame, or under the
@@ -69,6 +74,7 @@ export function FrameOverlays({
     !!probe &&
     probe.selector !== shellSel &&
     !multiPick &&
+    !gradientOpen &&
     selected &&
     showElements &&
     tool === 'select' &&
@@ -243,6 +249,15 @@ export function FrameOverlays({
             onResizing={onResizing}
           />
         )}
+        {gradientOpen && probe && showElements && !resizing && (
+          <div className="absolute z-[5]" style={selectionBox(probe.rect, probe.rotation, probe.box)}>
+            <GradientHandles
+              frameId={frame.id}
+              selector={probe.selector}
+              size={probe.rotation && probe.box ? probe.box : probe.rect}
+            />
+          </div>
+        )}
       </div>
       {/* someone else just changed this frame: their highlight, the remote
               editor's outline in their color, fading out. Outside the body,
@@ -274,6 +289,7 @@ export function FrameOverlays({
         !readOnly &&
         !pathEdit &&
         !cropEdit &&
+        !gradientOpen &&
         !editing && (
           <FrameResizeHandles
             rotation={frame.rotation ?? 0}

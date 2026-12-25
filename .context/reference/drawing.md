@@ -237,7 +237,10 @@ page: [INDEX.md](INDEX.md).
   The gradient preview sets a linear angle or a radial or angular (CSS conic) centre. Edit stops on the ramp
   or in their rows. Arrow keys move the focused stop, with a burst counting as one undo. One stop remains a
   gradient. Inline colour tokens and wide-gamut values survive geometry edits. The hex field approximates them
-  in sRGB. Unsupported CSS has its own row and stays intact until that row is removed or replaced.
+  in sRGB. While a gradient's editor is open, `GradientHandles` draws its line over the layer: stops slide along
+  it, a handle past its end turns a linear or angular one (Shift by 15°), and a radial or angular one's centre
+  drags. A tiled or shifted gradient gets no handles, nor does a pick of several layers, and the layer's grips
+  stand aside meanwhile. Unsupported CSS has its own row and stays intact until that row is removed or replaced.
   `stack.ts` maps a plain bottom solid to `background-color`. Higher solids and solids with image settings
   use two identical implicit gradient stops. CSS image settings travel with each row, including when a short
   list repeats across layers. Switching a gradient to solid multiplies the selected stop's alpha by the

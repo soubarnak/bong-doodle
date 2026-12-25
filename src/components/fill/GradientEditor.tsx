@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Button } from '../ui/button'
@@ -7,6 +7,7 @@ import { Pressable } from '../ui/pressable'
 import { NumberField } from '../ui/property-field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { gradientCss, insertStop, type Gradient, type Stop } from './gradient'
+import { useGradientOnCanvas, type GradientOnCanvas } from './GradientHandles'
 import { percent, useFillGesture } from './useFillGesture'
 
 export type RenderStopColor = (stop: Stop, edit: (patch: Partial<Stop>) => void) => ReactNode
@@ -31,12 +32,15 @@ export function GradientEditor({
   select,
   change,
   renderColor,
+  layer,
 }: {
   gradient: Gradient
   selected: number
   select: (index: number) => void
   change: (patch: Partial<Gradient>) => void
   renderColor: RenderStopColor
+  /** the layer it fills, where its handles can be drawn over it on the canvas */
+  layer?: Pick<GradientOnCanvas, 'frameId' | 'selector' | 'inset'>
 }) {
   const t = useT()
   const { drag, nudge } = useFillGesture()
@@ -70,6 +74,10 @@ export function GradientEditor({
     focus(next)
     change({ stops: stops.filter((_, i) => i !== index) })
   }
+  useEffect(() => {
+    if (layer) useGradientOnCanvas.setState({ open: { ...layer, gradient: g, selected, select, change, put, drag } })
+  })
+  useEffect(() => () => useGradientOnCanvas.setState({ open: null }), [])
   const modes = { linear: t('inspector.linear'), radial: t('inspector.radial'), conic: t('inspector.angular') }
   return (
     <>

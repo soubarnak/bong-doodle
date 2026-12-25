@@ -36,6 +36,7 @@ const LATER_TABLES = [
   'property_edits',
   'mcp_clients',
   'pending_sign_ins',
+  'agent_log',
 ]
 const LATER_INDEXES = ['canvases_owner_idx', 'canvases_workspace_idx', 'canvases_link_access_idx']
 

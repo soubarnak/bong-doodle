@@ -41,6 +41,7 @@ const ROUTES = [
   '/api/agent-allowance',
   '/api/agent-keys',
   '/api/agent-keys/:id',
+  '/api/agent-log',
   '/api/agent-runners',
   '/api/agent-runners/default',
   '/api/agents',

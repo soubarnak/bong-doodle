@@ -1,3 +1,4 @@
+import { listAgentLog } from '../agentLog.ts'
 import { KEY_LIFETIMES, keyAccess } from '../../shared/agentKeyAccess.ts'
 import { wake as wakeUserWork } from '../localAgent.ts'
 import type express from 'express'
@@ -124,6 +125,11 @@ export function mountAgentConnectionRoutes(app: express.Express): void {
     if (!(await agentKeys.deleteAgentKey(req.user!.id, req.params.id)))
       return res.status(404).json({ error: 'agent key not found' })
     res.json({ ok: true })
+  })
+
+  /* What this person's agents deleted, restored, signed off or shared (server/agentLog.ts). */
+  app.get('/api/agent-log', async (req, res) => {
+    res.json(await listAgentLog(req.user!.id))
   })
 
   /* ---- Connected agents: the MCP clients this person authorized over OAuth

@@ -52,4 +52,21 @@ export const agentKeys: Catalog['agentKeys'] = {
   disconnectConfirmDescription:
     'Os tokens de acesso e de atualização dele deixam de funcionar na hora. Para usá-lo de novo, conecte-o e aprove outra vez.',
   disconnectConfirm: 'Desconectar',
+  logTitle: 'O que seus agentes excluíram, restauraram e compartilharam',
+  logDescription:
+    'Exclusões, restaurações, aprovações e compartilhamentos dos últimos 90 dias, por todos os agentes conectados à sua conta.',
+  logLoadFailed: 'Não foi possível carregar a lista',
+  logEmpty: 'Nada ainda',
+  logDeletedCanvas: 'excluiu o canvas',
+  logDeletedComponent: 'excluiu o componente',
+  logDeletedFolder: 'excluiu a pasta',
+  logDeletedFrame: 'excluiu o frame',
+  logDeletedWebhook: 'excluiu um webhook',
+  logRestoredComponent: 'restaurou o componente',
+  logRestoredComponentVersion: 'voltou a uma versão anterior do componente',
+  logRestoredFrameVersion: 'voltou a uma versão anterior do frame',
+  logSetStatus: 'definiu o status do frame',
+  logCreatedWebhook: 'adicionou um webhook',
+  logPublishedLibrary: 'publicou a biblioteca',
+  logUpdatedLibrary: 'atualizou todos os canvases que usam a biblioteca',
 }

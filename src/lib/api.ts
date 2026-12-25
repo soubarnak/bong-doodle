@@ -1,3 +1,4 @@
+import type { AgentLogEntry } from '../../shared/agentLog'
 import type { KeyAccess } from '../../shared/agentKeyAccess'
 import { nanoid } from 'nanoid'
 import type { SelfCheckResult } from '../../shared/selfCheck'
@@ -794,6 +795,7 @@ export const api = {
   createAgentKey: (key: { name: string; access: KeyAccess; days: number | null }) =>
     req<AgentKeyInfo & { secret: string }>('/api/agent-keys', { method: 'POST', body: JSON.stringify(key) }),
   deleteAgentKey: (keyId: string) => req(`/api/agent-keys/${keyId}`, { method: 'DELETE' }),
+  listAgentLog: () => req<AgentLogEntry[]>('/api/agent-log'),
   listMcpConnections: () => req<McpConnectionInfo[]>('/api/mcp-connections'),
   testMcpConnection: () => req<ConnectionTest>('/api/mcp-connections/test', { method: 'POST' }),
   disconnectMcpClient: (clientId: string) =>

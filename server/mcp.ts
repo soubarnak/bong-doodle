@@ -31,6 +31,7 @@ import { registerComponentTools } from './mcp/tools/components.ts'
 import { registerInspectionTools } from './mcp/tools/inspection.ts'
 import { registerCodeLoopTools } from './mcp/tools/codeLoop.ts'
 import { registerPrompts } from './mcp/prompts.ts'
+import { logAgentActions } from './agentLog.ts'
 import { ACCESS_NOTE, limitTools, onlyToolSets } from './mcp/toolSets.ts'
 import { registerFrameLifecycleTools } from './mcp/tools/frameLifecycle.ts'
 
@@ -69,6 +70,7 @@ export function buildMcpServer(
     },
   )
   loadToolTargets(server, (name) => ctx.actorFrom(name).agentKey)
+  if (ownerId) logAgentActions(server, ownerId, clientName)
   if (toolSets) onlyToolSets(server, toolSets)
   if (access !== 'full') limitTools(server, access)
   // Install the wrapper after loadToolTargets so it can read the canvas for each call.

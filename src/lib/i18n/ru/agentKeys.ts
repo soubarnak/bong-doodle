@@ -47,4 +47,21 @@ export const agentKeys: Catalog['agentKeys'] = {
   disconnectConfirmDescription:
     'Токены доступа и обновления сразу перестанут действовать. Для повторного подключения снова дайте разрешение.',
   disconnectConfirm: 'Отключить',
+  logTitle: 'Что ваши агенты удалили, восстановили и открыли другим',
+  logDescription:
+    'Удаления, восстановления, согласования и публикации за последние 90 дней от всех агентов, подключённых от вашего имени.',
+  logLoadFailed: 'Не удалось загрузить список',
+  logEmpty: 'Пока ничего',
+  logDeletedCanvas: '— удалён холст',
+  logDeletedComponent: '— удалён компонент',
+  logDeletedFolder: '— удалена папка',
+  logDeletedFrame: '— удалён фрейм',
+  logDeletedWebhook: '— удалён вебхук',
+  logRestoredComponent: '— восстановлен компонент',
+  logRestoredComponentVersion: '— возвращена прежняя версия компонента',
+  logRestoredFrameVersion: '— возвращена прежняя версия фрейма',
+  logSetStatus: '— задан статус фрейма',
+  logCreatedWebhook: '— добавлен вебхук',
+  logPublishedLibrary: '— опубликована библиотека',
+  logUpdatedLibrary: '— обновлены все холсты с этой библиотекой',
 }

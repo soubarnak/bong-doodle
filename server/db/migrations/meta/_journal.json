@@ -652,6 +652,13 @@
       "when": 1798196982638,
       "tag": "0092_agent_key_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1798197247316,
+      "tag": "0093_agent_log",
+      "breakpoints": true
     }
   ]
 }

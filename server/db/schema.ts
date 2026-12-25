@@ -562,6 +562,24 @@ export const agentKeys = pgTable(
   (t) => [index('agent_keys_user_idx').on(t.userId), uniqueIndex('agent_keys_hash_idx').on(t.secretHash)],
 )
 
+/** What a person's agents deleted, restored, signed off or shared (server/agentLog.ts). Names, not contents, and
+ *  kept apart from the canvas so that it outlives one. */
+export const agentLog = pgTable(
+  'agent_log',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    tool: text('tool').notNull(),
+    agent: text('agent').notNull(),
+    canvasId: text('canvas_id'),
+    canvasName: text('canvas_name'),
+    subject: text('subject'),
+    detail: text('detail'),
+    at: bigint('at', { mode: 'number' }).notNull(),
+  },
+  (t) => [index('agent_log_user_at_idx').on(t.userId, t.at)],
+)
+
 /** A sign-in handed from the browser to an editor or the CLI, waiting to be redeemed once
  *  (server/pendingSignIns.ts). Rows live for minutes; one redeemed is deleted. */
 export const pendingSignIns = pgTable(

@@ -318,6 +318,10 @@ page: [INDEX.md](INDEX.md).
   for `read` and every `delete_*` tool for `no-delete`, so a new tool must carry an honest hint, and one that
   deletes must be named so. `/api/v1` refuses a `read` key's writes, and `/editor/embed-ticket` refuses any
   limited key, because the views run on a whole browser session. Keys the CLI and the editors get are full.
+- Agent log (`server/agentLog.ts`, table `agent_log`, `GET /api/agent-log`, the last card of Settings → Agent keys): a
+  line for every delete, restore, sign-off and share an agent makes over MCP (`LOGGED_TOOLS` in `shared/agentLog.ts`; add
+  a tool that does one). Names only, read before the call runs, per person rather than per canvas so it outlives a
+  deleted canvas; a call that failed leaves none. Lines go after 90 days. Test: `agentLog.server.test.ts`.
 - Agent API (`server/agentApi.ts`, mounted at `/api/v1` ahead of the session gate): frames as files over
   HTTP for a process holding an agent key, which is the only credential it takes (a browser session gets 401).
   `GET /frames/:id/html` answers the frame as agents edit it (`?form=rendered`: composed, as it renders),

@@ -9,6 +9,7 @@ import { AccountSettings } from '../components/AccountSettings'
 import { PlanSettings } from '../components/PlanSettings'
 import { AppearanceSettings } from '../components/AppearanceSettings'
 import { GeneralSettings } from '../components/GeneralSettings'
+import { AgentLog } from '../components/AgentLog'
 import { AgentKeys } from '../components/AgentKeys'
 import { ConnectedAgents } from '../components/ConnectedAgents'
 import { Webhooks } from '../components/Webhooks'
@@ -256,6 +257,7 @@ export function Settings() {
             <>
               <AgentKeys />
               <ConnectedAgents />
+              <AgentLog />
             </>
           ) : pane === 'webhooks' ? (
             <Webhooks />

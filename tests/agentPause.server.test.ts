@@ -73,3 +73,17 @@ it('refuses a paused agent’s changes, and takes them again once it is resumed'
   expect((await room()).agent?.paused).toBeUndefined()
   expect((await call('create_frame', { name: 'Header', html: '<p>hi</p>' })).failed).toBe(false)
 })
+
+it('files each version with what its author was doing', async () => {
+  const created = JSON.parse((await call('create_frame', { name: 'Card', html: '<p>one</p>' })).text) as {
+    frame: { id: string }
+  }
+  const frame_id = created.frame.id
+  await call('set_status', { status: 'Trying a warmer palette' })
+  await call('set_frame_html', { frame_id, html: '<p>two</p>' })
+  await call('set_status', { status: 'Going back to blue' })
+  await call('set_frame_html', { frame_id, html: '<p>three</p>' })
+  await server.settleWrites()
+  const versions = await (await owner.get(`/api/frames/${frame_id}/versions`)).json()
+  expect(versions[0]).toMatchObject({ savedBy: 'Claude', why: 'Trying a warmer palette' })
+})

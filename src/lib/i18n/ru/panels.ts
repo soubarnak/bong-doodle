@@ -309,6 +309,8 @@ export const panels: Catalog['panels'] = {
   historyCurrentBy: 'текущий дизайн · последняя правка',
   historyBy: 'автор',
   historyLoadingVersion: 'Загружаем версию…',
+  historyCompare: 'Сравнить',
+  historyCompareWith: 'Сравнить с',
   historyLede:
     'Здесь хранятся версии до переработки, потоковой генерации или восстановления. Выберите версию для просмотра и восстановите её для всех на холсте.',
   historyCurrent: 'Текущая',

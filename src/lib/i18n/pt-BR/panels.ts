@@ -313,6 +313,8 @@ export const panels: Catalog['panels'] = {
   historyCurrentBy: 'design atual · última edição por',
   historyBy: 'por',
   historyLoadingVersion: 'Carregando esta versão…',
+  historyCompare: 'Comparar',
+  historyCompareWith: 'Comparar com',
   historyLede:
     'Todo design substituído por um redesign, uma transmissão ou uma restauração fica guardado aqui. Escolha um para visualizar e depois restaure-o para todos no canvas.',
   historyCurrent: 'Atual',

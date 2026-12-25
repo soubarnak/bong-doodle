@@ -1239,6 +1239,7 @@ export async function appendFrameVersion(version: FrameVersion, writer: FrameWri
     savedAt: version.savedAt,
     savedBy: version.savedBy,
     savedByKind: version.savedByKind ?? null,
+    why: version.why ?? null,
   })
   const excess = await writer
     .select({ id: t.frameVersions.id })
@@ -1276,6 +1277,7 @@ export async function listFrameVersions(frameId: string): Promise<FrameVersionIn
       savedAt: t.frameVersions.savedAt,
       savedBy: t.frameVersions.savedBy,
       savedByKind: t.frameVersions.savedByKind,
+      why: t.frameVersions.why,
       htmlBytes: sql<number>`length(${t.frameVersions.html})`,
     })
     .from(t.frameVersions)
@@ -1290,6 +1292,7 @@ export async function listFrameVersions(frameId: string): Promise<FrameVersionIn
     savedAt: row.savedAt,
     savedBy: row.savedBy,
     savedByKind: frameVersionKind(row.savedByKind),
+    ...(row.why ? { why: row.why } : {}),
     htmlBytes: Number(row.htmlBytes),
   }))
 }
@@ -1312,6 +1315,7 @@ export async function getFrameVersion(frameId: string, versionId: string): Promi
     savedAt: row.savedAt,
     savedBy: row.savedBy,
     savedByKind: frameVersionKind(row.savedByKind),
+    ...(row.why ? { why: row.why } : {}),
     htmlBytes: row.html.length,
     html: row.html,
   }

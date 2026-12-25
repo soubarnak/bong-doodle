@@ -15,6 +15,10 @@ page: [INDEX.md](INDEX.md).
   before the rule may hold `false` or a turn of 0; the reads (`persist.hydrate`, the actor's `toFrame`) pass every
   row through `normalizeFrameFields`, which reads both as unset. A new frame column goes into `frameRowFields`,
   `normalizeFrameFields` and both schemas. Tests: `frameRows.test.ts`.
+- A version (`server/actions/versions.ts`) also keeps `why`: what its author had said it was doing when it made that
+  state, an agent's open card or status. The history (`FrameHistoryModal`) shows it in place of the size, and Compare
+  puts a version beside the current design or any other version. Tests: `frameHistoryCompare.test.tsx`,
+  `agentPause.server.test.ts`.
 - Compact frame storage (`shared/frameRest.ts` and `shared/frameWake.ts`, the server's entry `server/frameRest.ts`; spec `.context/specs/components.md`, Model): the compatibility view
   holds each component instance written out. At rest
   (`frames.html`, `frame_versions.html`) an instance is a reference,

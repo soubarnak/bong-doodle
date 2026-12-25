@@ -310,6 +310,8 @@ export const panels = {
   historyCurrentBy: 'current design · last edit by',
   historyBy: 'by',
   historyLoadingVersion: 'Loading this version…',
+  historyCompare: 'Compare',
+  historyCompareWith: 'Compare with',
   historyLede:
     'Every design a redesign, stream or restore replaced is kept here. Pick one to preview it, then restore it for everyone on the canvas.',
   historyCurrent: 'Current',

@@ -87,6 +87,8 @@ export interface FrameVersionInfo {
   savedBy: string
   savedByKind?: ActorKind
   savedAt: number
+  /** what its author said they were doing as they made it (an agent's status or its card) */
+  why?: string
   htmlBytes: number
 }
 

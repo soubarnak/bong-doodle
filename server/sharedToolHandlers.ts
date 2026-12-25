@@ -319,6 +319,7 @@ export async function listedFrameVersions(frameId: string) {
     id: v.id,
     savedBy: v.savedBy,
     savedByKind: v.savedByKind,
+    why: v.why,
     savedAt: new Date(v.savedAt).toISOString(),
     width: v.width,
     height: v.height,

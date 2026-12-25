@@ -1,10 +1,11 @@
 import { nanoid } from 'nanoid'
 import { store } from '../store.ts'
-import { agentKeyOf } from '../../shared/agentIdentity.ts'
+import { agentKeyOf, isAgentsTask } from '../../shared/agentIdentity.ts'
 import type { FrameMap } from '../../shared/frameMap.ts'
 import type { Actor, Frame } from '../../shared/types.ts'
 import { frameMapOf, standingMap } from '../frameMaps.ts'
 import { stored, setKey, dropKey } from './effects.ts'
+import { tasksNow } from './taskLog.ts'
 
 /** canvas-actors: the version of a frame a browser's edit changed whose HTML was not in memory
  *  when the feeder read what the edit replaced, and was by the time it filed the edit (its page
@@ -46,6 +47,17 @@ interface Burst {
   lastAt: number
   /** when this frame last filed a version (since boot), if it has */
   filedAt?: number
+  /** what the actor said it was doing: its open card or status */
+  why?: string
+}
+
+function whyNow(canvasId: string, actor: Actor): string | undefined {
+  if (actor.kind !== 'agent') return undefined
+  return (
+    tasksNow(canvasId)
+      .find((task) => isAgentsTask(task, actor) && !task.endedAt && !task.auto)
+      ?.status.slice(0, 200) || undefined
+  )
 }
 
 const bursts = new Map<string, Burst>() // frameId -> the burst open on it
@@ -103,7 +115,8 @@ export function planHtmlChange(prior: PriorState, actor: Actor, change: HtmlChan
     (open?.filedAt === undefined || now - open.filedAt >= AGENT_VERSION_MS)
   const joins = sameBurst && !agentStep
   const files = !joins && !!prior.html
-  const publish = () => setKey(bursts, prior.id, { actor, lastAt: now, filedAt: files ? now : open?.filedAt })
+  const why = whyNow(prior.canvasId, actor) ?? (joins ? open?.why : undefined)
+  const publish = () => setKey(bursts, prior.id, { actor, lastAt: now, filedAt: files ? now : open?.filedAt, why })
   if (!files) return { publish, version: undefined }
   /* the open burst wrote this state; without one (first write since boot)
      the frame's own stamp is the best attribution there is, even though a
@@ -120,6 +133,7 @@ export function planHtmlChange(prior: PriorState, actor: Actor, change: HtmlChan
       savedAt: open?.lastAt ?? prior.updatedAt,
       savedBy: open?.actor.name ?? prior.updatedBy,
       savedByKind: open?.actor.kind,
+      ...(open?.why ? { why: open.why } : {}),
       htmlBytes: prior.html.length,
     },
   }
@@ -137,7 +151,7 @@ export function agentWroteFrame(frameId: string, withinMs?: number): boolean {
 }
 
 export function startFrameHistory(frame: Frame, actor: Actor) {
-  setKey(bursts, frame.id, { actor, lastAt: frame.createdAt })
+  setKey(bursts, frame.id, { actor, lastAt: frame.createdAt, why: whyNow(frame.canvasId, actor) })
 }
 
 export function forgetFrameHistory(frameId: string) {

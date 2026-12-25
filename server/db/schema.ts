@@ -452,6 +452,8 @@ export const frameVersions = pgTable(
     /** 'user' | 'agent'; null when the author's kind was not known (a state
      *  authored before the server last booted) */
     savedByKind: text('saved_by_kind'),
+    /** what the author said they were doing as they made it; null when nothing was said */
+    why: text('why'),
   },
   (t) => [index('frame_versions_frame_idx').on(t.frameId), index('frame_versions_canvas_idx').on(t.canvasId)],
 )

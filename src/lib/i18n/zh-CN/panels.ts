@@ -307,6 +307,8 @@ export const panels: Catalog['panels'] = {
   historyCurrentBy: '当前设计 · 最后编辑：',
   historyBy: '编辑者：',
   historyLoadingVersion: '正在加载此版本…',
+  historyCompare: '对比',
+  historyCompareWith: '对比对象',
   historyLede:
     '每次重设计、流式生成或恢复操作替换掉的设计都会保存在这里。点击任意版本即可预览，并可为画布上的所有人恢复该版本。',
   historyCurrent: '当前',

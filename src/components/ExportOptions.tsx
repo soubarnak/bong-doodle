@@ -6,10 +6,17 @@ import { Input } from './ui/input'
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from './ui/select'
 
 /** A layer's formats; a whole frame adds PDF. */
-const IMAGE_FORMATS: readonly ExportPickFormat[] = ['png', 'jpg', 'svg']
+const IMAGE_FORMATS: readonly ExportPickFormat[] = ['png', 'jpg', 'webp', 'avif', 'svg']
 export const FRAME_FORMATS: readonly ExportPickFormat[] = [...IMAGE_FORMATS, 'pdf']
 
-const FORMAT_LABEL: Record<ExportPickFormat, string> = { png: 'PNG', jpg: 'JPG', svg: 'SVG', pdf: 'PDF' }
+const FORMAT_LABEL: Record<ExportPickFormat, string> = {
+  png: 'PNG',
+  jpg: 'JPG',
+  webp: 'WebP',
+  avif: 'AVIF',
+  svg: 'SVG',
+  pdf: 'PDF',
+}
 
 /* vector files have no pixel density */
 const isVector = (format: ExportPickFormat) => format === 'svg' || format === 'pdf'

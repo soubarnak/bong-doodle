@@ -36,10 +36,12 @@ page: [INDEX.md](INDEX.md).
   `renderFrame`; a missing, invalid or empty match is a 404). Tests: `layerExport.chrome.test.ts`, `layerExport.server.test.ts`,
   `layerExportSection.test.tsx`. Tests: `frameRaster.test.ts`,
   `frameRaster.browser.test.ts` (pixels in Chromium, the live runtime included),
-  `frameExport.test.ts`. Scale and format (`shared/exportScale.ts`, `src/lib/exportSettings.ts`,
+  `frameExport.test.ts`. WebP and AVIF are always made by the server, at `/i/<id>.webp|avif`, from the PNG render
+  (`server/pictureFormat.ts`), since no browser encodes AVIF and Safari no WebP; Copy as stays a PNG. Test:
+  `pictureFormat.test.ts`. Scale and format (`shared/exportScale.ts`, `src/lib/exportSettings.ts`,
   `ExportOptions.tsx`): the Inspector's Export group and the Export… dialog (frames, and elements
   from their menu) pick 0.5x / 1x / 2x / 3x / 4x or a typed multiplier (0.1-4, two decimals) and
-  PNG / JPG / SVG (the frame Inspector adds PDF, the server's vector print of that frame; a layer
+  PNG / JPG / WebP / AVIF / SVG (the frame Inspector adds PDF, the server's vector print of that frame; a layer
   reads a PDF pick as PNG, `elementFormat`), remembered per browser under `doodle:export-settings` (2x PNG by default) and
   named `Name@2x.png` as Figma does. Up to 2x a scale is honoured as before; above it,
   `fitExportScale` brings a huge frame down to 16,384 px a side and 64 MP, the same limit

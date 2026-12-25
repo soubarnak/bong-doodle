@@ -80,6 +80,18 @@ it('shows a busy toast while rendering, then saves through a download link named
   expect(useStore.getState().notice).toMatchObject({ text: '“Poster.jpg” is ready', busy: false })
 })
 
+it.each(['webp', 'avif'] as const)('has the server make a %s, whole or cut to an element', async (format) => {
+  const request = vi.fn(async (_url: string) => new Response('bytes'))
+  vi.stubGlobal('fetch', request)
+  await downloadFrameExport(frame, format, 3)
+  await downloadElementExport(frame, { name: 'Card', selector: '#card' }, format, 1)
+  expect(request.mock.calls.map(([url]) => url)).toEqual([
+    `/i/export-frame.${format}?scale=3&download`,
+    `/i/export-frame.${format}?scale=1&download&selector=%23card`,
+  ])
+  expect(clicked.map((link) => link.download)).toEqual([`Poster@3x.${format}`, `Poster - Card.${format}`])
+})
+
 it('marks a batch busy and retries only a rate-limited file before moving to the next', async () => {
   const request = vi
     .fn()

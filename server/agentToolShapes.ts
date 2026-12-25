@@ -5,7 +5,7 @@ import { AGENT_IDEA_CATEGORIES, AGENT_ISSUE_CATEGORIES, MAX_AGENT_FEEDBACK_CHARS
 import { MAX_DECISION_CHARS } from '../shared/designDecisions.ts'
 import { MAX_TOKEN_DESCRIPTION, TOKEN_TYPES } from '../shared/designTokens.ts'
 import { MAX_LAYER_SELECTOR_CHARS } from '../shared/elementId.ts'
-import { DEFAULT_EXPORT_SCALE, MAX_EXPORT_SCALE, MIN_EXPORT_SCALE } from '../shared/exportScale.ts'
+import { DEFAULT_EXPORT_SCALE, MAX_EXPORT_SCALE, MIN_EXPORT_SCALE, PICTURE_FORMATS } from '../shared/exportScale.ts'
 import { MAX_CANVAS_NAME, MAX_PAGE_NAME } from '../shared/pages.ts'
 import { MAX_GUIDELINE_CHARS, MAX_GUIDELINE_TITLE_CHARS } from './actions.ts'
 import { BACKGROUND_SLOTS, BACKGROUND_STYLES, BACKGROUND_TONES } from './backgrounds.ts'
@@ -267,8 +267,8 @@ export const TOOL_SHAPES = {
       .max(MAX_LAYER_SELECTOR_CHARS)
       .optional()
       .describe('a CSS selector for an element without a data-doodle-id, e.g. "#pricing .card:nth-of-type(2)"'),
-    format: z.enum(['png', 'jpg']).optional().describe('default png'),
-    quality: z.number().min(1).max(100).optional().describe('jpg only, default 90'),
+    format: z.enum(PICTURE_FORMATS).optional().describe('default png'),
+    quality: z.number().min(1).max(100).optional().describe('all but png, default 90'),
     scale: exportScale(`pixel density, default ${DEFAULT_EXPORT_SCALE}`),
   },
   upload_font: {

@@ -3,6 +3,7 @@ import { env } from '../env.ts'
 import type Anthropic from '@anthropic-ai/sdk'
 import { store } from '../store.ts'
 import { layerExport } from '../layerExport.ts'
+import { PICTURE_FORMATS } from '../../shared/exportScale.ts'
 import { fontsForCanvas } from '../fonts.ts'
 import { describeLibrary, MAX_FONT_BYTES } from '../../shared/fonts.ts'
 import { addCanvasFont, uploadedFontResult } from '../canvasFontUpload.ts'
@@ -810,7 +811,7 @@ export async function runResidentTool(
         const selector = typeof raw.selector === 'string' ? raw.selector : undefined
         if (!elementId === !selector) return fail('pass exactly one of element_id or selector')
         const result = layerExport(f, elementId ? { elementId } : { selector: selector! }, {
-          format: raw.format === 'jpg' ? 'jpg' : 'png',
+          format: PICTURE_FORMATS.find((format) => format === raw.format) ?? 'png',
           quality: typeof raw.quality === 'number' ? Math.min(100, Math.max(1, raw.quality)) : undefined,
           scale: typeof raw.scale === 'number' ? raw.scale : undefined,
         })

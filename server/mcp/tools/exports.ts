@@ -132,7 +132,7 @@ export function registerExportTools(server: McpServer, ctx: ToolContext): void {
     {
       title: `Export frame as ${['image', ...formats.map((f) => f.toUpperCase())].join(', ')} or PDF`,
       description:
-        "Export the frame's CURRENT design. PNG/JPG return public URLs for publishing it elsewhere (CMS media library, social post, og:image; the URL re-renders when the frame changes) at `scale` (default 2x; 1, 3 or 4 for other sizes). " +
+        "Export the frame's CURRENT design. PNG/JPG/WebP/AVIF return public URLs for publishing it elsewhere (CMS media library, social post, og:image; the URL re-renders when the frame changes) at `scale` (default 2x; 1, 3 or 4 for other sizes). " +
         [
           ...descriptions,
           'PDF returns the file itself (an embedded application/pdf resource): vector, text selectable, one page per frame sized to the frame; pass frame_ids to put several frames of the same canvas into one multi-page PDF (pages in the order given: frame_id first, then frame_ids as listed). PRINT-PDF is the file for a print shop: PDF/X in CMYK through the print profile, solid colors mapped in print_colors at their exact inks, pure black as black ink only, TrimBox/BleedBox from bleed_mm and crop marks, plus a preflight list (low-resolution images, too much ink).',
@@ -141,17 +141,17 @@ export function registerExportTools(server: McpServer, ctx: ToolContext): void {
       inputSchema: {
         frame_id: z.string(),
         format: z
-          .enum(['png', 'jpg', ...formats, 'pdf', 'print-pdf'])
+          .enum(['png', 'jpg', 'webp', 'avif', ...formats, 'pdf', 'print-pdf'])
           .optional()
           .describe('default png'),
-        quality: z.number().min(1).max(100).optional().describe('jpg only, default 90'),
+        quality: z.number().min(1).max(100).optional().describe('jpg, webp and avif only, default 90'),
         scale: z
           .number()
           .min(MIN_EXPORT_SCALE)
           .max(MAX_EXPORT_SCALE)
           .optional()
           .describe(
-            `png/jpg only: pixel density, default ${DEFAULT_EXPORT_SCALE} (a 1080x1350 frame at 2 is 2160x2700). Above 2 a very large frame comes down to fit the render limit; the returned width and height are what you get.`,
+            `pictures only: pixel density, default ${DEFAULT_EXPORT_SCALE} (a 1080x1350 frame at 2 is 2160x2700). Above 2 a very large frame comes down to fit the render limit; the returned width and height are what you get.`,
           ),
         frame_ids: z
           .array(z.string())
@@ -212,8 +212,8 @@ export function registerExportTools(server: McpServer, ctx: ToolContext): void {
           note: file.note,
         })
       }
-      const ext = format === 'jpg' ? 'jpg' : 'png'
-      const q = ext === 'jpg' ? `&quality=${quality ?? 90}` : ''
+      const ext = format === 'jpg' || format === 'webp' || format === 'avif' ? format : 'png'
+      const q = ext !== 'png' ? `&quality=${quality ?? 90}` : ''
       const requested = fitExportScale(f, parseExportScale(scale ?? DEFAULT_EXPORT_SCALE) ?? DEFAULT_EXPORT_SCALE)
       const density = fullFrameRenderScale(f, requested)
       const pixels = exportPixelSize({ width: Math.round(f.width), height: Math.round(f.height) }, density)
@@ -233,7 +233,7 @@ export function registerExportTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Export one layer of a frame as an image',
       description:
-        "Export a layer as PNG or JPG by element_id or CSS selector (first match). The image includes the background within the layer's bounds. Returns public URLs that re-render when the frame changes.",
+        "Export a layer as PNG, JPG, WebP or AVIF by element_id or CSS selector (first match). The image includes the background within the layer's bounds. Returns public URLs that re-render when the frame changes.",
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       inputSchema: {
         ...TOOL_SHAPES.export_layer,

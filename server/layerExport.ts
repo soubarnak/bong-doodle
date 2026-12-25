@@ -1,4 +1,10 @@
-import { DEFAULT_EXPORT_SCALE, exportPixelSize, fitExportScale, parseExportScale } from '../shared/exportScale.ts'
+import {
+  DEFAULT_EXPORT_SCALE,
+  exportPixelSize,
+  fitExportScale,
+  parseExportScale,
+  type PictureFormat,
+} from '../shared/exportScale.ts'
 import { elementIdSelector, isElementId, MAX_LAYER_SELECTOR_CHARS } from '../shared/elementId.ts'
 import type { Frame } from '../shared/types.ts'
 import { env } from './env.ts'
@@ -44,7 +50,7 @@ function layerParam(ref: LayerRef): string {
 }
 
 export interface LayerExportRequest {
-  format?: 'png' | 'jpg'
+  format?: PictureFormat
   scale?: number
   quality?: number
 }
@@ -69,8 +75,8 @@ export function layerExport(frame: Frame, ref: LayerRef, req: LayerExportRequest
   } else if (!ref.selector.trim() || ref.selector.length > MAX_LAYER_SELECTOR_CHARS) {
     return { ok: false, error: `selector must be a CSS selector of 1-${MAX_LAYER_SELECTOR_CHARS} characters` }
   }
-  const ext = req.format === 'jpg' ? 'jpg' : 'png'
-  const quality = ext === 'jpg' ? `&quality=${req.quality ?? 90}` : ''
+  const ext = req.format ?? 'png'
+  const quality = ext !== 'png' ? `&quality=${req.quality ?? 90}` : ''
   /* fitted to the whole frame, which is what renders before the cut */
   const scale = fitExportScale(frame, parseExportScale(req.scale ?? DEFAULT_EXPORT_SCALE) ?? DEFAULT_EXPORT_SCALE)
   const base = `${env.BETTER_AUTH_URL}/i/${frame.id}.${ext}?scale=${scale}&${layerParam(ref)}${quality}`

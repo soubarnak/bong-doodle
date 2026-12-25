@@ -10,7 +10,7 @@ import {
   type ElementTarget,
   type FrameExportFormat,
 } from '../lib/frameExport'
-import { setExportSettings, useExportSettings } from '../lib/exportSettings'
+import { isExportFormat, setExportSettings, useExportSettings } from '../lib/exportSettings'
 import { useStore } from '../lib/store'
 import { ExportOptions } from './ExportOptions'
 import { Fragment, useState } from 'react'
@@ -57,7 +57,7 @@ export function FrameExportModal({
   /* the row picked is remembered as the format, so the Inspector's Export
      starts from it too */
   function download(format: FrameExportFormat) {
-    if (format === 'png' || format === 'jpg' || format === 'svg') setExportSettings({ format })
+    if (isExportFormat(format)) setExportSettings({ format })
     if (element) {
       trackExport(format, 1, 'element_menu', 'element')
       void downloadElementExport(frame, element, format, settings.scale)
@@ -139,6 +139,20 @@ export function FrameExportModal({
           description={t('panels.frameExportJpgHint')}
           trailing={downloadMark}
           onClick={() => download('jpg')}
+        />
+        <ChoiceRow
+          icon={<AppIcon brand="webp" />}
+          title={t('panels.frameExportWebp')}
+          description={t('panels.frameExportWebpHint')}
+          trailing={downloadMark}
+          onClick={() => download('webp')}
+        />
+        <ChoiceRow
+          icon={<AppIcon brand="avif" />}
+          title={t('panels.frameExportAvif')}
+          description={t('panels.frameExportAvifHint')}
+          trailing={downloadMark}
+          onClick={() => download('avif')}
         />
         <ChoiceRow
           icon={<AppIcon brand="svg" />}

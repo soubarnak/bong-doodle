@@ -75,3 +75,7 @@ export function exportPixelSize(size: { width: number; height: number }, scale: 
     height: Math.max(1, Math.round(size.height * scale)),
   }
 }
+
+/** The picture formats a frame or a layer is served in, at `/i/<id>.<format>`. */
+export const PICTURE_FORMATS = ['png', 'jpg', 'webp', 'avif'] as const
+export type PictureFormat = (typeof PICTURE_FORMATS)[number]

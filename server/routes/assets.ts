@@ -5,6 +5,7 @@ import express from 'express'
 import { fromNodeHeaders } from 'better-auth/node'
 import { NO_PAGES, store } from '../store.ts'
 import { cachedCapture, getImage } from '../previews.ts'
+import { isSmallFormat, toSmallFormat } from '../pictureFormat.ts'
 import { LayerNotFoundError, layerRefFromQuery, layerSelector } from '../layerExport.ts'
 import { addCanvasFont, uploadedFontResult } from '../canvasFontUpload.ts'
 import { MAX_FONT_BYTES } from '../../shared/fonts.ts'
@@ -34,7 +35,7 @@ const MAX_PIECE_BYTES = 8 * 1024 * 1024
 
 export function mountFrameImageRoutes(app: express.Express): void {
   /* ------------------------------------------------------------------ */
-  /* Public frame images: /i/<frameId>.png|jpg — shareable/hotlinkable   */
+  /* Public frame images: /i/<frameId>.png|jpg|webp|avif — hotlinkable   */
   /* (og:image etc). Unauthenticated by the same unguessable-id logic as */
   /* canvas share links; renders the CURRENT frame, so embedded images   */
   /* stay up to date as the design iterates. Caching, rate limiting and  */
@@ -53,7 +54,8 @@ export function mountFrameImageRoutes(app: express.Express): void {
 
   app.get('/i/:id.:ext', async (req, res) => {
     const { id, ext } = req.params as { id: string; ext: string }
-    if (ext !== 'png' && ext !== 'jpg' && !downloads.has(ext)) return res.status(404).end()
+    const small = isSmallFormat(ext) ? ext : null
+    if (ext !== 'png' && ext !== 'jpg' && !small && !downloads.has(ext)) return res.status(404).end()
     /* metadata only: a cached image needs no html, and a render reads the
        one frame's html when it starts (store.renderableFrame). A canvas not in
        memory is opened (one in memory is not: a cached image is served without
@@ -69,7 +71,7 @@ export function mountFrameImageRoutes(app: express.Express): void {
       return res.set('Cache-Control', FRAME_IMAGE_CACHE).type('image/jpeg').send(buf)
     }
 
-    if (ext !== 'png' && ext !== 'jpg') {
+    if (ext !== 'png' && ext !== 'jpg' && !small) {
       const { file, limit } = downloads.get(ext)!
       const label = file.format.toUpperCase()
       if (!limit.take(req.ip ?? 'unknown')) {
@@ -99,13 +101,14 @@ export function mountFrameImageRoutes(app: express.Express): void {
     const preview = !layer && ext === 'jpg' && req.query.preview !== undefined
     const scale = layer || preview ? requested : fullFrameRenderScale(frame, requested)
     const download = req.query.download !== undefined
-    const redirect = req.method === 'GET' && !download && req.query.card === undefined
+    const redirect = req.method === 'GET' && !download && !small && req.query.card === undefined
+    const quality = Math.min(100, Math.max(1, Number(req.query.quality) || 90))
     let result: Awaited<ReturnType<typeof getImage>>
     try {
       result = await getImage(frame, {
-        ext,
+        ext: ext === 'jpg' ? 'jpg' : 'png',
         scale,
-        quality: Math.min(100, Math.max(1, Number(req.query.quality) || 90)),
+        quality,
         /* ?preview — the dashboard-card variant; see previews.ts */
         preview,
         card: req.query.card !== undefined && !download && !layer && !preview && ext === 'jpg',
@@ -143,7 +146,14 @@ export function mountFrameImageRoutes(app: express.Express): void {
       buf = result.buf
     }
 
-    res.set('Content-Type', ext === 'jpg' ? 'image/jpeg' : 'image/png')
+    if (small) {
+      try {
+        buf = await toSmallFormat(buf, small, quality)
+      } catch (e) {
+        return sendRenderFailure(res, e)
+      }
+    }
+    res.set('Content-Type', small ? `image/${small}` : ext === 'jpg' ? 'image/jpeg' : 'image/png')
     res.set('Cache-Control', FRAME_IMAGE_CACHE)
     if (download) {
       const safe = frame.name.replace(/[^\w\- ]+/g, '').trim() || 'frame'

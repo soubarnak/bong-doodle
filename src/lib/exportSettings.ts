@@ -2,7 +2,9 @@ import { useSyncExternalStore } from 'react'
 import { DEFAULT_EXPORT_SCALE, parseExportScale } from '../../shared/exportScale'
 /** What the Export group's format menu picks. PDF is a whole frame's
  *  (the server prints it), so an element's export reads it as PNG. */
-export type ExportPickFormat = 'png' | 'jpg' | 'svg' | 'pdf'
+export type ExportPickFormat = 'png' | 'jpg' | 'webp' | 'avif' | 'svg' | 'pdf'
+
+const PICKS: readonly ExportPickFormat[] = ['png', 'jpg', 'webp', 'avif', 'svg', 'pdf']
 
 /** The formats a layer inside a frame exports to. */
 export type ElementExportFormat = Exclude<ExportPickFormat, 'pdf'>
@@ -20,8 +22,8 @@ const EXPORT_SETTINGS_STORAGE_KEY = 'doodle:export-settings'
 
 const DEFAULTS: ExportSettings = { scale: DEFAULT_EXPORT_SCALE, format: 'png' }
 
-function isFormat(value: unknown): value is ExportPickFormat {
-  return value === 'png' || value === 'jpg' || value === 'svg' || value === 'pdf'
+export function isExportFormat(value: unknown): value is ExportPickFormat {
+  return PICKS.some((format) => format === value)
 }
 
 /** The format an element's export uses for a pick: a PDF pick, which an
@@ -37,7 +39,7 @@ export function readExportSettings(raw: string | null): ExportSettings {
     const parsed = JSON.parse(raw) as Partial<Record<keyof ExportSettings, unknown>>
     return {
       scale: parseExportScale(parsed.scale) ?? DEFAULTS.scale,
-      format: isFormat(parsed.format) ? parsed.format : DEFAULTS.format,
+      format: isExportFormat(parsed.format) ? parsed.format : DEFAULTS.format,
     }
   } catch {
     return DEFAULTS

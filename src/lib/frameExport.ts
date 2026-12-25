@@ -20,6 +20,8 @@ import { formats } from '../integrations/formats'
 import type { ElementExportFormat } from './exportSettings'
 
 type RasterFormat = 'png' | 'jpg'
+/** Made by the server: no browser encodes AVIF, and Safari no WebP. */
+type SmallFormat = 'webp' | 'avif'
 type WithFileFormats<T extends string> = ElementExportFormat | T
 export type FrameExportFormat = WithFileFormats<(typeof optionalFormats)[number]['id']>
 
@@ -37,6 +39,8 @@ export interface ElementTarget {
 const FORMAT_LABEL: Record<string, string> = {
   png: 'PNG',
   jpg: 'JPG',
+  webp: 'WebP',
+  avif: 'AVIF',
   svg: 'SVG',
   ...Object.fromEntries(formats.map((format) => [format.id, format.label])),
 }
@@ -45,7 +49,7 @@ const FORMAT_LABEL: Record<string, string> = {
    before WebKit reads the blob, and the person may take a while to pick. */
 const BLOB_URL_LIFETIME_MS = 10 * 60_000
 
-function frameExportUrl(frame: Frame, format: RasterFormat, scale = DEFAULT_EXPORT_SCALE): string {
+function frameExportUrl(frame: Frame, format: RasterFormat | SmallFormat, scale = DEFAULT_EXPORT_SCALE): string {
   return `/i/${frame.id}.${format}?scale=${scale}&download`
 }
 
@@ -230,6 +234,7 @@ function serverRasterTarget(
 /** Render here first; the server's Chromium is the fallback. Use the scale
  *  of the renderer that produced the file for its name and download notice. */
 async function fetchExport(frame: Frame, format: string, wanted: number, element?: ElementTarget): Promise<Fetched> {
+  if (format === 'webp' || format === 'avif') return smallExport(frame, format, wanted, element)
   if (format !== 'png' && format !== 'jpg' && format !== 'svg') {
     const file = fileFormat(format)
     if (!file || element) return { ok: false, message: t('panels.exportFailed', { label: format }) }
@@ -260,6 +265,26 @@ async function fetchExport(frame: Frame, format: string, wanted: number, element
     ok: true,
     blob,
     fileName: fileName || `${exportName(frame, element)}${exportScaleSuffix(scale)}.${format}`,
+    note: scale === wanted ? undefined : t('panels.exportScaledDown', { scale: formatExportScale(scale) }),
+  }
+}
+
+async function smallExport(
+  frame: Frame,
+  format: SmallFormat,
+  wanted: number,
+  element?: ElementTarget,
+): Promise<Fetched> {
+  if (element && element.selector.length > MAX_LAYER_SELECTOR_CHARS)
+    return { ok: false, message: t('panels.exportFailed', { label: FORMAT_LABEL[format]! }) }
+  const fitted = fitExportScale(frame, wanted)
+  const scale = element ? fitted : fullFrameRenderScale(frame, fitted)
+  const layer = element ? `&selector=${encodeURIComponent(element.selector)}` : ''
+  const fetched = await fetchFile(`${frameExportUrl(frame, format, fitted)}${layer}`, FORMAT_LABEL[format]!, '')
+  if (!fetched.ok) return fetched
+  return {
+    ...fetched,
+    fileName: `${exportName(frame, element)}${exportScaleSuffix(scale)}.${format}`,
     note: scale === wanted ? undefined : t('panels.exportScaledDown', { scale: formatExportScale(scale) }),
   }
 }

@@ -414,6 +414,8 @@ export type AppIconBrand =
   | 'pdf'
   | 'png'
   | 'jpg'
+  | 'webp'
+  | 'avif'
   | 'svg'
   | 'html'
 
@@ -560,6 +562,8 @@ const APP_TILES: Record<AppIconBrand, AppTile> = {
   pdf: { tile: '#e5322d', art: chromeGlyph(PdfIcon) },
   png: { tile: '#6e56cf', art: chromeGlyph(ImageIcon) },
   jpg: { tile: '#0891b2', art: chromeGlyph(ImageIcon) },
+  webp: { tile: '#0f766e', art: chromeGlyph(ImageIcon) },
+  avif: { tile: '#4d7c0f', art: chromeGlyph(ImageIcon) },
   svg: { tile: '#d97706', art: chromeGlyph(VectorIcon) },
   html: { tile: '#2563eb', art: chromeGlyph(CodeIcon) },
   /* Slack's four colors, one per quadrant of the mark */

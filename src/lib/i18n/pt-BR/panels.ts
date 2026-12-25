@@ -289,6 +289,10 @@ export const panels: Catalog['panels'] = {
   frameExportPngHint: 'Imagem sem perdas na escala acima',
   frameExportJpg: 'Baixar JPG',
   frameExportJpgHint: 'Imagem comprimida na escala acima, um arquivo menor',
+  frameExportWebp: 'Baixar WebP',
+  frameExportWebpHint: 'Bem menor que o PNG com a mesma aparência, para sites',
+  frameExportAvif: 'Baixar AVIF',
+  frameExportAvifHint: 'O menor arquivo, para navegadores dos últimos anos',
   frameExportSvg: 'Baixar SVG',
   frameExportSvgHint:
     'O HTML do frame em um SVG: abre em qualquer navegador, não como formas no Illustrator ou no Figma',

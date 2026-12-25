@@ -10,6 +10,7 @@ import { canUseChatGPTPublicEndpoint, CHATGPT_CONNECTION_GUIDE, CHATGPT_PLUGINS_
 import { ClaudeDesktopInstall } from './ClaudeDesktopInstall'
 import { canAddToClaudeDesktop, claudeConnectorInstallUrl } from '../lib/claudeConnection'
 import { CursorInstall } from './CursorInstall'
+import { AgentInstall } from './AgentInstall'
 import { CodexInstall } from './CodexInstall'
 import { VibeInstall } from './VibeInstall'
 import { AppIcon, type AppIconBrand } from './ui/brand-mark'
@@ -31,7 +32,9 @@ import { isDesktopShell } from '../lib/shell'
  * the prompt bar's allowance meter — not here.
  */
 
-type AgentId = 'claude-code' | 'claude' | 'chatgpt' | 'codex' | 'vibe' | 'cursor' | 'mcp' | 'headless'
+/** the agents set up by the same steps, from the table in shared/agentSetup.ts */
+type EditorAgentId = 'antigravity' | 'gemini' | 'vscode' | 'windsurf' | 'kiro' | 'opencode' | 'trae'
+type AgentId = 'claude-code' | 'claude' | 'chatgpt' | 'codex' | 'vibe' | 'cursor' | 'mcp' | 'headless' | EditorAgentId
 type View = 'agents' | AgentId
 type ClaudeConnection = 'desktop' | 'web'
 /** how a generic MCP client signs in: a person approves it in a browser, or it sends an agent key */
@@ -50,11 +53,24 @@ const AGENTS: AgentOption[] = [
   { id: 'claude', name: 'Claude', blurb: 'connect.blurbClaude', icon: 'claude' },
   { id: 'chatgpt', name: 'ChatGPT', blurb: 'connect.blurbChatgpt', icon: 'openai' },
   { id: 'codex', name: 'Codex', blurb: 'connect.blurbCodex', icon: 'codex' },
-  { id: 'vibe', name: 'Mistral Vibe', blurb: 'connect.blurbVibe', icon: 'mistral' },
+  { id: 'antigravity', name: 'Antigravity', blurb: 'connect.blurbAntigravity', icon: 'antigravity' },
   { id: 'cursor', name: 'Cursor', blurb: 'connect.blurbCursor', icon: 'cursor' },
+  { id: 'vscode', name: 'VS Code', blurb: 'connect.blurbVscode', icon: 'vscode' },
+  { id: 'gemini', name: 'Gemini CLI', blurb: 'connect.blurbClaudeCode', icon: 'gemini' },
+  { id: 'opencode', name: 'OpenCode', blurb: 'connect.blurbClaudeCode', icon: 'opencode' },
+  { id: 'windsurf', name: 'Windsurf', blurb: 'connect.blurbEditor', icon: 'windsurf' },
+  { id: 'kiro', name: 'Kiro', blurb: 'connect.blurbEditor', icon: 'kiro' },
+  { id: 'trae', name: 'Trae', blurb: 'connect.blurbEditor', icon: 'trae' },
+  { id: 'vibe', name: 'Mistral Vibe', blurb: 'connect.blurbVibe', icon: 'mistral' },
   { id: 'mcp', nameKey: 'connect.otherClientName', blurb: 'connect.blurbOtherClient', icon: 'mcp' },
   { id: 'headless', nameKey: 'connect.headlessName', blurb: 'connect.blurbHeadless', icon: 'headless' },
 ]
+
+/** the agents that sign in when told to; the others open the browser by themselves */
+const SIGN_IN_COMMANDS: Partial<Record<AgentId, string>> = {
+  gemini: '/mcp auth doodle',
+  opencode: 'opencode mcp auth doodle',
+}
 
 const agentById = (id: AgentId): AgentOption => AGENTS.find((agent) => agent.id === id) ?? AGENTS[0]!
 
@@ -389,6 +405,32 @@ function agentSteps(
           },
         ],
       }
+    case 'antigravity':
+    case 'gemini':
+    case 'vscode':
+    case 'windsurf':
+    case 'kiro':
+    case 'opencode':
+    case 'trae': {
+      const name = agentName(agentById(agent), t)
+      const signIn = SIGN_IN_COMMANDS[agent]
+      return {
+        lede: t('connect.agentLede', { name }),
+        steps: [
+          {
+            title: t('connect.agentAddTitle', { name }),
+            body: t('connect.agentAddBody'),
+            action: <AgentInstall agent={agent} name={name} mcpUrl={mcpUrl} />,
+          },
+          {
+            title: t('connect.approveSignInTitle'),
+            body: signIn ? t('connect.agentSignInCommand', { name }) : t('connect.agentSignInItself', { name }),
+            code: signIn,
+          },
+          pointAt,
+        ],
+      }
+    }
     case 'headless':
       return agentKeySteps(t, mcpUrl, pointAt, openAgentKeys)
     case 'mcp':

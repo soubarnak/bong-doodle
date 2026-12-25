@@ -10,7 +10,8 @@
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true
   },
-  "include": ["src", "../shared/editorConnect.ts"]
+  "include": ["src", "../shared/agentSetup.ts", "../shared/editorConnect.ts", "../shared/formerNames.ts"]
 }

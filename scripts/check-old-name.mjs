@@ -32,7 +32,7 @@ const EXCEPTIONS = {
   'desktop/src-tauri/src/appimage.rs': { why: 'opens links made for the former app', until: LATER, atMost: 1 },
   'desktop/src-tauri/src/codex.rs': { why: 'renames the former connection', until: LATER, atMost: 8 },
   'desktop/src-tauri/src/json_agents.rs': {
-    reason: 'finds the entry an older app wrote for the same server',
+    why: 'finds the entry an older app wrote for the same server',
     until: LATER,
     atMost: 1,
   },

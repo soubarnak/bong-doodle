@@ -70,7 +70,7 @@ it('opens on the agent picker and walks to an agent’s own steps and back', asy
   await mount('c1')
   expect(text()).toContain('Choose your agent')
   expect(text()).not.toContain('Connect your plan')
-  expect(buttons().filter((b) => b.dataset.slot === 'choice-row')).toHaveLength(8)
+  expect(buttons().filter((b) => b.dataset.slot === 'choice-row')).toHaveLength(15)
 
   await pickAgent('Codex')
   expect(mocks.capture).toHaveBeenCalledWith('connect_ai_agent_chosen', { agent: 'codex' })
@@ -229,3 +229,29 @@ it.each(['https://doodle.bongbetic.com', 'http://localhost:4301'])(
     expect(document.querySelector('a[download]')).toBeNull()
   },
 )
+
+it('sets up Antigravity by a pasted entry in a browser and by one click in the desktop app', async () => {
+  await mount('c1')
+  await pickAgent('Antigravity')
+  expect(text()).toContain('~/.gemini/config/mcp_config.json')
+  expect(text()).toContain('"serverUrl": "http://localhost:4301/mcp"')
+  await click('Back')
+
+  const invoke = vi.fn(async () => {})
+  vi.stubGlobal('__DOODLE_AGENT_SETUP__', { antigravity: true, windsurf: false })
+  vi.stubGlobal('__TAURI__', { core: { invoke } })
+  await pickAgent('Antigravity')
+  await click('Add to Antigravity')
+  expect(invoke).toHaveBeenCalledWith('agent_add_mcp', { agent: 'antigravity' })
+  expect(text()).toContain('Start Antigravity again')
+  await click('Back')
+  await pickAgent('Windsurf')
+  expect(text()).toContain('Windsurf wasn’t found on this computer')
+})
+
+it('offers the apps’ own install links', async () => {
+  await mount()
+  await pickAgent('VS Code')
+  const link = Array.from(document.body.querySelectorAll('a')).find((a) => a.textContent === 'Add to VS Code')
+  expect(link?.getAttribute('href')).toMatch(/^vscode:mcp\/install\?/)
+})

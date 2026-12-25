@@ -129,4 +129,21 @@ export const connect: Catalog['connect'] = {
   vibeSetupBody:
     '此配置链接对应另一个 Doodle 服务器或不完整。请在该服务器的桌面端应用中打开“连接 AI”，或在浏览器中使用手动 Vibe 配置。',
   backToDoodle: '返回 Doodle',
+
+  blurbAntigravity: 'Google 的智能体应用、编辑器和终端',
+  blurbVscode: 'VS Code 中 Copilot 的智能体模式',
+  blurbEditor: '将 Doodle 添加到你的编辑器',
+  agentLede: '将 Doodle 添加到 {name}，登录一次，即可一起设计。',
+  agentAddTitle: '将 Doodle 添加到 {name}',
+  agentAddBody: '其他设置不会改变。',
+  agentAdd: '添加到 {name}',
+  agentAdding: '正在添加 Doodle…',
+  agentAdded: '已添加到 {name}',
+  agentConfigured: 'Doodle 已配置好。请重新启动 {name}，让它识别 Doodle。',
+  agentNotFound: '在这台电脑上没有找到 {name}。你仍可现在添加 Doodle，安装 {name} 后即可使用。',
+  agentPasteFile: '将以下内容添加到 {file}。如果文件不存在，请新建。',
+  agentPasteVscode: '在命令面板中运行“MCP: Open User Configuration”，然后添加以下内容。',
+  agentPasteTrae: '打开 Settings → MCP，选择 Add Manually，然后粘贴以下内容。',
+  agentSignInItself: '{name} 第一次使用 Doodle 时会打开浏览器标签页，请在那里批准连接。',
+  agentSignInCommand: '在 {name} 中运行此命令。浏览器会打开一个标签页，供你批准连接。',
 }

@@ -1,11 +1,19 @@
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import * as vscode from 'vscode'
 import type { Auth } from './auth.ts'
-import { withoutTable } from './toml.ts'
+import { CONNECTION_NAME, FILE_AGENTS, type FileAgentId } from '../../shared/agentSetup.ts'
+import {
+  agentFile,
+  agentPresent,
+  BACKUP_SUFFIX,
+  changeFile,
+  withClaudeEntry,
+  withCodexEntry,
+  writeFileAgent,
+} from './agentFiles.ts'
 import { canvasUrl, serverUrl } from './server.ts'
 
 /* Coding agents get Doodle the way they get any MCP server: the remote /mcp
@@ -15,11 +23,11 @@ import { canvasUrl, serverUrl } from './server.ts'
    - This editor's own agent mode (Copilot and anything reading VS Code's MCP
      servers) gets it through the MCP server definition provider, live: it
      follows sign-in, sign-out and the server setting.
-   - Other agents (Claude Code, Codex, Cursor, Gemini CLI, Windsurf) read
+   - Other agents (Claude Code, Codex, and those in shared/agentSetup.json) read
      their own config files. "Connect Coding Agents…" writes the `doodle` entry
      into the ones the person picks, and nothing else in those files. */
 
-const SERVER_NAME = 'doodle'
+const FILE_AGENT_IDS = Object.keys(FILE_AGENTS) as FileAgentId[]
 
 export class DoodleMcpProvider implements vscode.McpServerDefinitionProvider<vscode.McpHttpServerDefinition> {
   private readonly changed = new vscode.EventEmitter<void>()
@@ -54,52 +62,14 @@ interface AgentTarget {
   write: (url: string, key: string) => Promise<void>
 }
 
-async function readJson(file: string): Promise<Record<string, unknown>> {
-  if (!existsSync(file)) return {}
-  const text = (await readFile(file, 'utf8')).trim()
-  if (!text) return {}
-  const parsed: unknown = JSON.parse(text)
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(`${file} is not a JSON object`)
-  return parsed as Record<string, unknown>
-}
-
-/** Sets `root[section].doodle` and writes the file back, leaving everything else as it was. */
-async function writeJsonEntry(file: string, section: string, entry: Record<string, unknown>): Promise<void> {
-  const config = await readJson(file)
-  const servers = (config[section] && typeof config[section] === 'object' ? config[section] : {}) as Record<
-    string,
-    unknown
-  >
-  config[section] = { ...servers, [SERVER_NAME]: entry }
-  await mkdir(dirname(file), { recursive: true })
-  await writeFile(file, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 })
-}
-
 function claudeCli(args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
     execFile('claude', args, { timeout: 20_000 }, (err) => (err ? reject(err) : resolve()))
   })
 }
 
-const tomlString = (value: string) => JSON.stringify(value)
-
-/** Codex's config.toml: replaces the [mcp_servers.doodle] table (and its sub-tables) or appends one. */
-async function writeCodex(file: string, url: string, key: string): Promise<void> {
-  const text = existsSync(file) ? await readFile(file, 'utf8') : ''
-  const table = [
-    `[mcp_servers.${SERVER_NAME}]`,
-    `url = ${tomlString(url)}`,
-    `http_headers = { Authorization = ${tomlString(`Bearer ${key}`)} }`,
-    '',
-  ].join('\n')
-  const body = withoutTable(text, `mcp_servers.${SERVER_NAME}`)
-  await mkdir(dirname(file), { recursive: true })
-  await writeFile(file, `${body ? `${body}\n\n` : ''}${table}`, { mode: 0o600 })
-}
-
 function targets(): AgentTarget[] {
   const home = homedir()
-  const headers = (key: string) => ({ Authorization: `Bearer ${key}` })
   return [
     {
       id: 'claude-code',
@@ -109,7 +79,7 @@ function targets(): AgentTarget[] {
       /* Claude Code rewrites ~/.claude.json while it runs, so its own CLI writes the
          entry when it is on the PATH; the file is the fallback */
       write: async (url, key) => {
-        const viaCli = await claudeCli(['mcp', 'remove', '--scope', 'user', SERVER_NAME])
+        const viaCli = await claudeCli(['mcp', 'remove', '--scope', 'user', CONNECTION_NAME])
           .catch(() => null)
           .then(() =>
             claudeCli([
@@ -119,7 +89,7 @@ function targets(): AgentTarget[] {
               'http',
               '--scope',
               'user',
-              SERVER_NAME,
+              CONNECTION_NAME,
               url,
               '--header',
               `Authorization: Bearer ${key}`,
@@ -129,8 +99,7 @@ function targets(): AgentTarget[] {
             () => true,
             () => false,
           )
-        if (!viaCli)
-          await writeJsonEntry(join(home, '.claude.json'), 'mcpServers', { type: 'http', url, headers: headers(key) })
+        if (!viaCli) await changeFile(join(home, '.claude.json'), (text) => withClaudeEntry(text, url, key))
       },
     },
     {
@@ -138,35 +107,15 @@ function targets(): AgentTarget[] {
       label: 'Codex',
       file: join(home, '.codex', 'config.toml'),
       present: () => existsSync(join(home, '.codex')),
-      write: (url, key) => writeCodex(join(home, '.codex', 'config.toml'), url, key),
+      write: (url, key) => changeFile(join(home, '.codex', 'config.toml'), (text) => withCodexEntry(text, url, key)),
     },
-    {
-      id: 'cursor',
-      label: 'Cursor',
-      file: join(home, '.cursor', 'mcp.json'),
-      present: () => existsSync(join(home, '.cursor')),
-      write: (url, key) =>
-        writeJsonEntry(join(home, '.cursor', 'mcp.json'), 'mcpServers', { url, headers: headers(key) }),
-    },
-    {
-      id: 'gemini',
-      label: 'Gemini CLI',
-      file: join(home, '.gemini', 'settings.json'),
-      present: () => existsSync(join(home, '.gemini')),
-      write: (url, key) =>
-        writeJsonEntry(join(home, '.gemini', 'settings.json'), 'mcpServers', { httpUrl: url, headers: headers(key) }),
-    },
-    {
-      id: 'windsurf',
-      label: 'Windsurf',
-      file: join(home, '.codeium', 'windsurf', 'mcp_config.json'),
-      present: () => existsSync(join(home, '.codeium', 'windsurf')),
-      write: (url, key) =>
-        writeJsonEntry(join(home, '.codeium', 'windsurf', 'mcp_config.json'), 'mcpServers', {
-          serverUrl: url,
-          headers: headers(key),
-        }),
-    },
+    ...FILE_AGENT_IDS.map((id) => ({
+      id,
+      label: FILE_AGENTS[id].name,
+      file: agentFile(id),
+      present: () => agentPresent(id),
+      write: (url: string, key: string) => writeFileAgent(id, url, key),
+    })),
   ]
 }
 
@@ -186,7 +135,7 @@ export async function connectAgents(auth: Auth): Promise<void> {
   }))
   const picked = await vscode.window.showQuickPick(items, {
     title: 'Connect coding agents to Doodle',
-    placeHolder: 'Adds a "doodle" MCP server, signed in as you, to each agent you pick',
+    placeHolder: `Adds one "doodle" entry, signed in as you, to each file. The old file stays beside it as ${BACKUP_SUFFIX}`,
     canPickMany: true,
     ignoreFocusOut: true,
   })

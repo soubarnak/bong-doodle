@@ -125,4 +125,22 @@ export const connect: Catalog['connect'] = {
   vibeSetupBody:
     'Ссылка неполная или ведёт на другой сервер Doodle. Откройте «Подключить ИИ» в приложении этого сервера или настройте Vibe вручную в браузере.',
   backToDoodle: 'Вернуться в Doodle',
+
+  blurbAntigravity: 'Приложение, редактор и терминал с агентами от Google',
+  blurbVscode: 'Режим агента Copilot в VS Code',
+  blurbEditor: 'Добавьте Doodle в свой редактор',
+  agentLede: 'Добавьте Doodle в {name}, войдите один раз и работайте над дизайном вместе.',
+  agentAddTitle: 'Добавьте Doodle в {name}',
+  agentAddBody: 'Остальные настройки не изменятся.',
+  agentAdd: 'Добавить в {name}',
+  agentAdding: 'Добавляем Doodle…',
+  agentAdded: 'Добавлено в {name}',
+  agentConfigured: 'Doodle настроен. Перезапустите {name}, чтобы он увидел Doodle.',
+  agentNotFound:
+    '{name} не найден на этом компьютере. Doodle можно добавить уже сейчас: он заработает, когда вы установите {name}.',
+  agentPasteFile: 'Добавьте это в {file}. Создайте файл, если его нет.',
+  agentPasteVscode: 'Выполните «MCP: Open User Configuration» в палитре команд и добавьте это.',
+  agentPasteTrae: 'Откройте Settings → MCP, выберите Add Manually и вставьте это.',
+  agentSignInItself: '{name} откроет вкладку браузера, когда впервые обратится к Doodle. Подтвердите подключение там.',
+  agentSignInCommand: 'Выполните это в {name}. Откроется вкладка браузера, где можно подтвердить подключение.',
 }

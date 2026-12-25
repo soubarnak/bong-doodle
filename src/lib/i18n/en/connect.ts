@@ -139,4 +139,22 @@ export const connect = {
   vibeSetupBody:
     'This setup link is for a different Doodle server or is incomplete. Open Connect AI in the desktop app for that server, or use the manual Vibe setup in your browser.',
   backToDoodle: 'Back to Doodle',
+
+  blurbAntigravity: 'Google’s agent app, editor and terminal',
+  blurbVscode: 'Copilot’s agent mode in VS Code',
+  blurbEditor: 'Add Doodle to your editor',
+  agentLede: 'Add Doodle to {name}, sign in once, and design together.',
+  agentAddTitle: 'Add Doodle to {name}',
+  agentAddBody: 'Nothing else in its settings changes.',
+  agentAdd: 'Add to {name}',
+  agentAdding: 'Adding Doodle…',
+  agentAdded: 'Added to {name}',
+  agentConfigured: 'Doodle is set up. Start {name} again so it finds Doodle.',
+  agentNotFound:
+    '{name} wasn’t found on this computer. You can still add Doodle now, and it will be ready once {name} is installed.',
+  agentPasteFile: 'Add this to {file}. Create the file if it isn’t there.',
+  agentPasteVscode: 'Run “MCP: Open User Configuration” from the command palette and add this.',
+  agentPasteTrae: 'Open Settings → MCP, choose Add Manually, and paste this.',
+  agentSignInItself: '{name} opens a browser tab the first time it uses Doodle. Approve the connection there.',
+  agentSignInCommand: 'Run this in {name}. A browser tab opens so you can approve the connection.',
 } as const

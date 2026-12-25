@@ -6,6 +6,8 @@ const FORMER_NAME = 'doop'
 
 /** The default agent signed its work with the product's name, and people still type @ and that name. */
 export const FORMER_AGENT_MENTION = FORMER_NAME
+/** What agents' settings called this server; an entry under it for the same address is replaced. */
+export const FORMER_CONNECTION_NAME = FORMER_NAME
 
 /** A built-in agent's id out of the database or a request, as it is now. */
 export function currentRoleId(id: string): string {

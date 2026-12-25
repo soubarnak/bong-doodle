@@ -200,6 +200,40 @@ describe.skipIf(!findBrowserPath() || !CLIPBOARD_IS_RELIABLE)('canvas clipboard 
     expect(await count('section')).toBe(1)
   })
 
+  it('adds a pasted video with its still, and an animation with its player', async () => {
+    await page.evaluate(async () => {
+      const canvas = Object.assign(document.createElement('canvas'), { width: 160, height: 90 })
+      const paint = canvas.getContext('2d')!
+      const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: 'video/webm' })
+      const chunks: Blob[] = []
+      recorder.ondataavailable = (event) => chunks.push(event.data)
+      const stopped = new Promise((resolve) => (recorder.onstop = resolve))
+      recorder.start()
+      for (let i = 0; i < 12; i++) {
+        paint.fillStyle = `hsl(${i * 30} 80% 50%)`
+        paint.fillRect(0, 0, 160, 90)
+        await new Promise((resolve) => setTimeout(resolve, 40))
+      }
+      recorder.stop()
+      await stopped
+      const clipboardData = new DataTransfer()
+      clipboardData.items.add(new File(chunks, 'Loop.webm', { type: 'video/webm' }))
+      const lottie = { v: '5.9.0', fr: 30, ip: 0, op: 60, w: 300, h: 200, layers: [] }
+      clipboardData.items.add(new File([JSON.stringify(lottie)], 'Spinner.json', { type: 'application/json' }))
+      clipboardData.items.add(new File(['{"name":"package"}'], 'package.json', { type: 'application/json' }))
+      window.dispatchEvent(new ClipboardEvent('paste', { clipboardData, cancelable: true }))
+    })
+    await expect.poll(() => created.length, { timeout: 10_000 }).toBe(2)
+    const [video, lottie] = ['Loop', 'Spinner'].map((name) => created.find((frame) => frame.name === name)!)
+    expect(video).toMatchObject({ width: 160, height: 90 })
+    expect(video!.html).toMatch(/<video[^>]+src="[^"]+"[^>]+poster="[^"]+"[^>]+autoplay=""[^>]+muted=""/)
+    expect(lottie).toMatchObject({ width: 300, height: 200 })
+    expect(lottie!.html).toContain('lottie.loadAnimation(')
+    /* the video, its still and the animation; never the file that is no animation */
+    expect(uploads).toBe(3)
+    expect(await page.evaluate(() => window.canvasClipboardHarness.notice())).toContain('“package.json” isn’t a Lottie')
+  })
+
   it('pastes a copied card on empty canvas, then pastes the same copy back into its frame', async () => {
     await page.evaluate(() => window.canvasClipboardHarness.pick('#card'))
     await chord('c')

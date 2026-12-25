@@ -184,7 +184,8 @@ export const workspace: Catalog['workspace'] = {
   claudeOpening: '正在打开 Claude…',
   claudeOpenAgain: '再次打开 Claude',
   claudeAdd: '添加到 Claude',
-  claudeNeedsDesktop: '请在最新版 Doodle 桌面端应用中打开此服务器以直接添加 Claude。在浏览器中可使用下方的手动安装方式。',
+  claudeNeedsDesktop:
+    '请在最新版 Doodle 桌面端应用中打开此服务器以直接添加 Claude。在浏览器中可使用下方的手动安装方式。',
   claudeConfirm: '请在 Claude 中确认安装，然后批准 Doodle 登录授权。',
   installManually: '手动安装',
   downloadExtension: '下载扩展',

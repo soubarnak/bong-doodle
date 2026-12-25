@@ -1,3 +1,5 @@
+import { heicToWebp, isHeic } from './heic.ts'
+import { isLottie, lottieMarkup, riveMarkup } from '../shared/animationFiles.ts'
 import { parse, type DefaultTreeAdapterTypes as Tree } from 'parse5'
 import { nanoid } from 'nanoid'
 import { eq, inArray } from 'drizzle-orm'
@@ -39,7 +41,7 @@ export function imageType(buf: Buffer) {
   return mime && { mime, ext: MIME_EXT[mime] }
 }
 
-/** Files a design plays or loads as data: video, and what a 3D scene is made of. */
+/** Files a design plays or loads as data: video, a Lottie or Rive animation, and what a 3D scene is made of. */
 const MEDIA_EXT = {
   'video/mp4': 'mp4',
   'video/webm': 'webm',
@@ -48,11 +50,14 @@ const MEDIA_EXT = {
   'image/vnd.radiance': 'hdr',
   'image/x-exr': 'exr',
   'image/ktx2': 'ktx2',
+  'application/json': 'json',
+  'application/vnd.rive': 'riv',
 } as const
 type MediaMime = keyof typeof MEDIA_EXT
 
 /** What an upload may be, as people and agents read it. */
-export const UPLOAD_TYPES = 'png, jpg, webp, avif, gif, svg, mp4, webm, glb, gltf, hdr, exr, ktx2'
+export const UPLOAD_TYPES =
+  'png, jpg, webp, avif, gif, svg, heic (kept as webp), mp4, webm, Lottie json, riv, glb, gltf, hdr, exr, ktx2'
 
 const starts = (buf: Buffer, bytes: readonly number[]) => bytes.every((byte, i) => buf[i] === byte)
 const MP4_BRANDS = /^(?:iso[2-9m]|mp4[12]|avc1|hvc1|av01|dash|M4V |MSNV|cmfc)$/
@@ -60,6 +65,7 @@ const MP4_BRANDS = /^(?:iso[2-9m]|mp4[12]|avc1|hvc1|av01|dash|M4V |MSNV|cmfc)$/
 function sniffMedia(buf: Buffer): MediaMime | undefined {
   const text = (from: number, to: number) => buf.toString('latin1', from, to)
   if (text(0, 4) === 'glTF') return 'model/gltf-binary'
+  if (text(0, 4) === 'RIVE') return 'application/vnd.rive'
   if (/^#\?(?:RADIANCE|RGBE)\s/.test(text(0, 12))) return 'image/vnd.radiance'
   if (starts(buf, [0x76, 0x2f, 0x31, 0x01])) return 'image/x-exr'
   if (starts(buf, [0xab, 0x4b, 0x54, 0x58, 0x20, 0x32, 0x30, 0xbb, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/ktx2'
@@ -69,16 +75,18 @@ function sniffMedia(buf: Buffer): MediaMime | undefined {
     const end = Math.min(buf.readUInt32BE(0), buf.length, 256)
     for (let i = 8; i + 4 <= end; i += i === 8 ? 8 : 4) if (MP4_BRANDS.test(text(i, i + 4))) return 'video/mp4'
   }
-  return isGltf(buf) ? 'model/gltf+json' : undefined
+  return jsonMedia(buf)
 }
 
-function isGltf(buf: Buffer): boolean {
-  if (!/^(?:\u{feff})?\s*\{/u.test(buf.toString('utf8', 0, 64))) return false
+/** What a JSON upload is, if it is one of the two kinds a design loads. */
+function jsonMedia(buf: Buffer): MediaMime | undefined {
+  if (!/^(?:\u{feff})?\s*\{/u.test(buf.toString('utf8', 0, 64))) return undefined
   try {
-    const model: unknown = JSON.parse(buf.toString('utf8').replace(/^\u{feff}/u, ''))
-    return typeof (model as { asset?: { version?: unknown } }).asset?.version === 'string'
+    const file: unknown = JSON.parse(buf.toString('utf8').replace(/^\u{feff}/u, ''))
+    if (typeof (file as { asset?: { version?: unknown } }).asset?.version === 'string') return 'model/gltf+json'
+    return isLottie(file) ? 'application/json' : undefined
   } catch {
-    return false
+    return undefined
   }
 }
 
@@ -208,6 +216,7 @@ export async function createUpload(
   meta: Upload,
   limit: { bytes: number; message: (bytes: number) => string },
 ): Promise<AssetMeta> {
+  if (buf.length <= limit.bytes && isHeic(buf)) return createAsset(await heicToWebp(buf), meta, limit)
   const media = buf.length <= limit.bytes && !imageType(buf) ? sniffMedia(buf) : undefined
   if (media) return storeAsset(buf, { mime: media, ext: MEDIA_EXT[media] }, meta)
   if (buf.length && buf.length <= limit.bytes && !imageType(buf))
@@ -218,6 +227,8 @@ export async function createUpload(
 /** How a design uses the file it just got the address of. */
 export function uploadUsage(mime: string, url: string): string {
   if (mime.startsWith('video/')) return `<video src="${url}" autoplay muted loop playsinline></video>`
+  if (mime === 'application/json') return lottieMarkup(url)
+  if (mime === 'application/vnd.rive') return riveMarkup(url)
   if (mime.startsWith('model/')) return `new GLTFLoader().loadAsync('${url}')`
   if (mime === 'image/vnd.radiance') return `new HDRLoader().loadAsync('${url}')`
   if (mime === 'image/x-exr') return `new EXRLoader().loadAsync('${url}')`

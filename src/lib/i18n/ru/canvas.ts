@@ -41,6 +41,8 @@ export const canvas: Catalog['canvas'] = {
   connectAiShort: 'ИИ',
   canvasActions: 'Действия с холстом',
   pasteImageFailed: 'Не удалось вставить изображение — {error}',
+  importedMedia: 'Видео',
+  notLottie: '«{name}» — не анимация Lottie',
   dropImageFailed: 'Не удалось добавить изображение — {error}',
   uiHidden: 'Интерфейс скрыт · показать — {key}.',
   memorySuggestionReview: 'Проверьте предложение для памяти',

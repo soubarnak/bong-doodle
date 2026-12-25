@@ -46,6 +46,8 @@ export const canvas: Catalog['canvas'] = {
 
   /* page toasts and notices */
   pasteImageFailed: '无法粘贴图片——{error}',
+  importedMedia: '视频',
+  notLottie: '“{name}”不是 Lottie 动画',
   dropImageFailed: '无法添加拖入的图片——{error}',
   uiHidden: '界面已隐藏 · 按 {key}. 显示',
   memorySuggestionReview: '设计记忆建议——待审阅',

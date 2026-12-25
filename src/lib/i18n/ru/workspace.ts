@@ -94,7 +94,8 @@ export const workspace: Catalog['workspace'] = {
   refreshFailed: 'Не удалось обновить',
   billingDescription:
     'Тариф Pro оплачивается за каждого участника помесячно или за год. При добавлении участника следующий счёт увеличится, при удалении — уменьшится.',
-  billingDisabledDescription: 'Оплата на сервере не настроена. На своём сервере Doodle пространства доступны бесплатно.',
+  billingDisabledDescription:
+    'Оплата на сервере не настроена. На своём сервере Doodle пространства доступны бесплатно.',
   plan: 'Тариф',
   planTeam: 'Pro',
   planPersonal: 'Личный',
@@ -200,5 +201,6 @@ export const workspace: Catalog['workspace'] = {
   connectionHelp: 'Помощь с подключением',
   cursorHelpBefore: 'Если Cursor не запустится, откройте панель',
   cursorHelpMiddle: 'и добавьте свой MCP-сервер. Добавьте запись',
-  cursorHelpAfter: 'в настройки MCP, сохранив текущие серверы. Если Doodle уже подключён через плагин, используйте его.',
+  cursorHelpAfter:
+    'в настройки MCP, сохранив текущие серверы. Если Doodle уже подключён через плагин, используйте его.',
 }

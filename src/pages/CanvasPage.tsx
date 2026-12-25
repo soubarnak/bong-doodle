@@ -1134,7 +1134,7 @@ export function CanvasPage({
       <Input
         ref={placeImageRef}
         type="file"
-        accept="image/*,.svg,.pdf,application/pdf"
+        accept="image/*,.heic,.heif,.svg,.pdf,application/pdf,video/mp4,video/webm,.json,.riv"
         multiple
         hidden
         tabIndex={-1}

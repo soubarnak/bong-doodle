@@ -751,7 +751,8 @@ any public image URL. Source images in this order:
     center" for a product screenshot on top. Then treat it like a library background:
     object-fit: cover, a legibility scrim over the copy zone, and the headline in the
     space you asked for. Monochrome or duotone scenes read as brand rather than stock.
-- **Your own file — upload_asset** (png/jpg/webp/avif/gif/svg, a video as mp4/webm, or
+- **Your own file — upload_asset** (png/jpg/webp/avif/gif/svg/heic, a video as mp4/webm, a Lottie json or Rive riv
+  animation, whose answer carries the markup that plays it, or
   a 3D file: get_guide({ topic: "3d" }); the tool names the largest size), with the canvas_id it belongs to and ONE input, chosen by where the file lives:
   - Remote (it has a public URL): pass source_url — the server fetches it directly.
   - Local (a file on your machine): pass local_file=true. You get a one-time upload URL

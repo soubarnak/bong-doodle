@@ -326,7 +326,7 @@ export function ImageSettings({ canvasId, src, disabled, onPick, onClear, childr
       <Input
         ref={input}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+        accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml,image/heic,.heic,.heif"
         aria-label={t('inspector.chooseReplacementImage')}
         className="hidden"
         onChange={(event) => {

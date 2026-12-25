@@ -43,6 +43,8 @@ export const canvas: Catalog['canvas'] = {
   canvasActions: 'Ações do canvas',
 
   pasteImageFailed: 'Não foi possível colar a imagem — {error}',
+  importedMedia: 'Vídeo',
+  notLottie: '“{name}” não é uma animação Lottie',
   dropImageFailed: 'Não foi possível adicionar a imagem solta — {error}',
   uiHidden: 'Interface oculta · {key}. para mostrar',
   memorySuggestionReview: 'Sugestão de memória — revisar',

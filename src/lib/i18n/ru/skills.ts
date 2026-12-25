@@ -35,7 +35,8 @@ export const skills: Catalog['skills'] = {
   saveFailed: 'Не удалось сохранить навык.',
   removeFailed: 'Не удалось удалить навык.',
   menuLabel: 'Навыки',
-  menuEmpty: 'Навыков пока нет. Добавьте их в разделе «Настройки → Doodle Agent» или на странице «Агенты» пространства.',
+  menuEmpty:
+    'Навыков пока нет. Добавьте их в разделе «Настройки → Doodle Agent» или на странице «Агенты» пространства.',
   menuEmptyShort: 'Здесь пока нет навыков.',
   menuNew: 'Новый навык',
   menuButton: 'Навыки (/)',

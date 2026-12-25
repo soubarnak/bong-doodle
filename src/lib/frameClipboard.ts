@@ -13,6 +13,7 @@ import { ELEMENT_CLIP_KEY, FRAME_CLIP_KEY as CLIP_KEY } from './clipboardKeys'
 import { stageViewportSize } from './framePlacement'
 import { importSvgInBrowser, looksLikeSvg } from './svgImport'
 import { importPdf, isPdfFile } from './pdfImport'
+import { canvasElementHtml, FILLS_ELEMENT, isHeicFile, isMediaFile, readMedia } from './mediaImport'
 import { formats } from '../integrations/formats'
 import { DOODLE_ATTR } from '../../shared/doodleAttrs'
 
@@ -166,37 +167,42 @@ const MAX_PASTE_DIM = 900
  *  panel lists at the root under its name, moves into frames and back out of,
  *  and scales with when resized. */
 function imageElementHtml(url: string, name: string): string {
-  const doc = new DOMParser().parseFromString('<!doctype html><html><head></head><body></body></html>', 'text/html')
-  doc.documentElement.style.cssText = 'width:100%;height:100%;margin:0;'
-  doc.body.style.cssText = 'width:100%;height:100%;margin:0;'
-  doc.body.setAttribute(DOODLE_ATTR.canvasElement, 'true')
-  const img = doc.createElement('img')
-  img.setAttribute(DOODLE_ATTR.drawing, 'image')
-  img.setAttribute('data-name', name)
-  img.src = url
-  img.alt = name
-  img.setAttribute(
-    'style',
-    'position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;margin:0;display:block;object-fit:contain;',
-  )
-  doc.body.append(img)
-  return '<!doctype html>\n' + doc.documentElement.outerHTML
+  return canvasElementHtml((doc) => {
+    const img = doc.createElement('img')
+    img.setAttribute(DOODLE_ATTR.drawing, 'image')
+    img.setAttribute('data-name', name)
+    img.src = url
+    img.alt = name
+    img.setAttribute('style', `${FILLS_ELEMENT}object-fit:contain;`)
+    return [img]
+  })
 }
 
-function imageSize(blob: Blob): Promise<{ width: number; height: number }> {
+function imageSizeAt(url: string): Promise<{ width: number; height: number }> {
   return new Promise((resolve) => {
-    const url = URL.createObjectURL(blob)
     const img = new Image()
-    img.onload = () => {
-      URL.revokeObjectURL(url)
-      resolve({ width: img.naturalWidth || 512, height: img.naturalHeight || 512 })
-    }
-    img.onerror = () => {
-      URL.revokeObjectURL(url)
-      resolve({ width: 512, height: 512 })
-    }
+    img.onload = () => resolve({ width: img.naturalWidth || 512, height: img.naturalHeight || 512 })
+    img.onerror = () => resolve({ width: 512, height: 512 })
     img.src = url
   })
+}
+
+async function imageSize(blob: Blob) {
+  const url = URL.createObjectURL(blob)
+  try {
+    return await imageSizeAt(url)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+/** A picture's size, and its address once it is stored. A HEIC photo is stored first: the server turns it into a
+ *  picture this browser can read. */
+async function readImage(canvasId: string, file: File) {
+  const store = async () => (await api.uploadAsset(canvasId, file)).url
+  if (!isHeicFile(file)) return { size: await imageSize(file), url: store }
+  const url = await store()
+  return { size: await imageSizeAt(url), url: () => Promise.resolve(url) }
 }
 
 /** Horizontal breathing room between images dropped together. */
@@ -246,12 +252,16 @@ export async function uploadImageFrames(
   files: File[],
   { fallbackName = 'Pasted image', at }: { fallbackName?: string; at?: { x: number; y: number } } = {},
 ): Promise<Frame[]> {
-  const placed = rowSlots(await Promise.all(files.map((f) => imageSize(f))), at)
+  const photos = await Promise.all(files.map((file) => readImage(canvasId, file)))
+  const placed = rowSlots(
+    photos.map((photo) => photo.size),
+    at,
+  )
   return Promise.all(
     files.map(async (file, i) => {
       const slot = placed[i]
       if (!slot) throw new Error('image slot missing')
-      const { url } = await api.uploadAsset(canvasId, file)
+      const url = await photos[i]!.url()
       const name = fileStem(file.name) || fallbackName
       return api.createFrame(canvasId, {
         name,
@@ -288,6 +298,8 @@ export interface IncomingFiles {
   images: File[]
   vectors: File[]
   pdfs: File[]
+  /** videos and Lottie or Rive animations */
+  media?: File[]
   documents?: File[]
   markup?: string | null
 }
@@ -304,27 +316,37 @@ export function splitIncoming(files: File[], markup: string | null = null): Inco
     if (documentReader(file)) documents.push(file)
     else standard.push(file)
   }
+  const media = standard.filter(isMediaFile)
   return {
     vectors: standard.filter(isSvgFile),
     pdfs: standard.filter(isPdfFile),
-    images: standard.filter((file) => file.type.startsWith('image/') && !isSvgFile(file)),
+    images: standard.filter((file) => (file.type.startsWith('image/') || isHeicFile(file)) && !isSvgFile(file)),
+    ...(media.length ? { media } : {}),
     ...(documents.length ? { documents } : {}),
     markup: files.length ? null : markup,
   }
 }
 
-export function hasIncoming({ images, vectors, pdfs, documents, markup }: IncomingFiles): boolean {
-  return images.length > 0 || vectors.length > 0 || pdfs.length > 0 || !!documents?.length || !!markup
+export function hasIncoming({ images, vectors, pdfs, media, documents, markup }: IncomingFiles): boolean {
+  return (
+    images.length > 0 || vectors.length > 0 || pdfs.length > 0 || !!media?.length || !!documents?.length || !!markup
+  )
 }
 
 /** One frame to create, sized and named, with its markup ready. */
-type Prepared = { kind: 'image' | 'vector' | 'pdf' | 'document'; name: string; size: Slot; html: () => Promise<string> }
+type Prepared = {
+  kind: 'image' | 'vector' | 'pdf' | 'document' | 'media'
+  name: string
+  size: Slot
+  html: () => Promise<string>
+}
 
 /** What a paste or drop landed, by kind. */
 interface Landed {
   images: number
   vectors: number
   pages: number
+  media: number
 }
 
 /** Place everything a paste or drop brought as one row, bitmaps and vectors
@@ -336,16 +358,20 @@ async function importIncoming(
   { fallbackName, at }: { fallbackName: string; at?: { x: number; y: number } },
 ): Promise<{ landed: Landed; frameIds: string[]; pdfPages: number }> {
   const images: Prepared[] = await Promise.all(
-    incoming.images.map(async (file) => ({
-      kind: 'image' as const,
-      name: fileStem(file.name) || fallbackName,
-      size: await imageSize(file),
-      html: async () => {
-        const { url } = await api.uploadAsset(canvasId, file)
-        return imageElementHtml(url, fileStem(file.name) || fallbackName)
-      },
-    })),
+    incoming.images.map(async (file) => {
+      const name = fileStem(file.name) || fallbackName
+      const { size, url } = await readImage(canvasId, file)
+      return { kind: 'image' as const, name, size, html: async () => imageElementHtml(await url(), name) }
+    }),
   )
+  /* a file that is no animation after all is reported below, beside a document that can't be read */
+  const playable = await Promise.allSettled(
+    (incoming.media ?? []).map(async (file): Promise<Prepared> => {
+      const name = fileStem(file.name) || t('canvas.importedMedia')
+      return { kind: 'media', name, ...(await readMedia(canvasId, file, name)) }
+    }),
+  )
+  const media = playable.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
   const sources = incoming.markup
     ? [{ name: 'Vector', markup: incoming.markup }]
     : await Promise.all(
@@ -368,7 +394,7 @@ async function importIncoming(
     file,
     reader: documentReader(file),
   }))
-  if (sources.length && !vectors.length && !images.length && !documents.length)
+  if (sources.length && !vectors.length && !images.length && !documents.length && !playable.length)
     throw new Error('The SVG has no shapes to import.')
   const read = await Promise.allSettled(
     documents.map(async ({ file, reader }) => {
@@ -385,7 +411,9 @@ async function importIncoming(
       )
     }),
   )
-  const errors = new Set<string>()
+  const errors = new Set<string>(
+    playable.flatMap((result) => (result.status === 'rejected' ? [(result.reason as Error).message] : [])),
+  )
   const pages = read.flatMap<Prepared>((result, index) => {
     const { reader } = documents[index]!
     if (result.status === 'rejected') {
@@ -410,8 +438,8 @@ async function importIncoming(
     }))
   })
   const error = [...errors].join(' ')
-  if (error && !pages.length && !vectors.length && !images.length) throw new Error(error)
-  const prepared = [...vectors, ...pages, ...images]
+  if (error && !pages.length && !vectors.length && !images.length && !media.length) throw new Error(error)
+  const prepared = [...vectors, ...pages, ...images, ...media]
   const placed = rowSlots(
     prepared.map((p) => p.size),
     at,
@@ -432,16 +460,16 @@ async function importIncoming(
   const upload = ready.find((r): r is PromiseRejectedResult => r.status === 'rejected')
   if (upload) console.error(`${ready.length - requests.length} of ${ready.length} file(s) failed`, upload.reason)
   const { created, results } = await settleFrames(requests)
-  const landed: Landed = { images: 0, vectors: 0, pages: 0 }
+  const landed: Landed = { images: 0, vectors: 0, pages: 0, media: 0 }
   let pdfPages = 0
-  const counted = { image: 'images', vector: 'vectors', pdf: 'pages', document: 'pages' } as const
+  const counted = { image: 'images', vector: 'vectors', pdf: 'pages', document: 'pages', media: 'media' } as const
   results.forEach((result, i) => {
     if (result.status === 'rejected') return
     const kind = requests[i]!.kind
     landed[counted[kind]]++
     if (kind === 'pdf') pdfPages++
   })
-  if (!landed.images && !landed.vectors && !landed.pages && prepared.length) {
+  if (!landed.images && !landed.vectors && !landed.pages && !landed.media && prepared.length) {
     if (upload) throw upload.reason instanceof Error ? upload.reason : new Error(String(upload.reason))
     throw new Error('Couldn’t add the files.')
   }

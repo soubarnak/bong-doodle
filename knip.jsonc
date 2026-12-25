@@ -9,6 +9,7 @@
     "actors/actor-db/migrations/migrations.d.ts", // Types for the SQL migration bundle
     // workers started as `new Worker(new URL('./x.mjs', import.meta.url))`
     "server/stallWatcher.mjs",
+    "server/heicWorker.mjs",
     "addons/server/*Worker.mjs",
     // the Gemini cloud worker's own container (workers/gemini/Dockerfile)
     "server/geminiCloudWorkerMain.ts",

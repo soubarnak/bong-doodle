@@ -79,6 +79,14 @@ page: [INDEX.md](INDEX.md).
   open CORS header as `/a/`, so a scene in a sandboxed frame can use a background as a texture. Tests:
   `mediaUploads.test.ts`.
 
+- Photos, videos and animations dropped, pasted or picked on the canvas: a HEIC photo is told by its brand and stored
+  as WebP, decoded one at a time on a thread of its own (`server/heic.ts`, `heicWorker.mjs`; `sharp`'s own build has no
+  HEVC), and the browser learns its size from the stored picture. `src/lib/mediaImport.ts` makes a canvas element of an
+  mp4 or webm (its first picture, taken in the browser, is stored as the `poster`), a Lottie `.json` (told from other
+  JSON by its fields) and a Rive `.riv`. The players' markup is `shared/animationFiles.ts`, one version each from the
+  CDN the 3D guide uses, shared with what `upload_asset` answers; both hold still under reduced motion. Tests:
+  `mediaUploads.test.ts`, `canvasClipboard.browser.test.ts`.
+
 - Uploaded assets from the bucket (`GET /a/<id>.<ext>` in `server/routes/assets.ts`, `signedGetUrl` in
   `server/storage.ts`): the URL in frame HTML is always `/a/<id>.<ext>` on Doodle's origin. By default the
   server reads the asset's row, downloads the object and sends it (immutable, nosniff, open CORS). With

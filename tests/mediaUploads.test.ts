@@ -1,6 +1,7 @@
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import express from 'express'
+import sharp from 'sharp'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 /* A GIF's bytes stand for "a picture"; the media below hold what their formats open with. */
@@ -37,10 +38,22 @@ const MEDIA: [string, string, Buffer][] = [
   ['gltf', 'model/gltf+json', gltf('{"version":"2.0"}')],
   ['hdr', 'image/vnd.radiance', Buffer.from('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n')],
   ['exr', 'image/x-exr', bytes('76 2f 31 01 02 00 00 00')],
+  ['json', 'application/json', Buffer.from('{"v":"5.9.0","fr":30,"ip":0,"op":60,"w":100,"h":80,"layers":[]}')],
+  ['riv', 'application/vnd.rive', Buffer.from('RIVE\x07\0', 'latin1')],
   ['ktx2', 'image/ktx2', bytes('ab 4b 54 58 20 32 30 bb 0d 0a 1a 0a')],
   ['mp4', 'video/mp4', box('isom', 'iso2', 'avc1', 'mp41')],
   ['webm', 'video/webm', Buffer.concat([bytes('1a 45 df a3 9f 42 82 84'), Buffer.from('webm')])],
 ]
+/* 64 by 48, its left half red and its right half green, as an iPhone writes a photo */
+const PHOTO = Buffer.from(
+  'AAAAHGZ0eXBoZWljAAAAAG1pZjFoZWljbWlhZgAAAX1tZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAA' +
+    'AAAERAAAEAAQAAAAABoQABAAAAAAAAAD8AAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABodmMxAAAAAA5waXRtAAAAAAABAAAA/WlwcnAA' +
+    'AADdaXBjbwAAAHZodmNDAQNwAAAAkAAAAAAAHvAA/P34+AAADwNgAAEAGEABDAH//wNwAAADAJAAAAMAAAMAHroCQGEAAQAqQgEBA3AAAAMAkA' +
+    'AAAwAAAwAeoCCBBZbq5Ka5uAhoMCAAAAMDIAAAAwAhYgABAAZEAcFzwIkAAAATY29scm5jbHgAAQANAAaAAAAAFGlzcGUAAAAAAAAAQAAAAEAA' +
+    'AAAoY2xhcAAAAEAAAAABAAAAMAAAAAEAAAAAAAAAAv////AAAAACAAAAEHBpeGkAAAAAAwgICAAAABhpcG1hAAAAAAAAAAEAAQWBAgMFhAAAAE' +
+    'dtZGF0AAAAOygBrxOA9SeBP/+q1H/8ymeH4i/zEq20NaPviN/+3P+6iaHm+Zo98oKDQTJ3Ucgpftiz6pjt7Y17HxOc',
+  'base64',
+)
 const meta = { canvasId: 'c1', uploadedBy: 'Alice' }
 
 let server: Server
@@ -91,6 +104,27 @@ describe('3D files and video', () => {
       mime: 'model/gltf-binary',
       usage: expect.stringContaining('GLTFLoader'),
     })
+  })
+})
+
+describe('a photo from an iPhone', () => {
+  it('is kept as a WebP every browser shows', async () => {
+    const asset = await createUpload(PHOTO, meta, uploadCap({}))
+    expect(asset).toMatchObject({ ext: 'webp', mime: 'image/webp' })
+    const picture = sharp(objects.get(`${asset.id}.webp`)!)
+    expect(await picture.metadata()).toMatchObject({ format: 'webp', width: 64, height: 48 })
+    const { data, info } = await picture.raw().toBuffer({ resolveWithObject: true })
+    const at = (x: number) => [...data.subarray((20 * info.width + x) * info.channels).subarray(0, 3)]
+    const [red, green] = [at(10), at(54)]
+    expect(red[0]).toBeGreaterThan(red[1]! + 100)
+    expect(green[1]).toBeGreaterThan(green[0]! + 100)
+  })
+
+  it('says so when it is cut short, and still reads the next one', async () => {
+    const cut = createUpload(PHOTO.subarray(0, 200), meta, uploadCap({}))
+    const whole = createUpload(PHOTO, meta, uploadCap({}))
+    await expect(cut).rejects.toThrow('could not be read')
+    expect((await whole).ext).toBe('webp')
   })
 })
 

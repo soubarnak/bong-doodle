@@ -1,3 +1,4 @@
+import { KEY_LIFETIMES, keyAccess } from '../../shared/agentKeyAccess.ts'
 import { wake as wakeUserWork } from '../localAgent.ts'
 import type express from 'express'
 import { reportError } from '../errorReports.ts'
@@ -106,7 +107,15 @@ export function mountAgentConnectionRoutes(app: express.Express): void {
   })
 
   app.post('/api/agent-keys', async (req, res) => {
-    const key = await agentKeys.createAgentKey(req.user!.id, String(req.body?.name ?? ''))
+    const access = keyAccess(req.body?.access ?? 'full')
+    const days: unknown = req.body?.days ?? null
+    if (!access) return res.status(400).json({ error: 'a key is full, no-delete or read' })
+    if (days !== null && !KEY_LIFETIMES.some((lifetime) => lifetime === days))
+      return res.status(400).json({ error: `a key lasts ${KEY_LIFETIMES.join(', ')} days, or until it is revoked` })
+    const key = await agentKeys.createAgentKey(req.user!.id, String(req.body?.name ?? ''), {
+      access,
+      expiresAt: typeof days === 'number' ? Date.now() + days * 86_400_000 : null,
+    })
     if (!key) return res.status(400).json({ error: 'agent key limit reached — revoke one you no longer use' })
     res.json(key)
   })

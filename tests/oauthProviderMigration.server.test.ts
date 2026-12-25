@@ -69,6 +69,7 @@ beforeAll(async () => {
     await pg.exec('ALTER TABLE "comments" DROP COLUMN "author_kind", DROP COLUMN "edited_at"')
     await pg.exec('ALTER TABLE "canvases" DROP COLUMN "decision_capture_enabled", DROP COLUMN "pending_actor_revoke"')
     await pg.exec('ALTER TABLE "frame_versions" DROP COLUMN "why"')
+    await pg.exec('ALTER TABLE "agent_keys" DROP COLUMN "access", DROP COLUMN "expires_at"')
     for (const index of LATER_INDEXES) await pg.exec(`DROP INDEX "${index}"`)
     await pg.query('DELETE FROM drizzle.__drizzle_migrations WHERE created_at >= $1', [OAUTH_PROVIDER_MIGRATION.when])
     const application = `INSERT INTO oauth_application (id, name, client_id, client_secret, redirect_urls, type, user_id) VALUES ($1, $2, $3, $4, $5, $6, $7)`

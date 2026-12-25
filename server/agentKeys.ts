@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
+import { keyAccess, type KeyAccess } from '../shared/agentKeyAccess.ts'
 import { formerSpelling } from '../shared/formerNames.ts'
 import { nanoid } from 'nanoid'
 import { db } from './db/index.ts'
@@ -34,6 +35,8 @@ export interface AgentKeyInfo {
   start: string
   createdAt: number
   lastUsedAt: number | null
+  access: string
+  expiresAt: number | null
 }
 
 const publicColumns = {
@@ -42,6 +45,8 @@ const publicColumns = {
   start: agentKeys.start,
   createdAt: agentKeys.createdAt,
   lastUsedAt: agentKeys.lastUsedAt,
+  access: agentKeys.access,
+  expiresAt: agentKeys.expiresAt,
 }
 
 function hash(secret: string): string {
@@ -62,6 +67,7 @@ export function isAgentKeySecret(bearer: string): boolean {
 export async function createAgentKey(
   userId: string,
   name: string,
+  limits: { access?: KeyAccess; expiresAt?: number | null } = {},
 ): Promise<(AgentKeyInfo & { secret: string }) | null> {
   const secret = PREFIX + nanoid(32)
   const info: AgentKeyInfo = {
@@ -70,12 +76,14 @@ export async function createAgentKey(
     start: secret.slice(0, PREFIX.length + 4),
     createdAt: Date.now(),
     lastUsedAt: null,
+    access: limits.access ?? 'full',
+    expiresAt: limits.expiresAt ?? null,
   }
   const inserted = await db
     .insert(agentKeys)
     .select(
       sql`select ${info.id}::text, ${hash(secret)}::text, ${userId}::text, ${info.name}::text, ${info.start}::text,
-          ${info.createdAt}::bigint, null::bigint
+          ${info.createdAt}::bigint, null::bigint, ${info.access}::text, ${info.expiresAt}::bigint
           where (select count(*) from ${agentKeys} where ${agentKeys.userId} = ${userId}) < ${MAX_KEYS}`,
     )
     .returning({ id: agentKeys.id })
@@ -120,15 +128,22 @@ export async function deleteAgentKey(userId: string, id: string): Promise<boolea
 const touched = new Map<string, number>()
 const TOUCH_INTERVAL_MS = 60_000
 
-/** The MCP gate: a valid secret resolves to the account it acts as. */
-export async function verifyAgentKey(secret: string): Promise<{ userId: string; keyId: string } | null> {
+export interface VerifiedKey {
+  userId: string
+  keyId: string
+  access: KeyAccess
+  expiresAt: number | null
+}
+
+/** The MCP gate: a valid secret resolves to the account it acts as and what it may do there. */
+export async function verifyAgentKey(secret: string): Promise<VerifiedKey | null> {
   if (!/^dpk_[\w-]{20,}$/.test(secret)) return null
   const [key] = await db
-    .select({ id: agentKeys.id, userId: agentKeys.userId })
+    .select({ id: agentKeys.id, userId: agentKeys.userId, access: agentKeys.access, expiresAt: agentKeys.expiresAt })
     .from(agentKeys)
     .where(eq(agentKeys.secretHash, hash(secret)))
-  if (!key) return null
   const now = Date.now()
+  if (!key || (key.expiresAt !== null && key.expiresAt <= now)) return null
   if (now - (touched.get(key.id) ?? 0) > TOUCH_INTERVAL_MS) {
     touched.set(key.id, now)
     db.update(agentKeys)
@@ -136,5 +151,6 @@ export async function verifyAgentKey(secret: string): Promise<{ userId: string; 
       .where(eq(agentKeys.id, key.id))
       .catch((err: unknown) => console.error('[agent-keys] lastUsedAt write failed', err))
   }
-  return { userId: key.userId, keyId: key.id }
+  /* an access this version does not know was a limit to the one that wrote it */
+  return { userId: key.userId, keyId: key.id, access: keyAccess(key.access) ?? 'read', expiresAt: key.expiresAt }
 }

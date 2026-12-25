@@ -1,3 +1,4 @@
+import type { KeyAccess } from '../../shared/agentKeyAccess.ts'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
 /** A connection may ask for part of the tools: `/mcp?tools=design,review`. An agent chooses better
@@ -126,13 +127,30 @@ export function askedToolSets(query: unknown): { sets?: string[] } | { error: st
   return { sets: asked }
 }
 
-/** Every tool registered from here on that none of these sets has is left out. */
-export function onlyToolSets(server: McpServer, sets: readonly string[]): void {
-  const wanted = new Set([...CORE, ...sets.flatMap((name) => SETS[name] ?? [])])
+/** Every tool registered from here on that `keep` turns down is left out. */
+function keepTools(server: McpServer, keep: (name: string, readOnly: boolean) => boolean): void {
   const register = server.registerTool.bind(server) as (...args: unknown[]) => ReturnType<McpServer['registerTool']>
   server.registerTool = ((name: string, ...rest: unknown[]) => {
     const tool = register(name, ...rest)
-    if (!wanted.has(name)) tool.remove()
+    if (!keep(name, tool.annotations?.readOnlyHint === true)) tool.remove()
     return tool
   }) as McpServer['registerTool']
+}
+
+/** Leaves out every tool that none of these sets has. */
+export function onlyToolSets(server: McpServer, sets: readonly string[]): void {
+  const wanted = new Set([...CORE, ...sets.flatMap((name) => SETS[name] ?? [])])
+  keepTools(server, (name) => wanted.has(name))
+}
+
+/** Leaves out what an agent key may not do: a tool that is not there cannot be called. */
+export function limitTools(server: McpServer, access: Exclude<KeyAccess, 'full'>): void {
+  keepTools(server, (name, readOnly) => (access === 'read' ? readOnly : !name.startsWith('delete_')))
+}
+
+/** Ends the server's instructions, so an agent knows why a tool they name is missing. */
+export const ACCESS_NOTE: Record<KeyAccess, string> = {
+  full: '',
+  'no-delete': '\nThis key cannot delete.',
+  read: '\nThis key can only read.',
 }

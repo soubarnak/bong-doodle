@@ -1,3 +1,4 @@
+import type { KeyAccess } from '../shared/agentKeyAccess.ts'
 import { randomUUID } from 'node:crypto'
 import packageJson from '../package.json' with { type: 'json' }
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -30,7 +31,7 @@ import { registerComponentTools } from './mcp/tools/components.ts'
 import { registerInspectionTools } from './mcp/tools/inspection.ts'
 import { registerCodeLoopTools } from './mcp/tools/codeLoop.ts'
 import { registerPrompts } from './mcp/prompts.ts'
-import { onlyToolSets } from './mcp/toolSets.ts'
+import { ACCESS_NOTE, limitTools, onlyToolSets } from './mcp/toolSets.ts'
 import { registerFrameLifecycleTools } from './mcp/tools/frameLifecycle.ts'
 
 export { INSTRUCTIONS }
@@ -49,7 +50,8 @@ export function handleMcpRequest(req: Request, res: Response) {
  *  records it and agent presence reads its brand from it. claimsCards: its
  *  initialize said that it shows MCP Apps cards. connection: which of the
  *  person's connections this is (the OAuth client's id, or the agent key's). toolSets: the parts
- *  of the tools its address asked for (server/mcp/toolSets.ts); all of them without it. */
+ *  of the tools its address asked for (server/mcp/toolSets.ts); all of them without it. access:
+ *  what its agent key may do. */
 export function buildMcpServer(
   owner?: string,
   ownerId?: string,
@@ -57,16 +59,18 @@ export function buildMcpServer(
   claimsCards?: boolean,
   connection?: string,
   toolSets?: readonly string[],
+  access: KeyAccess = 'full',
 ): McpServer {
   const ctx = createToolContext(owner, ownerId, clientName, claimsCards, connection)
   const server = new McpServer(
     { name: 'bong-doodle-canvas', version: packageJson.version },
     {
-      instructions: INSTRUCTIONS,
+      instructions: INSTRUCTIONS + ACCESS_NOTE[access],
     },
   )
   loadToolTargets(server, (name) => ctx.actorFrom(name).agentKey)
   if (toolSets) onlyToolSets(server, toolSets)
+  if (access !== 'full') limitTools(server, access)
   // Install the wrapper after loadToolTargets so it can read the canvas for each call.
   if (signalsEnabled()) {
     // Connections can share both the owner and the client name. Isolate their recent calls.

@@ -312,6 +312,12 @@ page: [INDEX.md](INDEX.md).
   tag by `.github/workflows/vscode-extension.yml`. Tests: `editorConnect.test.ts`, `editorConnect.server.test.ts`,
   `vscodeToml.fast.test.ts`, `vscodeBlockedView.fast.test.ts`, `securityHeaders.test.ts`.
 
+- Agent key limits (`shared/agentKeyAccess.ts`): `agent_keys.access` is `full`, `no-delete` or `read`, and
+  `expires_at` ends the key; `verifyAgentKey` answers both, and reads an access it doesn't know as `read`. On
+  `/mcp`, `limitTools` (`server/mcp/toolSets.ts`) leaves out every tool that isn't annotated `readOnlyHint: true`
+  for `read` and every `delete_*` tool for `no-delete`, so a new tool must carry an honest hint, and one that
+  deletes must be named so. `/api/v1` refuses a `read` key's writes, and `/editor/embed-ticket` refuses any
+  limited key, because the views run on a whole browser session. Keys the CLI and the editors get are full.
 - Agent API (`server/agentApi.ts`, mounted at `/api/v1` ahead of the session gate): frames as files over
   HTTP for a process holding an agent key, which is the only credential it takes (a browser session gets 401).
   `GET /frames/:id/html` answers the frame as agents edit it (`?form=rendered`: composed, as it renders),

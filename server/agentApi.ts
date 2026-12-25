@@ -62,6 +62,7 @@ function fail(
 
 interface Agent {
   userId: string
+  readOnly: boolean
   actor: Actor & { agentKey: string }
 }
 
@@ -169,6 +170,7 @@ export function mountAgentApi(app: express.Express): void {
       })
       res.locals.agent = {
         userId: key.userId,
+        readOnly: key.access === 'read',
         actor: { ...actor, agentKey: mcpAgentKey(key.userId, actor.name, key.keyId) },
       }
       captureThrottled(key.userId, 'custom_agent_used', {
@@ -208,6 +210,8 @@ export function mountAgentApi(app: express.Express): void {
       handler: (req: IdRequest, res: express.Response) => unknown,
     ): express.RequestHandler<{ id: string }> =>
     (req, res, next) => {
+      if (req.method !== 'GET' && agentOf(res).readOnly)
+        return fail(res, 403, 'forbidden', 'this agent key can only read')
       withArgsCanvases(
         target(req),
         () => {

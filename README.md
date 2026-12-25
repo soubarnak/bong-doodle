@@ -847,6 +847,10 @@ instead: mint one under **Settings → Agent keys** and send it as a bearer head
 your account (same canvas access, same attribution) and is checked on every request, so revoking it
 in Settings cuts the agent off immediately.
 
+A key can be made with less than your account has. It can only look, or do everything except delete canvases,
+frames, folders and components, and it can stop working after 7, 30, 90 or 365 days. An agent is not
+offered the tools its key leaves out.
+
 ```json
 {
   "mcpServers": {

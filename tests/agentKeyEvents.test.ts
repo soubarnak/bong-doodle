@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { createAgentKey } from '../server/agentKeys.ts'
+import { createAgentKey, verifyAgentKey } from '../server/agentKeys.ts'
 import { extensions } from '../server/extensions.ts'
 import { capture } from '../server/analytics.ts'
 
@@ -28,4 +28,13 @@ it('only reports an issued key when configured, without any key material', async
   } finally {
     extensions.splice(0, extensions.length, ...before)
   }
+})
+
+it('turns an expired key away, and reads a limit it does not know as look only', async () => {
+  const over = await createAgentKey('u2', 'over', { expiresAt: Date.now() - 1 })
+  expect(await verifyAgentKey(over!.secret)).toBeNull()
+  const lasting = await createAgentKey('u2', 'lasting', { access: 'no-delete', expiresAt: Date.now() + 60_000 })
+  expect(await verifyAgentKey(lasting!.secret)).toMatchObject({ userId: 'u2', access: 'no-delete' })
+  const later = await createAgentKey('u2', 'later', { access: 'one-canvas' as 'read' })
+  expect(await verifyAgentKey(later!.secret)).toMatchObject({ access: 'read' })
 })

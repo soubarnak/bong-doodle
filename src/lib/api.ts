@@ -1,3 +1,4 @@
+import type { KeyAccess } from '../../shared/agentKeyAccess'
 import { nanoid } from 'nanoid'
 import type { SelfCheckResult } from '../../shared/selfCheck'
 import type { TimingReport } from '../../shared/timings'
@@ -227,6 +228,8 @@ export interface AgentKeyInfo {
   start: string
   createdAt: number
   lastUsedAt: number | null
+  access: string
+  expiresAt: number | null
 }
 
 /** An MCP client this person authorized over OAuth (Claude Code, Cursor…)
@@ -788,8 +791,8 @@ export const api = {
   syncFlow: (canvasId: string) => req<SyncFlow>(`/api/canvases/${canvasId}/sync-flow`),
   /* agent keys: bearer credentials for headless MCP clients */
   listAgentKeys: () => req<AgentKeyInfo[]>('/api/agent-keys'),
-  createAgentKey: (name: string) =>
-    req<AgentKeyInfo & { secret: string }>('/api/agent-keys', { method: 'POST', body: JSON.stringify({ name }) }),
+  createAgentKey: (key: { name: string; access: KeyAccess; days: number | null }) =>
+    req<AgentKeyInfo & { secret: string }>('/api/agent-keys', { method: 'POST', body: JSON.stringify(key) }),
   deleteAgentKey: (keyId: string) => req(`/api/agent-keys/${keyId}`, { method: 'DELETE' }),
   listMcpConnections: () => req<McpConnectionInfo[]>('/api/mcp-connections'),
   testMcpConnection: () => req<ConnectionTest>('/api/mcp-connections/test', { method: 'POST' }),

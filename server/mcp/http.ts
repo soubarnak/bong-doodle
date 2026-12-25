@@ -5,6 +5,7 @@ import * as authSchema from '../db/auth-schema.ts'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { Request, Response } from 'express'
+import type { KeyAccess } from '../../shared/agentKeyAccess.ts'
 import { isAgentKeySecret, verifyAgentKey } from '../agentKeys.ts'
 import { touchMcpToken } from '../mcpConnections.ts'
 import { MCP_SCOPES, mcpGrant } from '../mcpOAuth.ts'
@@ -51,6 +52,7 @@ export async function serveMcpRequest(
     claimsCards?: boolean,
     connection?: string,
     toolSets?: readonly string[],
+    access?: KeyAccess,
   ) => McpServer,
 ) {
   if (req.method !== 'POST') {
@@ -69,13 +71,13 @@ export async function serveMcpRequest(
      sending a headless client into OAuth discovery helps nobody. Everything
      else falls through to the OAuth gate below. */
   const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.authorization ?? '')?.[1]
-  let session: { userId?: string | null; clientId?: string | null; keyId?: string } | null
+  let session: { userId?: string | null; clientId?: string | null; keyId?: string; access?: KeyAccess } | null
   if (bearer && isAgentKeySecret(bearer)) {
     session = await verifyAgentKey(bearer)
     if (!session) {
       res.status(401).json({
         jsonrpc: '2.0',
-        error: { code: -32001, message: 'Unauthorized: unknown or revoked agent key' },
+        error: { code: -32001, message: 'Unauthorized: unknown, expired or revoked agent key' },
         id: null,
       })
       return
@@ -172,6 +174,7 @@ export async function serveMcpRequest(
     client?.claimsCards,
     oauthClientId ?? session?.keyId,
     toolSets.sets,
+    session?.access,
   )
   /* Stateless, and plain JSON rather than an SSE stream per response: no
      tool here sends notifications mid-call, so a stream carries nothing a

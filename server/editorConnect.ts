@@ -158,6 +158,9 @@ export function mountEditorPublicRoutes(app: Express): void {
   app.post(EDITOR_EMBED_TICKET_PATH, async (req: Request, res: Response) => {
     const holder = await keyHolder(req, res)
     if (!holder) return
+    /* the views are signed in as the person, with none of the key's limits */
+    if (holder.access !== 'full' || holder.expiresAt !== null)
+      return void res.status(403).json({ error: 'a limited agent key cannot open canvas views' })
     const kept: Ticket = { userId: holder.userId, keyId: holder.keyId }
     const ticket = await rememberPending('editor-ticket', kept, TICKET_TTL_MS)
     res.json({ ticket, user: holder.user })

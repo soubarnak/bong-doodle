@@ -554,6 +554,10 @@ export const agentKeys = pgTable(
     start: text('start').notNull(),
     createdAt: bigint('created_at', { mode: 'number' }).notNull(),
     lastUsedAt: bigint('last_used_at', { mode: 'number' }),
+    /** what the key may do: 'full', 'no-delete' or 'read' (shared/agentKeyAccess.ts) */
+    access: text('access').notNull().default('full'),
+    /** the key stops working then; null for one that lasts until it is revoked */
+    expiresAt: bigint('expires_at', { mode: 'number' }),
   },
   (t) => [index('agent_keys_user_idx').on(t.userId), uniqueIndex('agent_keys_hash_idx').on(t.secretHash)],
 )

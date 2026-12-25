@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { api, errorMessage, type AgentKeyInfo } from '../lib/api'
 import { posthog } from '../lib/posthog'
 import { timeAgo } from '../lib/time'
-import { t as translate, useT } from '../lib/i18n'
+import { KEY_ACCESS, KEY_LIFETIMES, keyAccess, type KeyAccess } from '../../shared/agentKeyAccess'
+import { t as translate, useT, type PlainMessageKey } from '../lib/i18n'
 import { ConfirmDialog } from './ui/alert-dialog'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import { Note } from './ui/note'
 import { CodeBlock } from './ui/code-block'
 import { CardDescription, CardHeader, CardRow, CardTitle, SettingsCard } from './ui/card'
@@ -27,6 +29,20 @@ function headlessConfig(secret: string): string {
   )
 }
 
+const ACCESS_LABEL = {
+  full: 'agentKeys.accessFull',
+  'no-delete': 'agentKeys.accessNoDelete',
+  read: 'agentKeys.accessRead',
+} as const satisfies Record<KeyAccess, PlainMessageKey>
+
+function KeyExpiry({ at }: { at: number }) {
+  const t = useT()
+  /* read once: the pane is not left open for the day a key runs out */
+  const [now] = useState(() => Date.now())
+  if (at <= now) return <Note tone="error">{t('agentKeys.expired')}</Note>
+  return <Note>{t('agentKeys.expiresOn', { date: new Date(at).toLocaleDateString() })}</Note>
+}
+
 /** The "Agent keys" pane of /settings: mint, list and revoke the bearer
  *  credentials headless MCP clients (Mastra, n8n, CI) connect with. The
  *  secret appears exactly once, in the mint response — after that the list
@@ -35,6 +51,8 @@ export function AgentKeys() {
   const t = useT()
   const [keys, setKeys] = useState<AgentKeyInfo[] | null>(null)
   const [name, setName] = useState('')
+  const [access, setAccess] = useState<KeyAccess>('full')
+  const [days, setDays] = useState<number | null>(null)
   const [minting, setMinting] = useState(false)
   const [error, setError] = useState('')
   /* the one moment the full secret exists client-side */
@@ -60,7 +78,7 @@ export function AgentKeys() {
     setMinting(true)
     setError('')
     try {
-      const { secret, ...info } = await api.createAgentKey(name)
+      const { secret, ...info } = await api.createAgentKey({ name, access, days })
       posthog.capture('agent_key_created')
       setName('')
       setMinted({ id: info.id, secret })
@@ -98,16 +116,45 @@ export function AgentKeys() {
           </Button>
         }
         control={
-          <Input
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value)
-              setError('')
-            }}
-            placeholder={t('agentKeys.namePlaceholder')}
-            maxLength={60}
-            aria-label={t('agentKeys.nameAria')}
-          />
+          <div className="flex flex-col gap-2">
+            <Input
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value)
+                setError('')
+              }}
+              placeholder={t('agentKeys.namePlaceholder')}
+              maxLength={60}
+              aria-label={t('agentKeys.nameAria')}
+            />
+            <div className="flex gap-2">
+              <Select value={access} onValueChange={(value) => setAccess(keyAccess(value) ?? 'full')}>
+                <SelectTrigger className="flex-1" aria-label={t('agentKeys.accessAria')}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {KEY_ACCESS.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {t(ACCESS_LABEL[value])}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={String(days ?? 'never')} onValueChange={(value) => setDays(Number(value) || null)}>
+                <SelectTrigger className="flex-1" aria-label={t('agentKeys.lifetimeAria')}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="never">{t('agentKeys.untilRevoked')}</SelectItem>
+                  {KEY_LIFETIMES.map((value) => (
+                    <SelectItem key={value} value={String(value)}>
+                      {t('agentKeys.forDays', { count: value })}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         }
       >
         {error && <Note tone="error">{error}</Note>}
@@ -145,6 +192,8 @@ export function AgentKeys() {
               ? t('agentKeys.createdLastUsed', { created: timeAgo(key.createdAt), used: timeAgo(key.lastUsedAt) })
               : t('agentKeys.createdNeverUsed', { created: timeAgo(key.createdAt) })}
           </Note>
+          {keyAccess(key.access) !== 'full' && <Note>{t(ACCESS_LABEL[keyAccess(key.access) ?? 'read'])}</Note>}
+          {key.expiresAt !== null && <KeyExpiry at={key.expiresAt} />}
         </CardRow>
       ))}
       {keys && keys.length === 0 && !minted && (

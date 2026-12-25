@@ -186,4 +186,7 @@ export const stage: Catalog['stage'] = {
   copyAsTailwind: 'Копировать как Tailwind',
   spacingDragHint: 'Потяните, чтобы изменить {property} ({value}px)',
   spacingDragReset: 'Дважды нажмите, чтобы сбросить {property}',
+  frameScriptError: 'Ошибка скрипта в этом дизайне: {message}',
+  frameScriptMissing: 'Скрипт не загрузился: {address}',
+  frameModuleMissing: 'Не загрузился импорт скрипта',
 }

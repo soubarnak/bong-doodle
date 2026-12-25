@@ -187,4 +187,7 @@ export const stage = {
   copyAsTailwind: 'Copy as Tailwind',
   spacingDragHint: 'Drag to adjust {property} ({value}px)',
   spacingDragReset: 'Double-click to reset {property}',
+  frameScriptError: 'This design’s script failed: {message}',
+  frameScriptMissing: 'A script did not load: {address}',
+  frameModuleMissing: 'A script’s import did not load',
 } as const

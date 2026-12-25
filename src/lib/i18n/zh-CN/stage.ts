@@ -184,4 +184,7 @@ export const stage: Catalog['stage'] = {
   copyAsTailwind: '复制为 Tailwind',
   spacingDragHint: '拖动调整 {property}（{value}px）',
   spacingDragReset: '双击重置 {property}',
+  frameScriptError: '此设计的脚本出错：{message}',
+  frameScriptMissing: '脚本未能加载：{address}',
+  frameModuleMissing: '脚本的导入未能加载',
 }

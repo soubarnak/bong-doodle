@@ -8,6 +8,7 @@ import { installWheelRelay } from './wheelRelay'
 import { installProto } from './proto'
 import { installReplay } from './replay'
 import { installImageEvents } from './serialize'
+import { installLoadEvents, installScriptErrors } from './scripts'
 import { installSheets } from './sheets'
 import { installText } from './text'
 
@@ -24,6 +25,8 @@ import { installText } from './text'
 
 installReplay()
 installHold()
+installScriptErrors()
+installLoadEvents()
 installImageEvents()
 installProto()
 installSheets()

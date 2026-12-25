@@ -187,4 +187,7 @@ export const stage: Catalog['stage'] = {
   copyAsTailwind: 'Copiar como Tailwind',
   spacingDragHint: 'Arraste para ajustar {property} ({value}px)',
   spacingDragReset: 'Clique duas vezes para redefinir {property}',
+  frameScriptError: 'O script deste design falhou: {message}',
+  frameScriptMissing: 'Um script não carregou: {address}',
+  frameModuleMissing: 'Uma importação de script não carregou',
 }

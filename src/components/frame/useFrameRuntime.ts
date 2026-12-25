@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { rotateVector } from '../../../shared/frameRotation'
 import type { Frame } from '../../../shared/types'
+import type { FrameProblem } from './FrameProblems'
 import type { RuntimePortMessage } from '../../frame-runtime/protocol'
 import { unpark } from '../../hooks/use-parked-frames'
 import { useStore } from '../../lib/store'
@@ -35,6 +36,8 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
   /* the margin the iframe reaches past a standalone shape's box, so a stroke
      spills past it as in Figma (the runtime asks, see `bleed` there) */
   const [bleed, setBleed] = useState(0)
+  /* the scripts of this document that did not load or threw */
+  const [problems, setProblems] = useState<FrameProblem[]>([])
   /* Private to the bootstrap runtime, established before the first design renders. */
   const runtimePort = useRef<MessagePort | null>(null)
 
@@ -143,6 +146,7 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
            one was sent, and send it once the first render has settled (the
            effect below sends it too on the first boot; the second is a no-op) */
         sentCursor.current = null
+        setProblems([])
         resetDocument()
         window.requestAnimationFrame(syncCursor)
         /* once per document: the ready signal arrives before the design's
@@ -154,6 +158,11 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
           postToFrame(win, { type: 'doop:runtime-port' }, [channel.port2])
         }
         setRuntimeReady(true)
+      }
+      if (message.type === 'doop:script-problem' && typeof message.detail === 'string') {
+        const { kind, detail } = message
+        /* a design script can post this too: a handful of short lines, whatever it sends */
+        setProblems((known) => (known.length < 5 ? [...known, { kind, detail: detail.slice(0, 300) }] : known))
       }
       if (message.type === 'doop:bleed-want') {
         /* the document's own number, kept to what an iframe can grow by */
@@ -179,5 +188,5 @@ export function useFrameRuntime({ frame, layoutZoom, iframeRef, surfaceRef, onEd
     return () => unregisterFrameWindow(frame.id, win)
   }, [runtimeReady, frame.id, iframeRef])
 
-  return { homeRef, runtimeReady, bleed, syncCursor }
+  return { homeRef, runtimeReady, bleed, problems, syncCursor }
 }

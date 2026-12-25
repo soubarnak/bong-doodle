@@ -181,6 +181,8 @@ interface FrameEvents {
   'doop:frame-ready': NoFields
   /** the document's look changed outside a render: what was measured is stale */
   'doop:frame-updated': NoFields
+  /** a design script did not load (`detail`: its address, empty for a module's import) or threw (`detail`: the message) */
+  'doop:script-problem': { kind: 'load' | 'error'; detail: string }
   /** the document animates: a zoom holds it still (hold.ts) */
   'doop:animates': NoFields
   /** the selected run inside an edited element changed */

@@ -16,7 +16,11 @@ page: [INDEX.md](INDEX.md).
   compiles its own copy. A morph leaves alone a `<style>` or `<link>` a design script wrote into the head
   itself (Tailwind's Play CDN, CSS-in-JS): such a script writes it once, so taking it out left the design
   unstyled on the canvas. A save leaves those styles out of the frame's HTML (`serialize.ts`), and a copy that
-  arrives in the HTML anyway is taken as the one already there (`morph.ts`, `tests/frameRuntimeScriptStyles.browser.test.ts`). A production build (Vite's `isProduction`: `vite build`, the fixture build,
+  arrives in the HTML anyway is taken as the one already there (`morph.ts`, `tests/frameRuntimeScriptStyles.browser.test.ts`).
+  Scripts run in the order a browser runs a page's (`scripts.ts`): an inline script waits for the external ones
+  above it, `defer` and modules run after the document, `async` ones when they load, and `DOMContentLoaded` and
+  `load` are sent once they have run. A script that does not load or throws is said on the frame
+  (`doop:script-problem`, `FrameProblems.tsx`), never written into the design (`tests/frameRuntimeScripts.browser.test.ts`). A production build (Vite's `isProduction`: `vite build`, the fixture build,
   `build-storybook`) minifies it, local names included, and fails if a character above U+00FF is left
   in it (V8 would hold the script as a two-byte string and compile it slower); the dev server, vitest
   and Storybook's dev server keep it readable. Every module

@@ -17,6 +17,8 @@ beforeEach(() => {
     },
     windowsBrowserDirectories: () => config.directories,
   }))
+  /* it loads sharp, whose binary is picked by the platform the tests pretend to be on */
+  vi.doMock('../server/frameCheck.ts', () => ({ checksOn: vi.fn() }))
   config.chromePath = undefined
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'doodle-browser-test-'))
   config.directories = ['program-files', 'program-files-x86', 'local-app-data'].map((dir) => path.join(root, dir))
@@ -26,6 +28,7 @@ beforeEach(() => {
 afterEach(() => {
   Object.defineProperty(process, 'platform', { value: originalPlatform })
   vi.doUnmock('../server/env.ts')
+  vi.doUnmock('../server/frameCheck.ts')
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
   fs.rmSync(root, { recursive: true, force: true })

@@ -247,7 +247,7 @@ useStore.subscribe((state, previous) => {
    selection rests, and again on a rejoin */
 const SELECTION_REST_MS = 150
 const MAX_SELECTED = 100
-let selectionTimer: number | undefined
+let selectionTimer: ReturnType<typeof setTimeout> | undefined
 let announcedSelection = ''
 
 function announceSelection() {
@@ -274,8 +274,8 @@ useStore.subscribe((state, previous) => {
     state.selectedElements === previous.selectedElements
   )
     return
-  window.clearTimeout(selectionTimer)
-  selectionTimer = window.setTimeout(announceSelection, SELECTION_REST_MS)
+  clearTimeout(selectionTimer)
+  selectionTimer = setTimeout(announceSelection, SELECTION_REST_MS)
 })
 
 /** Keep these frames' pages here and current while they are on screen outside

@@ -180,6 +180,7 @@ const ROUTES = [
   '/api/locale-config',
   '/api/mcp-connections',
   '/api/mcp-connections/:id',
+  '/api/mcp-connections/test',
   '/api/mcp-consent/:id',
   '/api/me',
   '/api/me/avatar',

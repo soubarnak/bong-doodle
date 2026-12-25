@@ -52,7 +52,7 @@ describe.skipIf(!findBrowserPath())('the frame preview card', () => {
     await showCard(data)
     await page.waitForSelector('.shot.missing')
     expect(await page.$('.retry')).toBeNull()
-    expect(await page.$eval('.shot.missing', (el) => el.textContent)).toContain('Open in Doodle')
+    expect(await page.$eval('.shot.missing', (el) => el.textContent)).toContain('Open live canvas')
     await page.click('.shot.missing')
     expect(await opened()).toEqual([data.frames[0]!.url])
   })
@@ -62,6 +62,8 @@ describe.skipIf(!findBrowserPath())('the frame preview card', () => {
     expect(data.frames[0]!.url).toBe(`${data.canvas.url}?frame=f1`)
     await showCard(data)
 
+    /* the pictures are stills: the button says it leads to the live design */
+    expect(await page.$eval('.open', (el) => el.textContent)).toBe('Open live canvas')
     expect(await hrefOf('.open')).toBe(data.frames[0]!.url)
     await page.click('.open')
     /* off centre: with no server the render fails, and the placeholder's Retry sits in the middle */

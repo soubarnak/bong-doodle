@@ -437,8 +437,8 @@ it.each([
    the three safety hints set explicitly, a title, and — for the tools that
    render a preview card — the component wiring (server/chatgptApp.ts). */
 describe('MCP ChatGPT app contract', () => {
-  async function connected(clientName?: string) {
-    const server = buildMcpServer('Test Owner', 'test-owner-id', clientName)
+  async function connected(clientName?: string, claimsCards?: boolean) {
+    const server = buildMcpServer('Test Owner', 'test-owner-id', clientName, claimsCards)
     const client = new Client({ name: 'doop-chatgpt-contract-test', version: '1.0.0' })
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     await server.connect(serverTransport)
@@ -543,19 +543,41 @@ describe('MCP ChatGPT app contract', () => {
     }
   })
 
-  it.each(['openai-mcp', 'ChatGPT', 'Anthropic/ClaudeAI', 'Claude', 'claude-ai (via mcp-remote 0.15.1)'])(
-    'offers %s the preview card',
-    async (clientName) => {
-      const { client, close } = await connected(clientName)
-      try {
-        const { tools } = await client.listTools()
-        const meta = tools.find((t) => t.name === 'get_frame_screenshot')!._meta as Record<string, unknown>
-        expect(meta['openai/outputTemplate']).toBe(FRAME_PREVIEW_URI)
-      } finally {
-        await close()
-      }
-    },
-  )
+  /* a client nobody has listed says on initialize that it shows cards; one known to open tabs is not believed */
+  it.each([
+    ['some-new-editor', true],
+    ['pi', false],
+    ['pi-mcp-doop', false],
+    ['openai-mcp (Codex)', false],
+    ['pixel-studio', true],
+  ])('takes the word of %s that it shows cards: %s', async (clientName, card) => {
+    const { client, close } = await connected(clientName, true)
+    try {
+      const { tools } = await client.listTools()
+      const meta = tools.find((t) => t.name === 'get_frame_screenshot')!._meta
+      expect(meta?.['openai/outputTemplate']).toBe(card ? FRAME_PREVIEW_URI : undefined)
+    } finally {
+      await close()
+    }
+  })
+
+  it.each([
+    'openai-mcp',
+    'ChatGPT',
+    'Anthropic/ClaudeAI',
+    'Claude',
+    'claude-ai (via mcp-remote 0.15.1)',
+    'antigravity-client',
+  ])('offers %s the preview card', async (clientName) => {
+    const { client, close } = await connected(clientName)
+    try {
+      const { tools } = await client.listTools()
+      const meta = tools.find((t) => t.name === 'get_frame_screenshot')!._meta as Record<string, unknown>
+      expect(meta['openai/outputTemplate']).toBe(FRAME_PREVIEW_URI)
+    } finally {
+      await close()
+    }
+  })
 
   it('links the frame tools to the preview component and serves it as an MCP Apps resource', async () => {
     const { client, close } = await connected('openai-mcp')
@@ -605,6 +627,7 @@ describe('MCP ChatGPT app contract', () => {
           'ui://doop/frame-preview-3.html',
           'ui://doop/frame-preview-4.html',
           'ui://doop/frame-preview-5.html',
+          'ui://doop/frame-preview-6.html',
         ]),
       )
       expect(html.text).toContain('class="retry"')

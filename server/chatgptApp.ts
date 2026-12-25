@@ -1,7 +1,7 @@
 /* The ChatGPT app surface of the MCP server. ChatGPT (and any MCP Apps host)
    can render an HTML component next to a tool result; here that is a preview
-   card showing the frames a tool just touched, rendered from the public
-   /i/<frame>.png route, with a button that opens it in Doodle: the frame itself
+   card showing the frames a tool just touched, as still pictures from the public
+   /i/<frame>.png route, with a button that opens it live in Doodle: the frame itself
    when the card shows one, else the canvas, each frame then carrying its own
    Open link. The model keeps getting the same text results it always did —
    the component only reads `structuredContent`, so other MCP clients are
@@ -23,7 +23,7 @@ import type { Frame } from '../shared/types.ts'
    below must bump the version or linked users keep the old card. A chat
    that holds a retired URI fails with "Failed to fetch template", so a
    bumped version is ADDED to RETIRED_PREVIEW_URIS, never replaced. */
-const PREVIEW_VERSION = 6
+const PREVIEW_VERSION = 7
 export const FRAME_PREVIEW_URI = `ui://doop/frame-preview-${PREVIEW_VERSION}.html`
 const RETIRED_PREVIEW_URIS: readonly string[] = [
   'ui://doop/frame-preview-1.html',
@@ -31,6 +31,7 @@ const RETIRED_PREVIEW_URIS: readonly string[] = [
   'ui://doop/frame-preview-3.html',
   'ui://doop/frame-preview-4.html',
   'ui://doop/frame-preview-5.html',
+  'ui://doop/frame-preview-6.html',
 ]
 const PREVIEW_MIME = 'text/html;profile=mcp-app'
 
@@ -91,12 +92,10 @@ export function previewToolMeta(invoking: string, invoked: string): Record<strin
   }
 }
 
-/* The clients known to show the card inside the conversation: ChatGPT and
-   Claude, each under the name it sends on `initialize` and the name its OAuth
-   application registered with (what handleMcpRequest falls back to after a
-   restart or a token refresh, until the client initializes again). Compared
-   in lower case, an mcp-remote bridge's suffix dropped. `openai-mcp (Codex)`
-   and `codex-mcp-client` are Codex and stay off. */
+/* Clients known to show the card inside the conversation, which may not say so on `initialize`: ChatGPT, Claude and
+   Antigravity, each under the name it sends there and, where it has one, the name its OAuth application registered
+   with (what handleMcpRequest falls back to after a restart or a token refresh, until the client initializes again).
+   Compared in lower case, an mcp-remote bridge's suffix dropped. */
 const EMBEDDING_CLIENTS: ReadonlySet<string> = new Set([
   'openai-mcp',
   'chatgpt',
@@ -105,17 +104,29 @@ const EMBEDDING_CLIENTS: ReadonlySet<string> = new Set([
   'claude-ai',
   'doop for claude desktop',
   'doodle for claude desktop',
+  'antigravity-client',
+  'antigravity',
 ])
 const BRIDGE_SUFFIX = / \(via mcp-remote [^)]*\)$/
 
-/** Whether the connecting client is told about the card. Only a listed client
- *  is: any other one may support MCP Apps with nowhere to embed a card, as Pi
- *  does, whose adapter opened one browser tab per get_canvas, edit and
- *  screenshot, with "Open in Doodle" landing a signed-out browser on the sign-in
- *  page. Everyone else keeps the text results, which are the same either way. */
-export function embedsPreview(clientName: string | undefined): boolean {
-  if (!clientName) return false
-  return EMBEDDING_CLIENTS.has(clientName.trim().toLowerCase().replace(BRIDGE_SUFFIX, ''))
+/* Clients that say they show cards and have nowhere to put one: Pi's adapter opened a browser tab per get_canvas, edit
+   and screenshot, with the card's button landing a signed-out browser on the sign-in page. `openai-mcp (Codex)` and
+   `codex-mcp-client` are Codex in a terminal. */
+const NO_CARD_CLIENTS = /^pi(?:$|[^a-z])|\bcodex\b/
+
+/** Whether a client's `initialize` says that it shows MCP Apps cards of the kind the preview is. */
+export function claimsCards(capabilities: unknown): boolean {
+  const extensions = (capabilities as { extensions?: Record<string, unknown> } | undefined)?.extensions
+  const ui = extensions?.['io.modelcontextprotocol/ui'] as { mimeTypes?: unknown } | undefined
+  return !!ui && Array.isArray(ui.mimeTypes) && ui.mimeTypes.includes(PREVIEW_MIME)
+}
+
+/** Whether the connecting client is told about the card: one known to show it, or one that says it does and is not
+ *  known to get it wrong. Everyone else keeps the text results, which are the same either way. */
+export function embedsPreview(clientName: string | undefined, claims = false): boolean {
+  const name = clientName?.trim().toLowerCase().replace(BRIDGE_SUFFIX, '') ?? ''
+  if (NO_CARD_CLIENTS.test(name)) return false
+  return claims || EMBEDDING_CLIENTS.has(name)
 }
 
 const WIDGET_DESCRIPTION =
@@ -281,8 +292,8 @@ export function framePreviewHtml(): string {
     var single = frames.length === 1 && frames[0].url ? frames[0] : null;
     var target = single ? single.url : data.canvas.url;
     var html = '<div class="head"><div><div class="title">' + esc(data.canvas.name || 'Canvas') + '</div>' +
-      '<div class="sub">' + (total === 1 ? '1 frame' : esc(total) + ' frames') + ' · Doodle</div></div>' +
-      '<button class="open" type="button" data-href="' + esc(target) + '" title="' + esc(single ? 'Open ' + single.name + ' in Doodle' : 'Open the canvas in Doodle') + '">Open in Doodle</button></div>';
+      '<div class="sub">' + (total === 1 ? '1 frame' : esc(total) + ' frames') + ' · Still pictures · Doodle</div></div>' +
+      '<button class="open" type="button" data-href="' + esc(target) + '" title="' + esc(single ? 'Open ' + single.name + ' in Doodle' : 'Open the canvas in Doodle') + '">Open live canvas</button></div>';
     if (single && !single.image_url) html += '<p class="empty">Captured during playback</p>';
     else if (!frames.length) html += '<p class="empty">This canvas has no frames yet.</p>';
     else {
@@ -324,7 +335,7 @@ export function framePreviewHtml(): string {
     box.style.aspectRatio = img.style.aspectRatio;
     /* A timed capture is kept only briefly. The enclosing link can still open the live frame. */
     if (new URL(img.src).searchParams.has('capture')) {
-      box.textContent = 'Timed preview unavailable · Open in Doodle';
+      box.textContent = 'Timed preview unavailable · Open live canvas';
       img.parentNode.replaceChild(box, img);
       reportSize();
       return;

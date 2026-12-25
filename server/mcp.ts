@@ -43,12 +43,21 @@ export function handleMcpRequest(req: Request, res: Response) {
  *  same isolation the web UI gets. clientName names the connecting client
  *  (handleMcpRequest builds one server per stateless request, so it is the
  *  name remembered from initialize, else the OAuth application's): feedback
- *  records it and agent presence reads its brand from it. */
-export function buildMcpServer(owner?: string, ownerId?: string, clientName?: string): McpServer {
-  const ctx = createToolContext(owner, ownerId, clientName)
-  const server = new McpServer({ name: 'bong-doodle-canvas', version: packageJson.version }, {
-    instructions: INSTRUCTIONS,
-  })
+ *  records it and agent presence reads its brand from it. claimsCards: its
+ *  initialize said that it shows MCP Apps cards. */
+export function buildMcpServer(
+  owner?: string,
+  ownerId?: string,
+  clientName?: string,
+  claimsCards?: boolean,
+): McpServer {
+  const ctx = createToolContext(owner, ownerId, clientName, claimsCards)
+  const server = new McpServer(
+    { name: 'bong-doodle-canvas', version: packageJson.version },
+    {
+      instructions: INSTRUCTIONS,
+    },
+  )
   loadToolTargets(server)
   // Install the wrapper after loadToolTargets so it can read the canvas for each call.
   if (signalsEnabled()) {

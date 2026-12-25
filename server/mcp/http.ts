@@ -12,6 +12,7 @@ import { MCP_SCOPES, mcpGrant } from '../mcpOAuth.ts'
 import { getUserName, isBanned } from '../auth.ts'
 import { agentConnectionEvent } from '../extensions.ts'
 import { captureDaily, captureThrottled } from '../analytics.ts'
+import { claimsCards } from '../chatgptApp.ts'
 
 /** Stateless streamable-HTTP MCP endpoint. */
 
@@ -25,25 +26,31 @@ function isAnonymousDiscovery(body: unknown): boolean {
 }
 
 /* Every HTTP request gets a fresh server, so the name a client sent in
-   initialize is gone by the time it calls a tool. Remember it per credential
+   initialize, and whether it shows cards, is gone by the time it calls a tool. Remember it per credential
    (a hash of the bearer, never the bearer itself); for OAuth clients the
    registered application name also survives a restart. */
 const MAX_REMEMBERED_CLIENTS = 10_000
 
-const clientNamesByCredential = new Map<string, string>()
+interface McpClientFacts {
+  name: string
+  claimsCards: boolean
+}
+
+const clientsByCredential = new Map<string, McpClientFacts>()
 
 const oauthClientNames = new Map<string, string | undefined>()
 
 const credentialKey = (bearer: string) => createHash('sha256').update(bearer).digest('hex')
 
-function rememberClientName(bearer: string, name: unknown) {
+function rememberClient(bearer: string, params: { clientInfo?: { name?: unknown }; capabilities?: unknown }) {
+  const name = params.clientInfo?.name
   if (typeof name !== 'string' || !name.trim()) return
   const key = credentialKey(bearer)
-  clientNamesByCredential.delete(key)
-  clientNamesByCredential.set(key, name.trim().slice(0, 80))
-  if (clientNamesByCredential.size > MAX_REMEMBERED_CLIENTS) {
-    const oldest = clientNamesByCredential.keys().next().value
-    if (oldest) clientNamesByCredential.delete(oldest)
+  clientsByCredential.delete(key)
+  clientsByCredential.set(key, { name: name.trim().slice(0, 80), claimsCards: claimsCards(params.capabilities) })
+  if (clientsByCredential.size > MAX_REMEMBERED_CLIENTS) {
+    const oldest = clientsByCredential.keys().next().value
+    if (oldest) clientsByCredential.delete(oldest)
   }
 }
 
@@ -62,7 +69,7 @@ async function oauthClientName(clientId: string): Promise<string | undefined> {
 export async function serveMcpRequest(
   req: Request,
   res: Response,
-  buildMcpServer: (owner?: string, ownerId?: string, clientName?: string) => McpServer,
+  buildMcpServer: (owner?: string, ownerId?: string, clientName?: string, claimsCards?: boolean) => McpServer,
 ) {
   if (req.method !== 'POST') {
     res.status(405).json({
@@ -147,7 +154,7 @@ export async function serveMcpRequest(
     for (const msg of msgs) {
       if (msg?.method === 'initialize') {
         const agentClient = msg.params?.clientInfo?.name
-        if (bearer) rememberClientName(bearer, agentClient)
+        if (bearer) rememberClient(bearer, msg.params ?? {})
         const event = agentConnectionEvent()
         captureDaily(
           session.userId,
@@ -166,10 +173,9 @@ export async function serveMcpRequest(
   }
   const owner = session?.userId ? await getUserName(session.userId) : undefined
   const oauthClientId = session?.clientId
-  const clientName =
-    (bearer ? clientNamesByCredential.get(credentialKey(bearer)) : undefined) ??
-    (oauthClientId ? await oauthClientName(oauthClientId) : undefined)
-  const server = buildMcpServer(owner, session?.userId ?? undefined, clientName)
+  const client = bearer ? clientsByCredential.get(credentialKey(bearer)) : undefined
+  const clientName = client?.name ?? (oauthClientId ? await oauthClientName(oauthClientId) : undefined)
+  const server = buildMcpServer(owner, session?.userId ?? undefined, clientName, client?.claimsCards)
   /* Stateless, and plain JSON rather than an SSE stream per response: no
      tool here sends notifications mid-call, so a stream carries nothing a
      JSON body does not, and JSON is what every client — including ChatGPT's

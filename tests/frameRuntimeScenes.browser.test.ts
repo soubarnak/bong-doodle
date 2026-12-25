@@ -64,7 +64,7 @@ describe.skipIf(!findBrowserPath())('frame runtime: scenes scripts draw', () => 
   const count = (selector: string) => frame.evaluate((s) => document.querySelectorAll(s).length, selector)
   const saved = async () => {
     const found = await page.waitForFunction(() =>
-      (window as unknown as Fixture).messages.findLast((m) => m.type === 'doop:edited'),
+      (window as unknown as Fixture).messages.filter((m) => m.type === 'doop:edited').at(-1),
     )
     return (await found.jsonValue())!.html!
   }

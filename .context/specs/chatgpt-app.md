@@ -72,13 +72,13 @@ keeps serving all entries in `RETIRED_PREVIEW_URIS` for existing chats. It serve
 `text/html;profile=mcp-app` (the MCP Apps standard, which ChatGPT now speaks) with ChatGPT's
 original `openai/*` aliases set as well:
 
-- Who is told about it (`embedsPreview`): only clients known to show the card inside the
-  conversation, ChatGPT (`openai-mcp`, OAuth application `ChatGPT`) and Claude
-  (`Anthropic/ClaudeAI`, `claude-ai`, OAuth applications `Claude` and `Doop for Claude Desktop`).
-  Every other client gets the tools without the `_meta` link and the same text results: Pi
-  supports MCP Apps with nowhere to embed a card and opened a browser tab per call. The resource
-  itself is served to everyone, so cards already rendered keep loading. A new host that embeds
-  cards is added to `EMBEDDING_CLIENTS` by both of its names.
+- Who is told about it (`embedsPreview`): a client whose `initialize` says that it shows MCP Apps cards
+  (`capabilities.extensions['io.modelcontextprotocol/ui']` with this MIME type; `claimsCards`), and the clients known
+  to show the card without saying so, ChatGPT (`openai-mcp`, OAuth application `ChatGPT`), Claude (`Anthropic/ClaudeAI`,
+  `claude-ai`, OAuth applications `Claude` and `Doodle for Claude Desktop`) and Antigravity (`antigravity-client`).
+  `NO_CARD_CLIENTS` is never told: Pi says that it supports MCP Apps, has nowhere to embed a card and opened a browser
+  tab per call, and Codex runs in a terminal. Everyone else gets the tools without the `_meta` link and the same text
+  results. The resource itself is served to everyone, so cards already rendered keep loading.
 - Tools that carry it: `get_canvas`, `set_frame_html`, `edit_frame_html`, `update_frame`,
   `get_frame_screenshot`, `import_webpage`. Each adds `structuredContent:
   CanvasPreview` (`{ canvas: {id,name,url}, frames: [{id,name,width,height,image_url,url,empty}]
@@ -87,7 +87,7 @@ original `openai/*` aliases set as well:
   stream shows the result in one preview. A frame whose
   HTML is still empty (`empty: true`, e.g. listed by `get_canvas` mid-stream) shows a "Design in
   progress" placeholder instead of a render.
-- The component shows a grid of previews and an "Open in Doop" button. By default, `previewOf`
+- The component shows a grid of still pictures and an "Open live canvas" button. By default, `previewOf`
   builds `/i/<frame>.jpg?scale=1&quality=<quality>&v=<updatedAt>&card` URLs. The version changes
   with each edit and `card` keeps the image on the app's origin. The component speaks both host
   dialects: the MCP Apps handshake (`ui/initialize` with `protocolVersion: "2026-01-26"`, then

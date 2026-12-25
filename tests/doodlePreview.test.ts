@@ -1,11 +1,19 @@
 import { expect, it } from 'vitest'
 import { runInNewContext } from 'node:vm'
-import { embedsPreview, framePreviewHtml } from '../server/chatgptApp.ts'
+import { claimsCards, embedsPreview, framePreviewHtml } from '../server/chatgptApp.ts'
 import { INSTRUCTIONS } from '../server/mcp/instructions.ts'
 import { DOOP_GUIDE } from '../server/guide.ts'
 
 it('recognizes Doodle Desktop and retains legacy clients', () => {
   for (const name of ['Doodle for Claude Desktop', 'Doop for Claude Desktop']) expect(embedsPreview(name)).toBe(true)
+})
+
+it('reads from initialize whether a client shows cards', () => {
+  const ui = (value: unknown) => ({ extensions: { 'io.modelcontextprotocol/ui': value } })
+  expect(claimsCards(ui({ mimeTypes: ['text/html;profile=mcp-app'] }))).toBe(true)
+  expect(claimsCards(ui({ mimeTypes: ['text/plain'] }))).toBe(false)
+  expect(claimsCards(ui({}))).toBe(false)
+  for (const none of [undefined, null, {}, { extensions: {} }]) expect(claimsCards(none)).toBe(false)
 })
 
 it('introduces Doodle to agents and preview users', () => {

@@ -52,6 +52,20 @@ page: [INDEX.md](INDEX.md).
   linked stylesheet (a frame's Google Fonts link), which layout requests only after it, so the
   page is laid out to start those loads and `document.fonts.ready` is awaited, at most 5s, before
   the capture proceeds with whatever loaded. Tests: `screenshotFonts.chrome.test.ts`.
+  A render reads this server's own files (`/a/`, `/bg/`, `/icons/iconify/`, `/photos/pexels/`) in-process
+  (`server/storedFiles.ts`, answered by `guardPublicPageRequests`' `stored` option in `server/publicUrl.ts`)
+  instead of fetching its own public address, which a server behind a tunnel or a home router often
+  cannot reach; a file it does not hold falls through to that address. Whatever did not load and whatever
+  a script threw is collected while the page loads (`server/renderProblems.ts`, at most 12, addresses
+  without their query) and told to the agent beside the screenshot and in `inspect_frame`. Thirty seconds
+  after a start `server/previewCheck.ts` renders the newest uploaded picture and logs
+  `⟡ previews check failed` when it does not show. Tests: `storedFiles.chrome.test.ts`,
+  `previewCheck.chrome.test.ts`.
+  A picture of a frame with a `<canvas>` waits up to 2s, or until the design sets `data-preview-ready` on
+  `<html>`; a frame that promises that mark anywhere in its source is waited for up to 10s
+  (`server/renderReady.ts`). `data-preview-at="2.5"` on `<html>` takes the picture that many seconds
+  into the animation, at most 10 (`shared/previewTiming.ts`). `delay_ms` outranks both. Layout reads
+  (inspection, fitting) do not wait. Test: `previewTiming.test.ts`.
   `GET /healthz/renderer` reports the counters (`kills`, `lastOpenedAt`, `failedOpensInARow`,
   queue depth) for an uptime check, with the pool: `browsers` (live), `draining`, `pagesOpen` on
   all of them, `pagesServed` by the live ones, and the newest live browser's `generation` and the

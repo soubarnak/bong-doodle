@@ -1,5 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk'
 import { frameScreenshot } from '../previews.ts'
+import { problemsIn, problemsNote } from '../renderProblems.ts'
 import type { ComponentDef } from '../../shared/components.ts'
 import { renderPreview } from '../componentPreview.ts'
 import type { Frame } from '../../shared/types.ts'
@@ -33,10 +34,11 @@ export async function frameImageBlocks(
   options: { finishAnimations?: boolean; delayMs?: number },
 ): Promise<ImageBlocks> {
   const image = await frameScreenshot(f, shotOf(f).scale, { maxHeight: MAX_SHOT_HEIGHT, ...options })
-  const note =
+  const cropped =
     f.height > MAX_SHOT_HEIGHT
       ? `Note: this frame is ${Math.round(f.height)}px tall — the screenshot shows only the top ${MAX_SHOT_HEIGHT}px.`
       : ''
+  const note = [cropped, problemsNote(problemsIn(image))].filter(Boolean).join('\n')
   return imageBlocks(image, true, note)
 }
 

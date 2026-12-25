@@ -4,6 +4,7 @@ import path from 'node:path'
 import puppeteer, { type Browser, type Page } from 'puppeteer-core'
 import type { Frame } from '../shared/types.ts'
 import { placeInHead } from '../shared/htmlSlots.ts'
+import { previewMoment, signalsReady } from '../shared/previewTiming.ts'
 import { composedHtml, isWholeDocument } from './frameCompose.ts'
 import { guardPublicPageRequests } from './publicUrl.ts'
 import { isSignedLinkUrl } from './storage.ts'
@@ -12,6 +13,9 @@ import { withHostedPhotos } from './photoProxy.ts'
 import { DEFAULT_CAPTURE_DELAY_MS, designPx, renderedHeight } from './renderLimits.ts'
 import { LayerNotFoundError } from './layerExport.ts'
 import { settleFonts } from './renderFonts.ts'
+import { noteProblems, watchProblems, type RenderProblem } from './renderProblems.ts'
+import { waitUntilReady } from './renderReady.ts'
+import { storedFile } from './storedFiles.ts'
 import {
   canCarrySettleMarker,
   createQuickScreenshots,
@@ -237,7 +241,7 @@ export function openIsolatedPage(options?: PageOptions): Promise<IsolatedPage> {
 export async function loadFramePage(frame: Frame, options?: PageOptions): Promise<IsolatedPage> {
   const loaded = await openIsolatedPage(options)
   try {
-    await loadFrameInto(loaded.page, frame)
+    await loadFrameInto(loaded.page, frame, { picture: true })
     return loaded
   } catch (error) {
     await loaded.close()
@@ -273,16 +277,26 @@ export function frameViewport(width: number, height: number, deviceScaleFactor =
   return { width: designPx(width), height: designPx(height), deviceScaleFactor }
 }
 
+interface FrameLoad {
+  /** its size is about to be read, so a page that has not settled is refused */
+  fitting?: boolean
+  /** its picture is about to be taken, so a drawn scene gets the time it needs */
+  picture?: boolean
+  delayMs?: number
+}
+
 async function loadFrameInto(
   page: Page,
   frame: Frame,
-  fitting = false,
-  delayMs = DEFAULT_CAPTURE_DELAY_MS,
-): Promise<void> {
+  { fitting = false, picture = false, delayMs }: FrameLoad = {},
+): Promise<RenderProblem[]> {
+  const problems = watchProblems(page)
   const assetOrigin = new URL(env.BETTER_AUTH_URL).origin
   await guardPublicPageRequests(page, {
+    stored: storedFile,
+    /* a file of ours that is not in this server's storage may still be at its address */
     allowUrl: (url) =>
-      (url.origin === assetOrigin && /^\/(?:a|icons|photos)\//.test(url.pathname)) ||
+      (url.origin === assetOrigin && /^\/(?:a|bg|icons|photos)\//.test(url.pathname)) ||
       /* where /a/ redirects to with ASSET_REDIRECTS: the same uploads, so no stranger's size limits */
       isSignedLinkUrl(url) ||
       /* webfonts referenced by imported frames */
@@ -306,7 +320,9 @@ async function loadFrameInto(
      without this a capture intermittently shows the fallback fonts */
   const fonts = await settleFonts(page.mainFrame())
   if (fitting && fonts !== 'loaded') throw new Error('Fonts did not settle while fitting the frame.')
-  await new Promise((resolve) => setTimeout(resolve, delayMs))
+  if (picture) await waitUntilReady(page, html, delayMs)
+  else await new Promise((resolve) => setTimeout(resolve, delayMs ?? DEFAULT_CAPTURE_DELAY_MS))
+  return problems
 }
 
 export interface FrameInspection {
@@ -335,6 +351,8 @@ export interface FrameInspection {
   /** layout faults a reviewer would flag, at most MAX_PROBLEMS of them */
   problems: InspectionProblem[]
   problemCount: number
+  /** files that did not arrive and scripts that threw while the frame loaded */
+  loadProblems?: RenderProblem[]
 }
 
 export interface InspectionProblem {
@@ -364,7 +382,7 @@ export function inspectFrame(frame: Frame, options: InspectOptions = {}): Promis
 const MAX_PROBLEMS = 30
 
 async function inspectOn(page: Page, frame: Frame, options: InspectOptions): Promise<FrameInspection> {
-  await loadFrameInto(page, frame)
+  const loadProblems = await loadFrameInto(page, frame)
   {
     const inspection = await page.evaluate(
       ({ asked, frameWidth, frameHeight, maxProblems }) => {
@@ -747,6 +765,7 @@ async function inspectOn(page: Page, frame: Frame, options: InspectOptions): Pro
       ...(inspection.unmatched.length ? { unmatched: inspection.unmatched } : {}),
       problems: inspection.problems,
       problemCount: inspection.problemCount,
+      ...(loadProblems.length ? { loadProblems } : {}),
     }
   }
 }
@@ -788,7 +807,7 @@ const FOLLOW_PROBE_PX = 200
  *  design out. */
 export function measureContent<T>(frame: Frame, settle: (probe: ContentProbe) => Promise<T>): Promise<T> {
   return renderer.withPage('measuring the frame', RENDER_TIMEOUT_MS, async (page) => {
-    await loadFrameInto(page, frame, true)
+    await loadFrameInto(page, frame, { fitting: true })
     let released: { width: number; rule: string } | undefined
     const layOut = async (width: number, height: number, release: boolean) => {
       await page.evaluate(holdRelease, release, released?.rule ?? '')
@@ -832,7 +851,7 @@ function documentOverflow() {
  * are installed. The search page has already released its renderer slot. */
 export function freshFrameOverflow(frame: Frame) {
   return renderer.withPage('verifying the fitted frame', RENDER_TIMEOUT_MS, async (page) => {
-    await loadFrameInto(page, frame, true)
+    await loadFrameInto(page, frame, { fitting: true })
     await page.evaluate(settleDocument)
     return page.evaluate(documentOverflow)
   })
@@ -1023,20 +1042,25 @@ export function renderFrame(
   frame: Frame,
   /* output pixel density — fractional values downscale huge frames */
   scale: number = 1,
-  opts: RenderOptions = {},
+  options: RenderOptions = {},
 ): Promise<Buffer> {
+  const moment = options.delayMs === undefined ? previewMoment(frame.html) : undefined
+  /* a frame that names its moment is shown as it is then, not with its animations run to their end */
+  const opts = moment === undefined ? options : { ...options, delayMs: moment, finishAnimations: false }
   const onSession = () =>
     renderer.withPage(
       'rendering the frame',
       RENDER_TIMEOUT_MS,
       async (page) => {
-        await loadFrameInto(page, frame, false, opts.delayMs)
-        return screenshotOn(page, frame, scale, opts)
+        const problems = await loadFrameInto(page, frame, { picture: true, delayMs: opts.delayMs })
+        return noteProblems(await screenshotOn(page, frame, scale, opts), problems)
       },
       { priority: opts.priority },
     )
   /* a layer's box is measured in the page, which the endpoint cannot do */
   if (!quick || opts.layer || !quick.hasRoom()) return onSession()
+  /* nor can it wait for a scene to be drawn */
+  if (/<canvas\b/i.test(frame.html) || signalsReady(frame.html)) return onSession()
   const shot = quickShot(frame, scale, opts)
   if (!canCarrySettleMarker(shot.html)) return onSession()
   return quick.capture(shot).catch((error: unknown) => {
@@ -1105,7 +1129,7 @@ export function renderGrown<T extends { scale: number; opts?: RenderOptions }>(
       page.on('response', (response) => {
         if (response.status() >= 400 && visual.has(response.request().resourceType())) failedResource = true
       })
-      await loadFrameInto(page, frame)
+      await loadFrameInto(page, frame, { picture: true })
       const { laidOut, incomplete } = await page.evaluate(() => ({
         laidOut: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight },
         incomplete:

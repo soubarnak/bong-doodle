@@ -232,6 +232,13 @@ function browserResponseHeaders(response: Response, document: boolean): Record<s
   return headers
 }
 
+/* what `/a/` answers with: a frame's fonts and masks are fetched across origins */
+const STORED_FILE_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Cross-Origin-Resource-Policy': 'cross-origin',
+  'X-Content-Type-Options': 'nosniff',
+}
+
 /** Chromium requests are fulfilled through pinned Node connections. Merely
  * validating and then calling request.continue() would let Chromium resolve an
  * attacker-controlled hostname again after a DNS rebind.
@@ -247,6 +254,8 @@ export async function guardPublicPageRequests(
   page: Page,
   options: {
     allowUrl?: (url: URL) => boolean
+    /** a file this server holds, answered here and never asked for over the network */
+    stored?: (url: URL) => Promise<{ body: Buffer; mime: string } | null> | undefined
     fetchUrl?: typeof fetchPinnedPublicUrl
     offNetwork?: boolean
   } = {},
@@ -269,6 +278,13 @@ export async function guardPublicPageRequests(
       }
       try {
         const requested = new URL(raw)
+        const stored = request.method() === 'GET' ? options.stored?.(requested) : undefined
+        /* one that is not here, or cannot be read, is asked for like any other address */
+        const file = await stored?.catch(() => null)
+        if (file) {
+          await request.respond({ status: 200, contentType: file.mime, headers: STORED_FILE_HEADERS, body: file.body })
+          return
+        }
         if (options.allowUrl?.(requested)) {
           await request.continue()
           return

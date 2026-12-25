@@ -3,6 +3,7 @@ import * as actions from './actions.ts'
 import { startLocalAgentExpiry } from './localAgentRuns.ts'
 import { startScheduler } from './automations.ts'
 import { startMcpTokenPrune } from './mcpTokens.ts'
+import { startPreviewCheck } from './previewCheck.ts'
 import { extensions } from './extensions.ts'
 import { startStallWatchdog } from './stallWatchdog.ts'
 import { startMemoryLog } from './memoryLog.ts'
@@ -50,5 +51,6 @@ export function startBackgroundJobs(sockets: () => number): void {
   actions.startFramePlayback()
   startLocalAgentExpiry()
   startMcpTokenPrune()
+  startPreviewCheck()
   for (const extension of extensions) extension.startWorker?.()
 }

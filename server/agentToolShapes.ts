@@ -35,7 +35,7 @@ export const frameScreenshotParameters = z.object({
     .max(MAX_CAPTURE_DELAY_MS)
     .optional()
     .describe(
-      `Wait this many milliseconds after load and font settling instead of ${DEFAULT_CAPTURE_DELAY_MS}. Takes a fresh screenshot during playback. Timing is approximate.`,
+      `Wait this many milliseconds after load and font settling instead of the usual ${DEFAULT_CAPTURE_DELAY_MS} (a frame with a <canvas> gets up to two seconds, or until its script sets data-preview-ready on <html>). Takes a fresh screenshot during playback. Timing is approximate.`,
     ),
   finish_animations: z
     .boolean()

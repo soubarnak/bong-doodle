@@ -1,9 +1,9 @@
 /** What a self-check looks at, in the order it shows them. */
-export const SELF_CHECKS = ['address', 'live', 'agents', 'database', 'storage', 'pictures', 'email', 'signups'] as const
+const SELF_CHECKS = ['address', 'live', 'agents', 'database', 'storage', 'pictures', 'email', 'signups'] as const
 export type SelfCheckId = (typeof SELF_CHECKS)[number]
 
 /** Why a check is not fine: each has its own sentence saying what to do. */
-export const SELF_CHECK_REASONS = [
+const SELF_CHECK_REASONS = [
   'address-unreachable',
   'address-other',
   'address-insecure',

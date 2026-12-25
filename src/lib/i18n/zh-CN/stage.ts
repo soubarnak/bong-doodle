@@ -32,6 +32,8 @@ export const stage: Catalog['stage'] = {
   makeCorner: '转为尖角',
   makeCurve: '转为曲线',
   deletePoint: '删除节点',
+  cutPath: '在此切断',
+  joinPath: '连接端点',
   done: '完成',
   copyOrigin: '在原位置复制',
   movingDrawing: '正在移动图形',

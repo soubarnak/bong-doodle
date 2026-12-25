@@ -111,7 +111,9 @@ page: [INDEX.md](INDEX.md).
 - The path editor (`PathEditor.tsx`, `src/lib/pathEditing.ts`) edits any `d` the parser reads,
   compound paths included (`EditablePath.subpaths`; anchors are numbered flat across strokes);
   clicking the outline splits the segment there (`splitSegment`, a line stays linear in `t`);
-  deleting the last-but-one anchor of a stroke removes the stroke when others remain. The runtime's
+  deleting the last-but-one anchor of a stroke removes the stroke when others remain. For the picked
+  anchor, `pathOps.ts` cuts the path there, joins an open end to the nearest other open end, and rounds a
+  sharp corner between two straight sides by a radius, stopping at half of the shorter side. The runtime's
   `doodle:path` probe finds a shape inside an imported group (no standalone-root collapse) and
   reports `parentBox`; `updatePathFrame` keeps a grouped shape in percentages of its group and
   grows the group (the standalone's frame, or the root's px box inside a frame) around a point

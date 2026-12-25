@@ -32,6 +32,8 @@ export const stage = {
   makeCorner: 'Make corner',
   makeCurve: 'Make curve',
   deletePoint: 'Delete point',
+  cutPath: 'Cut here',
+  joinPath: 'Join ends',
   done: 'Done',
   copyOrigin: 'Copy at origin',
   movingDrawing: 'Moving drawing',

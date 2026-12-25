@@ -389,6 +389,57 @@ describe.skipIf(!findBrowserPath())('drawing on the canvas', { timeout: 30_000 }
     expect(saved[0]!.html).not.toContain('data-v-path-hidden')
   })
 
+  it('cuts, joins and rounds a path at the picked point', async () => {
+    await page.click('[aria-label="Vector path"]')
+    await page.mouse.click(220, 300)
+    await page.mouse.click(420, 300)
+    await page.mouse.click(420, 450)
+    await page.keyboard.press('Enter')
+    await waitForFrames(1)
+    await openPath('Vector path', [320, 300])
+    const anchors = () => page.$$eval('[data-path-edit-anchor]', (all) => all.length)
+    const press = (label: string) =>
+      page.evaluate((label) => {
+        const button = [...document.querySelectorAll<HTMLButtonElement>('[data-path-editor] button')].find(
+          (el) => el.textContent === label,
+        )
+        button?.click()
+        return !!button
+      }, label)
+
+    await page.mouse.click(...(await editorPoint(1)))
+    await page.waitForSelector('[data-path-editor] [aria-label="Corner radius"]')
+    expect(await press('Join ends')).toBe(false)
+    let before = saved[0]!.html
+    await page.click('[data-path-editor] [aria-label="Corner radius"]', { count: 3 })
+    await page.keyboard.type('30')
+    await page.keyboard.press('Enter')
+    await waitForPathSave(before)
+    await expect.poll(anchors).toBe(4)
+    expect(saved[0]!.html).toMatch(/ C /)
+    await page.evaluate(() => window.drawingHarness.undo())
+    await expect.poll(anchors).toBe(3)
+
+    await page.mouse.click(...(await editorPoint(1)))
+    before = saved[0]!.html
+    expect(await press('Cut here')).toBe(true)
+    await waitForPathSave(before)
+    // Two lines now, with the cut point's two halves on each other.
+    await expect.poll(anchors).toBe(4)
+    await page.mouse.click(...(await editorPoint(1)))
+    before = saved[0]!.html
+    expect(await press('Join ends')).toBe(true)
+    await waitForPathSave(before)
+    await expect.poll(anchors).toBe(3)
+
+    await page.mouse.click(...(await editorPoint(0)))
+    before = saved[0]!.html
+    expect(await press('Cut here')).toBe(false)
+    expect(await press('Join ends')).toBe(true)
+    await waitForPathSave(before)
+    expect(saved[0]!.html).toMatch(/ Z"/)
+  })
+
   /* the editor's marks and hit areas are sized in screen px through --zoom,
      so they keep their size at any zoom without the editor reading it */
   it('keeps the path editor marks at their screen size at 25%, 100% and 400%', async () => {

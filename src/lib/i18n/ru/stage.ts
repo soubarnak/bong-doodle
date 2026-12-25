@@ -28,6 +28,8 @@ export const stage: Catalog['stage'] = {
   makeCorner: 'Сделать угол',
   makeCurve: 'Сгладить',
   deletePoint: 'Удалить точку',
+  cutPath: 'Разрезать здесь',
+  joinPath: 'Соединить концы',
   done: 'Готово',
   copyOrigin: 'Копировать в исходной позиции',
   movingDrawing: 'Перемещение рисунка',

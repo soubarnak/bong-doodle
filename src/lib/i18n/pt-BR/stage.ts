@@ -31,6 +31,8 @@ export const stage: Catalog['stage'] = {
   makeCorner: 'Tornar canto',
   makeCurve: 'Tornar curva',
   deletePoint: 'Excluir ponto',
+  cutPath: 'Cortar aqui',
+  joinPath: 'Unir pontas',
   done: 'Concluir',
   copyOrigin: 'Cópia na origem',
   movingDrawing: 'Movendo desenho',

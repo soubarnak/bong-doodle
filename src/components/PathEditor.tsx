@@ -16,12 +16,15 @@ import {
   type PathEditSource,
   type PathMatrix,
 } from '../lib/pathEditing'
-import { multiply, nearestT, segments, splitSegment, subpathsData } from '../lib/svgPath'
+import { cutPath, joinPath, roundCorner } from '../lib/pathOps'
+import { lengthScale, multiply, nearestT, segments, splitSegment, subpathsData, type Subpath } from '../lib/svgPath'
 import { frameTurnMatrix } from '../../shared/frameRotation'
 import { screenPx } from '../lib/layoutZoom'
 import { useStore } from '../lib/store'
 import { useCamera } from '../lib/camera'
 import { useT } from '../lib/i18n'
+import { RadiusIcon } from './ui/icons'
+import { NumberField } from './ui/property-field'
 import { Pressable } from './ui/pressable'
 
 /** One anchor of the path, addressed by its subpath and its place in it;
@@ -203,6 +206,17 @@ export function PathEditor({
     const changed = replacePoint(path, anchor, next)
     setPath(changed)
     void commit(changed)
+  }
+
+  /** Cut, join or round at the picked point; null where that can't be done there. */
+  const reshaped = (change: (subpaths: Subpath[], at: number, index: number) => Subpath[] | null) =>
+    current ? change(path.subpaths, current.subpath, current.index) : null
+
+  function reshape(subpaths: Subpath[] | null) {
+    if (!subpaths || busy.current) return
+    setSelected(null)
+    setPath({ subpaths })
+    void commit({ subpaths })
   }
 
   const worldPoint = (clientX: number, clientY: number): Point => {
@@ -485,6 +499,41 @@ export function PathEditor({
               >
                 {t('stage.deletePoint')}
               </Pressable>
+              {(
+                [
+                  ['stage.cutPath', reshaped(cutPath)],
+                  ['stage.joinPath', reshaped(joinPath)],
+                ] as const
+              ).map(
+                ([label, subpaths]) =>
+                  subpaths && (
+                    <Pressable
+                      key={label}
+                      layout="inline"
+                      focus="ring"
+                      disabled={saving}
+                      className="disabled:opacity-40"
+                      onClick={() => reshape(subpaths)}
+                    >
+                      {t(label)}
+                    </Pressable>
+                  ),
+              )}
+              {reshaped((...at) => roundCorner(...at, 1)) && (
+                <div className="flex w-20">
+                  <NumberField
+                    prefix={<RadiusIcon size="rail" />}
+                    label={t('inspector.cornerRadius')}
+                    unit="px"
+                    value={0}
+                    disabled={saving}
+                    /* the path's own units may be scaled into the frame */
+                    onCommit={(radius) =>
+                      reshape(reshaped((...at) => roundCorner(...at, radius / (lengthScale(source.matrix) || 1))))
+                    }
+                  />
+                </div>
+              )}
             </>
           )}
           <Pressable layout="inline" focus="ring" className="font-semibold text-brand" onClick={onClose}>

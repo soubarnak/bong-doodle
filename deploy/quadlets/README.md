@@ -131,3 +131,18 @@ PG_CONTAINER=bong-doodle-db \
 ```
 
 Store backup bundles off-server alongside your encrypted copy of `SECRETS_ENCRYPTION_KEYS`.
+
+### Try a restore
+
+A backup counts once it has been restored. `scripts/restore-bong-doodle.sh` puts a bundle into an empty database and an empty directory, beside the running installation, and refuses a target that already holds something:
+
+```bash
+./scripts/restore-bong-doodle.sh --check /srv/backups/bong-doodle/bong-doodle-backup-….tar.gz # checksums only
+
+podman exec bong-doodle-db createdb -U bong_doodle restore_test
+PG_CONTAINER=bong-doodle-db \
+  PGUSER=bong_doodle \
+  PGDATABASE=restore_test \
+  DATA_DIR=/srv/restore-test \
+  ./scripts/restore-bong-doodle.sh /srv/backups/bong-doodle/bong-doodle-backup-….tar.gz
+```

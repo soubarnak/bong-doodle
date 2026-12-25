@@ -80,6 +80,9 @@ export interface State {
   canvas: ClientCanvas | null
   presences: Record<string, Presence>
   cursors: Record<string, { x: number; y: number }>
+  /** what the others are saying beside their cursors, by clientId, and whether this person is */
+  cursorChats: Record<string, string>
+  cursorChatOpen: boolean
   /** peers' cameras, keyed by clientId. Kept out of `presences` on purpose:
    *  a camera moves many times a second, and a new presences map re-renders
    *  components that read the whole roster. */
@@ -274,6 +277,8 @@ export interface State {
   upsertPresence(p: Presence): void
   removePresence(clientId: string): void
   setCursor(clientId: string, x: number, y: number): void
+  setCursorChat: (clientId: string, text: string) => void
+  setCursorChatOpen: (open: boolean) => void
   setEditing(clientId: string, frameId: string | null): void
   setPeerViewport(clientId: string, viewport: PeerViewport): void
   /** start (clientId) or stop (null) following a peer's camera */
@@ -515,6 +520,8 @@ export const useStore = create<State>((set, get) => ({
   pageBackgroundPreview: null,
   presences: {},
   cursors: {},
+  cursorChats: {},
+  cursorChatOpen: false,
   peerViewports: {},
   activity: [],
   activityRead: false,
@@ -740,9 +747,11 @@ export const useStore = create<State>((set, get) => ({
     set((s) => {
       const presences = { ...s.presences }
       const cursors = { ...s.cursors }
+      const cursorChats = { ...s.cursorChats }
       const peerViewports = { ...s.peerViewports }
       delete presences[clientId]
       delete cursors[clientId]
+      delete cursorChats[clientId]
       delete peerViewports[clientId]
       /* the person we were following left: nothing to track any more. An
          agent leaves the roster whenever it goes idle and is still followed,
@@ -753,7 +762,7 @@ export const useStore = create<State>((set, get) => ({
           : s.followedAgent?.clientId === clientId
             ? { followedAgent: s.presences[clientId] ?? s.followedAgent }
             : UNFOLLOW
-      return { presences, cursors, peerViewports, ...leader }
+      return { presences, cursors, cursorChats, peerViewports, ...leader }
     }),
   setPeerViewport: (clientId, viewport) =>
     set((s) => (s.presences[clientId] ? { peerViewports: { ...s.peerViewports, [clientId]: viewport } } : {})),
@@ -765,6 +774,8 @@ export const useStore = create<State>((set, get) => ({
   },
   setViewportFollowing: (viewport) => useCamera.setState({ viewport, source: 'follow' }),
   setCursor: (clientId, x, y) => set((s) => ({ cursors: { ...s.cursors, [clientId]: { x, y } } })),
+  setCursorChat: (clientId, text) => set((s) => ({ cursorChats: { ...s.cursorChats, [clientId]: text } })),
+  setCursorChatOpen: (cursorChatOpen) => set({ cursorChatOpen }),
   setEditing: (clientId, frameId) =>
     set((s) => {
       const p = s.presences[clientId]

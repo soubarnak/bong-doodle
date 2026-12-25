@@ -201,12 +201,16 @@ describe('share link roles', () => {
         expect(viewer.joinedRole).toBe('view')
         viewer.send({ type: 'frame:drag', frameId, x: 999, y: 999, width: 10, height: 10 })
         viewer.send({ type: 'editing', frameId })
+        viewer.send({ type: 'chat', text: 'from a viewer' })
         viewer.send({ type: 'cursor', x: 5, y: 6 })
         /* the cursor is sent last; by the time it arrives the drag and the
            editing claim would have too, had the server relayed them */
         await watcher.waitFor((m) => m.type === 'cursor' && m.x === 5)
         expect(watcher.messages.some((m) => m.type === 'frame:drag')).toBe(false)
         expect(watcher.messages.some((m) => m.type === 'editing')).toBe(false)
+        expect(watcher.messages.some((m) => m.type === 'chat')).toBe(false)
+        watcher.send({ type: 'chat', text: 'look here' })
+        await viewer.waitFor((m) => m.type === 'chat' && m.text === 'look here')
         expect(viewer.closedWith).toBeNull()
       } finally {
         watcher.close()

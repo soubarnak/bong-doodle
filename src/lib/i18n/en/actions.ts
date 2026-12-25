@@ -63,6 +63,7 @@ export const actions = {
   outlines: 'Outlines',
   interact: 'Play with the design',
   showUi: 'Show/Hide UI',
+  cursorChat: 'Chat beside your cursor',
   cursors: 'Multiplayer cursors',
   layersPanel: 'Layers panel',
   agentsPanel: 'Agents panel',

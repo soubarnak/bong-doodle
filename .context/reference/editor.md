@@ -127,7 +127,8 @@ page: [INDEX.md](INDEX.md).
   Stage draws it over the bare paper, under the world, and each frame draws its own over its
   document and under its chrome (`PixelGrid.tsx`, faded by `--pixel-grid`), so pins, threads,
   grips, cursors and guides stay above it. Tests: `pixelGrid.browser.test.ts`. Other people's
-  cursors and name tags keep their screen size throughout a zoom. `Cursors.tsx` smooths only
+  cursors, name tags and what they say beside them (⌥C, `CursorChat.tsx`: the room's `chat` message, for those who may
+  comment, kept nowhere and gone after six seconds) keep their screen size throughout a zoom. `Cursors.tsx` smooths only
   their movement (`translate`) and applies the inverse scale immediately. Frame
   names sit inside their frame, counter-scaled by `--zoom`, so they keep size and gap at every
   zoom and stack with their own frame (a later frame covers an earlier frame's name, never the

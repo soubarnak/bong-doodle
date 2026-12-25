@@ -63,6 +63,7 @@ export const actions: Catalog['actions'] = {
   outlines: '轮廓',
   interact: '体验设计',
   showUi: '显示/隐藏界面',
+  cursorChat: '在光标旁聊天',
   cursors: '多人光标',
   layersPanel: '图层面板',
   agentsPanel: 'Agent 面板',

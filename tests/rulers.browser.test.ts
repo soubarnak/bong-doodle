@@ -8,6 +8,7 @@ declare global {
   interface Window {
     rulersHarness: {
       interact: (frameId: string | null) => void
+      peer: (name: string, text: string) => void
       scenes: () => { frameId: string; scenes: number; rested: boolean }[]
       snapshot: (frameId: string) => Promise<string | null>
       showLimitWall(): void

@@ -512,6 +512,9 @@ function handle(msg: ServerMessage) {
     case 'cursor':
       s.setCursor(msg.clientId, msg.x, msg.y)
       break
+    case 'chat':
+      s.setCursorChat(msg.clientId, msg.text)
+      break
     case 'viewport':
       if (isPeerViewport(msg.viewport)) s.setPeerViewport(msg.clientId, msg.viewport)
       break

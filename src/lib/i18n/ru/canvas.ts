@@ -117,6 +117,8 @@ export const canvas: Catalog['canvas'] = {
   hideRulers: 'Скрыть линейки',
   showPixelGrid: 'Показать пиксельную сетку',
   hidePixelGrid: 'Скрыть пиксельную сетку',
+  cursorChat: 'Чат у курсора',
+  cursorChatPlaceholder: 'Напишите что-нибудь',
   showCursors: 'Показать чужие курсоры',
   hideCursors: 'Скрыть чужие курсоры',
   showComments: 'Показать комментарии',

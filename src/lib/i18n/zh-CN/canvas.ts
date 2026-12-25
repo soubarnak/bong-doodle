@@ -127,6 +127,8 @@ export const canvas: Catalog['canvas'] = {
   hideRulers: '隐藏标尺',
   showPixelGrid: '显示像素网格',
   hidePixelGrid: '隐藏像素网格',
+  cursorChat: '在光标旁聊天',
+  cursorChatPlaceholder: '说点什么',
   showCursors: '显示多人光标',
   hideCursors: '隐藏多人光标',
   showComments: '显示评论',

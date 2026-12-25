@@ -26,6 +26,7 @@ import { PrototypeAnchorPreview } from './PrototypeAnchorPreview'
 import { clientIntegrations } from '../integrations'
 import { GhostFrames } from './GhostFrames'
 import { DoodleMark } from './Logo'
+import { CursorChat } from './CursorChat'
 import { Cursors } from './Cursors'
 import { FollowFrame } from './FollowFrame'
 import { InteractBar } from './InteractBar'
@@ -1157,6 +1158,7 @@ export function Stage({
           {/* an open comment thread, in screen px above the badges, so no
                 badge covers it; CommentPin keeps it on its pin */}
           <div data-comment-ui className="pointer-events-none absolute inset-0" ref={setThreadLayer} />
+          <CursorChat stage={ref} />
           {showRulers && <Rulers stage={ref} />}
         </div>
       </ContextMenuArea>

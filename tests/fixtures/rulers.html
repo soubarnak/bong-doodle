@@ -50,6 +50,13 @@
           snapGuides: useStore.getState().snapGuides,
         }),
         interact: (frameId) => useStore.getState().setLiveFrame(frameId),
+        /* somebody else on the canvas, saying something beside their cursor */
+        peer: (name, text) => {
+          const store = useStore.getState()
+          store.upsertPresence({ clientId: name, name, color: '#123456', kind: 'user', canvasId: 'c' })
+          store.setCursor(name, 100, 100)
+          store.setCursorChat(name, text)
+        },
         scenes: () => frameScenes(),
         snapshot: async (frameId) => (await requestFrame(frameId, 'doodle:snapshot'))?.html ?? null,
         undo,

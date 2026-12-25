@@ -1,3 +1,4 @@
+import { CURSOR_CHAT_MAX } from './cursorChat.ts'
 import { z } from 'zod'
 import { finite } from './schemaFields.ts'
 import type { ClientMessage, PeerViewport } from './types.ts'
@@ -54,6 +55,7 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
   /* a list of any length: the server keeps the known pages and caps them (shownPages) */
   z.object({ type: z.literal('pages:shown'), pageIds: z.array(z.string()) }),
   z.object({ type: z.literal('cursor'), x: finite, y: finite }),
+  z.object({ type: z.literal('chat'), text: z.string().max(CURSOR_CHAT_MAX) }),
   z.object({ type: z.literal('viewport'), viewport: peerViewportSchema }),
   z.object({ type: z.literal('editing'), frameId: id.nullable() }),
   z.object({

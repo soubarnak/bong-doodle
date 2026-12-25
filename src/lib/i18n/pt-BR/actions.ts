@@ -63,6 +63,7 @@ export const actions: Catalog['actions'] = {
   outlines: 'Contornos',
   interact: 'Interagir com o design',
   showUi: 'Mostrar/ocultar interface',
+  cursorChat: 'Conversar ao lado do cursor',
   cursors: 'Cursores dos participantes',
   layersPanel: 'Painel de camadas',
   agentsPanel: 'Painel de agentes',

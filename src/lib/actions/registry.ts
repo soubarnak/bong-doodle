@@ -5,7 +5,7 @@
 
 import { t, type PlainMessageKey } from '../i18n'
 import { errorMessage } from '../api'
-import { useStore } from '../store'
+import { canCommentOpenCanvas, useStore } from '../store'
 import { currentMe, offersUpgrade } from '../me'
 import { openUpgrade } from '../upgrade'
 import { offersFeedback, openFeedback } from '../feedback'
@@ -580,6 +580,15 @@ export const ACTIONS: readonly CanvasAction[] = [
     enabled: () => !!h()?.hideUiActive,
     checked: () => !store().uiHidden,
     run: () => h()?.toggleHideUi(),
+  },
+  {
+    id: 'cursor-chat',
+    label: 'actions.cursorChat',
+    menu: 'view',
+    section: 1,
+    keys: [{ code: 'KeyC', alt: true }],
+    enabled: () => canCommentOpenCanvas(store()),
+    run: () => store().setCursorChatOpen(true),
   },
   {
     id: 'cursors',

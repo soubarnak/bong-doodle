@@ -113,6 +113,9 @@ export function attachRealtime(server: http.Server): WebSocketServer {
           presence.cursor = { x: msg.x, y: msg.y }
           broadcast(canvasId, { type: 'cursor', clientId: presence.clientId, x: msg.x, y: msg.y }, presence.clientId)
           break
+        case 'chat':
+          broadcast(canvasId, { type: 'chat', clientId: presence.clientId, text: msg.text }, presence.clientId)
+          break
         case 'viewport':
           presence.viewport = msg.viewport
           broadcast(

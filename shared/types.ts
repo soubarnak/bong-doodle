@@ -746,6 +746,8 @@ export type ClientMessage =
    *  and not shown (an export, an undo) is left to go idle */
   | { type: 'pages:shown'; pageIds: string[] }
   | { type: 'cursor'; x: number; y: number }
+  /** words beside the sender's cursor as they type them (shared/cursorChat.ts); empty takes them away */
+  | { type: 'chat'; text: string }
   | { type: 'viewport'; viewport: PeerViewport }
   | { type: 'editing'; frameId: string | null }
   /** what the person has selected, kept for their own agents (get_selection) and sent to no one:
@@ -780,6 +782,7 @@ export type ServerMessage =
   | { type: 'presence:join'; presence: Presence }
   | { type: 'presence:leave'; clientId: string }
   | { type: 'cursor'; clientId: string; x: number; y: number }
+  | { type: 'chat'; clientId: string; text: string }
   | { type: 'viewport'; clientId: string; viewport: PeerViewport }
   | { type: 'editing'; clientId: string; frameId: string | null }
   | { type: 'status'; clientId: string; status: string | null }

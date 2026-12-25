@@ -126,6 +126,8 @@ export const canvas = {
   hideRulers: 'Hide rulers',
   showPixelGrid: 'Show pixel grid',
   hidePixelGrid: 'Hide pixel grid',
+  cursorChat: 'Chat beside your cursor',
+  cursorChatPlaceholder: 'Say something',
   showCursors: 'Show multiplayer cursors',
   hideCursors: 'Hide multiplayer cursors',
   showComments: 'Show comments',

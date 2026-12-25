@@ -54,6 +54,7 @@ export const actions: Catalog['actions'] = {
   outlines: 'Контуры',
   interact: 'Опробовать дизайн',
   showUi: 'Показать/скрыть интерфейс',
+  cursorChat: 'Чат у курсора',
   cursors: 'Курсоры участников',
   layersPanel: 'Панель слоёв',
   agentsPanel: 'Панель агентов',

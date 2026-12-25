@@ -15,7 +15,8 @@ import {
   type CliDeviceGrant,
   type CliDeviceTokenError,
 } from '../shared/cliConnect.ts'
-import { answerWithKey, deleteOwnKey, rememberPending, takePending } from './editorConnect.ts'
+import { answerWithKey, deleteOwnKey } from './editorConnect.ts'
+import { rememberPending, takePending } from './pendingSignIns.ts'
 import { clientAddress } from './auth.ts'
 import { rateLimiter } from './rateLimit.ts'
 
@@ -41,10 +42,10 @@ import { rateLimiter } from './rateLimit.ts'
 
    better-auth's device-authorization plugin speaks the same grant, but its token endpoint
    answers a session token, a credential for the whole account that the CLI must never hold,
-   and it keeps codes in a table of their own; a code that lives ten minutes is kept in memory
-   here, as the other sign-in codes are.
+   and it keeps codes in a table of their own.
 
-   Codes live in memory, as the editor extension's do (server/editorConnect.ts). */
+   The exchange codes are kept in the database (server/pendingSignIns.ts); a device sign-in, which
+   the CLI polls every few seconds and can simply start again, stays in memory. */
 
 const CODE_TTL_MS = 2 * 60_000
 const DEVICE_TTL_MS = 10 * 60_000
@@ -61,7 +62,6 @@ const RATION_WINDOW_MS = 10 * 60_000
 
 interface Code {
   userId: string
-  expires: number
   /** the key's name: the machine it is for */
   name: string
   challenge: string
@@ -80,7 +80,6 @@ interface DeviceSignIn {
   denied?: boolean
 }
 
-const codes = new Map<string, Code>()
 /** device sign-ins by their device code, in the order they started (so expiry order too) */
 const devices = new Map<string, DeviceSignIn>()
 const starts = rateLimiter({ limit: MAX_STARTS, windowMs: RATION_WINDOW_MS })
@@ -153,7 +152,7 @@ function storeDevice(device: DeviceSignIn): string | null {
 export function mountCliPublicRoutes(app: Express): void {
   app.post(CLI_EXCHANGE_PATH, async (req: Request, res: Response) => {
     /* taken before it is checked: a wrong verifier uses the code up */
-    const entry = takePending(codes, req.body?.code)
+    const entry = await takePending<Code>('cli-code', req.body?.code)
     if (!entry || !proves(req.body?.verifier, entry.challenge))
       return res.status(400).json({ error: 'this sign-in expired — run `doodle login` again' })
     await answerWithKey(res, entry.userId, entry.name)
@@ -214,15 +213,15 @@ export function mountCliPublicRoutes(app: Express): void {
 
 /** Behind the session gate: the signed-in browser approves the CLI. */
 export function mountCliSessionRoutes(app: Express): void {
-  app.post('/api/cli/connect', (req: Request, res: Response) => {
+  app.post('/api/cli/connect', async (req: Request, res: Response) => {
     const request = parseCliConnect(req.body ?? {})
     if (!request) return res.status(400).json({ error: 'this link is not from the doodle CLI' })
-    const code = rememberPending(codes, {
+    const kept: Code = {
       userId: req.user!.id,
       name: `doodle CLI on ${request.name}`,
       challenge: request.challenge,
-      expires: Date.now() + CODE_TTL_MS,
-    })
+    }
+    const code = await rememberPending('cli-code', kept, CODE_TTL_MS)
     const url = cliCallbackURL(request, code)
     res.json(url ? { url } : { code })
   })

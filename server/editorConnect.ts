@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto'
 import type { Express, Request, Response } from 'express'
 import { serializeSignedCookie } from 'better-call'
 import { and, eq, gt } from 'drizzle-orm'
@@ -6,6 +5,7 @@ import { auth, isBanned } from './auth.ts'
 import * as agentKeys from './agentKeys.ts'
 import { db } from './db/index.ts'
 import * as authSchema from './db/auth-schema.ts'
+import { rememberPending, takePending } from './pendingSignIns.ts'
 import {
   EDITOR_EMBED_PATH,
   EDITOR_EMBED_TICKET_PATH,
@@ -44,16 +44,14 @@ import {
    key shares one session, marked with the key (agentKeys.embedSessionAgent),
    which deleting the key ends.
 
-   Codes and tickets live in memory: the process that minted one redeems it a
-   moment later, and a restart in between costs one retry. */
+   Codes and tickets are kept in the database (server/pendingSignIns.ts), so a
+   restart in between doesn't cost the sign-in. */
 
 const CODE_TTL_MS = 2 * 60_000
 const TICKET_TTL_MS = 60_000
-const MAX_PENDING = 10_000
 
 interface Code {
   userId: string
-  expires: number
   /** the key's name: the editor it is for */
   name: string
 }
@@ -61,31 +59,6 @@ interface Code {
 interface Ticket {
   userId: string
   keyId: string
-  expires: number
-}
-
-const codes = new Map<string, Code>()
-const tickets = new Map<string, Ticket>()
-
-/** Keeps `value` under a fresh random id (the CLI's sign-in codes are kept the same way,
- *  server/cliConnect.ts). Every entry of a map lives as long, so
- *  insertion order is expiry order: the expired ones are dropped from the front. */
-export function rememberPending<T extends { expires: number }>(map: Map<string, T>, value: T): string {
-  const now = Date.now()
-  for (const [id, entry] of map) {
-    if (entry.expires > now && map.size < MAX_PENDING) break
-    map.delete(id)
-  }
-  const id = randomBytes(24).toString('base64url')
-  map.set(id, value)
-  return id
-}
-
-export function takePending<T extends { expires: number }>(map: Map<string, T>, id: unknown): T | null {
-  if (typeof id !== 'string') return null
-  const entry = map.get(id)
-  map.delete(id)
-  return entry && entry.expires > Date.now() ? entry : null
 }
 
 function bearer(req: Request): string {
@@ -170,7 +143,7 @@ async function embedSessionCookie(userId: string, keyId: string): Promise<string
 /** Routes the session gate must not cover: mounted before it. */
 export function mountEditorPublicRoutes(app: Express): void {
   app.post(EDITOR_EXCHANGE_PATH, async (req: Request, res: Response) => {
-    const entry = takePending(codes, req.body?.code)
+    const entry = await takePending<Code>('editor-code', req.body?.code)
     if (!entry) return res.status(400).json({ error: 'this sign-in expired — start again from the editor' })
     await answerWithKey(res, entry.userId, entry.name)
   })
@@ -185,17 +158,14 @@ export function mountEditorPublicRoutes(app: Express): void {
   app.post(EDITOR_EMBED_TICKET_PATH, async (req: Request, res: Response) => {
     const holder = await keyHolder(req, res)
     if (!holder) return
-    const ticket = rememberPending(tickets, {
-      userId: holder.userId,
-      keyId: holder.keyId,
-      expires: Date.now() + TICKET_TTL_MS,
-    })
+    const kept: Ticket = { userId: holder.userId, keyId: holder.keyId }
+    const ticket = await rememberPending('editor-ticket', kept, TICKET_TTL_MS)
     res.json({ ticket, user: holder.user })
   })
 
   app.get(EDITOR_EMBED_PATH, async (req: Request, res: Response) => {
     const to = embedTarget(req.query.to) ?? '/'
-    const entry = takePending(tickets, req.query.ticket)
+    const entry = await takePending<Ticket>('editor-ticket', req.query.ticket)
     res.setHeader('Cache-Control', 'no-store')
     /* an iframe only: opened as a page, the ticket would sign that browser into the ticket's account */
     if (!entry || req.get('sec-fetch-dest') !== 'iframe' || (await isBanned(entry.userId))) return res.redirect(to)
@@ -206,7 +176,7 @@ export function mountEditorPublicRoutes(app: Express): void {
 
 /** Behind the session gate: the signed-in browser approves the editor. */
 export function mountEditorSessionRoutes(app: Express): void {
-  app.post('/api/editor/connect', (req: Request, res: Response) => {
+  app.post('/api/editor/connect', async (req: Request, res: Response) => {
     const request: EditorConnectRequest = {
       redirect: String(req.body?.redirect ?? ''),
       state: String(req.body?.state ?? ''),
@@ -214,11 +184,8 @@ export function mountEditorSessionRoutes(app: Express): void {
     const target = editorRedirect(request.redirect)
     if (!target || !/^[0-9a-f]{32}$/.test(request.state))
       return res.status(400).json({ error: 'this link is not from a Doodle editor extension' })
-    const code = rememberPending(codes, {
-      userId: req.user!.id,
-      name: `${target.editor} extension`,
-      expires: Date.now() + CODE_TTL_MS,
-    })
+    const kept: Code = { userId: req.user!.id, name: `${target.editor} extension` }
+    const code = await rememberPending('editor-code', kept, CODE_TTL_MS)
     res.json({ url: editorCallbackURL(request, code), editor: target.editor })
   })
 }

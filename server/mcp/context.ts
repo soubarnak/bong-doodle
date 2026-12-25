@@ -18,24 +18,31 @@ export const agentName = z
     'Your display name, shown live to everyone on the canvas (e.g. "Claude", "Codex"). Reuse the SAME name on every call so your work is attributed consistently.',
   )
 
-/** An outside agent's identity (shared/agentIdentity.ts): its account and
- *  the name it goes by, hashed so it can be shown and stored. Two people's
- *  agents sharing a name are two agents.
+/** An outside agent's identity (shared/agentIdentity.ts): its account, the
+ *  connection it calls through (the OAuth client or the agent key) and the
+ *  name it goes by, hashed so it can be shown and stored. Two people's agents
+ *  sharing a name are two agents, and so are one person's agents of one name
+ *  connected from two apps or two computers.
  *
  *  Not the MCP session: clients start sessions far more often than an agent
  *  starts work (Codex and other OpenAI clients one per tool call, Claude Code
- *  in bursts), so a session-scoped key would split one agent into many. One
- *  person's two agents of one name are therefore one agent. */
-export function mcpAgentKey(ownerId: string | undefined, name: string): string {
+ *  in bursts), so a session-scoped key would split one agent into many. */
+export function mcpAgentKey(ownerId: string | undefined, name: string, connection?: string): string {
   const digest = createHash('sha256')
-    .update(JSON.stringify([ownerId ?? '', name]))
+    .update(JSON.stringify([ownerId ?? '', name, ...(connection ? [connection] : [])]))
     .digest('base64url')
   return `mcp:${digest.slice(0, 22)}`
 }
 
 export type ToolContext = ReturnType<typeof createToolContext>
 
-export function createToolContext(owner?: string, ownerId?: string, clientName?: string, claimsCards?: boolean) {
+export function createToolContext(
+  owner?: string,
+  ownerId?: string,
+  clientName?: string,
+  claimsCards?: boolean,
+  connection?: string,
+) {
   const actorFrom = (agent_name?: string) => {
     const actor = actions.resolveActor({
       name: agent_name,
@@ -43,7 +50,7 @@ export function createToolContext(owner?: string, ownerId?: string, clientName?:
       owner,
       brand: resolveAgentBrand(clientName, agent_name),
     })
-    return { ...actor, agentKey: mcpAgentKey(ownerId, actor.name) }
+    return { ...actor, agentKey: mcpAgentKey(ownerId, actor.name, connection) }
   }
 
   /* Canvas access for agents mirrors the web UI: the OAuth user's id runs

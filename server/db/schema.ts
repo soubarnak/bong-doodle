@@ -556,6 +556,35 @@ export const agentKeys = pgTable(
   (t) => [index('agent_keys_user_idx').on(t.userId), uniqueIndex('agent_keys_hash_idx').on(t.secretHash)],
 )
 
+/** A sign-in handed from the browser to an editor or the CLI, waiting to be redeemed once
+ *  (server/pendingSignIns.ts). Rows live for minutes; one redeemed is deleted. */
+export const pendingSignIns = pgTable(
+  'pending_sign_ins',
+  {
+    /** sha256 hex of the code; the code itself is never stored */
+    codeHash: text('code_hash').primaryKey(),
+    kind: text('kind').notNull(),
+    payload: jsonb('payload').notNull(),
+    expiresAt: bigint('expires_at', { mode: 'number' }).notNull(),
+  },
+  (t) => [index('pending_sign_ins_expiry_idx').on(t.expiresAt)],
+)
+
+/** What a connected agent said about itself when it last started a session, by the credential
+ *  it called with (server/mcp/clients.ts): each MCP request stands alone, so this is what a
+ *  tool call after a restart still knows its client by. */
+export const mcpClients = pgTable(
+  'mcp_clients',
+  {
+    /** sha256 hex of the bearer; the bearer itself is never stored */
+    credentialHash: text('credential_hash').primaryKey(),
+    name: text('name').notNull(),
+    claimsCards: boolean('claims_cards').notNull().default(false),
+    seenAt: bigint('seen_at', { mode: 'number' }).notNull(),
+  },
+  (t) => [index('mcp_clients_seen_idx').on(t.seenAt)],
+)
+
 /** A GitHub repo connected to a canvas as an import source. Two credential
  *  modes: a GitHub App installation (`installationId` set, short-lived
  *  tokens minted per call — the preferred flow) or a fine-grained PAT

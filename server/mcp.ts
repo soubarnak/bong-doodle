@@ -44,14 +44,16 @@ export function handleMcpRequest(req: Request, res: Response) {
  *  (handleMcpRequest builds one server per stateless request, so it is the
  *  name remembered from initialize, else the OAuth application's): feedback
  *  records it and agent presence reads its brand from it. claimsCards: its
- *  initialize said that it shows MCP Apps cards. */
+ *  initialize said that it shows MCP Apps cards. connection: which of the
+ *  person's connections this is (the OAuth client's id, or the agent key's). */
 export function buildMcpServer(
   owner?: string,
   ownerId?: string,
   clientName?: string,
   claimsCards?: boolean,
+  connection?: string,
 ): McpServer {
-  const ctx = createToolContext(owner, ownerId, clientName, claimsCards)
+  const ctx = createToolContext(owner, ownerId, clientName, claimsCards, connection)
   const server = new McpServer(
     { name: 'bong-doodle-canvas', version: packageJson.version },
     {

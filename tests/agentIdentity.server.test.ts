@@ -6,8 +6,9 @@ import type { AgentTask, Presence } from '../shared/types'
 import { Client, startServer, type Server } from './harness.ts'
 
 /* Outside agents are told apart by account and name, not by the name alone:
-   two people's "Claude" on a shared canvas are two agents. Not by MCP session,
-   which clients restart far more often than an agent starts work.
+   two people's "Claude" on a shared canvas are two agents, and so are one person's
+   Claude Code and Codex when both sign in as "Claude". Not by MCP session, which
+   clients restart far more often than an agent starts work.
    shared/agentIdentity.ts */
 
 let server: Server
@@ -103,7 +104,17 @@ it('keeps two accounts’ agents named "Claude" apart', async () => {
   expect(new Set(claudeTasks.map((t) => t.agentKey)).size).toBe(2)
 })
 
-it('knows one account’s connections going by one name as one agent', async () => {
+it('keeps two of one person’s connections apart when both go by one name', async () => {
+  const second = (await (await owner.post('/api/agent-keys', { name: 'ana-second' })).json()).secret
+  await status(await connect(ownerKey), 'Drawing the menu', 'Twin')
+  await status(await connect(second), 'Writing the copy', 'Twin')
+  const { open } = await roomState()
+  const twins = open.filter((t) => t.agentName === 'Twin')
+  expect(twins.map((t) => t.status).sort()).toEqual(['Drawing the menu', 'Writing the copy'])
+  expect(new Set(twins.map((t) => t.agentKey)).size).toBe(2)
+})
+
+it('knows one connection that starts again as the same agent', async () => {
   const first = await connect(ownerKey)
   const second = await connect(ownerKey)
   await status(first, 'Checking contrast', 'Scout')

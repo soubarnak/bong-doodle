@@ -159,7 +159,10 @@ export function mountAgentApi(app: express.Express): void {
         owner: await getUserName(key.userId),
         brand: resolveAgentBrand(CLIENT_NAME, name),
       })
-      res.locals.agent = { userId: key.userId, actor: { ...actor, agentKey: mcpAgentKey(key.userId, actor.name) } }
+      res.locals.agent = {
+        userId: key.userId,
+        actor: { ...actor, agentKey: mcpAgentKey(key.userId, actor.name, key.keyId) },
+      }
       captureThrottled(key.userId, 'custom_agent_used', {
         first_tool: `api ${req.method} ${req.route?.path ?? req.path}`,
       })

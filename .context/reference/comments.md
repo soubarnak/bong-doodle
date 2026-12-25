@@ -75,7 +75,7 @@ page: [INDEX.md](INDEX.md).
   people plus the thread's authors) before any filtering: a name several people share reaches
   only the picked ones, and nobody when none was picked. The result's `roleText` (people
   blanked out) is what the agent matcher, the edit-access check and the meter read, so
-  `@Doop Fan` is not `@doop`; the resident strips agent mentions only outside people's
+  `@Doodle Fan` is not `@doop`; the resident strips agent mentions only outside people's
   (`withoutAgentMentions`). The ids ride the `comment.created` / `comment.replied` event, and
   `commentNotifications.ts` emails each at once (`mentionEmail`) and leaves them out of that
   comment's digest. The author, someone who switched comment emails off, a banned account or

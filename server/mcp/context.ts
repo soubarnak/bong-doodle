@@ -88,7 +88,7 @@ export function createToolContext(owner?: string, ownerId?: string, clientName?:
     roleAllows(knownRole(canvasId), 'edit')
       ? appendRepoCardsNotice(await appendFeedbackNotice(result, canvasId, actor), canvasId)
       : result
-  /* repo import cards this account queued for its own agent (no Doop Agent plan) */
+  /* repo import cards this account queued for its own agent (no Doodle Agent plan) */
   const appendRepoCardsNotice = async <T extends ToolContent>(result: T, canvasId: string): Promise<T> => {
     const mine = await actions.waitingOutsideCards(canvasId, ownerId)
     if (!mine.length) return result

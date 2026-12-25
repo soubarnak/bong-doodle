@@ -83,7 +83,8 @@ export const connect: Catalog['connect'] = {
   vibeAddTitle: '将 Doodle 添加到 Vibe',
   vibeAddBody: 'Doodle Desktop 会自动为你配置 Vibe，Vibe CLI 与 Vibe Desktop 共用同一份配置。',
   vibeSignInTitle: '在 Vibe 中登录',
-  vibeSignInBody: '添加服务器后会自动打开浏览器供你批准连接。在 Vibe 会话中，如果 Doodle 提示重新登录，请运行下方命令。',
+  vibeSignInBody:
+    '添加服务器后会自动打开浏览器供你批准连接。在 Vibe 会话中，如果 Doodle 提示重新登录，请运行下方命令。',
 
   cursorLede: '将 Doodle 添加到 Cursor，完成登录即可开始协作设计。',
   cursorAddTitle: '将 Doodle 添加到 Cursor',
@@ -127,5 +128,5 @@ export const connect: Catalog['connect'] = {
   vibeSetupTitle: '请打开对应的 Doodle 服务器',
   vibeSetupBody:
     '此配置链接对应另一个 Doodle 服务器或不完整。请在该服务器的桌面端应用中打开“连接 AI”，或在浏览器中使用手动 Vibe 配置。',
-  backToDoop: '返回 Doodle',
+  backToDoodle: '返回 Doodle',
 }

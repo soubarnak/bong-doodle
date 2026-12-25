@@ -74,7 +74,7 @@ const ok = { ok: true, revision: 2 } as unknown as DryRunAnswer
 const write = { kind: 'write' } as const
 const closing = (frameId: string): Versioning => ({ kind: 'stream-close', frameId })
 
-const doop = { name: 'Doop', kind: 'agent' as const, color: '#000' }
+const doop = { name: 'Doodle', kind: 'agent' as const, color: '#000' }
 const SETTINGS = { leanFrames: true, compactFrames: false, fonts: [], pages: ['p'] }
 
 /** A stream open into a frame, as its row keeps it. */

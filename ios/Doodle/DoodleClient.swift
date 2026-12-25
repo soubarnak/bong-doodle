@@ -2,7 +2,7 @@ import Foundation
 import WebKit
 
 @MainActor
-final class DoopClient {
+final class DoodleClient {
     let server: ServerAddress
     let session: URLSession
 
@@ -42,7 +42,7 @@ final class DoopClient {
             }
             let payload = try? JSONDecoder().decode(Failure.self, from: data)
             let detail = payload?.message ?? payload?.error
-            let message = detail == "resident_limit" ? "Your agent allowance is used up. Connect a model account in Doop’s account settings." : detail
+            let message = detail == "resident_limit" ? "Your agent allowance is used up. Connect a model account in Doodle’s account settings." : detail
             throw APIError(status: http.statusCode, message: message ?? "Request failed (\(http.statusCode)).", pages: payload?.pages)
         }
         return data
@@ -82,18 +82,18 @@ final class DoopClient {
 
 @MainActor
 final class AppModel: ObservableObject {
-    @Published var user: DoopUser?
+    @Published var user: DoodleUser?
     @Published var canvases: [CanvasSummary] = []
     @Published var workspaces: [WorkspaceSummary] = []
     @Published var loading = true
     @Published var error: String?
     /// Provider buttons the sign-in screen offers for the current server.
     @Published var providers = LoginProviders.none
-    @Published var client: DoopClient
+    @Published var client: DoodleClient
 
     init() {
         let address = UserDefaults.standard.string(forKey: "serverOrigin").flatMap(ServerAddress.init) ?? .hosted
-        client = DoopClient(server: address)
+        client = DoodleClient(server: address)
         Analytics.shared.start(server: address)
         // Start following Live Activities at once: iOS may have launched the app in
         // the background only to hand over a server-started activity's push token.
@@ -115,7 +115,7 @@ final class AppModel: ObservableObject {
         }
         do {
             await client.importWebSession()
-            struct Session: Decodable { var user: DoopUser }
+            struct Session: Decodable { var user: DoodleUser }
             var session: Session? = try await client.get("/api/auth/get-session")
             #if DEBUG
             // Simulator automation against a local server: -testEmail / -testPassword launch arguments.
@@ -260,7 +260,7 @@ final class AppModel: ObservableObject {
     func changeServer(_ server: ServerAddress) async {
         await AgentLiveActivities.shared.stopSystem(client: client)
         await AgentLiveActivities.shared.endAll(client: client)
-        client = DoopClient(server: server)
+        client = DoodleClient(server: server)
         Analytics.shared.reset()
         Analytics.shared.start(server: server)
         UserDefaults.standard.set(server.origin.absoluteString, forKey: "serverOrigin")

@@ -111,9 +111,9 @@ export const models: Catalog['models'] = {
   planDesktopOffline: '在你的桌面端应用中运行 · 离线——任务将在恢复在线后继续',
   planModelOnDesktop: '请在桌面端应用中更改模型',
   cliAgentShort: '本机上的 {agent}，使用其已配置的提供商',
-  cliAgentOnlyDoopTools:
+  cliAgentOnlyDoodleTools:
     '任务仅可调用 Doodle 的画布工具：{agent} 无权访问你的本地文件或终端，其提供商与登录状态均保留在本机。',
-  cliAgentUpdateDoop: '请更新 Doodle 桌面端应用以连接 {agent}。',
+  cliAgentUpdateDoodle: '请更新 Doodle 桌面端应用以连接 {agent}。',
   cliAgentNotFound: '未在本机找到 {agent}。请先安装，然后点击“刷新”。',
   cliAgentOutdated: '{agent} {version} 低于 Doodle 所需的 {min}。请在终端中更新，然后点击“刷新”。',
   cliAgentVersion: '{agent} {version}',
@@ -147,7 +147,7 @@ export const models: Catalog['models'] = {
   pinAria: '固定模型 ID',
   pinPlaceholder: '输入要固定的模型 ID，例如 claude-opus-5-20260901',
   pin: '固定',
-  updateDoop: '请更新 Doodle 以连接 Claude。',
+  updateDoodle: '请更新 Doodle 以连接 Claude。',
   outdatedBefore: 'Claude Code {version}（位于 ',
   outdatedMiddle: '）低于 Doodle 所需的 {min}。请在终端中运行 ',
   outdatedAfter: '，或{fix}，然后点击“刷新”。',
@@ -268,5 +268,6 @@ export const models: Catalog['models'] = {
   customTestPassed: '{model} 已正常返回工具调用，可以使用。',
   customSave: '保存',
   customAdd: '添加提供商',
-  cliAgentUnknownVersion: 'Doodle 已找到 {agent}，但无法读取其版本。请检查 Doodle 桌面端应用是否有更新，然后点击“刷新”。',
+  cliAgentUnknownVersion:
+    'Doodle 已找到 {agent}，但无法读取其版本。请检查 Doodle 桌面端应用是否有更新，然后点击“刷新”。',
 }

@@ -4,7 +4,7 @@ import UIKit
 @MainActor
 final class AgentLiveActivities {
     static let shared = AgentLiveActivities()
-    private struct Update { let canvasID: String; let state: AgentActivityState; let client: DoopClient }
+    private struct Update { let canvasID: String; let state: AgentActivityState; let client: DoodleClient }
     private var pending: [String: Update] = [:]
     private var workers: [String: Task<Void, Never>] = [:]
     private var tokenObservers: [String: Task<Void, Never>] = [:]
@@ -15,7 +15,7 @@ final class AgentLiveActivities {
     private var startTokens: [String: String] = [:]
     private var registeredStartTokens: [String: String] = [:]
 
-    func observe(canvas: CanvasDocument?, tasks: [CanvasTask], client: DoopClient) {
+    func observe(canvas: CanvasDocument?, tasks: [CanvasTask], client: DoodleClient) {
         guard let canvas, let state = AgentActivityState.summarize(canvasName: canvas.name, tasks: tasks) else { return }
         let key = client.server.origin.absoluteString + "/" + canvas.id
         pending[key] = Update(canvasID: canvas.id, state: state, client: client)
@@ -76,7 +76,7 @@ final class AgentLiveActivities {
     }
 
     @available(iOS 16.2, *)
-    private func observeToken(_ activity: Activity<AgentActivityAttributes>, client: DoopClient) {
+    private func observeToken(_ activity: Activity<AgentActivityAttributes>, client: DoodleClient) {
         guard tokenObservers[activity.id] == nil else { return }
         tokenObservers[activity.id] = Task {
             if let token = activity.pushToken { await register(token, activity: activity, client: client) }
@@ -101,7 +101,7 @@ final class AgentLiveActivities {
     }()
 
     @available(iOS 16.2, *)
-    private func register(_ token: Data, activity: Activity<AgentActivityAttributes>, client: DoopClient) async {
+    private func register(_ token: Data, activity: Activity<AgentActivityAttributes>, client: DoodleClient) async {
         let environment = Self.apnsEnvironment
         for attempt in 0..<4 {
             if Task.isCancelled { return }
@@ -125,7 +125,7 @@ final class AgentLiveActivities {
     /// registered so an agent task on any canvas the user belongs to opens one.
     /// Safe to call repeatedly; also runs when iOS launches the app in the
     /// background to hand over a new activity's update token.
-    func observeSystem(client: DoopClient) {
+    func observeSystem(client: DoodleClient) {
         guard #available(iOS 17.2, *) else { return }
         let origin = client.server.origin.absoluteString
         if systemObservers[origin] == nil {
@@ -158,7 +158,7 @@ final class AgentLiveActivities {
     /// Track a server-started activity like one the app created: register its
     /// update token and drop it if the canvas already has one.
     @available(iOS 16.2, *)
-    private func adopt(_ activity: Activity<AgentActivityAttributes>, client: DoopClient) async {
+    private func adopt(_ activity: Activity<AgentActivityAttributes>, client: DoodleClient) async {
         guard activity.activityState == .active || activity.activityState == .stale else { return }
         let twin = Activity<AgentActivityAttributes>.activities.first {
             $0.id != activity.id && $0.attributes.canvasID == activity.attributes.canvasID
@@ -184,7 +184,7 @@ final class AgentLiveActivities {
     }
 
     @available(iOS 17.2, *)
-    private func syncStartToken(_ token: Data, client: DoopClient) async {
+    private func syncStartToken(_ token: Data, client: DoodleClient) async {
         let origin = client.server.origin.absoluteString
         let hex = token.map { String(format: "%02x", $0) }.joined()
         guard !hex.isEmpty else { return }
@@ -199,7 +199,7 @@ final class AgentLiveActivities {
     }
 
     /// Stop following this server and retire its push-to-start token (sign-out, server change).
-    func stopSystem(client: DoopClient) async {
+    func stopSystem(client: DoodleClient) async {
         let origin = client.server.origin.absoluteString
         systemObservers.removeValue(forKey: origin)?.cancel()
         if let token = registeredStartTokens.removeValue(forKey: origin) {
@@ -212,7 +212,7 @@ final class AgentLiveActivities {
     /// task lists takes this first and hands it to `reconcile`, so an activity that
     /// opens while the request is in flight (a task that began after the server
     /// built its answer) is not mistaken for one the server reported idle.
-    func openActivityIDs(client: DoopClient) -> Set<String> {
+    func openActivityIDs(client: DoodleClient) -> Set<String> {
         guard #available(iOS 16.2, *) else { return [] }
         let origin = client.server.origin.absoluteString
         return Set(Activity<AgentActivityAttributes>.activities.filter { $0.attributes.serverOrigin == origin }.map(\.id))
@@ -228,7 +228,7 @@ final class AgentLiveActivities {
     /// whose content changed since the snapshot received a fresh push and is left
     /// to the server. Server-side cleanup runs detached so a slow request never
     /// holds up the refresh.
-    func reconcile(canvases: [CanvasSummary], openBefore: Set<String>, client: DoopClient) async {
+    func reconcile(canvases: [CanvasSummary], openBefore: Set<String>, client: DoodleClient) async {
         guard #available(iOS 16.2, *) else { return }
         // An older server omits activeTasks; that must not read as "everything idle".
         guard !canvases.isEmpty, canvases.allSatisfy({ $0.activeTasks != nil }) else { return }
@@ -259,7 +259,7 @@ final class AgentLiveActivities {
         }
     }
 
-    func endAll(client: DoopClient) async {
+    func endAll(client: DoodleClient) async {
         let origin = client.server.origin.absoluteString
         for key in workers.keys.filter({ $0.hasPrefix(origin + "/") }) {
             workers.removeValue(forKey: key)?.cancel(); pending[key] = nil
@@ -274,7 +274,7 @@ final class AgentLiveActivities {
         pushSupport[origin] = nil
     }
 
-    func endCanvas(id: String, client: DoopClient) async {
+    func endCanvas(id: String, client: DoodleClient) async {
         let key = client.server.origin.absoluteString + "/" + id
         workers.removeValue(forKey: key)?.cancel()
         pending[key] = nil

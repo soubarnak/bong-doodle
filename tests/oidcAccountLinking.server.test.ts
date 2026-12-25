@@ -126,7 +126,7 @@ afterAll(async () => {
   await verifying?.stop()
 })
 
-/** The callback path identity providers were given under better-auth 1.6, which Doop still
+/** The callback path identity providers were given under better-auth 1.6, which Doodle still
  *  sends them and still answers on. */
 const CALLBACK_PATH = '/api/auth/oauth2/callback/oidc'
 

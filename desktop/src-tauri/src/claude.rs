@@ -522,7 +522,7 @@ fn supported_claude(app: &AppHandle) -> Result<Claude, String> {
         return Ok(claude);
     }
     let found = claude.version.map(version_text).unwrap_or_else(|| "an unknown version".into());
-    Err(format!("Claude Code {found} at {} is older than the {MIN_CLAUDE_VERSION_TEXT} Doop needs. Run `claude update`, then Refresh.", claude.path.display()))
+    Err(format!("Claude Code {found} at {} is older than the {MIN_CLAUDE_VERSION_TEXT} Doodle needs. Run `claude update`, then Refresh.", claude.path.display()))
 }
 
 /// Piped, stdin-less, under the login shell's PATH when known and (on
@@ -664,7 +664,7 @@ const LOGIN_SETTINGS: [&str; 5] = ["apiKeyHelper", "awsAuthRefresh", "awsCredent
 /// the default login, the login entries of the person's user settings. Those
 /// processes load no settings file themselves (`--setting-sources ""`), so
 /// the rest of the person's setup (hooks, plugins, permissions, CLAUDE.md)
-/// stays out of Doop's runs; a managed (company) policy applies regardless.
+/// stays out of Doodle's runs; a managed (company) policy applies regardless.
 /// Only string values pass, since a settings value Claude Code rejects would
 /// cost the whole file, `disableAllHooks` included.
 fn run_settings(login: Login, user: Option<&Value>) -> Value {
@@ -713,7 +713,7 @@ fn gateway(login: Login, settings: &Value) -> bool {
 fn write_settings(path: &Path, settings: &Value) -> Result<(), String> {
     create_private(path)
         .and_then(|mut file| file.write_all(settings.to_string().as_bytes()))
-        .map_err(|e| format!("Could not write Claude Code's settings for Doop: {e}"))
+        .map_err(|e| format!("Could not write Claude Code's settings for Doodle: {e}"))
 }
 
 const STATUS_SETTINGS: &str = "status-settings";
@@ -939,7 +939,7 @@ pub async fn claude_choose_cli(app: AppHandle) -> Result<bool, String> {
             return Err(format!("{} did not answer as Claude Code. Choose the claude executable.", path.display()));
         };
         if !supported(Some(version)) {
-            return Err(format!("Claude Code {} at {} is older than the {MIN_CLAUDE_VERSION_TEXT} Doop needs. Run `claude update`, or choose another.", version_text(version), path.display()));
+            return Err(format!("Claude Code {} at {} is older than the {MIN_CLAUDE_VERSION_TEXT} Doodle needs. Run `claude update`, or choose another.", version_text(version), path.display()));
         }
         let path = path.to_str().ok_or("Choose a Claude Code whose path is valid UTF-8.")?;
         write_chosen(&chosen_file(&app)?, path).map_err(|e| e.to_string())?;
@@ -962,8 +962,8 @@ pub async fn claude_connect(app: AppHandle, user_id: String, enabled: bool) -> R
         if user_id.is_empty() || user_id.len() > 256 { return Err("Invalid account".into()); }
         let mut users = enabled_users(&app)?;
         if enabled && !users.contains(&user_id) {
-            let accepted = rfd::MessageDialog::new().set_title("Use local Claude for Doop?")
-                .set_description("Doop will run your installed Claude CLI on this computer for this Doop account's canvas tasks, signed in the way your Claude Code is: your Claude subscription and its usage limits, or an API key, gateway or cloud provider, which bills its own account. Only Doop canvas tools are enabled. Tasks run while this desktop app is open.")
+            let accepted = rfd::MessageDialog::new().set_title("Use local Claude for Doodle?")
+                .set_description("Doodle will run your installed Claude CLI on this computer for this Doodle account's canvas tasks, signed in the way your Claude Code is: your Claude subscription and its usage limits, or an API key, gateway or cloud provider, which bills its own account. Only Doodle canvas tools are enabled. Tasks run while this desktop app is open.")
                 .set_buttons(rfd::MessageButtons::OkCancel).show();
             if accepted != rfd::MessageDialogResult::Ok { return Err("Connection cancelled".into()); }
             // The first connection on this computer agreed to the dialog above, so it

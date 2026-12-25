@@ -1,6 +1,6 @@
 # ChatGPT plugin package
 
-The package uploaded to platform.openai.com/plugins to list Doop in the ChatGPT plugin directory.
+The package uploaded to platform.openai.com/plugins to list Doodle in the ChatGPT plugin directory.
 The server side (tool annotations, the preview card, OAuth discovery) lives in `server/`; this
 folder is only the listing: `plugin.json` (identity, listing copy, review test cases), `mcp.json`
 (points ChatGPT at `https://doop.design/mcp` with OAuth + dynamic client registration) and the logo.

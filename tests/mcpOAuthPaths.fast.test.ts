@@ -101,7 +101,7 @@ describe("a token request's client credentials", () => {
 })
 
 describe('a registration', () => {
-  it('loses the scopes Doop does not offer and the response types it never served', () => {
+  it('loses the scopes Doodle does not offer and the response types it never served', () => {
     const sent = { client_name: 'Agent', scope: 'openid mcp offline_access', response_types: ['code', 'token'] }
     expect(JSON.parse(registrationBody(JSON.stringify(sent)))).toEqual({
       client_name: 'Agent',

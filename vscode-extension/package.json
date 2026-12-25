@@ -1,7 +1,7 @@
 {
   "name": "doop",
-  "displayName": "Doop",
-  "description": "Your Doop canvases inside your editor: design live with your coding agents next to the code.",
+  "displayName": "Doodle",
+  "description": "Your Doodle canvases inside your editor: design live with your coding agents next to the code.",
   "version": "0.1.1",
   "publisher": "doop",
   "license": "AGPL-3.0-only",
@@ -47,7 +47,7 @@
       "activitybar": [
         {
           "id": "doop",
-          "title": "Doop",
+          "title": "Doodle",
           "icon": "media/doop.svg"
         }
       ]
@@ -65,7 +65,7 @@
       {
         "view": "doop.canvases",
         "when": "!doop.signedIn",
-        "contents": "Design on your Doop canvases right here, next to your code, while your coding agents work on them live.\n[Sign in to Doop](command:doop.signIn)\nOr [use an agent key](command:doop.useAgentKey) from Settings \u2192 Connect AI.\nWorking on a self-hosted server? Set it in [settings](command:workbench.action.openSettings?%5B%22doop.serverUrl%22%5D)."
+        "contents": "Design on your Doodle canvases right here, next to your code, while your coding agents work on them live.\n[Sign in to Doodle](command:doop.signIn)\nOr [use an agent key](command:doop.useAgentKey) from Settings \u2192 Connect AI.\nWorking on a self-hosted server? Set it in [settings](command:workbench.action.openSettings?%5B%22doop.serverUrl%22%5D)."
       },
       {
         "view": "doop.canvases",
@@ -77,75 +77,75 @@
       {
         "command": "doop.signIn",
         "title": "Sign In",
-        "category": "Doop",
+        "category": "Doodle",
         "icon": "$(account)"
       },
       {
         "command": "doop.useAgentKey",
         "title": "Sign In with an Agent Key",
-        "category": "Doop"
+        "category": "Doodle"
       },
       {
         "command": "doop.signOut",
         "title": "Sign Out",
-        "category": "Doop"
+        "category": "Doodle"
       },
       {
         "command": "doop.refresh",
         "title": "Refresh",
-        "category": "Doop",
+        "category": "Doodle",
         "icon": "$(refresh)"
       },
       {
         "command": "doop.newCanvas",
         "title": "New Canvas",
-        "category": "Doop",
+        "category": "Doodle",
         "icon": "$(add)"
       },
       {
         "command": "doop.openCanvas",
         "title": "Open Canvas\u2026",
-        "category": "Doop",
+        "category": "Doodle",
         "icon": "$(search)"
       },
       {
         "command": "doop.openCanvasUrl",
         "title": "Open Canvas from Link\u2026",
-        "category": "Doop"
+        "category": "Doodle"
       },
       {
         "command": "doop.openInBrowser",
         "title": "Open in Browser",
-        "category": "Doop",
+        "category": "Doodle",
         "icon": "$(link-external)"
       },
       {
         "command": "doop.copyLink",
         "title": "Copy Link",
-        "category": "Doop"
+        "category": "Doodle"
       },
       {
         "command": "doop.copyAgentPrompt",
         "title": "Copy Prompt for Your Agent",
-        "category": "Doop",
+        "category": "Doodle",
         "icon": "$(copilot)"
       },
       {
         "command": "doop.reloadCanvas",
         "title": "Reload Canvas",
-        "category": "Doop",
+        "category": "Doodle",
         "icon": "$(refresh)"
       },
       {
         "command": "doop.connectAgents",
         "title": "Connect Coding Agents\u2026",
-        "category": "Doop",
+        "category": "Doodle",
         "icon": "$(plug)"
       },
       {
-        "command": "doop.openDoop",
-        "title": "Open Doop in Browser",
-        "category": "Doop"
+        "command": "doop.openDoodle",
+        "title": "Open Doodle in Browser",
+        "category": "Doodle"
       }
     ],
     "menus": {
@@ -176,7 +176,7 @@
           "group": "2_open"
         },
         {
-          "command": "doop.openDoop",
+          "command": "doop.openDoodle",
           "when": "view == doop.canvases",
           "group": "2_open"
         },
@@ -241,24 +241,24 @@
       ]
     },
     "configuration": {
-      "title": "Doop",
+      "title": "Doodle",
       "properties": {
         "doop.serverUrl": {
           "type": "string",
           "default": "https://doop.design",
-          "markdownDescription": "The Doop server your canvases live on. Change it for a self-hosted Doop; you sign in again afterwards."
+          "markdownDescription": "The Doodle server your canvases live on. Change it for a self-hosted Doodle; you sign in again afterwards."
         },
         "doop.registerMcpServer": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Offer Doop's MCP server to this editor's own agent mode (GitHub Copilot and other agents that read VS Code's MCP servers), signed in as you."
+          "markdownDescription": "Offer Doodle's MCP server to this editor's own agent mode (GitHub Copilot and other agents that read VS Code's MCP servers), signed in as you."
         }
       }
     },
     "mcpServerDefinitionProviders": [
       {
         "id": "doop.mcp",
-        "label": "Doop"
+        "label": "Doodle"
       }
     ]
   }

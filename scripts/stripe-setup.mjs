@@ -27,10 +27,10 @@ const PRICES = [
 ]
 
 async function findOrCreateProduct() {
-  const existing = await stripe.products.search({ query: "name:'Doop Team' AND active:'true'", limit: 1 })
+  const existing = await stripe.products.search({ query: "name:'Doodle Team' AND active:'true'", limit: 1 })
   if (existing.data[0]) return existing.data[0]
   return stripe.products.create({
-    name: 'Doop Team',
+    name: 'Doodle Team',
     description: 'Shared workspaces for your whole org — billed per seat.',
   })
 }

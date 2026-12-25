@@ -53,7 +53,7 @@ function sampleAutomation(over: Partial<Automation> = {}): Automation {
         type: 'agent',
         title: 'Review Step',
         prompt: 'Review the latest designs',
-        roles: ['doop'],
+        roles: ['doodle'],
         canvasId: 'c1',
       },
     ],

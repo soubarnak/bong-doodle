@@ -7,9 +7,9 @@ page: [INDEX.md](INDEX.md).
 ## Roster and identity
 
 - Agent teams (`shared/customAgents.ts`, `server/customAgents.ts`, `server/customAgentRoutes.ts`,
-  `src/components/CustomAgents.tsx`): the Doop Agent roster each workspace (Workspace → Agents) and
-  each person (Settings → Doop Agent, for their personal canvases) has, the way font libraries split.
-  The six built-in roles of `shared/agents.ts` can be switched off (Doop excepted: unaddressed work
+  `src/components/CustomAgents.tsx`): the Doodle Agent roster each workspace (Workspace → Agents) and
+  each person (Settings → Doodle Agent, for their personal canvases) has, the way font libraries split.
+  The six built-in roles of `shared/agents.ts` can be switched off (Doodle excepted: unaddressed work
   goes to it) or edited (color, one-liner, instructions, reviewer flag; Reset undoes the edits and
   leaves on/off alone), stored per scope in `agent_overrides` with null for "as shipped". Custom
   agents are `AgentRole`s with `custom: true`: a fixed handle (its role id and its only @mention
@@ -25,7 +25,7 @@ page: [INDEX.md](INDEX.md).
   @mention there picks the card's pipeline), automation steps (the shared parser keeps the
   candidate ids, `narrowStepRoles` picks the canvas's first real one on save, and the step's canvas
   is checked again when it runs) and `get_canvas` (`customAgents`) read it. Work left for an agent
-  that is deleted or off goes to Doop. Routes: `/api/agents` and `/api/agents/builtin`
+  that is deleted or off goes to Doodle. Routes: `/api/agents` and `/api/agents/builtin`
   (`?workspace=`, members only). Tests: `customAgents.test.ts`, `customAgents.server.test.ts`.
 - Agent identity (`shared/agentIdentity.ts`): an outside agent is its account and its `agent_name`,
   not the name alone, so two people's "Claude" on a shared canvas are two agents with their own
@@ -42,7 +42,7 @@ page: [INDEX.md](INDEX.md).
   `agentIdentity.test.ts`, `agentIdentity.server.test.ts`, the shared-name cases in `locate.fast.test.ts`.
 - Skills (`.context/specs/skills.md`, `shared/skills.ts`, `server/skills.ts`, `server/skillRoutes.ts`,
   `src/components/Skills.tsx`): named instructions a workspace (Workspace → Agents) or a person
-  (Settings → Doop Agent, for their personal canvases) writes once, at most 50 per scope, in
+  (Settings → Doodle Agent, for their personal canvases) writes once, at most 50 per scope, in
   `skills` (migration 0067, `scope` as in `custom_agents`, mirrored in memory). A handle
   (`brand-check`) is fixed once created. `/handle` in a request asks for one: `skillHandlesIn`
   finds a `/handle` that starts the text or follows whitespace or `(` and ends at whitespace or
@@ -131,9 +131,9 @@ page: [INDEX.md](INDEX.md).
   and task resumption before inferring a task for design work. Tests: `sharedToolHandlers.test.ts`,
   `taskFrames.test.ts`.
 - GitHub import runners (`server/routes/github.ts` import route, `server/githubRecon.ts`, `shared/agentLaunch.ts`,
-  `src/components/RepoAgentGuide.tsx`): the route answers who builds the cards (`runner`): the Doop Agent on a
+  `src/components/RepoAgentGuide.tsx`): the route answers who builds the cards (`runner`): the Doodle Agent on a
   model account; the Claude Plan, whose desktop session gets the cards with `read_repo_files` / `finish_repo_card`
-  harness tools (`runRepoCardsOnHarness`; it waits while the desktop is offline); or, with no Doop Agent but an MCP
+  harness tools (`runRepoCardsOnHarness`; it waits while the desktop is offline); or, with no Doodle Agent but an MCP
   agent of their own, cards marked `payload.outside` that no resident claims and only that person's agent takes with MCP
   `take_repo_cards`, `read_repo_files`, `finish_repo_card` (a REPO IMPORT notice tells it; a delivery runs the
   inline-data rule of every agent write, and a card lands once however often it is delivered; the repo tree is kept
@@ -141,7 +141,7 @@ page: [INDEX.md](INDEX.md).
   window asks who should build it and re-imports once an agent connects. The window opens the person's agent with
   the prompt filled in (`agentLaunch`: Claude Code `claude-cli://`, Claude Desktop `claude://`, claude.ai and
   ChatGPT `?q=`, Cursor `cursor.com/link/prompt`; Codex a terminal command) and shows the cards' progress. Connecting
-  a plan and importing again hands waiting cards to the Doop Agent. Repo runs narrate presence only
+  a plan and importing again hands waiting cards to the Doodle Agent. Repo runs narrate presence only
   (`narrateAgent`), so a failed card never leaves a finished-looking task; a card the person queued that fails while
   the canvas is open is a toast (`CardFailureNotices`), and repo cards nobody took yet show as waiting in Recent tasks. In a browser, Settings shows a Plan that is
   on as connected, with the desktop's online state from `/api/agent-runners`. A repo is connected by its GitHub link
@@ -152,7 +152,7 @@ page: [INDEX.md](INDEX.md).
 - Checked work (`server/changeChecks.ts`, its header has the rules): a resident run on a card must have
   looked at what it changed before it finishes. For a single standalone prompt asking only for an answer,
   review or pause, a non-reviewer can call `finish_without_changes` with its reply after reads, status updates or
-  reports to Doop. An attempted edit rules this out, even if it failed. Typing “stop” queues a
+  reports to Doodle. An attempted edit rules this out, even if it failed. Typing “stop” queues a
   prompt like any other. The Stop button stops the actual card. Tests: `residentChecks.test.ts`, `stopCard.test.ts`.
 - Shared tool shapes (`server/agentToolShapes.ts`): every tool both MCP agents and the resident call takes its
   parameters from one zod shape, there or beside its handler (`COMPONENT_TOOLS`). `server/mcp/tools/` registers it with
@@ -172,9 +172,9 @@ page: [INDEX.md](INDEX.md).
   `set_canvas_thumbnail`, tokens (`get_tokens`, `create_tokens`, `set_tokens`, `set_token_themes`), `set_guidelines`,
   `save_decision`, `resolve_comment` and `set_status`. The handler does the work and gives the answer, the same on both
   surfaces. Around it MCP checks the account's access to the canvas (the handler's `access`: view, comment or edit),
-  marks the agent present and adds the feedback waiting for it; the Doop Agent counts what the call delivered
+  marks the agent present and adds the feedback waiting for it; the Doodle Agent counts what the call delivered
   (`arranged`, `tokenWrites`). Every other shared tool keeps a handler on each surface. For some the work differs: `reply_to_comment`
-  (MCP meters an @mention of the Doop Agent; a run hands the thread back), `set_frame_approval` (the connected
+  (MCP meters an @mention of the Doodle Agent; a run hands the thread back), `set_frame_approval` (the connected
   account over MCP; the person who asked in a run, never an automation),
   `report_issue`/`share_feedback` (no canvas needed over MCP), the frame versions (`list_frame_versions`,
   `restore_frame_version`: MCP names a frame and checks its canvas; a run reaches its own canvas's frames, and a
@@ -191,12 +191,12 @@ page: [INDEX.md](INDEX.md).
   bounds zod 4 also checks. An MCP call is checked by the SDK and answers in zod 4's own words. A free-keyed object
   is `keyed` (`shared/schemaFields.ts`), whose JSON Schema leaves out zod 4's `propertyNames`; objects no longer
   carry `additionalProperties: false` (unknown parameters were always dropped, never refused).
-- The Doop Agent's `create_frame` and `set_frame_html` take a complete document of 80 to 12,000 characters after
+- The Doodle Agent's `create_frame` and `set_frame_html` take a complete document of 80 to 12,000 characters after
   trimming (`server/resident/frameHtml.ts`). For a larger new design it first creates a small, visible version.
   With the returned ID or an existing frame's ID, `begin_frame_rewrite` starts a draft, `append_frame_rewrite`
   adds up to 12,000 characters per call (100,000 total), and only `commit_frame_rewrite` replaces the live design.
   External MCP agents can stream with `append_frame_html`. Tests: `agentToolParity.test.ts`, `residentPageTools.chrome.test.ts`.
-- Other canvases (`server/resident/toolAccess.ts`, `READS_ELSEWHERE`): a Doop Agent run writes only to its own canvas, but
+- Other canvases (`server/resident/toolAccess.ts`, `READS_ELSEWHERE`): a Doodle Agent run writes only to its own canvas, but
   its reads can look at another one. `get_canvas` and `get_tokens` take an optional `canvas_id`
   (MCP names its canvas on every call; a run names one only to read elsewhere), and `screenshot_frame`,
   `inspect_frame` and `get_frame_html` take a frame on another canvas. The run reads with the access of the person
@@ -272,7 +272,7 @@ page: [INDEX.md](INDEX.md).
   result credits One Page Love and the authors with the entry's link (their terms). Tests:
   `inspiration.test.ts`.
 - Editor extension (`vscode-extension/`, `server/editorConnect.ts`, `shared/editorConnect.ts`,
-  `src/pages/EditorConnect.tsx`): Doop in VS Code and its forks, online only. The activity bar lists the account's
+  `src/pages/EditorConnect.tsx`): Doodle in VS Code and its forks, online only. The activity bar lists the account's
   canvases (MCP `list_canvases` with the extension's agent key), a canvas opens as a webview tab holding the live app
   in an iframe, the editor's own agent mode gets `/mcp` through `registerMcpServerDefinitionProvider`, and "Connect
   Coding Agents…" writes the `doop` entry into Claude Code (its CLI, else `~/.claude.json`), Codex (only its own
@@ -306,10 +306,10 @@ page: [INDEX.md](INDEX.md).
   frame as it is now), 422 `refused` (inline data), 400 `invalid` (a body that is not HTML, a bad `If-Match`),
   413 `too_large`. The agent is its account plus the `Doop-Agent` header, the identity an MCP agent of that
   name has. Tested in `tests/agentApi.server.test.ts`.
-- Doop CLI (`cli/doop.ts`, `cli/doop/`, built to `public/cli/doop.mjs` by `bun run build:cli` and served at
+- Doodle CLI (`cli/doop.ts`, `cli/doop/`, built to `public/cli/doop.mjs` by `bun run build:cli` and served at
   `/cli/doop.mjs`; the same bundle is the npm package `@doop-design/cli`, packed into `cli/dist` by
   `bun run pack:cli` with its own version in `cli/package.json`, released as in
-  [RELEASE.md](../RELEASE.md#doop-cli-npm)): Doop from a shell, for coding agents and scripts. Frame HTML goes over the agent API;
+  [RELEASE.md](../RELEASE.md#doop-cli-npm)): Doodle from a shell, for coding agents and scripts. Frame HTML goes over the agent API;
   everything else is plain `tools/call` requests to `/mcp` (no session, no SDK), so it has the MCP tools'
   permissions, transactions and human feedback. One dependency-free file, with an agent key for both.
   - Arguments: one id in 64 starts with `-` and one in 4096 with `--` (ids are nanoids), so an argument is an
@@ -353,7 +353,7 @@ page: [INDEX.md](INDEX.md).
     `.doop/config.json` or a `doop link` URL names (exit 4): a cloned repository must not collect it.
     A linked directory uses its config's server, whichever one was signed in to last, and `doop login` signs in
     to a server its holder named (never the linked one unasked) and checks the key it was given. `agent_name` is
-    `--agent`, `DOOP_AGENT_NAME`, else the harness it runs under (Claude, Cursor, Gemini, Codex), else "Doop CLI".
+    `--agent`, `DOOP_AGENT_NAME`, else the harness it runs under (Claude, Cursor, Gemini, Codex), else "Doodle CLI".
   - `doop link <id, name or URL>` writes `.doop/config.json` (canvas, server, the directory frames are
     pulled to; meant to be committed; a `dir` or a tracked path that leaves the project is refused) and `.doop/.gitignore` for `state.json`,
     `shots/` and `expanded/`.
@@ -408,9 +408,9 @@ page: [INDEX.md](INDEX.md).
 
 ## Feedback and signals
 
-- Agent feedback (`server/agentFeedback.ts`, `shared/agentFeedback.ts`): agents talk to the Doop
+- Agent feedback (`server/agentFeedback.ts`, `shared/agentFeedback.ts`): agents talk to the Doodle
   team through two MCP tools, which the resident agent has under the same names. `report_issue`
-  (kind `issue`: `bug`, `tool_error`, `confusing`, `missing_capability`, `other`) is for where Doop
+  (kind `issue`: `bug`, `tool_error`, `confusing`, `missing_capability`, `other`) is for where Doodle
   got in their way; `share_feedback` (kind `feedback`: `idea`, `improvement`, `praise`, `other`) is
   for what would help or what worked. Each takes a message and optionally the tool and canvas
   involved. Both land in `agent_feedback` with the account and the MCP client's name. `/mcp` is
@@ -422,7 +422,7 @@ page: [INDEX.md](INDEX.md).
   `before=<at>:<id>` cursor for older pages. They never reach the humans on a canvas. Tests:
   `agentFeedback.test.ts`, `agentFeedback.server.test.ts` (separate HTTP requests).
 - Outbound webhooks (`shared/webhooks.ts`, `server/webhooks.ts`, `server/webhookRoutes.ts`,
-  `src/components/Webhooks.tsx`): a person registers URLs in Settings → Webhooks and Doop POSTs
+  `src/components/Webhooks.tsx`): a person registers URLs in Settings → Webhooks and Doodle POSTs
   signed canvas events there, for every canvas they durably reach. Agents make them over MCP too
   (`server/mcp/tools/webhooks.ts`: `create_webhook`, `list_webhooks`, `test_webhook`, `delete_webhook`),
   with less reach, since an agent reads text other people wrote and a hook it was talked into keeps
@@ -430,7 +430,7 @@ page: [INDEX.md](INDEX.md).
   `MAX_AGENT_WEBHOOKS_PER_CANVAS` there inside the account's cap, labelled with the agent's name
   (`created_by_agent`) in Settings, and the owner is emailed when one is made. An agent sees, tests
   and deletes only the hooks on the canvas it names; account-wide hooks, pausing and secret
-  rotation stay in Settings. The resident Doop Agent does not get the tools (comments start its
+  rotation stay in Settings. The resident Doodle Agent does not get the tools (comments start its
   runs). Tests: `webhooks.test.ts`, `webhookRoutes.test.ts`, `mcpWebhooks.test.ts`.
 - Glassray (`server/glassray.ts`, `@glassray/signals`): where the agents' work goes wrong, and
   why. Each signal describes one event and links it to a person and canvas when known.
@@ -463,7 +463,7 @@ page: [INDEX.md](INDEX.md).
   `registerTool`) records tool names, durations and outcomes. MCP traces and recent calls omit
   arguments, results and error text. Each server has its own session id and recent calls, even
   when two connections share an account and client name. The current call's canvas or frame
-  supplies the work item. Doop keeps its own `report_issue` and `share_feedback` tools
+  supplies the work item. Doodle keeps its own `report_issue` and `share_feedback` tools
   (`reportTools: false`). Setting `reactionTool: false` disables the SDK's tool and instructions
   for forwarding user reactions from MCP chats.
   Set `GLASSRAY_API_KEY` to enable signals and optionally `GLASSRAY_ENDPOINT` to choose the

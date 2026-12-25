@@ -34,7 +34,7 @@ struct NativeCanvasView: View {
     @State private var clipboardAvailable = CanvasClipboard.isAvailable
     @State private var copiedSelection = false
     private let initialName: String
-    private let currentUser: DoopUser?
+    private let currentUser: DoodleUser?
     private enum Panel: Identifiable {
         case frames, inspector, tasks, comments, pages
         case export(CanvasSelection)
@@ -50,7 +50,7 @@ struct NativeCanvasView: View {
         }
     }
 
-    init(id: String, name: String, client: DoopClient, currentUser: DoopUser? = nil) {
+    init(id: String, name: String, client: DoodleClient, currentUser: DoodleUser? = nil) {
         self.currentUser = currentUser
         self.initialName = name
         _model = StateObject(wrappedValue: CanvasModel(id: id, client: client, userID: currentUser?.id))
@@ -521,7 +521,7 @@ struct NativeCanvasView: View {
     private var modelPicker: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Doop Agent model").font(.subheadline).foregroundStyle(.secondary)
+                Text("Doodle Agent model").font(.subheadline).foregroundStyle(.secondary)
                 Spacer()
                 Button { modelPickerOpen = false } label: {
                     Image(systemName: "xmark").font(.caption).foregroundStyle(ComposerColors.action).frame(width: 44, height: 44)
@@ -650,7 +650,7 @@ struct NativeCanvasView: View {
                                 Button { selectAgent(assignment) } label: {
                                     HStack(spacing: 12) {
                                         ComposerBrandMark(name: "doop").frame(width: 20, height: 20)
-                                        Text(assignment == .automatic ? "Doop" : assignment.label)
+                                        Text(assignment == .automatic ? "Doodle" : assignment.label)
                                             .lineLimit(2).multilineTextAlignment(.leading)
                                         Spacer(minLength: 0)
                                         if assignment == agentAssignment { Image(systemName: "checkmark").font(.caption).foregroundStyle(ComposerColors.action) }
@@ -659,7 +659,7 @@ struct NativeCanvasView: View {
                                     .frame(minHeight: 48).contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain).disabled(sending)
-                                .accessibilityLabel("Assign to " + (assignment == .automatic ? "Doop" : assignment.label))
+                                .accessibilityLabel("Assign to " + (assignment == .automatic ? "Doodle" : assignment.label))
                             }
                         }
                     }
@@ -709,7 +709,7 @@ struct NativeCanvasView: View {
     private var availableAgents: [AgentAssignment] {
         let query = mentionQuery ?? ""
         return ([AgentAssignment.automatic] + SpecialistAgent.allCases.map { .specialist($0) }).filter {
-            query.isEmpty || ($0 == .automatic ? "Doop" : $0.label).localizedCaseInsensitiveContains(query)
+            query.isEmpty || ($0 == .automatic ? "Doodle" : $0.label).localizedCaseInsensitiveContains(query)
         }
     }
 

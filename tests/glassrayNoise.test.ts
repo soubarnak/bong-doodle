@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-/* What Doop sends to Glassray, held in memory: nothing leaves the machine. */
+/* What Doodle sends to Glassray, held in memory: nothing leaves the machine. */
 const sent: Record<string, unknown>[] = []
 vi.mock('@glassray/signals', () => ({
   init: () => {},

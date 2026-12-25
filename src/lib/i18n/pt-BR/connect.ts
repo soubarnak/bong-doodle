@@ -106,7 +106,8 @@ export const connect: Catalog['connect'] = {
   cursorPointWithPrompt: 'Abra o chat do Agent e envie isto como sua primeira mensagem.',
   cursorPointNoPrompt: 'Abra o chat do Agent e diga em qual canvas ele deve trabalhar.',
 
-  mcpLede: 'O Doodle é um servidor MCP streamable-HTTP com OAuth. Qualquer cliente com esse suporte pode desenhar aqui.',
+  mcpLede:
+    'O Doodle é um servidor MCP streamable-HTTP com OAuth. Qualquer cliente com esse suporte pode desenhar aqui.',
   mcpConfigTitle: 'Adicione este servidor à configuração MCP do seu cliente',
   mcpConfigBefore: 'Windsurf, Zed, Cline e VS Code leem um arquivo JSON como este. Cole nele a entrada ',
   mcpConfigAfter: '.',
@@ -145,5 +146,5 @@ export const connect: Catalog['connect'] = {
   vibeSetupTitle: 'Abra o servidor Doodle correspondente',
   vibeSetupBody:
     'Este link de configuração é de outro servidor Doodle ou está incompleto. Abra o Connect AI no app desktop desse servidor, ou use a configuração manual do Vibe no navegador.',
-  backToDoop: 'Voltar ao Doodle',
+  backToDoodle: 'Voltar ao Doodle',
 }

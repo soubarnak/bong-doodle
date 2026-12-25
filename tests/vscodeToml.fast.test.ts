@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { tableName, withoutTable } from '../vscode-extension/src/toml.ts'
 
-/* The editor extension rewrites only Doop's table of Codex's config.toml
+/* The editor extension rewrites only Doodle's table of Codex's config.toml
    (vscode-extension/src/toml.ts): every way a person may have spelt its
    header has to be found, or a second table makes the file invalid. */
 

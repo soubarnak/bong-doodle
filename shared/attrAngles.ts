@@ -7,7 +7,7 @@ import { withoutSlotKeys } from './slotKeys.ts'
  * differently. The HTML Standard's serializer escapes them (`class="[&amp;&gt;svg]:size-4"`)
  * since 2025, and so do current browsers and parse5 from 8.1; parse5 up to 8.0 and older
  * browsers left them as they are (`class="[&amp;>svg]:size-4"`). Both read back as the same
- * value, and Doop holds markup written each way: frames, component templates and overrides
+ * value, and Doodle holds markup written each way: frames, component templates and overrides
  * stored before the server's serializer changed, and whatever an agent or an older browser sends.
  *
  * What is written is whatever the serializer of the day gives (the escaped form now), and nothing

@@ -14,15 +14,15 @@ import { IMAGE_ASPECTS, IMAGE_QUALITIES } from './imageGen.ts'
 import { insightsInput, pagesInput } from './posthog/insights.ts'
 
 /**
- * The parameters of every tool that MCP agents (server/mcp.ts) and the Doop Agent (server/resident.ts) both call,
+ * The parameters of every tool that MCP agents (server/mcp.ts) and the Doodle Agent (server/resident.ts) both call,
  * defined once so the two cannot drift. MCP registers a shape with its call context around it (canvas_id,
- * agent_name); the Doop Agent sends the same shape as JSON Schema (`SHARED_PARAMETERS` in resident.ts), with its
+ * agent_name); the Doodle Agent sends the same shape as JSON Schema (`SHARED_PARAMETERS` in resident.ts), with its
  * own wording only where a run gives a parameter another meaning (a page from its page list, not get_canvas).
  * Tool descriptions stay with each surface. The component tools keep their shapes beside their handlers
  * (componentTools.ts); tests/agentToolParity.test.ts holds both surfaces to these.
  */
 
-/** A tool's parameters by name: what MCP registers and the Doop Agent turns into an object schema. */
+/** A tool's parameters by name: what MCP registers and the Doodle Agent turns into an object schema. */
 export type ToolShape = Record<string, z.ZodType>
 
 /** get_frame_screenshot also takes a scale. The resident picks its own. */
@@ -52,7 +52,11 @@ const exportScale = (description: string) =>
 
 const messageToTheTeam = (description: string) => z.string().min(1).max(MAX_AGENT_FEEDBACK_CHARS).describe(description)
 
-const toolInvolved = z.string().max(80).optional().describe('The Doop tool involved, if any (e.g. "edit_frame_html").')
+const toolInvolved = z
+  .string()
+  .max(80)
+  .optional()
+  .describe('The Doodle tool involved, if any (e.g. "edit_frame_html").')
 
 export const TOOL_SHAPES = {
   search_inspiration: {
@@ -196,7 +200,7 @@ export const TOOL_SHAPES = {
     category: z
       .enum(AGENT_ISSUE_CATEGORIES)
       .describe(
-        'bug: a tool misbehaved · tool_error: a tool returned an error you could not get past · confusing: the guide or a description was unclear · missing_capability: you needed something Doop cannot do · other',
+        'bug: a tool misbehaved · tool_error: a tool returned an error you could not get past · confusing: the guide or a description was unclear · missing_capability: you needed something Doodle cannot do · other',
       ),
     message: messageToTheTeam('What you tried, what happened, and what you expected or needed instead.'),
     tool: toolInvolved,
@@ -205,7 +209,7 @@ export const TOOL_SHAPES = {
     category: z
       .enum(AGENT_IDEA_CATEGORIES)
       .describe(
-        'idea: something new Doop could offer · improvement: a change to something that exists · praise: something that worked well · other',
+        'idea: something new Doodle could offer · improvement: a change to something that exists · praise: something that worked well · other',
       ),
     message: messageToTheTeam('What you were doing and what would have helped (or what worked well).'),
     tool: toolInvolved,

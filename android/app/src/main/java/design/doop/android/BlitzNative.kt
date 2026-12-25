@@ -9,7 +9,7 @@ import kotlin.math.*
 object BlitzNative {
     init { System.loadLibrary("doop_android") }
     // Blitz documents are thread-confined, including destruction and hit testing.
-    val dispatcher=Executors.newSingleThreadExecutor { r -> Thread(r,"DoopBlitz").apply { isDaemon=true } }.asCoroutineDispatcher()
+    val dispatcher=Executors.newSingleThreadExecutor { r -> Thread(r,"DoodleBlitz").apply { isDaemon=true } }.asCoroutineDispatcher()
     external fun create(html:ByteArray,base:ByteArray,width:Int,height:Int):Long
     external fun destroy(pointer:Long)
     external fun loading(pointer:Long):Boolean

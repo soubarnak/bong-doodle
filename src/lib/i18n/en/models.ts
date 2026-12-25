@@ -1,4 +1,4 @@
-/** The Doop Agent pane of /settings: model accounts, Claude on the desktop,
+/** The Doodle Agent pane of /settings: model accounts, Claude on the desktop,
  *  and the image model. Provider and model names stay untranslated. */
 export const models = {
   /* shared by every plan row */
@@ -111,9 +111,9 @@ export const models = {
   planDesktopOffline: 'Runs in your desktop app · offline — tasks wait until it is back',
   planModelOnDesktop: 'Change the model in the desktop app',
   cliAgentShort: '{agent} on this computer, with the providers it is set up with',
-  cliAgentOnlyDoopTools:
+  cliAgentOnlyDoodleTools:
     'Tasks get Doodle’s canvas tools only: {agent} is given no access to your files or terminal. Its providers and logins stay on this computer.',
-  cliAgentUpdateDoop: 'Update the Doodle desktop app to connect {agent}.',
+  cliAgentUpdateDoodle: 'Update the Doodle desktop app to connect {agent}.',
   cliAgentNotFound: '{agent} was not found on this computer. Install it, then Refresh.',
   cliAgentOutdated: '{agent} {version} is older than the {min} Doodle needs. Update it in a terminal, then Refresh.',
   cliAgentVersion: '{agent} {version}',
@@ -148,7 +148,7 @@ export const models = {
   pinAria: 'Pin a model id',
   pinPlaceholder: 'Pin a model id, e.g. claude-opus-5-20260901',
   pin: 'Pin',
-  updateDoop: 'Update Doodle to connect Claude.',
+  updateDoodle: 'Update Doodle to connect Claude.',
   outdatedBefore: 'Claude Code {version} at ',
   outdatedMiddle: ' is older than the {min} Doodle needs. Run ',
   outdatedAfter: ' in a terminal, or {fix}, then Refresh.',

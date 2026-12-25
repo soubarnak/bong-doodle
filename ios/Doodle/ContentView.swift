@@ -10,7 +10,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if app.loading {
-                VStack(spacing: 20) { DoopWordmark(); ProgressView("Opening your workspace…") }
+                VStack(spacing: 20) { DoodleWordmark(); ProgressView("Opening your workspace…") }
             } else if app.user == nil {
                 SignInView(app: app, settings: $settings).analyticsScreen("Sign in")
             } else {
@@ -33,13 +33,13 @@ struct ContentView: View {
     }
 }
 
-private struct DoopWordmark: View {
+private struct DoodleWordmark: View {
     var body: some View {
         HStack(spacing: 12) {
             Image("AppMark").resizable().frame(width: 30, height: 30).clipShape(RoundedRectangle(cornerRadius: 7.2))
                 .accessibilityHidden(true)
             // Match src/components/ui/wordmark.tsx: Inter 800, -0.01em.
-            Text("Doop").font(.custom("Inter-Regular_ExtraBold", size: 18, relativeTo: .headline))
+            Text("Doodle").font(.custom("Inter-Regular_ExtraBold", size: 18, relativeTo: .headline))
                 .tracking(-0.18)
         }
     }
@@ -88,7 +88,7 @@ private struct SignInView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    DoopWordmark().padding(.top, 32)
+                    DoodleWordmark().padding(.top, 32)
                     VStack(alignment: .leading, spacing: 10) {
                         Text(registering ? "Make room for\nyour next idea." : "Your ideas.\nAnywhere.")
                             .font(.custom("Inter-Regular_Medium", size: 42, relativeTo: .largeTitle))
@@ -166,7 +166,7 @@ private struct SignInView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(submitting || email.isEmpty || password.isEmpty || (registering && name.trimmingCharacters(in: .whitespaces).isEmpty))
                     .accessibilityIdentifier("login.submit")
-                    Button(registering ? "Already have an account? Sign in" : "New to Doop? Create an account") { registering.toggle(); error = nil }
+                    Button(registering ? "Already have an account? Sign in" : "New to Doodle? Create an account") { registering.toggle(); error = nil }
                     Text(app.client.server.origin.host ?? "").font(.caption).foregroundStyle(.tertiary)
                 }
                 .padding(28).frame(maxWidth: 480).frame(maxWidth: .infinity)
@@ -479,7 +479,7 @@ private struct NativeSettings: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section { DoopWordmark().padding(.vertical, 12) }
+                Section { DoodleWordmark().padding(.vertical, 12) }
                 if let user = app.user {
                     Section("Account") {
                         LabeledContent("Name", value: user.name)
@@ -523,12 +523,12 @@ private struct NativeSettings: View {
                 Section {
                     Link("Privacy policy", destination: app.client.server.origin.appendingPathComponent("privacy"))
                     Link("Terms of service", destination: app.client.server.origin.appendingPathComponent("terms"))
-                    Link("Contact support, or report a canvas", destination: URL(string: "mailto:support@doop.design?subject=Doop%20for%20iOS")!)
+                    Link("Contact support, or report a canvas", destination: URL(string: "mailto:support@doop.design?subject=Doodle%20for%20iOS")!)
                 } header: { Text("Help") }
                 Section {
-                    TextField("https://doop.design", text: $address).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityLabel("Doop server address")
-                    Button("Use Doop Cloud") { address = "https://doop.design" }
-                } header: { Text("Server") } footer: { Text("Doop Cloud or your own HTTPS server. Your account and canvases stay on that server.") }
+                    TextField("https://doop.design", text: $address).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().accessibilityLabel("Doodle server address")
+                    Button("Use Doodle Cloud") { address = "https://doop.design" }
+                } header: { Text("Server") } footer: { Text("Doodle Cloud or your own HTTPS server. Your account and canvases stay on that server.") }
                 if let error { Section { Text(error).foregroundStyle(.red) } }
                 Section { Text("Built for iPhone and iPad. Native controls, live HTML designs.").foregroundStyle(.secondary) }
             }
@@ -549,7 +549,7 @@ private struct NativeSettings: View {
 
 
 struct WorkingAgentsView: View {
-    let client: DoopClient
+    let client: DoodleClient
     let openCanvas: (CanvasSummary) -> Void
     @Environment(\.scenePhase) private var scenePhase
     @State private var canvases: [CanvasSummary] = []
@@ -650,7 +650,7 @@ struct WorkingAgentsView: View {
             // An older server must not look like an idle team.
             guard result.isEmpty || result.allSatisfy({ $0.activeTasks != nil }) else {
                 canvases = []; updatedAt = nil
-                error = "Update your Doop server to see working agents here."
+                error = "Update your Doodle server to see working agents here."
                 loading = false
                 return
             }

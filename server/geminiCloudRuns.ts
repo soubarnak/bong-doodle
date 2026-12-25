@@ -94,7 +94,7 @@ class GeminiCloudRuns {
             response.status === 409
               ? 'Gemini cloud worker is busy. Retry the task.'
               : 'Gemini cloud worker is unavailable. Ask the operator to check its connection.',
-          fromDoop: true,
+          fromDoodle: true,
         }
       }
       return geminiCloudResultSchema.parse(await response.json())
@@ -102,7 +102,7 @@ class GeminiCloudRuns {
       return {
         success: false,
         text: 'Gemini cloud run failed or timed out. Check the worker before retrying; earlier canvas edits may already have completed.',
-        fromDoop: true,
+        fromDoodle: true,
       }
     } finally {
       run.active = false

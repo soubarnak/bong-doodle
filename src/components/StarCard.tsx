@@ -22,8 +22,8 @@ function desktopCardShowing(): boolean {
   return !!platform && platform !== 'ios' && !desktopCardDismissed()
 }
 
-/** The "Enjoying Doop?" card asking for a GitHub star, bottom right on Home,
- *  once someone has used Doop on a few days (src/lib/githubStar.ts). `held`
+/** The "Enjoying Doodle?" card asking for a GitHub star, bottom right on Home,
+ *  once someone has used Doodle on a few days (src/lib/githubStar.ts). `held`
  *  keeps it back while another modal (the onboarding questions) is up. */
 export function StarCard({ held = false }: { held?: boolean }) {
   const [due, setDue] = useState(false)

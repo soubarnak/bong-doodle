@@ -37,7 +37,7 @@ struct CanvasClipboard: Codable {
               let value = try? JSONDecoder().decode(Self.self, from: data),
               value.frame.width.isFinite, value.frame.height.isFinite,
               (1...10000).contains(value.frame.width), (1...10000).contains(value.frame.height) else {
-            throw SelectionError.message("Copy an element or frame in Doop first.")
+            throw SelectionError.message("Copy an element or frame in Doodle first.")
         }
         return value
     }
@@ -60,7 +60,7 @@ final class SelectionDOM {
         configuration.websiteDataStore = .nonPersistent()
         // DOMParser is inert, and this also prevents its images/iframes from making requests.
         let rules = try await WKContentRuleListStore.default().compileContentRuleList(
-            forIdentifier: "DoopSelectionEditor",
+            forIdentifier: "DoodleSelectionEditor",
             encodedContentRuleList: #"[{"trigger":{"url-filter":".*"},"action":{"type":"block"}}]"#)
         if let rules { configuration.userContentController.add(rules) }
         let web = WKWebView(frame: .zero, configuration: configuration)

@@ -3,11 +3,11 @@ import { canvasAppBanner } from '../../shared/iosApp'
 import { INSTALLER_URLS, IOS_APP_ID } from '../../shared/links'
 import { isDesktopShell } from './shell'
 
-/* Which of Doop's native apps suits the browser this page runs in, and
+/* Which of Doodle's native apps suits the browser this page runs in, and
    whether the person has already waved the suggestion away. The desktop card
    (NativeAppCard) and the iPhone/iPad sheet (IosAppPrompt) both read it. */
 
-/** The platforms a native Doop app exists for. Android has none yet. */
+/** The platforms a native Doodle app exists for. Android has none yet. */
 export type NativeAppPlatform = 'macos' | 'windows' | 'linux' | 'ios'
 
 /** Where a platform's app comes from, the same whichever server the page came from; null while there is

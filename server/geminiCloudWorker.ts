@@ -16,7 +16,7 @@ const cliResultSchema = z.object({ response: z.string().max(100_000), error: z.u
 type Result = { success: boolean; text: string }
 type Runner = (job: GeminiCloudJob, origin: string, signal: AbortSignal) => Promise<Result>
 
-/** Highest-precedence CLI settings. Only the run's Doop tools are available. */
+/** Highest-precedence CLI settings. Only the run's Doodle tools are available. */
 export function geminiWorkerSettings(job: GeminiCloudJob, origin: string) {
   return {
     security: {

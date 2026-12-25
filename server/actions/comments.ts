@@ -111,7 +111,7 @@ export function editComment(
        to disambiguate names when posting are never stored or re-sent. */
     const roster = canvasRoster(c.canvasId)
     const names = [...people, ...roster.flatMap((role) => mentionsFor(role).map((name) => ({ id: role.id, name })))]
-    /* The agent matcher also accepts spellings like @@doop. */
+    /* The agent matcher also accepts spellings like @@doodle. */
     const mentions = (body: string) => [
       ...findMentions(body, names).map((m) => m.person.name),
       ...mentionedRoles(body, roster).map((role) => role.id),
@@ -219,7 +219,7 @@ function postComment(
 ): ElementComment | undefined {
   const clean = text.trim()
   if (!clean) return undefined
-  /* @Doop, @brand, @a11y… — whichever resident agent is mentioned picks it
+  /* @Doodle, @brand, @a11y… — whichever resident agent is mentioned picks it
      up; a person's name (`@Brand Smith`) is not an agent's */
   const mentioned = mentionedRole(mentions?.roleText ?? clean, canvasRoster(canvasId))
   const list = requireComments(canvasId)
@@ -255,7 +255,7 @@ function postComment(
     frame?.id,
   )
   if (comment.forAgent) {
-    /* @Doop mention: the resident agent picks it up instantly (no-op without
+    /* @Doodle mention: the resident agent picks it up instantly (no-op without
        an API key). Dynamic import: resident depends on this module. */
     kickResident(canvasId)
   }
@@ -304,7 +304,7 @@ export function takeAgentCommentsFor(
     edit(c).claimedBy = agentName
     c.claimedAt = Date.now()
     stored.saveComment(c)
-    broadcast(canvasId, { type: 'comment', comment: c }) // pins flip to "Doop is on it"
+    broadcast(canvasId, { type: 'comment', comment: c }) // pins flip to "Doodle is on it"
   }
   return pending
 }

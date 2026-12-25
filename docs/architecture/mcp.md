@@ -1,6 +1,6 @@
 # MCP tools
 
-Outside AI agents (Claude Code, Codex, Cursor, ChatGPT, a script) design on Doop canvases through its MCP server,
+Outside AI agents (Claude Code, Codex, Cursor, ChatGPT, a script) design on Doodle canvases through its MCP server,
 which offers tools for canvases, frames, components, tokens, comments and assets. An agent's edits take
 the same write path as a person's, so everyone on the canvas watches them land live, with the agent's face beside
 them. See the [overview](README.md) for where this sits in the system and [data stores](data-stores.md) for where
@@ -10,31 +10,31 @@ its writes end up.
 
 ### Connecting
 
-Each HTTP request to `/mcp` builds a fresh server and discards it with the response. Doop remembers the
+Each HTTP request to `/mcp` builds a fresh server and discards it with the response. Doodle remembers the
 client name by a hash of the credential and falls back to the registered OAuth application name.
 When Glassray is enabled, recent calls belong to one server instance. Each call identifies its
 own canvas directly or through a frame.
 
 The app's Connect AI dialog walks a person through each client:
 
-| Client                   | How it connects                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------ |
-| Claude Code              | `claude mcp add` with the URL, then sign-in                                          |
-| Claude (web and desktop) | A remote connector, or the Claude Desktop extension that Doop's desktop app installs |
-| ChatGPT                  | A connector pointed at `/mcp`; frame previews render as cards in the chat            |
-| Codex                    | Doop's desktop app writes Codex's config, then Codex signs in                        |
-| Cursor                   | Cursor's install link, or the Cursor marketplace plugin                              |
-| Any other MCP client     | The URL plus sign-in, or an agent key                                                |
-| Headless (CI, n8n, ...)  | An agent key                                                                         |
-| A shell (the `doop` CLI) | An agent key; frame HTML over `/api/v1`, every other tool over plain HTTP            |
+| Client                   | How it connects                                                                        |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| Claude Code              | `claude mcp add` with the URL, then sign-in                                            |
+| Claude (web and desktop) | A remote connector, or the Claude Desktop extension that Doodle's desktop app installs |
+| ChatGPT                  | A connector pointed at `/mcp`; frame previews render as cards in the chat              |
+| Codex                    | Doodle's desktop app writes Codex's config, then Codex signs in                        |
+| Cursor                   | Cursor's install link, or the Cursor marketplace plugin                                |
+| Any other MCP client     | The URL plus sign-in, or an agent key                                                  |
+| Headless (CI, n8n, ...)  | An agent key                                                                           |
+| A shell (the `doop` CLI) | An agent key; frame HTML over `/api/v1`, every other tool over plain HTTP              |
 
 ### Signing in
 
-Both ways in lead to a Doop account, and the agent then acts as that account:
+Both ways in lead to a Doodle account, and the agent then acts as that account:
 
 - **Agent keys**, made and revoked in Settings and sent as a bearer token. For scripts and CI, which cannot do a
   browser sign-in. A revoked key stops working on the next call.
-- **OAuth sign-in**: the client opens Doop in the person's browser, they sign in (and approve, when the client
+- **OAuth sign-in**: the client opens Doodle in the person's browser, they sign in (and approve, when the client
   asks for consent), and the client gets a token it refreshes for about a month.
 
 What the agent may do then follows the person's role on each canvas, exactly as in the browser: view, comment or
@@ -71,7 +71,7 @@ until you replace them explicitly.
 
 ### Instructions and the guide
 
-Agents arrive knowing nothing about Doop, and most of what makes a good Doop design (tokens first, a component
+Agents arrive knowing nothing about Doodle, and most of what makes a good Doodle design (tokens first, a component
 system, streaming a frame in sections, checking a screenshot) is convention the tool schemas cannot enforce. Two
 layers of text carry it:
 
@@ -107,9 +107,9 @@ Uploads, searches, image generation and imports are rate-limited per account per
 files in frame HTML (base64 data) are refused. Every refusal says what to do instead: wait a minute, upload the
 file with `upload_asset`, connect Linear first.
 
-### The built-in Doop Agent
+### The built-in Doodle Agent
 
-Doop also runs its own agent on a canvas, started by an @mention in a comment, a card in the composer, feedback on
+Doodle also runs its own agent on a canvas, started by an @mention in a comment, a card in the composer, feedback on
 its earlier work, or an automation step. It is not an MCP client, but it has nearly 60 tools, mostly the same ones
 under the same names and descriptions. It needs no `get_guide`, guideline reads, `get_comments`, `get_feedback` or
 canvas listing, since a run is scoped to one canvas and its prompt already carries the guide, comments and
@@ -122,17 +122,17 @@ invisible draft shown on commit, a paged HTML read, and marking a person's reply
 ## The tool catalogue
 
 The server registers the tools below. Integration tools check the person's connection when called.
-Nearly every tool also takes `agent_name`. **R** reads, **W** changes a canvas or other Doop
-state, **X** reaches outside Doop (a third-party service, the person's connected account, or the Doop team).
+Nearly every tool also takes `agent_name`. **R** reads, **W** changes a canvas or other Doodle
+state, **X** reaches outside Doodle (a third-party service, the person's connected account, or the Doodle team).
 
-### Session and the Doop team (4)
+### Session and the Doodle team (4)
 
 | Tool             | What it does                                                   | Kind |
 | ---------------- | -------------------------------------------------------------- | ---- |
 | `get_guide`      | Returns a guide topic; `doop-instructions` comes first         | R    |
 | `set_status`     | Shows what the agent is doing and starts a task in its history | W    |
-| `report_issue`   | Tells the Doop team where Doop got in the way                  | X    |
-| `share_feedback` | Ideas, improvements and praise for the Doop team               | X    |
+| `report_issue`   | Tells the Doodle team where Doodle got in the way              | X    |
+| `share_feedback` | Ideas, improvements and praise for the Doodle team             | X    |
 
 ### Canvases and pages (16)
 
@@ -244,7 +244,7 @@ components as a library that other canvases of the workspace use.
 
 ### Images, assets and fonts (7)
 
-Frames carry markup, never files: pictures and fonts come in as URLs Doop serves.
+Frames carry markup, never files: pictures and fonts come in as URLs Doodle serves.
 
 | Tool               | What it does                                            | Kind |
 | ------------------ | ------------------------------------------------------- | ---- |
@@ -298,7 +298,7 @@ The [HTTP handler](../../server/mcp/http.ts) authenticates each request. Each ne
 [context](../../server/mcp/context.ts) for the agent's identity, canvas permissions and preview settings.
 The account's rate limits persist across requests.
 
-Tools shared with the built-in Doop Agent use a common Zod schema in [agentToolShapes.ts](../../server/agentToolShapes.ts)
+Tools shared with the built-in Doodle Agent use a common Zod schema in [agentToolShapes.ts](../../server/agentToolShapes.ts)
 or [componentTools.ts](../../server/componentTools.ts). Some also [share a handler](../../server/sharedToolHandlers.ts).
 The [parity tests](../../tests/agentToolParity.test.ts) check the two tool sets and compare parameter types,
 bounds and requiredness.

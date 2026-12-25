@@ -139,7 +139,7 @@ export const panels: Catalog['panels'] = {
   activityClosePanel: '关闭面板',
   activityYourAgent: '你的 Agent',
   activityAgentOf: '{name} 的 Agent',
-  activityDoopAgent: 'Doodle Agent',
+  activityDoodleAgent: 'Doodle Agent',
   activityWaiting: '等待中',
   activityRecentTasks: '最近任务',
   chatResize: '拖动调整对话区域高度 · 双击重置',

@@ -61,7 +61,7 @@ function addTaskFeedbackNow(
   prependFeedback(canvasId, fb)
   stored.saveFeedback(fb)
   broadcast(canvasId, { type: 'feedback', feedback: fb })
-  /* resident Doop agent picks feedback up instantly (no-op without an API
+  /* resident Doodle agent picks feedback up instantly (no-op without an API
      key). Dynamic import: resident depends on this module. Feedback on an
      outside agent's work is that agent's for a minute: the residents hear
      again when it is open to them. */

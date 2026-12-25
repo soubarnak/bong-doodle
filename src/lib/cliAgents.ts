@@ -12,7 +12,7 @@ import { CLI_AGENTS, type CliAgentId } from '../../shared/localAgent'
 /** One agent on this computer, as the shell's `cli_agent_status` answers. */
 export interface CliNativeStatus {
   installed: boolean
-  /** this Doop account agreed, on this computer, to the agent running its tasks */
+  /** this Doodle account agreed, on this computer, to the agent running its tasks */
   enabled: boolean
   /** The desktop cannot safely run this CLI. Older shells also set this when the version is unreadable. */
   outdated?: boolean
@@ -34,7 +34,7 @@ const bridge = globalThis as Bridge
 export const shellRunsCliAgent = (agent: CliAgentId) => bridge.__DOOP_CLI_AGENTS__?.includes(agent) === true
 
 function invokeShell<T>(command: string, args?: Record<string, unknown>): Promise<T> {
-  if (!bridge.__TAURI__) return Promise.reject(new Error('Update the Doop desktop app to use this agent.'))
+  if (!bridge.__TAURI__) return Promise.reject(new Error('Update the Doodle desktop app to use this agent.'))
   return bridge.__TAURI__.core.invoke<T>(command, args)
 }
 

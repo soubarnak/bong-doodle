@@ -101,8 +101,8 @@ export class LocalAgentRuns {
     if (Buffer.byteLength(request.prompt) + Buffer.byteLength(request.system) > 1_000_000)
       return Promise.resolve({
         success: false,
-        fromDoop: true,
-        text: 'Doop could not start this request. The request and its canvas context exceed the desktop limit of 1 MB.',
+        fromDoodle: true,
+        text: 'Doodle could not start this request. The request and its canvas context exceed the desktop limit of 1 MB.',
       })
     const id = randomUUID()
     return new Promise((resolve) => {
@@ -128,7 +128,7 @@ export class LocalAgentRuns {
       this.runs.set(id, run)
       request.signal?.addEventListener(
         'abort',
-        () => void this.close(run, { success: false, text: 'Task stopped.', fromDoop: true }),
+        () => void this.close(run, { success: false, text: 'Task stopped.', fromDoodle: true }),
         {
           once: true,
         },
@@ -179,7 +179,9 @@ export class LocalAgentRuns {
     await Promise.all(
       [...this.runs.values()]
         .filter((r) => r.userId === userId && !r.closing && (!agent || agentOf(r.job) === agent))
-        .map((r) => this.close(r, { success: false, text: `Local ${agentName(r.job)} run stopped.`, fromDoop: true })),
+        .map((r) =>
+          this.close(r, { success: false, text: `Local ${agentName(r.job)} run stopped.`, fromDoodle: true }),
+        ),
     )
   }
 
@@ -207,9 +209,9 @@ function agentName(job: LocalAgentJob): string {
 /** Why an expired run ended. A run past its 30 minutes reached its limit and
  *  is judged by its work, like any run a limit stopped. */
 function expiry(run: Run, away: boolean): LocalAgentResult {
-  if (run.request.isCanceled?.()) return { success: false, text: 'Task stopped.', fromDoop: true }
-  if (away) return { success: false, text: 'Desktop disconnected. Retry the task.', fromDoop: true }
-  return { success: false, text: 'The run reached its 30-minute limit.', fromDoop: true, limitReached: true }
+  if (run.request.isCanceled?.()) return { success: false, text: 'Task stopped.', fromDoodle: true }
+  if (away) return { success: false, text: 'Desktop disconnected. Retry the task.', fromDoodle: true }
+  return { success: false, text: 'The run reached its 30-minute limit.', fromDoodle: true, limitReached: true }
 }
 
 /** What older desktop shells send when Claude Code's result has no text: they
@@ -226,8 +228,8 @@ export function shellResult(result: LocalAgentResult): LocalAgentResult {
   if (/^invalid model$/i.test(result.text.trim()))
     return {
       success: false,
-      text: 'The Doop desktop app on this device is too old for that model. Update it, or pick a pinned model id in Settings.',
-      fromDoop: true,
+      text: 'The Doodle desktop app on this device is too old for that model. Update it, or pick a pinned model id in Settings.',
+      fromDoodle: true,
     }
   if (result.limitReached === undefined && result.text.trim() === NO_RESULT_TEXT)
     return { ...result, limitReached: true }

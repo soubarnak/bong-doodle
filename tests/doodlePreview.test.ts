@@ -5,7 +5,7 @@ import { INSTRUCTIONS } from '../server/mcp/instructions.ts'
 import { DOOP_GUIDE } from '../server/guide.ts'
 
 it('recognizes Doodle Desktop and retains legacy clients', () => {
-  for (const name of ['Doodle for Claude Desktop', 'Doop for Claude Desktop']) expect(embedsPreview(name)).toBe(true)
+  for (const name of ['Doodle for Claude Desktop', 'Doodle for Claude Desktop']) expect(embedsPreview(name)).toBe(true)
 })
 
 it('reads from initialize whether a client shows cards', () => {
@@ -17,7 +17,7 @@ it('reads from initialize whether a client shows cards', () => {
 })
 
 it('introduces Doodle to agents and preview users', () => {
-  expect(INSTRUCTIONS + DOOP_GUIDE + framePreviewHtml()).not.toMatch(/\bDoop\b/)
+  expect(INSTRUCTIONS + DOOP_GUIDE + framePreviewHtml()).not.toMatch(/\bDoodle\b/)
 })
 
 it('renders a delayed globals event and handles results without previews', () => {

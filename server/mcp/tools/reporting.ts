@@ -10,7 +10,7 @@ export function registerReportingTools(server: McpServer, ctx: ToolContext): voi
   const { ownerId, clientName, canvasFor, noCanvas } = ctx
 
   /* report_issue and share_feedback: both go to the Doodle team, never to the canvas */
-  const tellDoopTeam = async (
+  const tellDoodleTeam = async (
     kind: AgentFeedbackKind,
     input: { category: AgentFeedbackCategory; message: string; tool?: string; canvas_id?: string; agent_name?: string },
   ) => {
@@ -46,7 +46,7 @@ export function registerReportingTools(server: McpServer, ctx: ToolContext): voi
         ...teamMessageFields,
       },
     },
-    (input) => tellDoopTeam('issue', input),
+    (input) => tellDoodleTeam('issue', input),
   )
 
   server.registerTool(
@@ -61,6 +61,6 @@ export function registerReportingTools(server: McpServer, ctx: ToolContext): voi
         ...teamMessageFields,
       },
     },
-    (input) => tellDoopTeam('feedback', input),
+    (input) => tellDoodleTeam('feedback', input),
   )
 }

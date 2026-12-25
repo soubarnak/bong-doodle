@@ -72,7 +72,7 @@ export const auth: Catalog['auth'] = {
   desktopSignedIn: 'Вход выполнен',
   desktopHandoffFailed: 'Не удалось передать данные входа в Doodle. Вернитесь в приложение и попробуйте снова.',
   desktopSendingBack: 'Возвращаемся в приложение Doodle… После этого вкладку можно закрыть.',
-  openDoop: 'Открыть Doodle',
+  openDoodle: 'Открыть Doodle',
   desktopConnectTitle: 'Вернитесь в приложение Doodle',
   desktopConnectBody:
     'Doodle завершит подключение для аккаунта, открытого в приложении. После этого вкладку можно закрыть.',

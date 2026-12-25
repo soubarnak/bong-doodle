@@ -65,7 +65,7 @@ export { execTool } from './resident/execTool.ts'
 
 /**
  * The resident design team: a server-side Claude tool loop, run once per
- * agent role that has work waiting. Doop builds; the specialists (UX, copy,
+ * agent role that has work waiting. Doodle builds; the specialists (UX, copy,
  * brand, accessibility, polish) each own one pass. A board card names an
  * ordered pipeline of roles and moves down it one stage at a time, so a
  * single card can go design → copy → brand → a11y without a human in between.
@@ -87,7 +87,7 @@ export { execTool } from './resident/execTool.ts'
    ends is time, the same 30 minutes the desktop relay gives a run
    (localAgentRuns.ts). */
 const RUN_TIME_LIMIT_MS = 30 * 60_000
-/* A run on Doop's own key keeps a turn backstop, so no runaway is billed to
+/* A run on Doodle's own key keeps a turn backstop, so no runaway is billed to
    us: a model that calls one tool per turn (ChatGPT's) spends a dozen turns
    reading the canvas and searching before it writes anything. At 24, ordinary
    runs finished at 20-23 and verified work was failed. */
@@ -209,7 +209,7 @@ async function runAgent(canvasId: string, agentName: string, stalled: Set<string
   const actor = actions.resolveActor({ name: role.name, kind: 'agent' })
   if (!model.userId && RESIDENT_TASK_LIMIT <= 0) {
     const reason =
-      'The Doop Agent needs a connected account — connect your ChatGPT subscription or an OpenAI, OpenRouter, Gemini, DeepSeek, Kimi or Claude API key in Settings, then retry.'
+      'The Doodle Agent needs a connected account — connect your ChatGPT subscription or an OpenAI, OpenRouter, Gemini, DeepSeek, Kimi or Claude API key in Settings, then retry.'
     for (const f of await actions.takeResidentFeedbackFor(canvasId, role.name, payer, runnerFilter))
       await actions.failTaskFeedback(canvasId, f.id, reason)
     for (const c of actions.takeAgentCommentsFor(canvasId, role.name, payer, runnerFilter))
@@ -255,7 +255,7 @@ async function runAgent(canvasId: string, agentName: string, stalled: Set<string
          failure outside any card, so none stays claimed forever */
       console.error('[resident] repo cards errored', err)
       for (const c of repoCards)
-        await actions.failCard(canvasId, c.id, 'Doop hit a snag before finishing. Retry when you are ready.')
+        await actions.failCard(canvasId, c.id, 'Doodle hit a snag before finishing. Retry when you are ready.')
     }
     if (claimed.length === 0 && comments.length === 0 && cards.length === 0) {
       clearInterval(heartbeat)
@@ -476,7 +476,7 @@ async function runAgent(canvasId: string, agentName: string, stalled: Set<string
             },
           ]
       /* no turn limit on the person's own connection; a server-tier run is
-         paid by Doop and keeps the turn backstop. Both stop at the time limit. */
+         paid by Doodle and keeps the turn backstop. Both stop at the time limit. */
       const maxTurns = model.userId
         ? Infinity
         : REDESIGN_RE.test(workText)
@@ -522,7 +522,7 @@ async function runAgent(canvasId: string, agentName: string, stalled: Set<string
         /* a run stopped at its turn limit is judged by its work below
            (cappedDone), as the API loop's is, never called a crash */
         crashed = !result.success && !result.limitReached
-        if (crashed && result.fromDoop) doopReason = result.text
+        if (crashed && result.fromDoodle) doopReason = result.text
         else if (crashed) crashDetail = result.text
         messages.push({ role: 'assistant', content: [{ type: 'text', text: result.text }] })
         if (crashed) actions.agentSummary(canvasId, actor, result.text)
@@ -788,7 +788,7 @@ async function runAgent(canvasId: string, agentName: string, stalled: Set<string
       if (staleAccount) {
         reason =
           accountError ??
-          `${model.label} turned down the connected account. Reconnect it in Settings → Doop Agent, then retry.${blockedWebsiteAccess ? ` ${blockedWebsiteAccess}` : ''}`
+          `${model.label} turned down the connected account. Reconnect it in Settings → Doodle Agent, then retry.${blockedWebsiteAccess ? ` ${blockedWebsiteAccess}` : ''}`
       } else if (unavailableModel) {
         reason = `${model.label} is not available on your connected account yet. Pick another model in Settings, then retry.`
       } else if (blockedWebsiteAccess) {

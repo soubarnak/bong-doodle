@@ -79,7 +79,7 @@ beforeEach(async () => {
   )
 })
 
-describe('the Doop Agent reads another canvas', () => {
+describe('the Doodle Agent reads another canvas', () => {
   it('searches non-demo frames by name and page and preserves their canvas-wide numbers across pages of results', async () => {
     const canvas = store.getCanvas(workId)!
     const original = canvas.frames[0]!

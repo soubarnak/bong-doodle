@@ -84,7 +84,7 @@ const { execTool, newRunState } = await import('../server/resident.ts')
 
 const ACTORS = !!process.env.DURABLE_ACTORS_CONTROL_PLANE_URL
 const ada: Actor = { name: 'Ada', kind: 'user', color: '#2743ee' }
-const doop: Actor = { name: 'Doop', kind: 'agent', color: '#000' }
+const doop: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
 const user = { id: 'u1', name: 'Ada' }
 
 type Sent = { canvasId: string; type: string }
@@ -298,7 +298,7 @@ describe.skipIf(!ACTORS)('the actor host of an actor canvas', { timeout: 120_000
     expect(await actors.CanvasActor.get(claimed.id).frames([pair.actor.frames.Made!])).toEqual([])
   })
 
-  it('takes the Doop Agent back to an earlier version as the local host does', async () => {
+  it('takes the Doodle Agent back to an earlier version as the local host does', async () => {
     const made = await both<Frame>(() => ({
       type: 'create-frame',
       input: { name: 'Versioned', html: '<main><h1>Before</h1><p>by hand</p></main>', x: 3000, y: 0 },

@@ -46,7 +46,7 @@ export interface CanvasSupplies {
   tokens: readonly DesignToken[]
   themes: readonly string[]
   fonts: readonly CustomFont[]
-  /** where Doop serves its copies of Iconify icons (shared/hostedIcons.ts): a write points the
+  /** where Doodle serves its copies of Iconify icons (shared/hostedIcons.ts): a write points the
    *  frame's hotlinks there. Left out, hotlinks stay as written */
   iconOrigin?: string
 }

@@ -1,6 +1,6 @@
 # The doop CLI
 
-`doop` is Doop from a shell, for coding agents (Claude Code, Codex, Cursor) and for scripts and CI. Frames and
+`doop` is Doodle from a shell, for coding agents (Claude Code, Codex, Cursor) and for scripts and CI. Frames and
 components are local files you edit with your own tools; screenshots and exports are written to disk. It works
 against doop.design and any self-hosted server, with an [agent key](../README.md#headless-agents-agent-keys).
 
@@ -17,7 +17,7 @@ doop --version
 Or run it without installing, which suits CI: `npx @doop-design/cli <command>` (`bunx` works the same). It
 needs Node 20 or newer and has no dependencies.
 
-Every Doop server also serves the CLI it was built with, as one file. Use that for a self-hosted server that
+Every Doodle server also serves the CLI it was built with, as one file. Use that for a self-hosted server that
 is older than the latest release, or where no registry is reachable:
 
 ```bash
@@ -34,7 +34,7 @@ it with `DOOP_SERVER`.
 doop login
 ```
 
-This opens your browser. Sign in to Doop if you aren't, press **Connect the CLI**, and the terminal finishes by
+This opens your browser. Sign in to Doodle if you aren't, press **Connect the CLI**, and the terminal finishes by
 itself. The CLI is handed an agent key named after your machine (`doop CLI on design-laptop`), saved in
 `~/.config/doop/credentials.json`. It shows up, and can be revoked, under **Settings → Agent keys**.
 
@@ -84,9 +84,9 @@ doop push designs/pricing.html --width 1440 --height 900
 `doop link` writes `.doop/config.json`, which is meant to be committed so everyone on the repository works on
 the same canvas. `.doop/state.json` and the generated files beside it are ignored by git.
 
-To tell the coding agents that work in a repository about Doop, run `doop init`: it adds a short block to
+To tell the coding agents that work in a repository about Doodle, run `doop init`: it adds a short block to
 `AGENTS.md` and, with `--skill` or in a repository set up for Claude, a Claude Code skill. Both point the agent
-at `doop guide`, which explains the loop and Doop's design conventions.
+at `doop guide`, which explains the loop and Doodle's design conventions.
 
 `doop wait` remembers the newest comment it has seen in `.doop/state.json`, so a comment left while the agent
 was busy is the first thing the next `doop wait` reports.
@@ -125,7 +125,7 @@ doop screenshot designs/hero.html --delay-ms 1500   # capture 1.5 seconds into p
 doop expand designs/hero.html       # the frame with components and tokens written out, in .doop/expanded/
 ```
 
-Frame screenshots use JPEG. By default, Doop waits 120 ms after the frame and fonts load and
+Frame screenshots use JPEG. By default, Doodle waits 120 ms after the frame and fonts load and
 finishes one-shot animations before capture. To capture an animation in progress, set `--delay-ms`
 to a whole number from 0 to 10000. This replaces the default wait and lets animations play naturally.
 Each timed capture starts a fresh render, so the timing is approximate.
@@ -142,8 +142,8 @@ form.
 | ------------------------------- | ------------------------------------------------------------------- |
 | `login`, `logout`, `whoami`     | The saved key, and the account and canvas in use                    |
 | `canvases`, `link`              | List canvases; link this directory to one                           |
-| `init`                          | Tell the repository's coding agents about Doop                      |
-| `guide [topic]`                 | How to design in Doop                                               |
+| `init`                          | Tell the repository's coding agents about Doodle                    |
+| `guide [topic]`                 | How to design in Doodle                                             |
 | `frames [--ready]`              | The frames on the canvas                                            |
 | `pull`, `push`, `diff`          | Frames and components to and from local files                       |
 | `screenshot`, `inspect`         | Frame JPEGs, component PNGs and layout diagnostics                  |

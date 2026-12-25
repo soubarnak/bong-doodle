@@ -1,5 +1,5 @@
-/* Connecting a code editor (the Doop extension for VS Code and its forks:
-   Cursor, Windsurf, VSCodium…) to a Doop account. The extension lives in
+/* Connecting a code editor (the Doodle extension for VS Code and its forks:
+   Cursor, Windsurf, VSCodium…) to a Doodle account. The extension lives in
    `vscode-extension/`; the flow is:
 
      1. The editor opens EDITOR_CONNECT_PATH in the system browser with a

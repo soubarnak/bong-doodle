@@ -1,5 +1,5 @@
 /**
- * Which connection a Doop Agent task runs on.
+ * Which connection a Doodle Agent task runs on.
  *
  * A person can have two connections at once: the one model account
  * (ChatGPT, or an OpenAI / Claude / OpenRouter / Gemini / DeepSeek / Kimi key) and the Claude
@@ -22,7 +22,7 @@ import {
 /** A connection by name, or a custom provider (`custom:<id>`) a person added. */
 export type RunnerProvider = LocalProvider | AccountKindName | CustomProviderKind
 
-/** The connections Doop knows by name; custom providers are named by their person. */
+/** The connections Doodle knows by name; custom providers are named by their person. */
 const RUNNER_PROVIDERS: readonly (LocalProvider | AccountKindName)[] = [
   'claude-local',
   ...CLI_AGENT_PROVIDERS,

@@ -1,7 +1,7 @@
 import { CliError, EXIT } from './errors.ts'
 
 /**
- * Doop's MCP endpoint as plain HTTP. `/mcp` is stateless (one JSON-RPC request per call, no
+ * Doodle's MCP endpoint as plain HTTP. `/mcp` is stateless (one JSON-RPC request per call, no
  * session, no `initialize` needed), so the CLI is a thin client of the same tools every MCP
  * client uses and needs no API of its own.
  */

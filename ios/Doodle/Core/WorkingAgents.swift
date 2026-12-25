@@ -24,7 +24,7 @@ public enum WorkingAgents {
 
     /// The built-in roles of `shared/agents.ts`, for a card waiting on one of them.
     private static let roles: [String: (name: String, color: String)] = [
-        "doop": ("Doop", "#E8432E"),
+        "doop": ("Doodle", "#E8432E"),
         "ux": ("UX Lead", "#2743EE"),
         "copy": ("Copywriter", "#8B5CF6"),
         "brand": ("Brand Compliance", "#D98E04"),
@@ -68,7 +68,7 @@ public enum WorkingAgents {
             .min()
     }
 
-    /// The role a waiting card is addressed to: its pipeline's current stage, else Doop.
+    /// The role a waiting card is addressed to: its pipeline's current stage, else Doodle.
     /// A custom agent's id is its handle, shown as it is typed in an @mention.
     private static func waitingRole(_ task: CanvasTask) -> (name: String, color: String) {
         let stage = task.stage ?? 0

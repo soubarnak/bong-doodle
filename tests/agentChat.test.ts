@@ -50,7 +50,7 @@ beforeEach(() => {
 
 describe('recordWorkReply', () => {
   it('keeps the closing words and the model on the card, saves and broadcasts it', async () => {
-    const card = (await actions.addQueuedCard(canvasId, 'Make the hero bolder', 'Kevin', ['doop'], [], 'u1'))!
+    const card = (await actions.addQueuedCard(canvasId, 'Make the hero bolder', 'Kevin', ['doodle'], [], 'u1'))!
     await actions.recordWorkReply(
       canvasId,
       { cardIds: [card.id], feedbackIds: [] },
@@ -69,13 +69,13 @@ describe('recordWorkReply', () => {
   })
 
   it('answers feedback on a card too', async () => {
-    const card = (await actions.addQueuedCard(canvasId, 'Make the hero bolder', 'Kevin', ['doop'], [], 'u1'))!
+    const card = (await actions.addQueuedCard(canvasId, 'Make the hero bolder', 'Kevin', ['doodle'], [], 'u1'))!
     const fb = (await actions.addTaskFeedback(canvasId, card.id, 'Kevin', 'Now try it in blue', 'u1'))!
     await actions.recordWorkReply(
       canvasId,
       { cardIds: [], feedbackIds: [fb.id] },
       'Switched the accent to blue.',
-      'Doop',
+      'Doodle',
     )
     expect((await actions.feedback(canvasId)).find((f) => f.id === fb.id)?.reply).toBe('Switched the accent to blue.')
     expect(saved.feedback.at(-1)?.reply).toBe('Switched the accent to blue.')
@@ -83,10 +83,10 @@ describe('recordWorkReply', () => {
   })
 
   it('ignores empty words and bounds a runaway answer', async () => {
-    const card = (await actions.addQueuedCard(canvasId, 'Hero', 'Kevin', ['doop'], [], 'u1'))!
-    await actions.recordWorkReply(canvasId, { cardIds: [card.id], feedbackIds: [] }, '   ', 'Doop')
+    const card = (await actions.addQueuedCard(canvasId, 'Hero', 'Kevin', ['doodle'], [], 'u1'))!
+    await actions.recordWorkReply(canvasId, { cardIds: [card.id], feedbackIds: [] }, '   ', 'Doodle')
     expect((await actions.tasks(canvasId))[0]?.reply).toBeUndefined()
-    await actions.recordWorkReply(canvasId, { cardIds: [card.id], feedbackIds: [] }, 'x'.repeat(5000), 'Doop')
+    await actions.recordWorkReply(canvasId, { cardIds: [card.id], feedbackIds: [] }, 'x'.repeat(5000), 'Doodle')
     expect((await actions.tasks(canvasId))[0]?.reply).toHaveLength(4000)
   })
 })
@@ -105,12 +105,21 @@ describe('chatTurns', () => {
 
   it('lists composer cards and their feedback oldest first, with who asked', () => {
     const tasks = [
-      card({ id: 'b', status: 'Second', startedAt: 20, agentName: 'Doop' }),
-      card({ id: 'a', status: 'First', startedAt: 10, agentName: 'Doop', endedAt: 15, reply: 'Done it.' }),
+      card({ id: 'b', status: 'Second', startedAt: 20, agentName: 'Doodle' }),
+      card({ id: 'a', status: 'First', startedAt: 10, agentName: 'Doodle', endedAt: 15, reply: 'Done it.' }),
       card({ id: 'ana', status: 'Hers', startedAt: 30, queuedBy: 'Ana', queuedByUserId: 'u2' }),
     ]
     const feedback: TaskFeedback[] = [
-      { id: 'f', taskId: 'a', canvasId: 'x', agentName: 'Doop', from: 'Kevin', fromUserId: 'u1', text: 'More', at: 16 },
+      {
+        id: 'f',
+        taskId: 'a',
+        canvasId: 'x',
+        agentName: 'Doodle',
+        from: 'Kevin',
+        fromUserId: 'u1',
+        text: 'More',
+        at: 16,
+      },
     ]
     const turns = chatTurns(tasks, feedback, 'u1')
     expect(turns.map((t) => [t.text, t.state, t.mine])).toEqual([
@@ -128,13 +137,13 @@ describe('chatTurns', () => {
       card({ id: 'repo', kind: 'sketch' }),
     ]
     const feedback: TaskFeedback[] = [
-      { id: 'f', taskId: 'status', canvasId: 'x', agentName: 'Doop', from: 'Kevin', text: 'Hm', at: 2 },
+      { id: 'f', taskId: 'status', canvasId: 'x', agentName: 'Doodle', from: 'Kevin', text: 'Hm', at: 2 },
     ]
     expect(chatTurns(tasks, feedback, 'u1')).toEqual([])
   })
 
   it('a failed card carries its reason', () => {
-    const [turn] = chatTurns([card({ agentName: 'Doop', failedAt: 5, failureReason: 'Ran out of turns' })], [], 'u1')
+    const [turn] = chatTurns([card({ agentName: 'Doodle', failedAt: 5, failureReason: 'Ran out of turns' })], [], 'u1')
     expect(turn).toMatchObject({ state: 'failed', failureReason: 'Ran out of turns' })
   })
 })

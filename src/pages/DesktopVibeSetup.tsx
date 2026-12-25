@@ -14,7 +14,7 @@ export function DesktopVibeSetup() {
         <AuthCard title={t('connect.vibeSetupTitle')}>
           <AuthCardText>{t('connect.vibeSetupBody')}</AuthCardText>
           <Button className="self-start" onClick={() => navigate('/')}>
-            {t('connect.backToDoop')}
+            {t('connect.backToDoodle')}
           </Button>
         </AuthCard>
       </AuthScreen>

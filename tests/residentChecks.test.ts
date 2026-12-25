@@ -635,7 +635,7 @@ describe('finishing a card', () => {
     expect((await onApi([], review, true)).prompt).not.toContain('finish_without_changes')
   })
 
-  it('can report a problem to Doop during a review without losing the answer', async () => {
+  it('can report a problem to Doodle during a review without losing the answer', async () => {
     const { card, results } = await onPlan(
       [
         call('report_issue', { category: 'bug', message: 'A preview was missing.' }),

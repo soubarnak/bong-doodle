@@ -38,7 +38,7 @@ describe('comments, read when their canvas is in use', () => {
     request = await post('An old request')
     /* an agent was answering it when the process stopped */
     await first.settleWrites()
-    await first.sql(`update comments set for_agent = true, claimed_by = 'Doop' where id = '${request.id}'`)
+    await first.sql(`update comments set for_agent = true, claimed_by = 'Doodle' where id = '${request.id}'`)
     await first.stop({ keepData: true })
     /* a short idle time, so the canvas's comments go soon after it is left */
     server = await startServer({ CANVAS_IDLE_MS: '1000' }, first.dataDir)

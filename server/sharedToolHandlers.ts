@@ -26,10 +26,10 @@ import { DECISION_CAPTURE_OFF } from '../shared/designDecisions.ts'
 import type { Actor, Canvas } from '../shared/types.ts'
 
 /**
- * One handler for each simple tool that MCP agents (server/mcp.ts) and the Doop Agent (server/resident.ts) both
+ * One handler for each simple tool that MCP agents (server/mcp.ts) and the Doodle Agent (server/resident.ts) both
  * call: it does the work and says what to answer, so the two get the same answer. Each surface keeps only what it
  * does around any call: MCP checks the account may use the canvas and adds the feedback waiting for the agent; the
- * Doop Agent counts what its run delivered. The input is already checked against the tool's shape
+ * Doodle Agent counts what its run delivered. The input is already checked against the tool's shape
  * (agentToolShapes.ts) on both. Tools that stream, render or keep run state of their own keep a handler per surface.
  */
 
@@ -39,7 +39,7 @@ interface SharedToolContext {
   /** the account the agent works for, whose feature events these are */
   userId: string | undefined
   surface: Surface
-  /** the canvas is read for reference while the agent designs on another (a Doop Agent run reading past its own) */
+  /** the canvas is read for reference while the agent designs on another (a Doodle Agent run reading past its own) */
   reference?: boolean
 }
 
@@ -68,7 +68,7 @@ export function tokenWritesIn(results: readonly TokenResult[]): number {
   return results.filter((r) => r.result !== 'error').length
 }
 
-/** A frame id given to clear: null, or the empty string the Doop Agent cleared with before it took null. */
+/** A frame id given to clear: null, or the empty string the Doodle Agent cleared with before it took null. */
 const frameIdOrNull = (given: string | null): string | null => given?.trim() || null
 
 export function listedGuidelines(canvasId: string) {

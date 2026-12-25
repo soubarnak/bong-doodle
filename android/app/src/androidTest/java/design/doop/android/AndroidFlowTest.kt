@@ -58,7 +58,7 @@ class AndroidFlowTest {
             override fun dispatch(request:RecordedRequest):MockResponse {
                 val path=request.requestUrl!!.encodedPath
                 val method=request.method
-                android.util.Log.i("DoopFixture","$method $path")
+                android.util.Log.i("DoodleFixture","$method $path")
                 if(path=="/api/oidc-config") return response(obj("google" to true))
                 if(path=="/api/auth/sign-in/email") return response(obj("user" to user)).setHeader("Set-Cookie","doop_test=session; Path=/; HttpOnly")
                 if(path=="/api/auth/get-session") return response(if(request.getHeader("Cookie")?.contains("doop_test=session")==true) obj("user" to user) else "null")
@@ -110,7 +110,7 @@ class AndroidFlowTest {
                 }
                 if(path=="/api/canvases/board/cards") {
                     queued=JSONObject(request.body.readUtf8())
-                    val task=obj("id" to "task","agentName" to "Doop","status" to "working","startedAt" to System.currentTimeMillis())
+                    val task=obj("id" to "task","agentName" to "Doodle","status" to "working","startedAt" to System.currentTimeMillis())
                     tasks.add(task);broadcast(obj("type" to "task","task" to task));return response(obj("id" to "card"))
                 }
                 if(path=="/ws") return MockResponse().withWebSocketUpgrade(object:WebSocketListener() {
@@ -142,7 +142,7 @@ class AndroidFlowTest {
     private fun awaitText(text:String) {
         try {compose.waitUntil(20000) {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}}
         catch(e:Throwable) {
-            compose.onRoot().printToLog("DoopUiTest")
+            compose.onRoot().printToLog("DoodleUiTest")
             androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { bitmap ->
                 java.io.File(context.cacheDir,"android-failure.png").outputStream().use {bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
                 bitmap.recycle()
@@ -223,7 +223,7 @@ class AndroidFlowTest {
         }
         // The session cookie survives a new client, and remains unavailable to another server.
         runBlocking {
-            val restored=DoopClient(context,ServerAddress.parse(server.url("/").toString(),true))
+            val restored=DoodleClient(context,ServerAddress.parse(server.url("/").toString(),true))
             assertEquals("test-user",restored.json("/api/auth/get-session").getJSONObject("user").getString("id"))
             assertTrue(restored.cookies.loadForRequest(ServerAddress.parse("https://example.com").url).isEmpty())
             assertTrue(restored.cookies.loadForRequest(server.url("/").newBuilder().port(server.port+1).build()).isEmpty())
@@ -235,7 +235,7 @@ class AndroidFlowTest {
         created=true
         val f=obj("id" to "f","canvasId" to "board","name" to "Frame","width" to 200,"height" to 300,"x" to 0,"y" to 0,"html" to "<body>Before</body>")
         frames.add(f)
-        val client=DoopClient(context,ServerAddress.parse(server.url("/").toString(),true))
+        val client=DoodleClient(context,ServerAddress.parse(server.url("/").toString(),true))
         client.data("/api/auth/sign-in/email","POST",obj("email" to "android@example.test","password" to "fixture"))
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
         val model=withContext(Dispatchers.Main) {CanvasModel("board",client,"Test",scope).also {it.start()}}
@@ -274,7 +274,7 @@ class AndroidFlowTest {
                 "x" to index*240,"y" to 0,"width" to 200,"height" to 300,
                 "html" to "<body>Frame $index</body>$padding")
         })
-        val client=DoopClient(context,ServerAddress.parse(server.url("/").toString(),true))
+        val client=DoodleClient(context,ServerAddress.parse(server.url("/").toString(),true))
         client.data("/api/auth/sign-in/email","POST",obj("email" to "android@example.test","password" to "fixture"))
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
         val model=withContext(Dispatchers.Main) {CanvasModel("board",client,"Test",scope).also {it.start()}}
@@ -319,7 +319,7 @@ class AndroidFlowTest {
         val f=obj("id" to "f","canvasId" to "board","name" to "Rotated frame","width" to 200,"height" to 300,
             "x" to 0,"y" to 0,"html" to "Before","updatedAt" to 1234,"z" to 42.5,"rotation" to -33.5,"pageId" to "page-one")
         frames.add(f)
-        val client=DoopClient(context,ServerAddress.parse(server.url("/").toString(),true))
+        val client=DoodleClient(context,ServerAddress.parse(server.url("/").toString(),true))
         client.data("/api/auth/sign-in/email","POST",obj("email" to "android@example.test","password" to "fixture"))
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
         val model=withContext(Dispatchers.Main) {CanvasModel("board",client,"Test",scope).also {it.start()}}
@@ -389,7 +389,7 @@ class AndroidFlowTest {
     @Test fun pngExportProducesReadableContentUriWithTemporaryPermission()=runBlocking {
         var shared:Intent?=null
         val exportContext=object:android.content.ContextWrapper(context) {override fun startActivity(intent:Intent) {shared=intent}}
-        val client=DoopClient(context,ServerAddress.parse(server.url("/").toString(),true))
+        val client=DoodleClient(context,ServerAddress.parse(server.url("/").toString(),true))
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main)
         val model=CanvasModel("board",client,"Test",scope)
         val frame=Frame("f","board","Export",0f,0f,100f,100f,"<body style='margin:0;width:100px;height:100px;background:#00ff00'></body>")
@@ -406,7 +406,7 @@ class AndroidFlowTest {
 
     @Test fun backgroundFollowingStartsAndStopsWithVisibleNotification() {
         runBlocking {
-            val client=DoopClient(context,ServerAddress.parse(server.url("/").toString(),true))
+            val client=DoodleClient(context,ServerAddress.parse(server.url("/").toString(),true))
             client.data("/api/auth/sign-in/email","POST",obj("email" to "android@example.test","password" to "fixture"));client.close()
         }
         if(android.os.Build.VERSION.SDK_INT>=33) androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(context.packageName,android.Manifest.permission.POST_NOTIFICATIONS)

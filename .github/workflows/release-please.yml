@@ -149,4 +149,4 @@ jobs:
           TAG: ${{ needs.release-please.outputs.tag_name }}
           VERSION: ${{ needs.release-please.outputs.version }}
           URL: ${{ needs.release-please.outputs.html_url }}
-        run: node scripts/discord-release.ts --title "Doop $TAG" --url "$URL" --changelog CHANGELOG.md --version "$VERSION"
+        run: node scripts/discord-release.ts --title "Doodle $TAG" --url "$URL" --changelog CHANGELOG.md --version "$VERSION"

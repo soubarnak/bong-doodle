@@ -26,7 +26,7 @@ import { isDesktopShell } from '../lib/shell'
 /**
  * "Connect AI" is about agents that join the canvas from outside: Claude Code,
  * Codex, Cursor, the Claude or ChatGPT apps, or any MCP client. Pick the agent,
- * then follow its own three steps. Running the built-in Doop Agent on your own
+ * then follow its own three steps. Running the built-in Doodle Agent on your own
  * ChatGPT or Claude plan is an account setting and lives in Settings, next to
  * the prompt bar's allowance meter — not here.
  */
@@ -41,7 +41,7 @@ type McpConnection = 'browser' | 'key'
 type AgentOption = {
   id: AgentId
   blurb: PlainMessageKey
-  /** its app icon, as Settings → Doop Agent shows the providers */
+  /** its app icon, as Settings → Doodle Agent shows the providers */
   icon: AppIconBrand
 } & ({ name: string } | { nameKey: PlainMessageKey })
 

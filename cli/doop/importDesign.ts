@@ -16,7 +16,7 @@ import { slugOf } from './project.ts'
  * a model. `import jsx` takes files of static JSX; `import paper` reads the artboards of a Paper
  * file through Paper's own MCP server (`get_basic_info`, then `get_jsx` per artboard, then
  * `get_tokens` for the tokens they name). Either way the JSX becomes the HTML React would render
- * for it (shared/jsxToHtml.ts), its pictures go into Doop's asset store, and each design lands as
+ * for it (shared/jsxToHtml.ts), its pictures go into Doodle's asset store, and each design lands as
  * one frame at its own size.
  *
  * Paper's answers are read as its remote server (mcp.paper.design) gave them on 2026-12-07: two
@@ -435,7 +435,7 @@ async function paperDesigns(context: Context, peer: Peer, cache: PaperCache, wan
 }
 
 /** The tokens of the Paper file that the designs name as `var(--…)` and `has` lacks. Paper's
- *  token types are Doop's own eleven, so they go over as they are. Paper is asked only when the
+ *  token types are Doodle's own eleven, so they go over as they are. Paper is asked only when the
  *  ones remembered are of another state of the file than the one just read. */
 async function paperTokens(
   context: Context,

@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
 
 // Lucide 1.59.0, the same icon family as src/components/ui/icons.tsx.
 // ISC license and Feather attribution: assets/Lucide-LICENSE.txt.
-object DoopIcons {
+object DoodleIcons {
     private fun icon(name:String,vararg paths:String)=ImageVector.Builder(name,24.dp,24.dp,24f,24f).apply {
         paths.forEach { addPath(PathParser().parsePathString(it).toNodes(),stroke=SolidColor(Color.Black),
             strokeLineWidth=1.5f,strokeLineCap=StrokeCap.Round,strokeLineJoin=StrokeJoin.Round) }

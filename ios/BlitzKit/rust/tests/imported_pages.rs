@@ -17,7 +17,7 @@ fn png(rgb: [u8; 3]) -> Vec<u8> {
 }
 
 /// A local stand-in for both servers: `/site/` is the imported website, where the image is
-/// red; `/doop/` is the Doop server, which (like the real one) answers a path it does not
+/// red; `/doop/` is the Doodle server, which (like the real one) answers a path it does not
 /// know with its own HTML page, and here has a blue image so a wrong resolution shows.
 fn serve() -> u16 {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -47,7 +47,7 @@ fn serve() -> u16 {
             let (kind, body) = match path {
                 "/site/actors/swatch.png" | "/site/actors/swatch.png?signature=test" => ("image/png", red.clone()),
                 "/doop/actors/swatch.png" => ("image/png", blue.clone()),
-                _ => ("text/html", b"<!doctype html><title>Doop</title>".to_vec()),
+                _ => ("text/html", b"<!doctype html><title>Doodle</title>".to_vec()),
             };
             let head = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",

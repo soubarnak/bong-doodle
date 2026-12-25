@@ -16,7 +16,7 @@ const { env } = await import('../server/env')
 
 /**
  * Iconify's public API limits requests per IP, and every agent's search leaves from the server's
- * one address: a busy instance drew 429s that agents reported as Doop's. With `ICONIFY_API_URL`
+ * one address: a busy instance drew 429s that agents reported as Doodle's. With `ICONIFY_API_URL`
  * set, icons come from our own Iconify API instead.
  */
 

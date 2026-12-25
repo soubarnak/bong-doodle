@@ -14,7 +14,7 @@ import {
   type ServerStatus,
 } from '../lib/desktopServer'
 
-/* The sign-in screen's cog in the desktop app: which Doop server the app
+/* The sign-in screen's cog in the desktop app: which Doodle server the app
    opens (src/lib/desktopServer.ts). The shell does the checking, the
    confirming and the restart; this only collects the address. Browsers and
    shells that cannot switch never draw it. */

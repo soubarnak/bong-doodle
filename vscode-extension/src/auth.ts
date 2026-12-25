@@ -7,9 +7,9 @@ import {
   EDITOR_SIGN_OUT_PATH,
   EDITOR_WHOAMI_PATH,
 } from '../../shared/editorConnect.ts'
-import { DoopError, postJson, serverUrl } from './server.ts'
+import { DoodleError, postJson, serverUrl } from './server.ts'
 
-/* Who the extension acts as: one Doop agent key per server, kept in the
+/* Who the extension acts as: one Doodle agent key per server, kept in the
    editor's secret storage. Signing in runs the browser hand-off of
    shared/editorConnect.ts; a key pasted from Settings → Connect AI works the
    same. The key signs the MCP calls (the canvas list, a new canvas), the MCP
@@ -25,7 +25,7 @@ const CANCELLED = 'Sign-in cancelled.'
 /** What a canvas view loads with: a ticket, nobody signed in, or a server that did not answer. */
 export type EmbedTicket = { ticket: string } | { signedOut: true } | { error: string }
 
-export interface DoopUser {
+export interface DoodleUser {
   name: string
   email: string
 }
@@ -50,8 +50,8 @@ export class Auth implements vscode.UriHandler {
     return this.context.secrets.get(KEY_PREFIX + serverUrl())
   }
 
-  user(): DoopUser | undefined {
-    return this.context.globalState.get<DoopUser>(USER_PREFIX + serverUrl())
+  user(): DoodleUser | undefined {
+    return this.context.globalState.get<DoodleUser>(USER_PREFIX + serverUrl())
   }
 
   async signedIn(): Promise<boolean> {
@@ -65,12 +65,12 @@ export class Auth implements vscode.UriHandler {
     const pending = this.pending
     this.log.info('Sign-in link received.')
     if (!pending || query.get('state') !== pending.state) {
-      void vscode.window.showWarningMessage('Doop: ignored a sign-in link this editor did not ask for.')
+      void vscode.window.showWarningMessage('Doodle: ignored a sign-in link this editor did not ask for.')
       return
     }
     const code = query.get('code')
     if (code) pending.resolve(code)
-    else pending.reject(new DoopError('The sign-in link carried no code.'))
+    else pending.reject(new DoodleError('The sign-in link carried no code.'))
   }
 
   async signIn(): Promise<boolean> {
@@ -83,7 +83,7 @@ export class Auth implements vscode.UriHandler {
     url.searchParams.set('redirect', callback)
     url.searchParams.set('state', state)
 
-    this.pending?.reject(new DoopError(REPLACED))
+    this.pending?.reject(new DoodleError(REPLACED))
     const code = new Promise<string>((resolve, reject) => {
       this.pending = { state, resolve, reject }
     })
@@ -95,24 +95,24 @@ export class Auth implements vscode.UriHandler {
       const answer = await vscode.window.withProgress(
         {
           location: vscode.ProgressLocation.Notification,
-          title: `Doop: finish signing in in your browser (${new URL(serverUrl()).host})…`,
+          title: `Doodle: finish signing in in your browser (${new URL(serverUrl()).host})…`,
           cancellable: true,
         },
         async (_progress, token) => {
           const cancelled = new Promise<never>((_, reject) => {
-            token.onCancellationRequested(() => reject(new DoopError(CANCELLED)))
-            setTimeout(() => reject(new DoopError('Sign-in timed out.')), SIGN_IN_TIMEOUT_MS)
+            token.onCancellationRequested(() => reject(new DoodleError(CANCELLED)))
+            setTimeout(() => reject(new DoodleError('Sign-in timed out.')), SIGN_IN_TIMEOUT_MS)
           })
           const received = await Promise.race([code, cancelled])
-          return postJson<{ key: string; user: DoopUser }>(EDITOR_EXCHANGE_PATH, { code: received })
+          return postJson<{ key: string; user: DoodleUser }>(EDITOR_EXCHANGE_PATH, { code: received })
         },
       )
       await this.store(answer.key, answer.user)
-      void vscode.window.showInformationMessage(`Doop: signed in as ${answer.user.email}.`)
+      void vscode.window.showInformationMessage(`Doodle: signed in as ${answer.user.email}.`)
       return true
     } catch (err) {
-      const quiet = err instanceof DoopError && (err.message === CANCELLED || err.message === REPLACED)
-      if (!quiet) void vscode.window.showErrorMessage(`Doop: ${(err as Error).message}`)
+      const quiet = err instanceof DoodleError && (err.message === CANCELLED || err.message === REPLACED)
+      if (!quiet) void vscode.window.showErrorMessage(`Doodle: ${(err as Error).message}`)
       return false
     } finally {
       /* a newer sign-in may have taken over meanwhile: leave its entry alone */
@@ -122,7 +122,7 @@ export class Auth implements vscode.UriHandler {
 
   async useAgentKey(): Promise<boolean> {
     const key = await vscode.window.showInputBox({
-      title: 'Sign in to Doop with an agent key',
+      title: 'Sign in to Doodle with an agent key',
       prompt: `Create one on ${new URL(serverUrl()).host} in Settings → Connect AI → Agent keys.`,
       placeHolder: 'dpk_…',
       password: true,
@@ -131,12 +131,12 @@ export class Auth implements vscode.UriHandler {
     })
     if (!key) return false
     try {
-      const { user } = await postJson<{ user: DoopUser }>(EDITOR_WHOAMI_PATH, {}, key.trim())
+      const { user } = await postJson<{ user: DoodleUser }>(EDITOR_WHOAMI_PATH, {}, key.trim())
       await this.store(key.trim(), user)
-      void vscode.window.showInformationMessage(`Doop: signed in as ${user.email}.`)
+      void vscode.window.showInformationMessage(`Doodle: signed in as ${user.email}.`)
       return true
     } catch (err) {
-      void vscode.window.showErrorMessage(`Doop: ${(err as Error).message}`)
+      void vscode.window.showErrorMessage(`Doodle: ${(err as Error).message}`)
       return false
     }
   }
@@ -162,20 +162,20 @@ export class Auth implements vscode.UriHandler {
     const key = await this.key()
     if (!key) return { signedOut: true }
     try {
-      const { ticket, user } = await postJson<{ ticket: string; user: DoopUser }>(EDITOR_EMBED_TICKET_PATH, {}, key)
+      const { ticket, user } = await postJson<{ ticket: string; user: DoodleUser }>(EDITOR_EMBED_TICKET_PATH, {}, key)
       await this.context.globalState.update(USER_PREFIX + serverUrl(), user)
       return { ticket }
     } catch (err) {
-      if (err instanceof DoopError && err.status === 401) {
+      if (err instanceof DoodleError && err.status === 401) {
         await this.forget()
-        void vscode.window.showWarningMessage('Doop: your sign-in was revoked. Sign in again.')
+        void vscode.window.showWarningMessage('Doodle: your sign-in was revoked. Sign in again.')
         return { signedOut: true }
       }
       return { error: (err as Error).message }
     }
   }
 
-  private async store(key: string, user: DoopUser): Promise<void> {
+  private async store(key: string, user: DoodleUser): Promise<void> {
     await this.context.secrets.store(KEY_PREFIX + serverUrl(), key)
     await this.context.globalState.update(USER_PREFIX + serverUrl(), user)
     this.changed.fire()

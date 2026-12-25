@@ -1,7 +1,7 @@
 {
   "name": "@doop-design/cli",
   "version": "0.16.0",
-  "description": "Design on a Doop canvas from a shell: frames and components as local files, for coding agents and CI.",
+  "description": "Design on a Doodle canvas from a shell: frames and components as local files, for coding agents and CI.",
   "keywords": [
     "doop",
     "design",

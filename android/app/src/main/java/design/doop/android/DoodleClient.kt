@@ -59,7 +59,7 @@ class SessionCookies(context: Context, private val server: ServerAddress) : Cook
     @Synchronized fun clear() { closed = true; cookies.clear(); prefs.edit().remove(storageKey).apply() }
 }
 
-class DoopClient(context: Context, val server: ServerAddress) {
+class DoodleClient(context: Context, val server: ServerAddress) {
     val cookies = SessionCookies(context, server)
     val http = OkHttpClient.Builder().cookieJar(cookies).connectTimeout(20,TimeUnit.SECONDS)
         .readTimeout(30,TimeUnit.SECONDS).pingInterval(20,TimeUnit.SECONDS)

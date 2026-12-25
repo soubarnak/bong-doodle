@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "DoopCore",
+    name: "DoodleCore",
     /* CryptoKit (AppleSignIn) needs 10.15 when the checks run on macOS */
     platforms: [.macOS(.v10_15), .iOS(.v16)],
-    products: [.library(name: "DoopCore", targets: ["DoopCore"])],
+    products: [.library(name: "DoodleCore", targets: ["DoodleCore"])],
     targets: [
-        .target(name: "DoopCore", path: "Doop/Core"),
-        .executableTarget(name: "DoopCoreChecks", dependencies: ["DoopCore"], path: "Tests")
+        .target(name: "DoodleCore", path: "Doodle/Core"),
+        .executableTarget(name: "DoodleCoreChecks", dependencies: ["DoodleCore"], path: "Tests")
     ]
 )

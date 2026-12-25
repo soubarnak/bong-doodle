@@ -68,7 +68,7 @@ afterEach(async () => {
 /** Logo nested in NavBar, a NavBar instance on a screen, and a Home frame to go to. */
 async function navBarScreen() {
   const canvas = store.createCanvas('Nested', OWNER)
-  await call('create_component', { canvas_id: canvas.id, name: 'Logo', html: '<a class="logo">Doop</a>' })
+  await call('create_component', { canvas_id: canvas.id, name: 'Logo', html: '<a class="logo">Doodle</a>' })
   await call('create_component', {
     canvas_id: canvas.id,
     name: 'NavBar',
@@ -122,7 +122,7 @@ describe('an attrs override on a part that is a nested instance', () => {
     expect(proto.data.interactions).toEqual(
       expect.arrayContaining([expect.objectContaining({ frameId: screen, action: `navigate:${home}` })]),
     )
-    await call('update_component', { canvas_id: canvas.id, component: 'Logo', html: '<a class="logo wide">Doop</a>' })
+    await call('update_component', { canvas_id: canvas.id, component: 'Logo', html: '<a class="logo wide">Doodle</a>' })
     expect(renderedHtml(screen)).toMatch(/<a class="logo wide"[^>]*data-doop-on="click"/)
     await call('update_component', {
       canvas_id: canvas.id,

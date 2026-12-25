@@ -127,7 +127,7 @@ describe('the Agents tab composer', () => {
     expect(mocks.addCard).toHaveBeenCalledWith(
       'c1',
       'a hero for the pricing page',
-      ['doop'],
+      ['doodle'],
       [],
       undefined,
       /* nothing connected: no pick, so the card runs on the default */
@@ -173,7 +173,7 @@ describe('the Agents tab composer', () => {
     await render()
     await type('make it bolder')
     await press('Enter')
-    expect(mocks.addCard).toHaveBeenCalledWith('c1', 'make it bolder', ['doop'], [], { frameId: 'f1' }, undefined)
+    expect(mocks.addCard).toHaveBeenCalledWith('c1', 'make it bolder', ['doodle'], [], { frameId: 'f1' }, undefined)
   })
 
   it('scopes an element selection to its picked selectors and leaves the rest of the frame alone', async () => {
@@ -186,7 +186,7 @@ describe('the Agents tab composer', () => {
     expect(mocks.addCard).toHaveBeenCalledWith(
       canvas.id,
       'increase the font size',
-      ['doop'],
+      ['doodle'],
       [],
       {
         frameId: 'hero',
@@ -241,7 +241,7 @@ describe('the Agents tab composer', () => {
     expect(mocks.addCard).toHaveBeenCalledExactlyOnceWith(
       canvas.id,
       'Match this reference',
-      ['doop'],
+      ['doodle'],
       ['reference'],
       undefined,
       undefined,
@@ -277,7 +277,7 @@ describe('the Agents tab composer', () => {
     expect(mocks.addCard).toHaveBeenCalledExactlyOnceWith(
       canvas.id,
       draft,
-      ['doop'],
+      ['doodle'],
       ['reference-frame'],
       { frameId: allowed.at(-1), additionalTargets: allowed.slice(0, -1).map((frameId) => ({ frameId })) },
       undefined,

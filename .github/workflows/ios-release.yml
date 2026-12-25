@@ -11,8 +11,8 @@
 #                                 a base64 .p12 of an Apple Distribution certificate, and its password
 #                                 (set on the environment: the repo-level pair is desktop's Developer ID)
 #   IOS_PROFILE_APP / IOS_PROFILE_ACTIVITY
-#                                 base64 App Store profiles "Doop App Store CI" and
-#                                 "Doop Activity App Store CI" for that certificate
+#                                 base64 App Store profiles "Doodle App Store CI" and
+#                                 "Doodle Activity App Store CI" for that certificate
 # The archive is signed for development (automatic signing, as the targets are set up):
 # Xcode creates the development certificate and profiles through the API key. The signing
 # keychain is made the default so the private key Xcode generates lands where it searches.
@@ -44,7 +44,7 @@ jobs:
     # PR runs archive unsigned and need no secrets, so they stay outside the environment.
     environment: ${{ github.event_name != 'pull_request' && 'ios-release' || '' }}
     env:
-      ARCHIVE: ios/DerivedData/Doop.xcarchive
+      ARCHIVE: ios/DerivedData/Doodle.xcarchive
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -102,7 +102,7 @@ jobs:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: >-
-          xcodebuild -project ios/Doop.xcodeproj -scheme Doop -configuration Release
+          xcodebuild -project ios/Doodle.xcodeproj -scheme Doodle -configuration Release
           -sdk iphoneos -destination 'generic/platform=iOS'
           -derivedDataPath ios/DerivedData -archivePath "$ARCHIVE"
           -allowProvisioningUpdates
@@ -113,12 +113,12 @@ jobs:
       - name: Archive (unsigned, pipeline check)
         if: github.event_name == 'pull_request'
         run: >-
-          xcodebuild -project ios/Doop.xcodeproj -scheme Doop -configuration Release
+          xcodebuild -project ios/Doodle.xcodeproj -scheme Doodle -configuration Release
           -sdk iphoneos -destination 'generic/platform=iOS'
           -derivedDataPath ios/DerivedData -archivePath "$ARCHIVE"
           CODE_SIGNING_ALLOWED=NO archive
       - name: Verify the archived app SDK for iPhone Duo
-        run: bash ios/scripts/check-sdk.sh "$ARCHIVE/Products/Applications/Doop.app/Doop"
+        run: bash ios/scripts/check-sdk.sh "$ARCHIVE/Products/Applications/Doodle.app/Doodle"
       - name: Upload to App Store Connect
         if: github.event_name != 'pull_request'
         env:

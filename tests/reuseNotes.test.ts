@@ -91,7 +91,7 @@ describe('reuse notes on frame writes', () => {
     expect(notes[0]).toContain('#e5533c → var(--color-accent)')
   })
 
-  it('does not count the token block Doop wrote into the frame', () => {
+  it('does not count the token block Doodle wrote into the frame', () => {
     const canvasId = canvasWithTokens()
     /* the frame names the token; the managed block it gets holds the literal */
     expect(write(canvasId, page(`<h1 style="color:var(--color-ink)">Hi</h1>`))).toEqual([])

@@ -39,7 +39,7 @@ beforeEach(() => {
   canvasId = store.createCanvas('status', 'kevin').id
 })
 
-const doop = () => actions.resolveActor({ name: 'Doop', kind: 'agent' })
+const doop = () => actions.resolveActor({ name: 'Doodle', kind: 'agent' })
 const rows = async (status: string) => (await actions.tasks(canvasId)).filter((t) => t.status === status)
 
 it('keeps the reason a run stopped a failure after the run clears its status', async () => {

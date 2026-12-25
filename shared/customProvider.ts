@@ -12,7 +12,7 @@
  * review) and how many tokens it may write per turn.
  *
  * A Chat Completions provider can also draw: it lists which entries of
- * Doop's image-model catalogue (IMAGE_MODELS) it serves, each under the id
+ * Doodle's image-model catalogue (IMAGE_MODELS) it serves, each under the id
  * the endpoint knows it by, and generate_image calls its OpenAI Images API
  * (`POST {base}/images/generations`) for them (server/imageGen.ts). One that
  * lists image models may list no chat models at all: it is then an image

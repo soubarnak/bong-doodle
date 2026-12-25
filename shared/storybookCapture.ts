@@ -8,7 +8,7 @@
  * one argument. The server and the CLI drive it the same way.
  */
 
-/** A prop the import can turn into a Doop prop, as the story's argTypes describe it. */
+/** A prop the import can turn into a Doodle prop, as the story's argTypes describe it. */
 export interface StoryArgType {
   name: string
   kind: 'enum' | 'boolean' | 'text'

@@ -120,9 +120,9 @@ describe('addQueuedCard', () => {
   })
 
   it('lets the same sender restart a failed prompt once, then start fresh after completion', async () => {
-    const send = () => actions.addQueuedCard(canvasId, 'Welcome', 'Kevin', ['doop'], [], 'owner')
+    const send = () => actions.addQueuedCard(canvasId, 'Welcome', 'Kevin', ['doodle'], [], 'owner')
     const card = (await send())!
-    const claim = () => actions.takeQueuedCardsFor(canvasId, 'Doop', 'owner')
+    const claim = () => actions.takeQueuedCardsFor(canvasId, 'Doodle', 'owner')
     expect(await claim()).toEqual([card])
     await actions.failCard(canvasId, card.id, 'No changes')
     expect(await claim()).toEqual([])

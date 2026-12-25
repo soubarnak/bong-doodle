@@ -259,9 +259,9 @@ export function mountPublicAssetRoutes(app: express.Express): void {
     }
   })
 
-  /* search_icons' icons from Doop's origin (server/iconProxy.ts) */
+  /* search_icons' icons from Doodle's origin (server/iconProxy.ts) */
   app.get('/icons/iconify/:prefix/:file', (req, res) => void serveIcon(req, res))
-  /* search_images' photos from Doop's origin (server/photoProxy.ts) */
+  /* search_images' photos from Doodle's origin (server/photoProxy.ts) */
   app.get('/photos/pexels/:file', (req, res) => void servePhoto(req, res))
 
   /* ------------------------------------------------------------------ */

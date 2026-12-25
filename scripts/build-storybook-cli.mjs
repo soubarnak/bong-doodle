@@ -2,7 +2,7 @@ import { build } from 'esbuild'
 import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
-/* The Storybook CLI (cli/doop-storybook.ts) as one file Doop serves at /cli/doop-storybook.mjs,
+/* The Storybook CLI (cli/doop-storybook.ts) as one file Doodle serves at /cli/doop-storybook.mjs,
    for a Storybook only the developer's machine reaches. Spec: .context/specs/storybook-import.md. */
 const out = new URL('../public/cli/', import.meta.url)
 await mkdir(out, { recursive: true })

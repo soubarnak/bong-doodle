@@ -8,7 +8,7 @@ import { normalizePath, type Plugin } from 'vite'
  * as a string (`import FRAME_RUNTIME from 'virtual:frame-runtime'`), which
  * `FRAME_BOOTSTRAP` inlines into every frame's `srcdoc`. A frame is a
  * sandboxed iframe without `allow-same-origin`, so the script stays inline:
- * loaded from Doop's origin it would need its own CSP, caching and desktop
+ * loaded from Doodle's origin it would need its own CSP, caching and desktop
  * shell rules.
  *
  * esbuild bundles `main.ts` and everything it imports into one IIFE: every

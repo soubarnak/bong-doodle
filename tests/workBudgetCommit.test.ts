@@ -138,7 +138,7 @@ rest.of = (canvasId, html) =>
   })
 
 const actor = { name: 'Tester', kind: 'user', color: '#000', clientId: 'x' } as unknown as Actor
-const agent = actions.resolveActor({ name: 'Doop', kind: 'agent' })
+const agent = actions.resolveActor({ name: 'Doodle', kind: 'agent' })
 
 const doc = (body: string, css = '') =>
   `<!doctype html><html><head><style>${css}</style></head><body>${body}</body></html>`

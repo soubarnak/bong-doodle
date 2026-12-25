@@ -15,7 +15,7 @@ import {
 import { posthog } from '@/lib/posthog'
 import { useT } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
-import { DoopMark } from './Logo'
+import { DoodleMark } from './Logo'
 
 /* The suggestion to use a native app instead of the browser: a card at the
    foot of the rail on a computer (the desktop app), and a sheet from the
@@ -29,16 +29,16 @@ function track(event: 'native_app_promo_clicked' | 'native_app_promo_dismissed',
   posthog.capture(event, { platform, surface: platform === 'ios' ? 'sheet' : 'rail_card' })
 }
 
-/** The agents that design in Doop, either side of its tile. */
+/** The agents that design in Doodle, either side of its tile. */
 const AGENTS_LEFT: AppIconBrand[] = ['cursor', 'claude-code']
 const AGENTS_RIGHT: AppIconBrand[] = ['claude', 'codex']
 
 /** The wave's bar heights: the home hero's swell, shortened to fit a card,
- *  its crest under the Doop tile. */
+ *  its crest under the Doodle tile. */
 const WAVE = [30, 38, 34, 48, 44, 60, 72, 88, 100, 92, 78, 64, 52, 40, 46, 34]
 
-/** Doop's app tile, drawn so it stays crisp at any size. */
-function DoopTile({ size }: { size: number }) {
+/** Doodle's app tile, drawn so it stays crisp at any size. */
+function DoodleTile({ size }: { size: number }) {
   return (
     <span
       className="grid flex-none place-items-center shadow-pop"
@@ -46,13 +46,13 @@ function DoopTile({ size }: { size: number }) {
       style={{ width: size, height: size, borderRadius: '23%', background: '#1d1c1a' }}
     >
       <span style={{ width: size * 0.46, height: size * 0.6 }}>
-        <DoopMark size="fill" color="#e9e7e2" className="block" />
+        <DoodleMark size="fill" color="#e9e7e2" className="block" />
       </span>
     </span>
   )
 }
 
-/** The home hero's gradient wave, held still, behind Doop and the agents
+/** The home hero's gradient wave, held still, behind Doodle and the agents
  *  that work in it. The row bleeds off both sides, faded where it leaves. */
 function AppHero({ size }: { size: 'card' | 'sheet' }) {
   const tile = size === 'card' ? 60 : 76
@@ -73,7 +73,7 @@ function AppHero({ size }: { size: 'card' | 'sheet' }) {
         {AGENTS_LEFT.map((brand) => (
           <AppIcon key={brand} brand={brand} size={agent} />
         ))}
-        <DoopTile size={tile} />
+        <DoodleTile size={tile} />
         {AGENTS_RIGHT.map((brand) => (
           <AppIcon key={brand} brand={brand} size={agent} />
         ))}

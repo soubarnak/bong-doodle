@@ -21,7 +21,7 @@ import { store } from './store.ts'
 
 export interface PatchedFrame {
   prepared: PreparedHtml
-  /** the document, when it shows icons Doop serves its copies of */
+  /** the document, when it shows icons Doodle serves its copies of */
   icons?: string
 }
 

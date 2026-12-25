@@ -1,3 +1,4 @@
+import { FORMER_AGENT_MENTION, currentAgentName, currentRoleId } from './formerNames.ts'
 import { optionalJobWorkers } from './optionalExtensions.ts'
 import { STORYBOOK_WORKER } from './storybookSource.ts'
 
@@ -32,13 +33,13 @@ export type Roster = readonly AgentRole[]
 
 export const AGENT_ROLES: AgentRole[] = [
   {
-    id: 'doop',
-    name: 'Doop',
+    id: 'doodle',
+    name: 'Doodle',
     color: '#E8432E',
     blurb: 'Generalist designer — makes the thing',
     brief:
       'You are the generalist designer. You originate work: new frames, layouts, full redesigns, and any change that does not belong to a specialist. Build the deliverable the card asks for, complete and presentable.',
-    aliases: ['design', 'designer'],
+    aliases: ['design', 'designer', FORMER_AGENT_MENTION],
   },
   {
     id: 'ux',
@@ -90,8 +91,8 @@ export const AGENT_ROLES: AgentRole[] = [
   },
 ]
 
-export const DEFAULT_ROLE_ID = 'doop'
-export const DEFAULT_ROLE_NAME = 'Doop'
+export const DEFAULT_ROLE_ID = 'doodle'
+export const DEFAULT_ROLE_NAME = 'Doodle'
 
 /** The built-in team plus a canvas's custom agents. */
 export function rosterWith(custom: readonly AgentRole[] | undefined): Roster {
@@ -99,12 +100,14 @@ export function rosterWith(custom: readonly AgentRole[] | undefined): Roster {
 }
 
 export function roleById(id: string | undefined, roster: Roster): AgentRole | undefined {
-  return id ? roster.find((r) => r.id === id) : undefined
+  if (!id) return undefined
+  const current = currentRoleId(id)
+  return roster.find((r) => r.id === current)
 }
 
 /** The role an agent name belongs to — undefined for outside agents (MCP). */
 export function roleByAgentName(name: string | undefined, roster: Roster): AgentRole | undefined {
-  const key = name?.toLowerCase()
+  const key = currentAgentName(name)?.toLowerCase()
   return key ? roster.find((r) => r.name.toLowerCase() === key) : undefined
 }
 
@@ -119,13 +122,13 @@ export function normalizePipeline(ids: unknown, roster: Roster): string[] {
   const list = Array.isArray(ids) ? ids : []
   const out: string[] = []
   for (const raw of list) {
-    const id = String(raw)
-    if (roleById(id, roster) && !out.includes(id)) out.push(id)
+    const id = roleById(String(raw), roster)?.id
+    if (id && !out.includes(id)) out.push(id)
   }
   return out.length > 0 ? out.slice(0, roster.length) : [DEFAULT_ROLE_ID]
 }
 
-/** Every spelling that addresses a role in a comment: @doop, @UXLead, @ux…
+/** Every spelling that addresses a role in a comment: @doodle, @UXLead, @ux…
  *  A custom agent answers to its handle alone. */
 export function mentionsFor(role: AgentRole): string[] {
   if (role.custom) return [role.id]

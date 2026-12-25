@@ -62,7 +62,7 @@ export const automations = {
   examplePosthogWeeklyBlurb: 'Read a page’s PostHog insights every Monday, then draft what the numbers ask for.',
 
   /* agent roles' one-liners */
-  roleBlurbDoop: 'Generalist designer — makes the thing',
+  roleBlurbDoodle: 'Generalist designer — makes the thing',
   roleBlurbUx: 'Flow, hierarchy, states, affordances',
   roleBlurbCopy: 'Headlines, microcopy, labels, CTAs',
   roleBlurbBrand: 'Palette, type, logo, tone of voice',
@@ -270,7 +270,8 @@ export const automations = {
   /* Slack */
   slackWorkspace: 'Slack workspace',
   slackPitch: 'Mention @bong-doodle with a design brief',
-  slackFootnote: 'Anyone in the workspace can mention @bong-doodle; every run spends your model account or task allowance',
+  slackFootnote:
+    'Anyone in the workspace can mention @bong-doodle; every run spends your model account or task allowance',
   slackNeedsApp: 'Needs a Slack app configured by this server’s administrator',
   installSlack: 'Install Doodle in Slack',
   slackDisconnectCopy:

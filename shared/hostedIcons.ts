@@ -1,8 +1,8 @@
 /**
- * Iconify hotlinks pointed at Doop's copies of the icons (server/iconProxy.ts serves them at
+ * Iconify hotlinks pointed at Doodle's copies of the icons (server/iconProxy.ts serves them at
  * `<origin>/icons/iconify/<prefix>/<name>.svg`). Viewers' browsers loading a canvas full of
  * hotlinked icons burst api.iconify.design, which answers with 429 and leaves icons blank until
- * a reload, so every frame write saves the Doop form, and component templates are read in it.
+ * a reload, so every frame write saves the Doodle form, and component templates are read in it.
  */
 
 /* the slash form and Iconify's colon form (`mdi:home.svg`); a query stays as written */

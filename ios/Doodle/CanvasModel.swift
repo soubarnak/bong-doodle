@@ -6,7 +6,7 @@ import os
 @MainActor
 final class CanvasModel: ObservableObject {
     let id: String
-    let client: DoopClient
+    let client: DoodleClient
     @Published var canvas: CanvasDocument? {
         didSet {
             // Full frame events and reconnect snapshots can still contain the
@@ -191,7 +191,7 @@ final class CanvasModel: ObservableObject {
     private var pendingMoves = PendingFrameMoves()
     private let connectionLog = Logger(subsystem: "design.doop.ios", category: "canvas.connection")
 
-    init(id: String, client: DoopClient, userID: String? = nil) {
+    init(id: String, client: DoodleClient, userID: String? = nil) {
         self.id = id
         self.client = client
         let key = userID.map { "canvasViews:\(client.server.origin.absoluteString):\($0):\(id)" }

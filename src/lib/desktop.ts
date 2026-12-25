@@ -1,4 +1,4 @@
-/* Doop in the desktop shell (desktop/src-tauri). The shell is one webview
+/* Doodle in the desktop shell (desktop/src-tauri). The shell is one webview
    with an overlay title bar (on Windows, a frame the page draws:
    windowFrame.ts); canvases open Figma-style in a tab strip the
    web app draws itself (src/components/DesktopTabs.tsx). Tabs are ordinary

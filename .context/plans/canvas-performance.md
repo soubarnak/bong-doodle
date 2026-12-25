@@ -28,7 +28,7 @@ their pull requests are worked out when the step starts, against the new baselin
      and server, on free ports and a throwaway database, never `data/pg`.
    - **The browser:** a real Chrome window, not headless, with frames out of process as Chrome, Edge and the desktop
      apps run them (puppeteer's defaults put them in process, which changes the numbers completely).
-   - **Canvases:** a copy of the sample canvas (read through the Doop MCP, its images and fonts served
+   - **Canvases:** a copy of the sample canvas (read through the Doodle MCP, its images and fonts served
      locally so no run touches the network); 60 synthetic frames on one page; 400 synthetic frames on one page. The
      synthetic frames are landing pages, cards and phone screens with photos, made by a generator; the generator is
      committed, not its output. The copy of the sample canvas weighs about 18 MB with its images and fonts, so it is not
@@ -46,7 +46,7 @@ their pull requests are worked out when the step starts, against the new baselin
    - **Output:** one Markdown table, median and range per row and build, with rows outside `main`'s range marked,
      and a warning when the machine was busy during a run.
    - **Baseline:** the first full run on `main`, kept in this file below the steps.
-2. **Work Doop does for nothing.** Camera steps and drags that restyle, lay out or re-render more than what changed:
+2. **Work Doodle does for nothing.** Camera steps and drags that restyle, lay out or re-render more than what changed:
    the `--zoom` chrome of every frame, layout reads that force a synchronous restyle, store subscriptions that
    re-render every frame on any change (audit Q52), whole-canvas walks in menus and panels. Many small, independent
    fixes; the lowest risk and the easiest to review, so they come first. Risk: chrome that stops following the

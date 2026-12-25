@@ -9,7 +9,7 @@ import okio.ByteString
 import org.json.JSONObject
 import java.util.UUID
 
-class CanvasModel(val id:String,val client:DoopClient,private val userName:String,parent:CoroutineScope) {
+class CanvasModel(val id:String,val client:DoodleClient,private val userName:String,parent:CoroutineScope) {
     private val scope=CoroutineScope(parent.coroutineContext+SupervisorJob(parent.coroutineContext[Job]))
     var board by mutableStateOf<Board?>(null);private set
     var tasks by mutableStateOf<List<JSONObject>>(emptyList());private set

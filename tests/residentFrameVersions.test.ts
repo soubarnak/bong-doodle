@@ -76,7 +76,7 @@ beforeEach(async () => {
   await execTool(call('update_frame', { frame_id: frameId, width: 1280 }), canvasId, agent(), newRunState())
 })
 
-describe('the Doop Agent goes back to an earlier version of a frame', () => {
+describe('the Doodle Agent goes back to an earlier version of a frame', () => {
   it('lists the design its redesign replaced, by whom, without the HTML', async () => {
     const listed = await listVersions()
     expect(listed.frame).toMatchObject({ id: frameId, name: 'Home' })

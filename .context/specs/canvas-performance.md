@@ -17,7 +17,7 @@ canvases, Chrome on Windows, frames out of process as users get them):
 
 The diagnosis then found three kinds of cause:
 
-1. **Work Doop does for nothing.** Every camera step restyles the chrome of every frame (titles, outlines, badges
+1. **Work Doodle does for nothing.** Every camera step restyles the chrome of every frame (titles, outlines, badges
    that read `--zoom`) and forces a synchronous layout by reading the stage's size; a drag updates the store in a
    way that re-renders everything that reads the canvas.
 2. **The camera.** Each zoom step changes the scale of every live iframe, and 250 ms after a zoom the world's CSS
@@ -51,7 +51,7 @@ nothing worse, and is worth the code it adds.
 
 ## Scope
 
-- **In:** the work Doop does for nothing on camera steps and drags (including frames re-rendering together, audit
+- **In:** the work Doodle does for nothing on camera steps and drags (including frames re-rendering together, audit
   item Q52), the camera, the cost of off-screen frames, how fast a canvas opens in the browser, and the browser's
   memory.
 - **Browsers:** measured and optimised on Chromium: Chrome and Edge on the web, the Windows app (WebView2) and the

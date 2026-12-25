@@ -5,7 +5,7 @@ import type { Context, Outcome } from './context.ts'
 import { CliError, EXIT, usage } from './errors.ts'
 
 /**
- * `doop asset upload`: a file on this machine, or a public URL, into Doop's asset store. Frames
+ * `doop asset upload`: a file on this machine, or a public URL, into Doodle's asset store. Frames
  * carry markup and never files, so an image goes up first and the frame references the URL that
  * comes back. A local file takes the server's one-time upload ticket, which this fills itself.
  */

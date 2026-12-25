@@ -1,5 +1,5 @@
 import Foundation
-import DoopCore
+import DoodleCore
 
 @main
 struct ServerAddressChecks {
@@ -68,7 +68,7 @@ struct ServerAddressChecks {
         checkTrue(FileManager.default.fileExists(atPath: second.deletingLastPathComponent().path))
         for name in ["", ".", "..", "\n"] {
             let url = try storage.destination(suggestedFilename: name)
-            checkEqual(url.lastPathComponent, "Doop export")
+            checkEqual(url.lastPathComponent, "Doodle export")
         }
         let outside = root.appendingPathComponent("keep.txt")
         try Data("keep".utf8).write(to: outside)
@@ -140,7 +140,7 @@ struct ServerAddressChecks {
     }
 
     func testContextPeople() throws {
-        let user = try JSONDecoder().decode(DoopUser.self, from: Data(#"{"id":"self","name":"Alex","email":"alex@example.com"}"#.utf8))
+        let user = try JSONDecoder().decode(DoodleUser.self, from: Data(#"{"id":"self","name":"Alex","email":"alex@example.com"}"#.utf8))
         let presences = try JSONDecoder().decode([CanvasPresence].self, from: Data(#"[{"clientId":"self-tab","userId":"self","name":"Alex","color":"red","kind":"user"},{"clientId":"other-tab","userId":"other","name":"Alex","color":"blue","kind":"user"},{"clientId":"other-tab-2","userId":"other","name":"Alex","color":"blue","kind":"user"},{"clientId":"legacy","name":"Alex","color":"green","kind":"user"},{"clientId":"legacy","name":"Alex","color":"green","kind":"user"},{"clientId":"agent","name":"Alex","color":"orange","kind":"agent"}]"#.utf8))
         let people = PromptContextReference.people(currentUser: user, presences: presences)
         checkEqual(people.map(\.sourceID), ["self", "other", "client:legacy"])

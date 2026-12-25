@@ -1,6 +1,6 @@
-# Doop Individual Contributor License Agreement
+# Doodle Individual Contributor License Agreement
 
-Thank you for your interest in contributing to Doop ("the Project"), maintained
+Thank you for your interest in contributing to Doodle ("the Project"), maintained
 by Kevin Goedecke ("the Maintainer").
 
 By signing this Contributor License Agreement (CLA) — via the automated check

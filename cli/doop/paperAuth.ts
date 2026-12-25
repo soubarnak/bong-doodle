@@ -10,8 +10,8 @@ import { credentialsPath } from './project.ts'
  * register themselves (RFC 7591) and has the device grant (RFC 8628), so the CLI registers once
  * per sign-in, prints a code and a link, and polls until the person approves in any browser:
  * nothing has to reach this machine, which may be one they are only connected to. The tokens
- * are kept in `paper.json` beside the Doop credentials (0600) and refreshed when they run out.
- * They are Paper's and go to Paper alone, never to a Doop server.
+ * are kept in `paper.json` beside the Doodle credentials (0600) and refreshed when they run out.
+ * They are Paper's and go to Paper alone, never to a Doodle server.
  */
 
 const PAPER_REMOTE = 'https://mcp.paper.design'
@@ -140,7 +140,7 @@ export async function paperLogin(env: NodeJS.ProcessEnv, say: (line: string) => 
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      client_name: 'Doop CLI',
+      client_name: 'Doodle CLI',
       redirect_uris: ['http://127.0.0.1/callback'],
       grant_types: ['refresh_token', DEVICE_GRANT],
       response_types: ['code'],

@@ -34,7 +34,7 @@ export function mcpOAuthPlugins() {
   return [
     /* signs id tokens (the old plugin signed them with a key it threw away). The issuer stays
        the public origin, as discovery always named it, not better-auth's /api/auth base. The
-       plugin's own session-token header and endpoint are not Doop's: the header is off here and
+       plugin's own session-token header and endpoint are not Doodle's: the header is off here and
        GET /api/auth/token is refused in server/routes/auth.ts. */
     jwt({ jwt: { issuer: env.BETTER_AUTH_URL }, disableSettingJwtHeader: true }),
     oauthProvider({
@@ -144,7 +144,7 @@ const MOVED: Record<string, string> = {
  *  /api/auth/callback/<id>. */
 const OLD_SSO_CALLBACK = new RegExp(`^${AUTH}/oauth2/callback/([^/]+)$`)
 
-/** The redirect URI Doop sends an SSO provider: the old one, so no identity provider has to be
+/** The redirect URI Doodle sends an SSO provider: the old one, so no identity provider has to be
  *  reconfigured. `currentAuthPath` routes what comes back to it. */
 export function ssoRedirectUri(providerId: string): string {
   return `${env.BETTER_AUTH_URL}${AUTH}/oauth2/callback/${providerId}`
@@ -264,9 +264,9 @@ async function registeredAuthMethod(clientId: string | null): Promise<string | n
 
 /** A registration as the provider accepts it. The old endpoint stored nothing of the `scope`
  *  or `response_types` a client registered with and so took any; the provider refuses a
- *  registration naming a scope Doop does not offer (some clients name their own, such as `mcp`)
+ *  registration naming a scope Doodle does not offer (some clients name their own, such as `mcp`)
  *  or a response type other than `code`, so those are dropped here. What a client can then do
- *  is unchanged: the code flow, for Doop's scopes. Anything that is not a JSON object goes to
+ *  is unchanged: the code flow, for Doodle's scopes. Anything that is not a JSON object goes to
  *  the provider as it came, to be refused there. */
 export function registrationBody(body: string): string {
   let parsed: unknown
@@ -322,11 +322,11 @@ function withoutResource(search: string): string {
  * - an old path becomes the current one (`currentAuthPath`);
  * - the `resource` parameter (RFC 8707) is dropped from authorize and token requests. The old
  *   provider ignored it. The new one would refuse any value it has no record of, which is
- *   whichever origin a client reached Doop by, and would answer a known one with a signed JWT
+ *   whichever origin a client reached Doodle by, and would answer a known one with a signed JWT
  *   access token, which a disconnect could not take back before it expired;
  * - a token request sent as JSON becomes the form the provider reads, with its client
  *   credentials presented the way the client is registered (`presentClientCredentials`);
- * - a registration loses the scopes Doop does not offer (`registrationBody`);
+ * - a registration loses the scopes Doodle does not offer (`registrationBody`);
  * - the old SSO start names its provider the way the social sign-in does (`ssoStartBody`).
  *
  * Throws `OAuthRequestError` for a token or registration request it cannot read.

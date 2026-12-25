@@ -98,7 +98,7 @@ to agents. `posthogIntegration.server.test.ts` covers manual runs and missing co
 
 ## Limits
 
-- Doop links to recordings in PostHog. It does not play or store recordings.
+- Doodle links to recordings in PostHog. It does not play or store recordings.
 - The integration uses personal API keys and reads data. It cannot change experiments or feature flags.
 - The API client rejects redirects and limits each decoded response to 4 MiB.
 

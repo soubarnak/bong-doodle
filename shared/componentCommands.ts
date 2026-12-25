@@ -570,7 +570,7 @@ export function checkCapacity(store: ComponentCommandStore) {
     fail(`a canvas holds at most ${MAX_COMPONENTS} components`)
 }
 
-/** An element named by its data-doop-id, whatever wrote it (Doop stamps six characters, an
+/** An element named by its data-doop-id, whatever wrote it (Doodle stamps six characters, an
  *  agent may write "me3-tabbar"), else by an element path (`body > main > section:nth-of-type(2)`). */
 function findElement(doc: Tree.Document, element: string): Element | undefined {
   const stack: Tree.ChildNode[] = [...doc.childNodes]

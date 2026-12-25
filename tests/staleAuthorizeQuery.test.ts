@@ -41,7 +41,7 @@ const signInBody = () => calls.find((call) => call.url.includes('/sign-in/email'
 
 it('signs a spent authorize request again before it signs in', async () => {
   history.replaceState(null, '', `/auth?${signedAt(Date.now() - 11 * 60_000, 'spent')}`)
-  await authClient.signIn.email({ email: 'a@doop.test', password: 'password12345' })
+  await authClient.signIn.email({ email: 'a@doodle.test', password: 'password12345' })
 
   const resigned = calls.find((call) => call.url.includes('/api/auth/oauth2/authorize'))
   expect(resigned, 'the request goes back into the authorize endpoint').toBeDefined()
@@ -52,7 +52,7 @@ it('signs a spent authorize request again before it signs in', async () => {
 
 it('leaves a request that is still good alone', async () => {
   history.replaceState(null, '', `/auth?${signedAt(Date.now() - 60_000, 'good')}`)
-  await authClient.signIn.email({ email: 'a@doop.test', password: 'password12345' })
+  await authClient.signIn.email({ email: 'a@doodle.test', password: 'password12345' })
 
   expect(calls.some((call) => call.url.includes('/api/auth/oauth2/authorize'))).toBe(false)
   expect(new URLSearchParams(String(signInBody()?.oauth_query)).get('sig')).toBe('good')
@@ -60,7 +60,7 @@ it('leaves a request that is still good alone', async () => {
 
 it('signs in as before from a page that holds no authorize request', async () => {
   history.replaceState(null, '', '/auth')
-  await authClient.signIn.email({ email: 'a@doop.test', password: 'password12345' })
+  await authClient.signIn.email({ email: 'a@doodle.test', password: 'password12345' })
 
   expect(calls).toHaveLength(1)
   expect(signInBody()).not.toHaveProperty('oauth_query')

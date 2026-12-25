@@ -353,7 +353,7 @@ export async function fetchRemote(rawUrl: string, maxBytes: number = MAX_ASSET_B
   for (let hop = 0; hop < 4; hop++) {
     const res = await fetchPinnedPublicUrl(url, {
       redirect: 'manual',
-      headers: { accept: 'image/*,*/*;q=0.8', 'user-agent': 'DoopAssets/1.0' },
+      headers: { accept: 'image/*,*/*;q=0.8', 'user-agent': 'DoodleAssets/1.0' },
       signal: AbortSignal.timeout(20_000),
     })
     if (res.status >= 300 && res.status < 400) {

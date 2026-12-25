@@ -48,13 +48,13 @@ private val specialists=listOf("ux" to "UX Lead","copy" to "Copywriter","brand" 
     fun runAction(block:suspend ()->Unit) {if(actionBusy) return;actionBusy=true;scope.launch {try {block()} catch(e:CancellationException) {throw e} catch(e:Exception) {model.error=e.message} finally {actionBusy=false}}}
     val selection=model.selected
     Scaffold(topBar={TopAppBar(title={Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        DoopLogo(24)
+        DoodleLogo(24)
         Column {
         Text(model.board?.name ?: "Opening canvas…",maxLines=1,overflow=TextOverflow.Ellipsis,fontSize=14.sp,fontWeight=FontWeight.Medium)
         Text(if(model.connected) "Live · ${model.presences.size+1} present" else if(model.connecting) "Connecting…" else "Offline",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-    }}},navigationIcon={Tool("Back to library",DoopIcons.ArrowBack) {app.closeBoard();app.action {app.reload()}}},actions={
-        Tool("Pages",DoopIcons.Layers) {panel="pages"}
-        Box {Tool("Canvas menu",DoopIcons.MoreVert) {menu=true};DropdownMenu(menu,{menu=false}) {
+    }}},navigationIcon={Tool("Back to library",DoodleIcons.ArrowBack) {app.closeBoard();app.action {app.reload()}}},actions={
+        Tool("Pages",DoodleIcons.Layers) {panel="pages"}
+        Box {Tool("Canvas menu",DoodleIcons.MoreVert) {menu=true};DropdownMenu(menu,{menu=false}) {
             listOf("Frames" to "frames","Comments" to "comments","Agent tasks" to "tasks","People" to "people").forEach { (title,key) -> DropdownMenuItem(text={Text(title)},onClick={panel=key;menu=false}) }
             DropdownMenuItem(text={Text("Paste")},enabled=model.canEdit,onClick={menu=false;runAction {SelectionActions.paste(context,model)}})
             DropdownMenuItem(text={Text("Share canvas link")},onClick={menu=false;SelectionActions.shareText(context,SelectionActions.link(model,null,null))})
@@ -66,17 +66,17 @@ private val specialists=listOf("ux" to "UX Lead","copy" to "Copywriter","brand" 
             if(model.board==null && model.connecting) CircularProgressIndicator(Modifier.align(Alignment.Center))
             if(model.board!=null && model.pageFrames.isEmpty()) Column(Modifier.align(Alignment.Center).padding(bottom=140.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                 Text("An open canvas.",fontFamily=Hanken,fontSize=32.sp)
-                Text("Add a frame, or ask Doop to make something.",fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Add a frame, or ask Doodle to make something.",fontSize=13.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             (model.connectionError ?: model.previewError)?.let { message -> Surface(Modifier.align(Alignment.TopCenter).padding(12.dp),shape=RoundedCornerShape(14.dp),color=MaterialTheme.colorScheme.errorContainer) {
                 Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {Text(message,Modifier.weight(1f),fontSize=12.sp);if(!model.connecting) TextButton(onClick={if(model.connectionError!=null) {model.stop();model.start()} else view.retryPreviews()}) {Text("Retry")}}
             } }
             Surface(Modifier.align(Alignment.TopEnd).padding(top=if(model.connectionError==null && model.previewError==null) 12.dp else 80.dp,end=12.dp),shape=RoundedCornerShape(14.dp),shadowElevation=1.dp,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) {
                 Column {
-                    if(model.canUndo) Tool("Undo",DoopIcons.Undo,model.canUndo) {model.action {model.undo()}}
-                    Tool("Fit canvas",DoopIcons.FitScreen) {view.fit(null)}
-                    Tool("Add frame",DoopIcons.Add,model.canEdit) {model.action {model.addFrame()}}
-                    Tool("Frames",DoopIcons.ViewQuilt) {panel="frames"}
+                    if(model.canUndo) Tool("Undo",DoodleIcons.Undo,model.canUndo) {model.action {model.undo()}}
+                    Tool("Fit canvas",DoodleIcons.FitScreen) {view.fit(null)}
+                    Tool("Add frame",DoodleIcons.Add,model.canEdit) {model.action {model.addFrame()}}
+                    Tool("Frames",DoodleIcons.ViewQuilt) {panel="frames"}
                 }
             }
             Column(Modifier.align(Alignment.BottomCenter).widthIn(max=680.dp).fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -87,35 +87,35 @@ private val specialists=listOf("ux" to "UX Lead","copy" to "Copywriter","brand" 
                             FrameContent.Failed -> "Preview unavailable"
                             else -> "Read-only preview"
                         },Modifier.padding(12.dp))
-                        Tool("Copy selection",DoopIcons.ContentCopy,selection.editableDocument && !actionBusy) {val f=selection!!;val e=model.element;runAction {SelectionActions.copy(context,f,e)}}
-                        Tool("Paste",DoopIcons.ContentPaste,selection.editableDocument && model.canEdit && !actionBusy) {runAction {SelectionActions.paste(context,model)}}
-                        Tool("Duplicate selection",DoopIcons.CopyAll,selection.editableDocument && model.canEdit && !selection.locked && !actionBusy) {
+                        Tool("Copy selection",DoodleIcons.ContentCopy,selection.editableDocument && !actionBusy) {val f=selection!!;val e=model.element;runAction {SelectionActions.copy(context,f,e)}}
+                        Tool("Paste",DoodleIcons.ContentPaste,selection.editableDocument && model.canEdit && !actionBusy) {runAction {SelectionActions.paste(context,model)}}
+                        Tool("Duplicate selection",DoodleIcons.CopyAll,selection.editableDocument && model.canEdit && !selection.locked && !actionBusy) {
                             val f=selection!!;val e=model.element
                             runAction {if(e==null) model.addFrame(f) else model.patchFrame(f,obj("html" to SelectionActions.edit(context,f,e,"duplicate")))}
                         }
-                        Tool("Delete selection",DoopIcons.DeleteOutline,selection.editableDocument && model.canEdit && !selection.locked && !actionBusy) {deleting=selection!! to model.element}
-                        Tool("Export selection",DoopIcons.IosShare,selection.editableDocument && !actionBusy) {panel="export"}
-                        Tool("Frame properties",DoopIcons.Tune,selection.editableDocument) {inspector=selection}
+                        Tool("Delete selection",DoodleIcons.DeleteOutline,selection.editableDocument && model.canEdit && !selection.locked && !actionBusy) {deleting=selection!! to model.element}
+                        Tool("Export selection",DoodleIcons.IosShare,selection.editableDocument && !actionBusy) {panel="export"}
+                        Tool("Frame properties",DoodleIcons.Tune,selection.editableDocument) {inspector=selection}
                     }
                 }
                 Surface(shape=RoundedCornerShape(18.dp),shadowElevation=2.dp,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outline)) {Column(Modifier.padding(horizontal=10.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                    if(selection!=null && scoped) InputChip(selected=true,onClick={view.fit(selection)},label={Text(model.element?.label ?: selection.name,maxLines=1,overflow=TextOverflow.Ellipsis)},trailingIcon={IconButton(onClick={scoped=false},Modifier.size(28.dp)) {Icon(DoopIcons.Close,"Ask about the whole canvas",Modifier.size(16.dp))}})
+                    if(selection!=null && scoped) InputChip(selected=true,onClick={view.fit(selection)},label={Text(model.element?.label ?: selection.name,maxLines=1,overflow=TextOverflow.Ellipsis)},trailingIcon={IconButton(onClick={scoped=false},Modifier.size(28.dp)) {Icon(DoodleIcons.Close,"Ask about the whole canvas",Modifier.size(16.dp))}})
                     if(references.isNotEmpty() || assignment!=null) Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        assignment?.let { a -> InputChip(selected=true,onClick={assignment=null},label={Text(specialists.find {it.first==a}?.second ?: a)},trailingIcon={Icon(DoopIcons.Close,"Remove agent",Modifier.size(16.dp))}) }
-                        references.forEach { r -> InputChip(selected=true,onClick={references=references-r},label={Text(r.substringBefore(" (id:").removePrefix("- "),maxLines=1)},trailingIcon={Icon(DoopIcons.Close,"Remove reference",Modifier.size(16.dp))}) }
+                        assignment?.let { a -> InputChip(selected=true,onClick={assignment=null},label={Text(specialists.find {it.first==a}?.second ?: a)},trailingIcon={Icon(DoodleIcons.Close,"Remove agent",Modifier.size(16.dp))}) }
+                        references.forEach { r -> InputChip(selected=true,onClick={references=references-r},label={Text(r.substringBefore(" (id:").removePrefix("- "),maxLines=1)},trailingIcon={Icon(DoodleIcons.Close,"Remove reference",Modifier.size(16.dp))}) }
                     }
                     BasicTextField(draft,{draft=it},modifier=Modifier.fillMaxWidth().heightIn(min=40.dp,max=120.dp).padding(horizontal=8.dp,vertical=6.dp).semantics {contentDescription="Prompt"},
-                        textStyle=MaterialTheme.typography.bodyMedium.copy(color=MaterialTheme.colorScheme.onSurface),cursorBrush=SolidColor(DoopBlue),maxLines=4,
+                        textStyle=MaterialTheme.typography.bodyMedium.copy(color=MaterialTheme.colorScheme.onSurface),cursorBrush=SolidColor(DoodleBlue),maxLines=4,
                         decorationBox={inner ->Box {if(draft.isEmpty()) Text("What would you like to make?",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant);inner()}})
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                         IconButton(onClick={panel="context"},modifier=Modifier.size(48.dp).semantics {contentDescription="Add context"}) {Text("@",fontSize=20.sp)}
-                        Tool("Comment",DoopIcons.ChatBubbleOutline) {panel="comments"}
+                        Tool("Comment",DoodleIcons.ChatBubbleOutline) {panel="comments"}
                         Spacer(Modifier.weight(1f))
                         Box {
                             val account=AccountModelSelection.parse(model.modelAccount)
                             val options=account?.options ?: emptyList()
                             val label=account?.label ?: "Auto"
-                            TextButton(onClick={modelMenu=true}) {Text(label,maxLines=1,fontSize=12.sp);Icon(DoopIcons.ExpandMore,null,Modifier.size(16.dp))}
+                            TextButton(onClick={modelMenu=true}) {Text(label,maxLines=1,fontSize=12.sp);Icon(DoodleIcons.ExpandMore,null,Modifier.size(16.dp))}
                             DropdownMenu(modelMenu,{modelMenu=false}) {
                                 options.forEach { option -> DropdownMenuItem(text={Text(option.optString("name"))},onClick={modelMenu=false;model.action {model.chooseModel(account!!.kind,option.getString("id"))}}) }
                                 DropdownMenuItem(text={Text("Connect a model account")},onClick={modelMenu=false;openBrowser(context,model.client.server.origin+"/account")})
@@ -124,7 +124,7 @@ private val specialists=listOf("ux" to "UX Lead","copy" to "Copywriter","brand" 
                         FilledIconButton(onClick={
                             sending=true;val prompt=draft;val refs=references;val agent=assignment;val useScope=scoped
                             scope.launch {try {model.queue(prompt,agent,refs,useScope);if(draft==prompt) draft="";references=emptyList();assignment=null} catch(e:Exception) {model.error=e.message} finally {sending=false}}
-                        },colors=IconButtonDefaults.filledIconButtonColors(containerColor=DoopBlue,contentColor=androidx.compose.ui.graphics.Color.White),enabled=draft.isNotBlank() && model.connected && !sending) {if(sending) CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp) else Icon(DoopIcons.ArrowUpward,"Send prompt",Modifier.size(20.dp))}
+                        },colors=IconButtonDefaults.filledIconButtonColors(containerColor=DoodleBlue,contentColor=androidx.compose.ui.graphics.Color.White),enabled=draft.isNotBlank() && model.connected && !sending) {if(sending) CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp) else Icon(DoodleIcons.ArrowUpward,"Send prompt",Modifier.size(20.dp))}
                     }
                 } }
             }
@@ -136,21 +136,21 @@ private val specialists=listOf("ux" to "UX Lead","copy" to "Copywriter","brand" 
             when(panel) {
                 "frames"->LazyColumn {items(model.pageFrames,key={it.id}) { f ->
                     ListItem(headlineContent={Text(f.name)},supportingContent={Text("${f.width.toInt()} × ${f.height.toInt()}"+(if(f.locked) " · Locked" else "")+(if(f.hidden) " · Hidden" else ""))},modifier=Modifier.clickable {model.select(f.id);view.fit(f);panel=null},
-                        trailingContent={Tool("Properties for ${f.name}",DoopIcons.Tune,f.editableDocument) {inspector=f;panel=null}})
-                };item {TextButton(onClick={model.action {model.addFrame()};panel=null},enabled=model.canEdit) {Icon(DoopIcons.Add,null);Text("Add frame")}}}
-                "pages"->LazyColumn {items(model.pages,key={it.id}) { p -> ListItem(headlineContent={Text(p.name)},supportingContent={Text("${model.board?.frames?.count { model.board!!.pageOf(it)==p.id } ?: 0} frames")},trailingContent={if(model.activePage==p.id) Icon(DoopIcons.Check,null)},modifier=Modifier.clickable {model.selectPage(p.id);panel=null}) }}
+                        trailingContent={Tool("Properties for ${f.name}",DoodleIcons.Tune,f.editableDocument) {inspector=f;panel=null}})
+                };item {TextButton(onClick={model.action {model.addFrame()};panel=null},enabled=model.canEdit) {Icon(DoodleIcons.Add,null);Text("Add frame")}}}
+                "pages"->LazyColumn {items(model.pages,key={it.id}) { p -> ListItem(headlineContent={Text(p.name)},supportingContent={Text("${model.board?.frames?.count { model.board!!.pageOf(it)==p.id } ?: 0} frames")},trailingContent={if(model.activePage==p.id) Icon(DoodleIcons.Check,null)},modifier=Modifier.clickable {model.selectPage(p.id);panel=null}) }}
                 "comments"->CommentsPanel(model)
                 "tasks"->LazyColumn {if(model.tasks.isEmpty()) item {Text("No agent tasks yet. Send a prompt to get started.",Modifier.padding(vertical=24.dp))};items(model.tasks.sortedByDescending {it.optLong("startedAt")},key={it.getString("id")}) { task ->
-                    ListItem(headlineContent={Text(task.optString("agentName","Agent"))},supportingContent={Column {Text(task.optString("status"));task.string("failureReason")?.let {Text(it,color=MaterialTheme.colorScheme.error)};task.optJSONArray("pipeline")?.let {Text("Stage ${task.optInt("stage")+1} of ${it.length()}",fontSize=12.sp)}}},leadingContent={Icon(DoopIcons.AutoAwesome,null)})
+                    ListItem(headlineContent={Text(task.optString("agentName","Agent"))},supportingContent={Column {Text(task.optString("status"));task.string("failureReason")?.let {Text(it,color=MaterialTheme.colorScheme.error)};task.optJSONArray("pipeline")?.let {Text("Stage ${task.optInt("stage")+1} of ${it.length()}",fontSize=12.sp)}}},leadingContent={Icon(DoodleIcons.AutoAwesome,null)})
                 }}
-                "people"->LazyColumn {items(model.presences,key={it.getString("clientId")}) { p ->ListItem(headlineContent={Text(p.optString("name"))},supportingContent={Text(if(p.optString("kind")=="agent") "Agent" else "Collaborator")},leadingContent={Icon(if(p.optString("kind")=="agent") DoopIcons.AutoAwesome else DoopIcons.Person,null)})};item {Text("You are here as ${app.user?.optString("name") ?: "Android"}.",Modifier.padding(16.dp))}}
+                "people"->LazyColumn {items(model.presences,key={it.getString("clientId")}) { p ->ListItem(headlineContent={Text(p.optString("name"))},supportingContent={Text(if(p.optString("kind")=="agent") "Agent" else "Collaborator")},leadingContent={Icon(if(p.optString("kind")=="agent") DoodleIcons.AutoAwesome else DoodleIcons.Person,null)})};item {Text("You are here as ${app.user?.optString("name") ?: "Android"}.",Modifier.padding(16.dp))}}
                 "context"->LazyColumn {
                     fun addReference(kind:String,id:String,name:String) {
                         val ref="- $kind: ${JSONObject.quote(name)} (id: ${JSONObject.quote(id)})"
                         references=(references+ref).distinct();draft=draft.replace(Regex("(^|\\s)@[^\\n]*$"),"$1");panel=null
                     }
                     item {Text("Agents",fontWeight=FontWeight.Bold)}
-                    item {ListItem(headlineContent={Text("Doop · automatic")},modifier=Modifier.clickable {assignment=null;panel=null})}
+                    item {ListItem(headlineContent={Text("Doodle · automatic")},modifier=Modifier.clickable {assignment=null;panel=null})}
                     items(specialists) { (id,name) ->ListItem(headlineContent={Text(name)},modifier=Modifier.clickable {assignment=id;panel=null})}
                     item {HorizontalDivider();Text("People",fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=12.dp))}
                     app.user?.let { u ->item {ListItem(headlineContent={Text(u.optString("name"))},modifier=Modifier.clickable {addReference("person",u.getString("id"),u.optString("name"))})} }
@@ -163,7 +163,7 @@ private val specialists=listOf("ux" to "UX Lead","copy" to "Copywriter","brand" 
                     Text(e?.label ?: f.name)
                     Button(onClick={panel=null;runAction {SelectionActions.export(context,model,f,e,true)}},modifier=Modifier.fillMaxWidth()) {Text("Export PNG")}
                     OutlinedButton(onClick={panel=null;runAction {SelectionActions.export(context,model,f,e,false)}},modifier=Modifier.fillMaxWidth()) {Text("Export HTML")}
-                    OutlinedButton(onClick={context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Doop link",SelectionActions.link(model,f,e)));panel=null},modifier=Modifier.fillMaxWidth()) {Text("Copy selection link")}
+                    OutlinedButton(onClick={context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Doodle link",SelectionActions.link(model,f,e)));panel=null},modifier=Modifier.fillMaxWidth()) {Text("Copy selection link")}
                     Text("Sharing a link keeps the canvas’s existing access settings.",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }}
             }

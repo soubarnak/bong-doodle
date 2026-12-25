@@ -120,7 +120,7 @@ it('answers a desktop whose agents are all off without polling', async () => {
   expect(mocks.poll).not.toHaveBeenCalled()
 })
 
-it('refuses a poll naming an agent Doop does not know', async () => {
+it('refuses a poll naming an agent Doodle does not know', async () => {
   expect((await post('/poll', { deviceId, agents: ['rm'] })).status).toBe(400)
 })
 

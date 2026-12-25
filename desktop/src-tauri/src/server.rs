@@ -1,4 +1,4 @@
-//! Which Doop server the shell opens. Official builds open doop.design (or
+//! Which Doodle server the shell opens. Official builds open doop.design (or
 //! the `DOOP_APP_URL` they were built with); the sign-in screen's server
 //! settings (src/components/ServerSettings.tsx) let a person point the same
 //! build at a self-hosted instance instead, through `server_choose`.
@@ -105,7 +105,7 @@ fn save(app: &AppHandle, url: Option<&str>) -> Result<(), String> {
 }
 
 /// A typed address as the origin it names: `doop.example.com`,
-/// `https://doop.example.com/c/abc` and `HTTPS://Doop.Example.com/` are all
+/// `https://doop.example.com/c/abc` and `HTTPS://Doodle.Example.com/` are all
 /// `https://doop.example.com`. Only a server it is safe to hand the shell's
 /// IPC to: https, or http on this computer (see `secure`).
 pub fn normalize(input: &str) -> Result<String, String> {
@@ -141,7 +141,7 @@ fn secure(url: &Url) -> Result<(), String> {
 fn parse_origin(input: &str) -> Result<Url, String> {
     let input = input.trim();
     if input.is_empty() {
-        return Err("Enter the address of a Doop server.".into());
+        return Err("Enter the address of a Doodle server.".into());
     }
     let with_scheme = if input.contains("://") {
         input.to_string()
@@ -203,7 +203,7 @@ pub fn grant(app: &AppHandle) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
-/// Every Doop server answers this public route, so a typo or another site
+/// Every Doodle server answers this public route, so a typo or another site
 /// is caught before the app restarts onto it. Resolves to the origin that
 /// answered: an address that redirects (http to https, the bare host to
 /// `www.`) is saved and granted as where the pages actually load, and that
@@ -213,7 +213,7 @@ async fn probe(server: &str) -> Result<String, String> {
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     let unreachable =
-        || format!("No Doop server answered at {server}. Check the address and try again.");
+        || format!("No Doodle server answered at {server}. Check the address and try again.");
     let client = reqwest::Client::builder()
         .timeout(PROBE_TIMEOUT)
         .build()
@@ -427,7 +427,7 @@ mod tests {
             "https://doop.example.com"
         );
         assert_eq!(
-            normalize(" HTTPS://Doop.Example.com/c/abc?x=1#y ").unwrap(),
+            normalize(" HTTPS://Doodle.Example.com/c/abc?x=1#y ").unwrap(),
             "https://doop.example.com"
         );
         assert_eq!(
@@ -506,7 +506,7 @@ mod tests {
     fn refuses_a_server_that_is_not_doop() {
         let other = serve(json_response(r#"{"hello":"world"}"#));
         let answered = tauri::async_runtime::block_on(probe(&format!("http://127.0.0.1:{other}")));
-        assert!(answered.unwrap_err().contains("No Doop server answered"));
+        assert!(answered.unwrap_err().contains("No Doodle server answered"));
     }
 
     #[test]

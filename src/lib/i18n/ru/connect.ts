@@ -47,7 +47,8 @@ export const connect: Catalog['connect'] = {
     'Откройте Claude. Название Doodle и адрес сервера уже указаны. Проверьте данные и добавьте коннектор.',
   addToClaude: 'Добавить в Claude',
   claudeWebApproveBody: 'Нажмите Connect у нового коннектора и подтвердите подключение в открывшейся вкладке браузера.',
-  claudeWebPointWithPrompt: 'В новом чате включите Doodle в меню инструментов и отправьте этот текст первым сообщением.',
+  claudeWebPointWithPrompt:
+    'В новом чате включите Doodle в меню инструментов и отправьте этот текст первым сообщением.',
   claudeWebPointNoPrompt: 'В новом чате включите Doodle в меню инструментов и укажите холст.',
   chatgptPublicLede: 'Для доступа ChatGPT к Doodle нужен публичный HTTPS-адрес или защищённый туннель.',
   chatgptReachTitle: 'Откройте доступ к серверу Doodle',
@@ -123,5 +124,5 @@ export const connect: Catalog['connect'] = {
   vibeSetupTitle: 'Откройте нужный сервер Doodle',
   vibeSetupBody:
     'Ссылка неполная или ведёт на другой сервер Doodle. Откройте «Подключить ИИ» в приложении этого сервера или настройте Vibe вручную в браузере.',
-  backToDoop: 'Вернуться в Doodle',
+  backToDoodle: 'Вернуться в Doodle',
 }

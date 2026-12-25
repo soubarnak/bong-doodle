@@ -3,7 +3,7 @@ import { Modal } from '@/components/ui/modal'
 import { RepoAgentGuide, type RepoGuideState } from '@/components/RepoAgentGuide'
 
 /**
- * A GitHub repo import for someone with no Doop Agent plan: first who should
+ * A GitHub repo import for someone with no Doodle Agent plan: first who should
  * build it, then the person's own agent opened with the prompt filled in.
  */
 const meta = { title: 'Flows/Repo import' } satisfies Meta

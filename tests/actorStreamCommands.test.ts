@@ -79,7 +79,7 @@ const { normalizeFrameFields } = await import('../shared/frameFields.ts')
 if (sqliteUnavailable) console.warn(`[skipped] ${sqliteUnavailable}`)
 
 const human: Actor = { name: 'Ada', kind: 'user', color: '#2743ee' }
-const agent: Actor = { name: 'Doop', kind: 'agent', color: '#000' }
+const agent: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
 
 const canvas = store.createCanvas('stream command parity', 'ada')
 const defs = () => store.getComponents(canvas.id)

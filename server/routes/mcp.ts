@@ -61,7 +61,7 @@ export function mountMcpRoutes(app: express.Express): void {
 
   /* OAuth discovery metadata at the root, where MCP clients look for it
      (better-auth serves these under /api/auth; we bridge the web-standard
-     handlers into Express). The provider names its end-session endpoint, which Doop keeps
+     handlers into Express). The provider names its end-session endpoint, which Doodle keeps
      closed (UNUSED_AUTH_PATHS): a document must not send a client to an address that answers
      404, so it is left out. */
   function discoveryDocument(handler: (req: globalThis.Request) => Promise<globalThis.Response>) {

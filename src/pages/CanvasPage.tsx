@@ -14,7 +14,7 @@ import { canHideUi, hideUiHinted } from '../lib/hideUi'
 import { connect, disconnect, sendWs } from '../lib/ws'
 import { api, createCanvasBeside, errorMessage } from '../lib/api'
 import { navigate } from '../lib/navigate'
-import { DoopMark } from '../components/Logo'
+import { DoodleMark } from '../components/Logo'
 import { BarPill, TopBar, TopBarTitle, barPillIconBtn, barPrimaryBtn, barPrimaryCompactBtn } from '../components/TopBar'
 import {
   CanvasActionPills,
@@ -752,7 +752,7 @@ export function CanvasPage({
                   aria-label={t('actions.mainMenu')}
                   title={t('actions.mainMenu')}
                 >
-                  <DoopMark size={14} />
+                  <DoodleMark size={14} />
                 </Button>
               }
             />
@@ -892,7 +892,7 @@ export function CanvasPage({
                       setAgentsOpen(true)
                     }}
                   >
-                    <DoopMark size={12} /> {t('canvas.memorySuggestionReview')}
+                    <DoodleMark size={12} /> {t('canvas.memorySuggestionReview')}
                   </Button>
                   <Button
                     variant="bare"

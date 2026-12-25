@@ -11,6 +11,7 @@ import { AutomationPullError } from './automationPullError.ts'
 import { extensions, type AutomationWatchReading } from './extensions.ts'
 import { canvasesHeld } from './access.ts'
 import { getUserName, isBanned } from './auth.ts'
+import { currentRoleId } from '../shared/formerNames.ts'
 import { normalizePipeline, roleName } from '../shared/agents.ts'
 import { rosterFor } from './customAgents.ts'
 import type { AgentTask } from '../shared/types.ts'
@@ -84,7 +85,7 @@ function toAutomation(row: AutomationRow, last: RunRow | undefined): Automation 
     enabled: row.enabled,
     trigger: row.trigger,
     schedule: row.schedule,
-    steps: row.steps,
+    steps: row.steps.map((s) => (s.type === 'agent' ? { ...s, roles: s.roles.map(currentRoleId) } : s)),
     nextRunAt: row.nextRunAt,
     lastRun: last
       ? {
@@ -479,7 +480,7 @@ async function queueAgent(
   step: Extract<Step, { type: 'agent' }>,
 ) {
   const gate = await allowance.consumeResidentTask(row.ownerId)
-  if (!gate.ok) throw new StepError('no model account connected — the Doop Agent has nothing to run on')
+  if (!gate.ok) throw new StepError('no model account connected — the Doodle Agent has nothing to run on')
   let committed = false
   try {
     const sourceBrief = state.sources.length

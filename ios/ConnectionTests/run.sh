@@ -21,5 +21,5 @@ for ((attempt = 0; attempt < 100; attempt++)); do
   sleep 0.1
 done
 test -s "$test_dir/port"
-swiftc -parse-as-library ios/Doop/Core/*.swift ios/Doop/CanvasModel.swift ios/ConnectionTests/Checks.swift -o "$test_dir/checks"
+swiftc -parse-as-library ios/Doodle/Core/*.swift ios/Doodle/CanvasModel.swift ios/ConnectionTests/Checks.swift -o "$test_dir/checks"
 "$test_dir/checks" "$(cat "$test_dir/port")"

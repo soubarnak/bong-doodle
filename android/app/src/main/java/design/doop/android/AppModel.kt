@@ -10,7 +10,7 @@ import org.json.JSONObject
 
 class AppModel(application: Application): AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("settings",0)
-    var client by mutableStateOf(DoopClient(application, ServerAddress.parse(prefs.getString("server","https://doop.design")!!, BuildConfig.DEBUG)))
+    var client by mutableStateOf(DoodleClient(application, ServerAddress.parse(prefs.getString("server","https://doop.design")!!, BuildConfig.DEBUG)))
         private set
     var user by mutableStateOf<JSONObject?>(null)
     var canvases by mutableStateOf<List<JSONObject>>(emptyList())
@@ -78,7 +78,7 @@ class AppModel(application: Application): AndroidViewModel(application) {
     suspend fun changeServer(text:String) {
         val address=ServerAddress.parse(text,BuildConfig.DEBUG)
         closeBoard();client.close();updateFollowAgents(false)
-        client=DoopClient(getApplication(),address)
+        client=DoodleClient(getApplication(),address)
         prefs.edit().putString("server",address.origin).remove("authChallenge").apply()
         user=null;canvases=emptyList();workspaces=emptyList();providers=JSONObject();settings=false
         restoreNow()
@@ -89,7 +89,7 @@ class AppModel(application: Application): AndroidViewModel(application) {
     }
     private fun clearSession() {
         closeBoard();updateFollowAgents(false);client.cookies.clear();client.close()
-        client=DoopClient(getApplication(),client.server)
+        client=DoodleClient(getApplication(),client.server)
         user=null;canvases=emptyList();workspaces=emptyList();settings=false
     }
     suspend fun hasPassword()=client.list("/api/auth/list-accounts").any { it.optString("providerId")=="credential" }

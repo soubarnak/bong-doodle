@@ -1,15 +1,15 @@
 # Slack agent
 
 Why: the Linear agent proved that "delegate a brief, get a canvas back" is the right shape for
-teams who do not live in Doop. Slack is where most briefs are actually written. Mentioning `@Doop`
+teams who do not live in Doodle. Slack is where most briefs are actually written. Mentioning `@Doodle`
 (or `/doop <brief>`) creates a canvas, runs the resident design agent and posts the result back in
 the thread. User-facing reference: `docs/slack.md`.
 
 ## Scope and ownership
 
 Modeled one-to-one on the Linear agent (`server/linear/`). Per **Slack workspace**: one bot
-installation (`slack_installations`, keyed by `team_id`) owned by the Doop user who installed it,
-and one workspace per Doop user. The installer's model account or resident task allowance pays for
+installation (`slack_installations`, keyed by `team_id`) owned by the Doodle user who installed it,
+and one workspace per Doodle user. The installer's model account or resident task allowance pays for
 every run started from that workspace, whoever typed the mention; the Integrations card says so
 before the redirect. Canvases are private and owned by the installer; the Slack link is not an
 access grant. The core never names Slack: `slackExtension` in `server/extensions.ts` supplies the
@@ -39,11 +39,11 @@ override for tests.
   persisted).
 - `url_verification` → the bare challenge as `text/plain` (Slack enables subscriptions on it).
 - `event_callback` / `app_mention` → `receiveRequest`, unless the message has a `bot_id` or
-  `subtype` or no `user`. `thread_ts ?? ts` is the thread Doop answers in.
+  `subtype` or no `user`. `thread_ts ?? ts` is the thread Doodle answers in.
 - `app_uninstalled` / `tokens_revoked` → `disconnectTeam`.
 - Slash command (form-encoded) → `receiveRequest` keyed `cmd:<trigger_id>`, answered in-band with
-  an in-channel "Doop is on it". An empty brief gets an ephemeral hint and no row.
-- Interactivity payloads are acknowledged and ignored (Doop defines no components).
+  an in-channel "Doodle is on it". An empty brief gets an ephemeral hint and no row.
+- Interactivity payloads are acknowledged and ignored (Doodle defines no components).
 - Every answered response carries `X-Slack-No-Retry: 1`; an unexpected failure drops the header so
   Slack redelivers. A retry that arrives anyway hits the primary key.
   Every payload is Zod-validated; Slack's own error text is never forwarded (`SlackError`).
@@ -63,13 +63,13 @@ The worker (`tickSlack`, every 5 s plus a wake on each webhook) selects in-fligh
 rows plus at most three pending rows per installer (a window function), so one workspace's backlog
 cannot crowd out another's. It mirrors Linear's state machine:
 
-1. Acknowledge once: post "Doop is on it" in the thread (`ack_ts`); a slash command with no thread
+1. Acknowledge once: post "Doodle is on it" in the thread (`ack_ts`); a slash command with no thread
    posts its own channel message and threads under it. `not_in_channel` falls back to the
    `response_url`.
 2. Dispatch under the installation row lock with a cap of three preparing/running sessions per
    installer: `pickModel`, `consumeResidentTask`, then canvas + task + session commit in one
    transaction before `onFeedback`. A failure to start refunds the allowance.
-3. Once running, `chat.update` the acknowledgment with the **Open design in Doop** link (idempotent,
+3. Once running, `chat.update` the acknowledgment with the **Open design in Doodle** link (idempotent,
    so retries never pile up messages).
 4. When the card ends (or an hour passes, or the canvas is gone), post the result: text + canvas
    link, an `image` block pointing at the public `/i/<frameId>.png` of the last surviving frame the
@@ -85,14 +85,14 @@ Follow-ups: a mention in a thread whose earlier session has a `canvas_id` is a f
 exists and belongs to the installer, and queues a second card on it. It spends a run like any other.
 Replies without a mention do nothing. There is no stop signal from Slack.
 
-Disconnect (Doop page, `app_uninstalled`, `tokens_revoked`) takes the same installation lock as
+Disconnect (Doodle page, `app_uninstalled`, `tokens_revoked`) takes the same installation lock as
 dispatch, cancels active rows and their cards, marks everything reported so no stale message is
 sent with a dead token, and deletes the installation.
 
 ## Not done / known limits
 
 - No `files.uploadV2`: the screenshot is an image block pointing at the public frame image, so the
-  Doop host must be reachable by Slack (it already must be for the webhook).
+  Doodle host must be reachable by Slack (it already must be for the webhook).
 - A slash command in a channel without the bot relies on the 30-minute `response_url`.
 - Requester identity is the Slack user id (no `users:read` scope), shown as "Slack member U…" in
   the prompt.

@@ -1,4 +1,4 @@
-//! Register this Doop instance in the configuration shared by Mistral Vibe
+//! Register this Doodle instance in the configuration shared by Mistral Vibe
 //! clients (the Vibe CLI and Vibe Desktop both read ~/.vibe/config.toml).
 //! This only installs the MCP URL; Vibe owns OAuth and its credentials.
 use std::fs;
@@ -30,7 +30,7 @@ fn mcp_url(mut page: Url) -> Result<String, String> {
         || !page.username().is_empty()
         || page.password().is_some()
     {
-        return Err("Open your Doop server before connecting Vibe.".into());
+        return Err("Open your Doodle server before connecting Vibe.".into());
     }
     page.set_path("/mcp");
     page.set_query(None);
@@ -61,7 +61,7 @@ fn server_entry(url: &str) -> Table {
 }
 
 /// Keep an existing OAuth connection intact. A matching entry written by an
-/// older Doop lacked auth entirely; repair that only when it has no declared
+/// older Doodle lacked auth entirely; repair that only when it has no declared
 /// credentials. Explicit static auth, disabled entries and other transports
 /// remain the person's decision rather than being silently overwritten.
 fn ensure_oauth(entry: &mut dyn TableLike, url: &str) -> Result<bool, String> {
@@ -239,7 +239,7 @@ pub async fn vibe_add_mcp(window: WebviewWindow) -> Result<(), String> {
     let url = mcp_url(
         window
             .url()
-            .map_err(|_| "Could not read the current Doop server.")?,
+            .map_err(|_| "Could not read the current Doodle server.")?,
     )?;
     let home = window
         .path()

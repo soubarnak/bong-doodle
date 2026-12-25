@@ -211,7 +211,7 @@ describe('PostHog automations over the API', () => {
       await owner.post('/api/automations', {
         name: 'Bounce watch',
         trigger: { type: 'posthog', url: '', metric: 'bounce', threshold: 50, days: 7 },
-        steps: [{ type: 'agent', title: 'Fix', prompt: 'Fix it', roles: ['doop'], canvasId }],
+        steps: [{ type: 'agent', title: 'Fix', prompt: 'Fix it', roles: ['doodle'], canvasId }],
       })
     ).json()
     expect(automation.nextRunAt).toBeNull()
@@ -228,7 +228,7 @@ describe('PostHog automations over the API', () => {
     ).json()
     const viewerCanvas = await (await viewer.post('/api/canvases', { name: 'Mine' })).json()
     await viewer.patch(`/api/automations/${automation.id}`, {
-      steps: [{ type: 'agent', title: 'Fix', prompt: 'Fix it', roles: ['doop'], canvasId: viewerCanvas.id }],
+      steps: [{ type: 'agent', title: 'Fix', prompt: 'Fix it', roles: ['doodle'], canvasId: viewerCanvas.id }],
     })
     const res = await viewer.post(`/api/automations/${automation.id}/run`, {})
     expect(res.status).toBe(400)

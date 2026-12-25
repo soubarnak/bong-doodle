@@ -143,8 +143,8 @@ describe('get_comments MCP tool', () => {
       text: 'Too small',
       at: 1,
       forAgent: true,
-      targetAgent: 'Doop',
-      claimedBy: 'Doop',
+      targetAgent: 'Doodle',
+      claimedBy: 'Doodle',
       claimedAt: 3,
     })
     const stored = [reply, root]
@@ -284,7 +284,7 @@ describe('get_comments MCP tool', () => {
   })
 
   it('does not claim or resolve anything while reading', async () => {
-    const stored = [comment({ id: 'm1', forAgent: true, targetAgent: 'Doop', text: '@Doop bigger' })]
+    const stored = [comment({ id: 'm1', forAgent: true, targetAgent: 'Doodle', text: '@Doodle bigger' })]
     vi.spyOn(actions, 'comments').mockResolvedValue(stored)
     const takeFeedback = vi.spyOn(actions, 'takeFeedbackFor')
     const takeComments = vi.spyOn(actions, 'takeAgentCommentsFor')

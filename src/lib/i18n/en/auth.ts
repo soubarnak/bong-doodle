@@ -83,7 +83,7 @@ export const auth = {
   desktopSignedIn: "You're signed in.",
   desktopHandoffFailed: 'Could not hand the sign-in over to the Doodle app. Go back to the app and try again.',
   desktopSendingBack: 'Sending you back to the Doodle app… You can close this tab afterwards.',
-  openDoop: 'Open Doodle',
+  openDoodle: 'Open Doodle',
   desktopConnectTitle: 'Back to the Doodle app.',
   desktopConnectBody:
     'Doodle finishes connecting in the app, for the account signed in there. You can close this tab afterwards.',

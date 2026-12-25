@@ -21,7 +21,7 @@ import { inlineDataRefusal } from './inlineData.ts'
 import type { Actor, AgentTask, Frame, RepoScreenRef } from '../shared/types.ts'
 
 /**
- * The GitHub import's runner: the resident Doop agent hands every repo card
+ * The GitHub import's runner: the resident Doodle agent hands every repo card
  * it claims to runRepoCards. A design-system card distills the repo's theme
  * into a pinned canvas guideline; a sketch card reads one screen's source
  * closure from the repo, has the model rewrite it into ONE self-contained
@@ -156,7 +156,7 @@ async function collectClosure(
   return files
 }
 
-const SYSTEM_PROMPT = `You are Doop's senior product designer, reconstructing ONE screen of a product from its repository. You receive the screen's source file with some of its imports, plus a listing of the repository's file tree — and a request_files tool to read any other files.
+const SYSTEM_PROMPT = `You are Doodle's senior product designer, reconstructing ONE screen of a product from its repository. You receive the screen's source file with some of its imports, plus a listing of the repository's file tree — and a request_files tool to read any other files.
 
 INVESTIGATE BEFORE YOU DESIGN. Fidelity to the real product is the whole job, and the two ways reconstructions go wrong are inventing the brand and inventing the copy. Before writing any HTML, make sure you have seen:
 - HOW STYLING IS DONE in this repo: the theme/design-token modules, global stylesheets, tailwind/chakra/styled-components config — whatever defines the real colors, fonts, radii and spacing. If the provided files don't show the brand's actual palette and type, request the files that do.
@@ -241,7 +241,7 @@ export function extractHtml(blocks: { type: string; text?: string }[]): { html: 
   return { html, height }
 }
 
-const DESIGN_SYSTEM_PROMPT = `You are Doop's design-system archaeologist. From the given repository files (theme/token modules, tailwind/framework config, global styles, app shell, package.json), distill the product's ACTUAL design system into a style guide for design agents.
+const DESIGN_SYSTEM_PROMPT = `You are Doodle's design-system archaeologist. From the given repository files (theme/token modules, tailwind/framework config, global styles, app shell, package.json), distill the product's ACTUAL design system into a style guide for design agents.
 
 Output ONLY markdown with these sections:
 - **Palette** — every meaningful color as hex with its role (ground, ink, accent, success…), taken from the code, not invented.
@@ -361,7 +361,7 @@ async function resolveRepoAssets(conn: GithubConnection, html: string, pathSet: 
     try {
       const asset = await createAsset(await fetchRepoBinary(conn, p), {
         canvasId: conn.canvasId,
-        uploadedBy: 'Doop',
+        uploadedBy: 'Doodle',
       })
       urls.set(p, `${ORIGIN}/a/${asset.id}.${asset.ext}`)
     } catch (err) {
@@ -435,7 +435,7 @@ function failureReason(err: unknown): string {
   if (err instanceof ModelUnavailableError)
     return 'The chosen model is not available on the connected account yet. Pick another model in Settings, then retry.'
   const message = err instanceof Error ? err.message : 'unknown error'
-  return `Doop could not finish this: ${message.slice(0, 200)}. Retry when you are ready.`
+  return `Doodle could not finish this: ${message.slice(0, 200)}. Retry when you are ready.`
 }
 
 /** A billing/auth failure is account-wide — one card proving it is enough;
@@ -670,7 +670,7 @@ async function sketchScreen(
     actor,
   )
 
-  /* Doop's own doctrine: never ship without looking. Render the draft,
+  /* Doodle's own doctrine: never ship without looking. Render the draft,
      show the model its own output, and let it fix what is visibly
      wrong — the single biggest quality lever short of executing the
      app. Draft stays on the canvas while the fix round runs. */
@@ -916,7 +916,7 @@ const HARNESS_TOOLS: Anthropic.Tool[] = [
   },
 ]
 
-const HARNESS_SYSTEM = `You are Doop's designer, importing a product into a Doop canvas from its GitHub repository. Fidelity to the real product is the whole job: never invent the brand or the copy. For every card, investigate with read_repo_files first (styling: theme and token modules, global CSS, tailwind config; copy: locale and content files; shared layout like nav and footer), then deliver it with finish_repo_card. Do the design-system card first; follow what it found in every screen. Each screen is ONE self-contained HTML document with real inline CSS, no <script>, ending with <!-- doop-height: N -->. Finish every card, or fail it with a reason.`
+const HARNESS_SYSTEM = `You are Doodle's designer, importing a product into a Doodle canvas from its GitHub repository. Fidelity to the real product is the whole job: never invent the brand or the copy. For every card, investigate with read_repo_files first (styling: theme and token modules, global CSS, tailwind config; copy: locale and content files; shared layout like nav and footer), then deliver it with finish_repo_card. Do the design-system card first; follow what it found in every screen. Each screen is ONE self-contained HTML document with real inline CSS, no <script>, ending with <!-- doop-height: N -->. Finish every card, or fail it with a reason.`
 
 /**
  * Repo cards on a connection that runs whole agent sessions (the Claude Plan
@@ -1033,7 +1033,7 @@ async function runRepoCardsOnHarness(
   }
   const reason = result.success
     ? 'Your Claude Plan finished its run without delivering this card. Retry when you are ready.'
-    : result.fromDoop
+    : result.fromDoodle
       ? result.text
       : `Your Claude Plan stopped: ${result.text.slice(0, 200)}. Retry when you are ready.`
   for (const card of open.values())

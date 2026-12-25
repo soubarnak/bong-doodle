@@ -52,7 +52,7 @@ describe('agent tasks, read when a canvas opens', () => {
       `insert into tasks (id, canvas_id, agent_name, color, status, started_at)
         values ('open-status', '${canvasId}', 'Claude', '#000', 'Drawing', ${OLD * 2})`,
       `insert into feedback (id, task_id, canvas_id, agent_name, from_name, text, at, delivered_at, claimed_by, claimed_by_resident)
-        values ('taken', 'open-status', '${canvasId}', 'Doop', 'Owner', 'Bluer', ${OLD * 2}, ${OLD * 2}, 'Doop', true)`,
+        values ('taken', 'open-status', '${canvasId}', 'Doodle', 'Owner', 'Bluer', ${OLD * 2}, ${OLD * 2}, 'Doodle', true)`,
     ])
       await first.sql(statement)
     await first.stop({ keepData: true })

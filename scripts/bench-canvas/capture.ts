@@ -2,7 +2,7 @@
    (Settings → Agent keys) in DOOP_AGENT_KEY: copies a real canvas into the bench's fixtures, read only, over MCP.
 
    Every frame is read with its components written out (get_frame expand_components), so the copy renders as
-   the original without its components or tokens. The blocks Doop manages (tokens, fonts, web fonts) become plain
+   the original without its components or tokens. The blocks Doodle manages (tokens, fonts, web fonts) become plain
    ones, so the bench's server keeps them as they are. Every image, font and stylesheet a frame loads is
    downloaded into the fixture's assets/ and named `{{assets}}/<file>`, which the seed points at the bench's
    asset server: no run touches the network. Links people would click (<a href>) are left alone. */
@@ -136,7 +136,7 @@ async function rewrite(text: string, base?: URL): Promise<string> {
   return out
 }
 
-/** Doop's managed blocks as plain ones: the copy keeps what the original rendered. The copy has no components, so
+/** Doodle's managed blocks as plain ones: the copy keeps what the original rendered. The copy has no components, so
  *  the server would drop their stylesheets, links and scripts if they kept their marks. */
 function unmanaged(html: string): string {
   return html.replace(

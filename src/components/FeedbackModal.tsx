@@ -7,7 +7,7 @@ import { Button } from './ui/button'
 import { Modal, ModalActions, ModalLede, ModalTitle } from './ui/modal'
 import { Textarea } from './ui/textarea'
 
-/** A short note to the Doop team: one field, sent as an email. */
+/** A short note to the Doodle team: one field, sent as an email. */
 function FeedbackModal({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)

@@ -1,14 +1,14 @@
 /**
- * doop-storybook: a Storybook only this machine reaches (localhost, behind a VPN) into Doop
+ * doop-storybook: a Storybook only this machine reaches (localhost, behind a VPN) into Doodle
  * components. It renders the stories here, with the Playwright or Puppeteer the project already
- * has, captures them the way Doop's server does, and sends the captures to Doop's
+ * has, captures them the way Doodle's server does, and sends the captures to Doodle's
  * `import_storybook` over MCP with an agent key. Spec: .context/specs/storybook-import.md.
  *
  *   node doop-storybook.mjs list <storybook url>
  *   DOOP_KEY=… node doop-storybook.mjs push <storybook url> --canvas <id> [--server <origin>]
  *       [--only "Components/Button,Components/Card"] [--match <regex>]
  *
- * Built to public/cli/doop-storybook.mjs by scripts/build-storybook-cli.mjs; served by Doop.
+ * Built to public/cli/doop-storybook.mjs by scripts/build-storybook-cli.mjs; served by Doodle.
  */
 import { createRequire } from 'node:module'
 import { existsSync } from 'node:fs'
@@ -164,7 +164,7 @@ function wrap(page: AnyPage, colorScheme: (dark: boolean) => Promise<void>, idle
 }
 
 /* ------------------------------------------------------------------ */
-/* Doop over MCP                                                       */
+/* Doodle over MCP                                                       */
 
 async function callTool(server: string, key: string, name: string, args: Record<string, unknown>) {
   const response = await fetch(new URL('/mcp', server), {
@@ -181,8 +181,8 @@ async function callTool(server: string, key: string, name: string, args: Record<
       params: { name, arguments: { agent_name: 'doop-storybook', ...args } },
     }),
   })
-  if (response.status === 401) fail('Doop refused the key: make one in Settings → Agent keys and pass it as DOOP_KEY')
-  if (!response.ok) fail(`Doop answered ${response.status}: ${(await response.text()).slice(0, 300)}`)
+  if (response.status === 401) fail('Doodle refused the key: make one in Settings → Agent keys and pass it as DOOP_KEY')
+  if (!response.ok) fail(`Doodle answered ${response.status}: ${(await response.text()).slice(0, 300)}`)
   const body = (await response.json()) as {
     result?: { content: { type: string; text?: string }[]; isError?: boolean }
     error?: { message: string }

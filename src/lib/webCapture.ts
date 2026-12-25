@@ -14,7 +14,7 @@ const MAX_FRAME_HTML_BYTES = 3_000_000
 
 /** Clipboard content is untrusted, including content bearing our marker. */
 function readCapture(text: string) {
-  if (!isWebCapture(text)) throw new Error('Not a Doop capture')
+  if (!isWebCapture(text)) throw new Error('Not a Doodle capture')
   const styled = text.startsWith(STYLED_CAPTURE_PREFIX)
   if (text.length > (styled ? 16_000_000 : 6_100_000)) throw new Error('Capture is too large')
   const value = JSON.parse(text.slice(styled ? STYLED_CAPTURE_PREFIX.length : CAPTURE_PREFIX.length))

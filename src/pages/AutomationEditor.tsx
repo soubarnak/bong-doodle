@@ -371,7 +371,7 @@ export function AutomationEditor({ automationId }: { automationId: string }) {
             ? ({ id, type: 'pull', provider: integration, url: '', canvasId } as Step)
             : kind === 'pull'
               ? { id, type: 'pull', provider: 'meta', accountId: '', filter: 'active', canvasId }
-              : { id, type: 'agent', title: '', prompt: '', roles: ['doop'], canvasId }
+              : { id, type: 'agent', title: '', prompt: '', roles: ['doodle'], canvasId }
     setDraft({ ...draft, steps: [...draft.steps, step] })
     setAdding(false)
   }
@@ -1414,7 +1414,7 @@ function StepPicker({ onPick, onCancel }: { onPick: (kind: string) => void; onCa
       <div className="mt-3 grid grid-cols-2 gap-2">
         {AUTOMATION_EXAMPLES.filter((e) => e.trigger === 'approval').map((e) => (
           <Pressable focus="none" key={e.id} className={tile} onClick={() => onPick(e.id)}>
-            <RoleMark role={roleById('doop', AGENT_ROLES)} size={22} />
+            <RoleMark role={roleById('doodle', AGENT_ROLES)} size={22} />
             <b className="text-body font-medium">{exampleName(t, e)}</b>
             <span className="text-caption text-ink-soft">{exampleBlurb(t, e)}</span>
           </Pressable>
@@ -1670,7 +1670,7 @@ function duration(t: Translate, ms: number): string {
 
 /* a role's one-liner in the app's language; the role's name is its identity */
 const ROLE_BLURB: Record<string, PlainMessageKey> = {
-  doop: 'automations.roleBlurbDoop',
+  doop: 'automations.roleBlurbDoodle',
   ux: 'automations.roleBlurbUx',
   copy: 'automations.roleBlurbCopy',
   brand: 'automations.roleBlurbBrand',

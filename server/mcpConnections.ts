@@ -127,7 +127,7 @@ export async function disconnectMcpClient(userId: string, clientId: string, now 
 
 /* lastUsedAt is display metadata ("is this still in use?"): one design task
    is dozens of MCP calls, so a token row is touched at most once a minute,
-   as agent keys are. `last_used_at` is Doop's own column on the provider's
+   as agent keys are. `last_used_at` is Doodle's own column on the provider's
    access-token table; the provider neither reads nor writes it. */
 const touched = new Map<string, number>()
 const TOUCH_INTERVAL_MS = 60_000

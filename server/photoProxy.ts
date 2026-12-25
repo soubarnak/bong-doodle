@@ -3,7 +3,7 @@ import { env } from './env.ts'
 import { hostedCopies, sendCopy } from './hostedCopies.ts'
 
 /**
- * Stock photos from search_images, served from Doop: /photos/pexels/<id>.<jpeg|png> (the provider in the
+ * Stock photos from search_images, served from Doodle: /photos/pexels/<id>.<jpeg|png> (the provider in the
  * path, so another photo source can sit beside it), copied from
  * Pexels into the bucket the first time anything loads them (server/hostedCopies.ts), so a frame's
  * photography renders in screenshots and exports like an /a/ asset and outlives Pexels' links. The
@@ -68,7 +68,7 @@ export function photoUrl(pexelsUrl: string): string {
   return `${env.BETTER_AUTH_URL}/photos/pexels/${match[1]}.${match[2]}${search}`
 }
 
-/** A Doop photo URL read in-process (exports that must not fetch their own origin); undefined when it is not one. */
+/** A Doodle photo URL read in-process (exports that must not fetch their own origin); undefined when it is not one. */
 export function hostedPhoto(src: URL): Promise<Buffer | null> | undefined {
   if (src.origin !== new URL(env.BETTER_AUTH_URL).origin) return undefined
   const match = /^\/photos\/pexels\/([^/]+)$/.exec(src.pathname)
@@ -86,8 +86,8 @@ export async function servePhoto(req: Request, res: Response) {
 
 const HOTLINK = /https:\/\/images\.pexels\.com\/photos\/\d+\/pexels-photo-\d+\.(?:jpeg|jpg|png)(?:\?[^"'\s)<>]*)?/g
 
-/** A frame's Pexels hotlinks pointed at Doop's copies, for a renderer: frames written before
- *  search_images handed out Doop URLs keep their links, and render like new ones. */
+/** A frame's Pexels hotlinks pointed at Doodle's copies, for a renderer: frames written before
+ *  search_images handed out Doodle URLs keep their links, and render like new ones. */
 export function withHostedPhotos(html: string): string {
   return html.includes('images.pexels.com')
     ? html.replace(HOTLINK, (link) => {

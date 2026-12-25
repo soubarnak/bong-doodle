@@ -1,3 +1,4 @@
+import { currentRoleId } from './formerNames.ts'
 import { AGENT_ROLES, DEFAULT_ROLE_ID, normalizePipeline, roleById, type Roster } from './agents.ts'
 import { isAgentHandle } from './customAgents.ts'
 import { optionalExtensions, optionalExamples } from './optionalExtensions.ts'
@@ -359,7 +360,7 @@ export function normalizeSchedule(raw: unknown): Schedule {
 const MAX_ROLE_CANDIDATES = 8
 
 function stepRoles(roles: unknown): string[] {
-  const ids = Array.isArray(roles) ? roles.filter((r): r is string => typeof r === 'string') : []
+  const ids = Array.isArray(roles) ? roles.filter((r): r is string => typeof r === 'string').map(currentRoleId) : []
   const candidates = ids.filter((id, i) => ids.indexOf(id) === i && (roleById(id, AGENT_ROLES) || isAgentHandle(id)))
   return candidates.length > 0 ? candidates.slice(0, MAX_ROLE_CANDIDATES) : [DEFAULT_ROLE_ID]
 }
@@ -521,7 +522,7 @@ export const AUTOMATION_EXAMPLES: AutomationExample[] = [
     blurb: preset.blurb,
     trigger: 'approval',
     schedule: { kind: 'weekly', weekday: 1, hour: 9, minute: 0 },
-    steps: [{ type: 'agent', title: preset.name, prompt: preset.prompt, roles: ['doop'] }],
+    steps: [{ type: 'agent', title: preset.name, prompt: preset.prompt, roles: ['doodle'] }],
   })),
   {
     id: 'weekly-creatives',
@@ -533,7 +534,7 @@ export const AUTOMATION_EXAMPLES: AutomationExample[] = [
   {
     id: 'ad-variants',
     name: 'Ad variants',
-    blurb: 'Pull this week’s creatives, then have Doop spin up five variants of each.',
+    blurb: 'Pull this week’s creatives, then have Doodle spin up five variants of each.',
     schedule: { kind: 'weekly', weekday: 1, hour: 9, minute: 0 },
     steps: [
       { type: 'pull', provider: 'meta', accountId: '', filter: 'active' },
@@ -542,7 +543,7 @@ export const AUTOMATION_EXAMPLES: AutomationExample[] = [
         title: 'Make variants',
         prompt:
           'For every ad creative pulled in today, make five variants as new frames next to it: a stronger headline, a different visual hierarchy, a bolder color treatment, a shorter copy version, and one that leads with social proof. Keep the brand intact.',
-        roles: ['doop'],
+        roles: ['doodle'],
       },
     ],
   },
@@ -550,7 +551,7 @@ export const AUTOMATION_EXAMPLES: AutomationExample[] = [
   {
     id: 'posthog-frustration',
     name: 'Fix what frustrates visitors',
-    blurb: 'When rage clicks on a page climb, Doop drafts a fix from the data.',
+    blurb: 'When rage clicks on a page climb, Doodle drafts a fix from the data.',
     trigger: 'posthog',
     schedule: { kind: 'weekly', weekday: 1, hour: 9, minute: 0 },
     steps: [
@@ -559,7 +560,7 @@ export const AUTOMATION_EXAMPLES: AutomationExample[] = [
         title: 'Fix the frustration',
         prompt:
           'The PostHog reading in this brief says where visitors struggle on the live page. Import the page with import_webpage if it is not on this canvas yet, leave that source frame unchanged, and design one draft frame next to it that fixes the rage-clicked and dead-clicked elements and whatever stops people reading on. Say which finding each change answers.',
-        roles: ['doop'],
+        roles: ['doodle'],
       },
     ],
   },
@@ -575,7 +576,7 @@ export const AUTOMATION_EXAMPLES: AutomationExample[] = [
         title: 'Redesign from the data',
         prompt:
           'Use the PostHog reading from the earlier step. Leave the imported source frame unchanged and design one draft variant next to it that answers the data: a clearer path where visitors bounce or exit, fixes for rage-clicked and dead-clicked elements, and the content people never scroll to moved up. Name the finding each change answers.',
-        roles: ['doop'],
+        roles: ['doodle'],
       },
     ],
   },

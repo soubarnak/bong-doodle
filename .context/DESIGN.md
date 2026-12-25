@@ -7,7 +7,7 @@ rather than hand-rolling primitives; it writes into `src/components/ui` per the 
 
 ## Palette
 
-White system (Doop UI v2, canvas guideline `doop-ui-system`): neutral greys, no warm cream.
+White system (Doodle UI v2, canvas guideline `doop-ui-system`): neutral greys, no warm cream.
 
 - `--paper` `#fdfdfd` (page ground) / `--paper-deep` `#f0f0f0` (pressed or selected row fill) / `--sub`
   `#f7f7f7` (filled field wells) - background layers.
@@ -33,13 +33,13 @@ White system (Doop UI v2, canvas guideline `doop-ui-system`): neutral greys, no 
   aliases). `--font-mono`: `'Geist Mono', ui-monospace, monospace` - values only (ids, sizes,
   numbers, key caps, code); the mono-uppercase caption voice is retired, captions and field labels
   are `text-caption` / `text-label` in sentence case. `--font-hero`: `'Hanken Grotesk'` Light - the
-  home greeting, and nothing else. The three faces are served from Doop's origin (`src/fonts.css`,
+  home greeting, and nothing else. The three faces are served from Doodle's origin (`src/fonts.css`,
   the woff2 files of the `@fontsource` packages, split by `unicode-range`, `font-display: swap`),
   never from Google Fonts, and the build preloads Inter's latin file from `index.html`
   (`scripts/vite/fontPreload.ts`, which finds its hashed name in the bundle). Text drawn before a face
   arrives uses `'Inter Fallback'` / `'Geist Mono Fallback'`, local Arial and Menlo / Courier New
   scaled to the face's width and line metrics (the numbers and how they were worked out are in
-  `src/fonts.css`), so the swap does not move the layout. Every font stack lists `'Doop Keys'`
+  `src/fonts.css`), so the swap does not move the layout. Every font stack lists `'Doodle Keys'`
   after its face: a 5 KB cut of the full Inter, inlined in `src/styles.css`, carrying only
   the key symbols (⌘ ⌥ ⇧ ⌃ ⌫ ↩ ⇥ ⎋, arrows) the Google Fonts builds of Inter and Geist Mono drop, so
   shortcut hints never fall back to the OS font's undersized glyphs; it sits before the fallback face,
@@ -129,7 +129,7 @@ there; only its name goes in the list below.
   `Dash*` (the dashboard frame and the rail), `FramePreview` / `FrameThumb`.
 - Overlays: `Modal`, `Sheet`, `AlertDialog`, `DropdownMenu`, `ContextMenu`, `Tooltip`, `Toast`, `Disclosure`.
 - Screens and errors: `ErrorBoundary`, `AuthScreen` / `AuthCard`, `InstallBlock`.
-- Identity: `Avatar`, `AvatarStack`, `BrandMark`, `AppIcon`, `Wordmark`, `Logo` / `DoopMark`, `icons.tsx`.
+- Identity: `Avatar`, `AvatarStack`, `BrandMark`, `AppIcon`, `Wordmark`, `Logo` / `DoodleMark`, `icons.tsx`.
 - Editor chrome: `PropertyField`, `ColorPicker`, `ColorSwatch`, `Toolbar`, `Panel`, `Menu`.
 
 ## Aliases (`components.json`)

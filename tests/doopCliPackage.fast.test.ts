@@ -64,7 +64,7 @@ describe('the doop CLI package', () => {
       await npm(['install', '--global', '--prefix', join(dir, 'prefix'), join(dir, tarball.trim())])
       const doop = installedBin(join(dir, 'prefix'), 'doop')
       expect((await shimmed(doop, ['--version'])).stdout.trim()).toBe(manifest.version)
-      expect((await shimmed(doop, ['help'])).stdout).toContain('design on a Doop canvas from the shell')
+      expect((await shimmed(doop, ['help'])).stdout).toContain('design on a Doodle canvas from the shell')
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

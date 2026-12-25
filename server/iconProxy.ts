@@ -4,11 +4,11 @@ import { hostedCopies, sendCopy } from './hostedCopies.ts'
 import { hostIconLinks } from '../shared/hostedIcons.ts'
 
 /**
- * Icons from search_icons, served from Doop: /icons/iconify/<prefix>/<name>.svg (the provider in the path, so another icon source
+ * Icons from search_icons, served from Doodle: /icons/iconify/<prefix>/<name>.svg (the provider in the path, so another icon source
  * can sit beside it), fetched from the
  * Iconify API by the server. A frame hotlinking api.iconify.design rendered
  * blank in screenshots and exports on and off (the renderer is a hosted browser that fetches
- * outside pages itself), while Doop's own /a/ assets always loaded; an icon on Doop's origin
+ * outside pages itself), while Doodle's own /a/ assets always loaded; an icon on Doodle's origin
  * loads like those, for viewers and every renderer alike. Each icon is fetched from Iconify once
  * and kept in the bucket (server/hostedCopies.ts).
  */
@@ -56,7 +56,7 @@ export function upstreamFor(prefix: string, file: string, query: Record<string, 
  * One Iconify API request (`/search?…`, `/<prefix>/<name>.svg?…`), asked of our own Iconify API
  * (`ICONIFY_API_URL`, with `ICONIFY_API_KEY` as a Bearer token) or else Iconify's public one. The
  * public API limits requests per IP, and every agent's search and every new icon leaves from this
- * server's one address, so a busy instance drew 429s that agents saw as Doop's.
+ * server's one address, so a busy instance drew 429s that agents saw as Doodle's.
  */
 export function iconifyFetch(
   pathAndQuery: string,
@@ -88,7 +88,7 @@ async function iconSvg(url: string): Promise<Buffer | null> {
   return (await icons.get(url))?.body ?? null
 }
 
-/** A Doop icon URL read in-process (exports that must not fetch their own origin); undefined when it is not one. */
+/** A Doodle icon URL read in-process (exports that must not fetch their own origin); undefined when it is not one. */
 export function hostedIconSvg(src: URL): Promise<Buffer | null> | undefined {
   if (src.origin !== new URL(env.BETTER_AUTH_URL).origin) return undefined
   const match = /^\/icons\/iconify\/([^/]+)\/([^/]+)$/.exec(src.pathname)
@@ -104,14 +104,14 @@ export async function serveIcon(req: Request, res: Response) {
   await sendCopy(res, icons.get(upstream), 'public, max-age=604800')
 }
 
-/** A frame's Iconify hotlinks pointed at Doop's copies (shared/hostedIcons.ts). Every frame
+/** A frame's Iconify hotlinks pointed at Doodle's copies (shared/hostedIcons.ts). Every frame
  *  write applies it (`iconOrigin` in shared/frameCommands.ts `CanvasSupplies`); renderers apply
  *  it too, for frames written before. */
 export function withHostedIcons(html: string): string {
   return hostIconLinks(html, env.BETTER_AUTH_URL)
 }
 
-/* a Doop icon link as frame HTML spells it, query included (an attribute's may be `&amp;`-encoded) */
+/* a Doodle icon link as frame HTML spells it, query included (an attribute's may be `&amp;`-encoded) */
 const HOSTED_LINK = /\/icons\/iconify\/([a-z0-9-]+)\/([a-z0-9-]+\.svg)((?:\?[^\s"'<>()\\]*)?)/g
 /** Background fetches for every write on this server together: the route keeps the rest of
  *  its fetch slots for viewers, and a write past the queue's length warms nothing more. */

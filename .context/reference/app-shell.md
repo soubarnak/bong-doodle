@@ -12,7 +12,7 @@ page: [INDEX.md](INDEX.md).
   so dev, `vite build`, vitest, the fixture build and Storybook all get it) bundles `main.ts` with
   esbuild into one strict IIFE served as `virtual:frame-runtime`, and `FRAME_BOOTSTRAP`
   (`src/lib/frameRuntime.ts`) inlines it in each frame's `srcdoc`: frames stay sandboxed
-  (`allow-scripts`, no same origin), so the script is never loaded from Doop's origin. Every frame
+  (`allow-scripts`, no same origin), so the script is never loaded from Doodle's origin. Every frame
   compiles its own copy. A morph leaves alone a `<style>` or `<link>` a design script wrote into the head
   itself (Tailwind's Play CDN, CSS-in-JS): such a script writes it once, so taking it out left the design
   unstyled on the canvas. A save leaves those styles out of the frame's HTML (`serialize.ts`), and a copy that
@@ -73,7 +73,7 @@ page: [INDEX.md](INDEX.md).
   standalone shape) is stored as '' and shows no preview. The web app shows no frame count; `/api/canvases` keeps `frameCount` for the shipped iOS and Android apps, MCP `list_canvases` dropped it. Tests: `canvasPreview.fast.test.ts`,
   `canvasThumbnail.server.test.ts`, `canvasThumbnailMcp.test.ts`.
 - Home (`src/pages/Home.tsx`, `src/components/HomeHero.tsx`): a 12.5px rail (canvases, workspaces,
-  explore, resources, agents, an Ask Doop pill bound to ⌘/), Import + New canvas in the top bar, and
+  explore, resources, agents, an Ask Doodle pill bound to ⌘/), Import + New canvas in the top bar, and
   a hero over the brand's gradient wave: the hopping Disc-D, a greeting, a strip of suggestion chips
   (the "on" chip wears the drifting color beam from `src/styles.css`) and a composer. A prompt makes
   a canvas named after it (`src/lib/homePrompt.ts`), queues it as the first board card asking for N

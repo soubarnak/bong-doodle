@@ -149,18 +149,18 @@ export function CliAgentRow({
         }
         panel={
           <div className="flex flex-col gap-[10px]">
-            {!supported && <p>{t('models.cliAgentUpdateDoop', { agent: name })}</p>}
+            {!supported && <p>{t('models.cliAgentUpdateDoodle', { agent: name })}</p>}
             {supported && native && !native.installed && <p>{t('models.cliAgentNotFound', { agent: name })}</p>}
             {supported && native?.installed && native.outdated && (
               <p>
                 {!native.cliVersion
                   ? t('models.cliAgentUnknownVersion', { agent: name })
                   : !native.minVersion
-                    ? t('models.cliAgentUpdateDoop', { agent: name })
+                    ? t('models.cliAgentUpdateDoodle', { agent: name })
                     : t('models.cliAgentOutdated', { agent: name, version: native.cliVersion, min: native.minVersion })}
               </p>
             )}
-            {supported && <p>{t('models.cliAgentOnlyDoopTools', { agent: name })}</p>}
+            {supported && <p>{t('models.cliAgentOnlyDoodleTools', { agent: name })}</p>}
             {supported && native && !usable && (
               <div>
                 <Button

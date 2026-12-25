@@ -389,7 +389,7 @@ const READ_CONCURRENCY = 3
 const UNKNOWN_LENGTH = 200_000
 const MAX_RETRY_MS = 30_000
 const BATCH_BYTES = 4_000_000
-const SERVER: Actor = { name: 'Doop', kind: 'user', color: '#9c9b99' }
+const SERVER: Actor = { name: 'Doodle', kind: 'user', color: '#9c9b99' }
 function stub(canvasId: string) {
   return actors.CanvasActor.get(canvasId)
 }

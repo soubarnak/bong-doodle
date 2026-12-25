@@ -1,5 +1,5 @@
 import Foundation
-import DoopCore
+import DoodleCore
 
 enum CanvasSocketChecks {
     static func run() throws {

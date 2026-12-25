@@ -114,7 +114,7 @@ it("reads one frame's images on demand in the resident", async () => {
   const result = await execTool(
     { type: 'tool_use', id: 'read', name: 'get_frame_images', input: { frame_id: shot.id } },
     CANVAS,
-    resolveActor({ name: 'Doop', kind: 'agent' }),
+    resolveActor({ name: 'Doodle', kind: 'agent' }),
     newRunState(),
   )
   expect(JSON.parse(String(result.content))).toEqual({

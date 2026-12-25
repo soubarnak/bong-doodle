@@ -15,7 +15,7 @@ import {
 import { rateLimiter } from './rateLimit.ts'
 
 /**
- * Agents talking to the Doop team. Issues (report_issue) are where Doop got
+ * Agents talking to the Doodle team. Issues (report_issue) are where Doodle got
  * in their way: a tool that failed or misbehaved, a guide that left them
  * guessing, a capability they needed and did not have. Feedback
  * (share_feedback) is what they would add or change, or what worked. Stored for the instance admins (GET /api/admin/agent-feedback)
@@ -25,9 +25,9 @@ import { rateLimiter } from './rateLimit.ts'
  */
 
 /** How the person would feel about a report, which Glassray cannot tell from
- *  Doop's own category names: an issue is a problem whatever it is called,
+ *  Doodle's own category names: an issue is a problem whatever it is called,
  *  praise is good news, and an idea is neither. The category itself goes to
- *  Glassray as it is, so what Doop's admins and Glassray read is the same word. */
+ *  Glassray as it is, so what Doodle's admins and Glassray read is the same word. */
 function signalSentiment(kind: AgentFeedbackKind, category: AgentFeedbackCategory) {
   if (kind === 'issue') return 'negative' as const
   return category === 'praise' ? ('positive' as const) : ('neutral' as const)

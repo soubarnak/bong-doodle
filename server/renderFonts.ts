@@ -5,7 +5,7 @@ import type { Frame as PageFrame } from 'puppeteer-core'
  * face declared in a linked stylesheet (a frame's Google Fonts `<link
  * data-doop-webfonts>`, any imported stylesheet) is requested only when
  * layout first needs it, and Chrome fires `load` without waiting for that
- * request, so a capture taken then shows the fallback (every face Doop
+ * request, so a capture taken then shows the fallback (every face Doodle
  * writes is `font-display: swap`). `document.fonts.ready` alone does not
  * close the gap either: it resolves at once while no face has been
  * requested yet. So the page is laid out first, which starts the loads its

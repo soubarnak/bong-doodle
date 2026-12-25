@@ -169,7 +169,7 @@ describe('building a component from captures', () => {
     expect(component.css).toContain('.sb-root[data-size="sm"] { height: 2rem; }')
   })
 
-  it('keeps hover-only rules, drops the touch layout, and puts dark on Doop’s switch', () => {
+  it('keeps hover-only rules, drops the touch layout, and puts dark on Doodle’s switch', () => {
     expect(component.css).toContain(String.raw`.hover\:underline:hover { text-decoration-line: underline; }`)
     expect(component.css).not.toContain('display: block')
     expect(component.css).toContain(
@@ -187,7 +187,7 @@ describe('building a component from captures', () => {
     expect(component.css).toContain('[data-doop-theme="dark"] :where(.sb-root) { --ring-offset: 3px; }')
   })
 
-  it('is CSS Doop reads to the end and keeps whole', () => {
+  it('is CSS Doodle reads to the end and keeps whole', () => {
     expect(unreadCss(component.css)).toBeNull()
     const main = mainOf(component.html)
     expect(unmatchedSelectors(component.css, main, ['data-variant', 'data-size'])).toEqual([])
@@ -320,7 +320,7 @@ describe('the pieces', () => {
     expect(cssEscape(`[&_svg]:size-4`)).toBe(String.raw`\[\&_svg\]\:size-4`)
   })
 
-  it('moves every form of dark onto Doop’s theme switch', () => {
+  it('moves every form of dark onto Doodle’s theme switch', () => {
     expect(darkSelector('.x:is(.dark *)')).toBe('[data-doop-theme="dark"] .x')
     expect(darkSelector('.dark .x')).toBe('[data-doop-theme="dark"] .x')
     expect(darkSelector('html.dark .x > .y')).toBe('[data-doop-theme="dark"] .x > .y')

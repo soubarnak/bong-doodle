@@ -1,6 +1,6 @@
 # Data stores
 
-Where Doop keeps each kind of data, and which copy is the truth. See the [overview](README.md) for how the system
+Where Doodle keeps each kind of data, and which copy is the truth. See the [overview](README.md) for how the system
 fits together and [MCP](mcp.md) for how agents reach it.
 
 ## The layers
@@ -156,7 +156,7 @@ comments, tasks and the rest.
 
 ## Third parties
 
-| Service                          | What Doop sends                                                                 |
+| Service                          | What Doodle sends                                                               |
 | -------------------------------- | ------------------------------------------------------------------------------- |
 | Stripe                           | One customer per workspace, its subscription and seats                          |
 | PostHog                          | Product events, person properties (email, name), web session replay             |

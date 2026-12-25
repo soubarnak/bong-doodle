@@ -1,7 +1,7 @@
 # doop for iOS
 
 A native SwiftUI iPhone/iPad app, targeting iOS 16+. The app does **not** load the
-Doop website for its main interface, and it does **not** use WebKit to draw frames:
+Doodle website for its main interface, and it does **not** use WebKit to draw frames:
 every frame is rendered by [Blitz](https://github.com/DioxusLabs/blitz), a Rust
 HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static library.
 
@@ -14,7 +14,7 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   agent tasks, sharing, and PNG/HTML export. Frame properties shows read-only HTML
   that you can scroll, select and copy. Save sends only changes to the name,
   width and height.
-- **Swift networking**: `DoopClient` talks to the existing REST API using session
+- **Swift networking**: `DoodleClient` talks to the existing REST API using session
   cookies. `CanvasModel` owns the canvas state and its authenticated WebSocket room,
   including reconnection, frame updates, agent tasks, comments and presence.
   The page picker keeps each page's frames, comments, and collaborator cursors
@@ -26,7 +26,7 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   Messages may be up to 64 MiB; larger messages and invalid payloads report a specific
   error instead of retrying forever. Backgrounding cancels the current connection,
   and callbacks from that connection cannot change a later foreground session.
-- **Analytics** (`Doop/Analytics.swift`, posthog-ios pinned in the Xcode project): the
+- **Analytics** (`Doodle/Analytics.swift`, posthog-ios pinned in the Xcode project): the
   server decides. It hands out its public PostHog token on `/api/analytics-config` and
   the SDK posts through that server's `/relay`, so a self-hosted server without a token
   gets no events. The person is identified by user id like the web client, and reset on
@@ -34,7 +34,7 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   `ios_app: true`, plus app lifecycle events and named `$screen`s (Sign in, Library,
   Agents, Canvas with `canvas_id`, Settings). No session replay, feature flags or PostHog
   push hooks (the app owns its APNs token). `PrivacyInfo.xcprivacy` declares it.
-- **Native canvas** (`Doop/Blitz/BlitzCanvasView.swift`): a UIKit view with one
+- **Native canvas** (`Doodle/Blitz/BlitzCanvasView.swift`): a UIKit view with one
   Core Animation layer per frame. Zoom works as in Maps: pinch; double tap to zoom
   in 2x about the finger; two-finger tap to zoom out 2x; double tap and keep the
   finger down, then drag down to zoom in or up to zoom out (200 pt per doubling,
@@ -77,7 +77,7 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   ten minutes, then a card nobody picked up is no longer shown). With a side rail (iPad, the
   unfolded Duo) the first agent, and how many more, sit in the bar beside the canvas name. Tap
   for Agent tasks. Debug builds take `-fakeWorking 1` (or `2` for a second agent) to show them.
-- **Blitz engine** (`Doop/Blitz/BlitzDocument.swift` over `BlitzKit/`): each frame's
+- **Blitz engine** (`Doodle/Blitz/BlitzDocument.swift` over `BlitzKit/`): each frame's
   HTML is parsed once into a Blitz document. The canvas asks for a bitmap at the
   density the current zoom needs (up to 3 bitmap pixels per CSS pixel, 4096 px max
   side, about two screens of pixels per frame), re-renders when fonts and images
@@ -156,7 +156,7 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   Blitz DOM automatically, without a separate mode. A compact, icon-only glass action bar
   above the prompt offers Copy, Paste, Duplicate, Delete, Comment and Export for
   the current element or frame. Copies use the system clipboard; element markup
-  is also available as HTML/text in other apps. Paste accepts Doop copies and can
+  is also available as HTML/text in other apps. Paste accepts Doodle copies and can
   place a frame on another canvas/page or an element after the selected element
   (inside the body when only a frame is selected). Saved edits participate in Undo.
   Element edits use an isolated WebKit DOMParser with network requests blocked;
@@ -178,10 +178,10 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   queued with that `scope` so the agent edits it in place; the chip's × asks about
   the whole canvas instead until something else is selected.
 - **Task composer**: a rounded glass panel puts removable context chips above
-  the prompt. The @ button opens an Agents section with Doop brand marks, plus
+  the prompt. The @ button opens an Agents section with Doodle brand marks, plus
   people currently on the canvas and frames. Typing a trailing `@` query filters
   the same picker. A specialist becomes a removable assignment chip; the default
-  is Doop. People/frame references are appended to the task text with names and
+  is Doodle. People/frame references are appended to the task text with names and
   IDs; people are not notified. Frame/element selection remains the edit scope.
   The separate model control beside Send uses the ChatGPT mark (Claude for a
   Claude account), reads the provider menu from `GET /api/model-account`, and
@@ -194,7 +194,7 @@ HTML/CSS engine (Stylo + Taffy + Parley), compiled into the app as a static libr
   mode so frame edges, labels and cursors stay readable.
 
 The main app uses the existing backend APIs. Live Activity background updates require
-the server additions and Apple push configuration described below. Use Doop Cloud or an
+the server additions and Apple push configuration described below. Use Doodle Cloud or an
 HTTPS self-hosted origin. Native session cookies persist; the client can also import
 an existing WKWebView login for the selected host. Passwords are never saved by the app.
 Cookies follow normal domain/path scoping, not port isolation.
@@ -203,13 +203,13 @@ Google, Microsoft, GitHub and SSO sign-in reuse the desktop app's browser handof
 (`src/lib/desktopAuth.ts`): the app opens `/desktop/signin` in an
 `ASWebAuthenticationSession`, the provider round trip runs there, and the handoff page
 returns a one-time token over `doop://auth`, which the app redeems for its session cookie
-only when the link's challenge matches the attempt it started (`Doop/Core/ProviderSignIn.swift`).
+only when the link's challenge matches the attempt it started (`Doodle/Core/ProviderSignIn.swift`).
 Accounts without a password delete themselves on a fresh session instead of a password.
 Sign in with Apple is native (`SignInWithAppleButton`, entitlement
 `com.apple.developer.applesignin`): the app hashes a fresh nonce into the request and posts the
 resulting identity token, the raw nonce and, on a first sign-in, the name Apple hands over to
 `/api/auth/sign-in/social`; the server needs `APPLE_APP_BUNDLE_IDENTIFIER` set to the app's
-bundle id to verify the token (`Doop/Core/AppleSignIn.swift`).
+bundle id to verify the token (`Doodle/Core/AppleSignIn.swift`).
 
 ### BlitzKit (the Rust side)
 
@@ -299,10 +299,10 @@ fallback and inline SVG `<pattern>` fills.
 
 ## Run
 
-1. Open `ios/Doop.xcodeproj` in Xcode 27.1 or newer for full iPhone Duo support.
-2. Select **Doop** and an iPhone or iPad simulator, then Run. The first build compiles
+1. Open `ios/Doodle.xcodeproj` in Xcode 27.1 or newer for full iPhone Duo support.
+2. Select **Doodle** and an iPhone or iPad simulator, then Run. The first build compiles
    the Rust library (a few minutes); later builds are incremental.
-3. Sign in with your Doop email and password or a provider offered by the server. You can switch servers in Settings.
+3. Sign in with your Doodle email and password or a provider offered by the server. You can switch servers in Settings.
 4. For a physical device, set your development team and registered bundle identifier
    under Signing & Capabilities.
 
@@ -320,10 +320,10 @@ space for the status bar. CI checks the simulator app and the release archive fo
 27.1 or newer so the canvas can extend behind the side rail. The deployment target stays at iOS 16.2.
 
 ```sh
-swift run --package-path ios DoopCoreChecks
+swift run --package-path ios DoodleCoreChecks
 bash ios/ConnectionTests/run.sh # local TLS WebSocket fixture; requires Bun and OpenSSL
 (cd ios/BlitzKit/rust && cargo test --release)
-xcodebuild -project ios/Doop.xcodeproj -scheme Doop \
+xcodebuild -project ios/Doodle.xcodeproj -scheme Doodle \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath ios/DerivedData CODE_SIGNING_ALLOWED=NO build
 ```
@@ -360,7 +360,7 @@ openssl x509 -req -in localhost.csr -CA ca.pem -CAkey ca.key -CAcreateserial -ou
 node ios/scripts/local-https.mjs localhost.pem localhost.key 18443 &
 xcrun simctl boot "iPhone 18 Pro" && xcrun simctl keychain booted add-root-cert ca.pem
 node ios/scripts/stress-seed.mjs <dir-of-frames-with-manifest.json> 60   # prints the canvas id
-xcrun simctl install booted ios/DerivedData/Build/Products/Debug-iphonesimulator/Doop.app
+xcrun simctl install booted ios/DerivedData/Build/Products/Debug-iphonesimulator/Doodle.app
 xcrun simctl launch booted design.doop.ios -serverOrigin https://localhost:18443 \
   -testEmail <seed email> -testPassword <seed password> -openCanvas <id> -stressTest 1
 xcrun simctl spawn booted log show --last 2m --info --predicate 'subsystem == "design.doop.ios"' --style compact
@@ -376,7 +376,7 @@ exists only on the local dev database.
 
 ## Remaining work
 
-- Model-account setup currently opens Doop's account settings in the system browser.
+- Model-account setup currently opens Doodle's account settings in the system browser.
 - Comment threads can be replied to natively; resolving still happens on the web.
 - Frames that depend on scripts render as static HTML. A per-frame WebKit fallback
   for those is the next tier, not built yet.
@@ -427,11 +427,11 @@ stops if the selected build changes or a draft includes other items.
 
 ## Brand typography
 
-The wordmark matches `src/components/ui/wordmark.tsx`: “Doop” in Inter ExtraBold
+The wordmark matches `src/components/ui/wordmark.tsx`: “Doodle” in Inter ExtraBold
 with -0.01em tracking. Sign-in headlines use Inter Medium; the home greeting
 uses Hanken Grotesk Light, matching the web's `HomeHero`. Custom text scales
 with Dynamic Type. The original variable fonts and SIL Open Font Licenses are
-bundled under `Doop/Fonts`, registered through `Doop/Info.plist`, and work offline.
+bundled under `Doodle/Fonts`, registered through `Doodle/Info.plist`, and work offline.
 Sources: [Inter](https://github.com/google/fonts/tree/main/ofl/inter) and
 [Hanken Grotesk](https://github.com/google/fonts/tree/main/ofl/hankengrotesk).
 
@@ -491,7 +491,7 @@ access after revocation. Share-link-only visitors cannot register background upd
 
 Without push configuration, starting an activity requires opening the canvas in the
 foreground (push-to-start needs the APNs key), and the last local status becomes
-stale after two minutes and asks the user to reopen Doop. Sign-out/server changes
+stale after two minutes and asks the user to reopen Doodle. Sign-out/server changes
 end local activities. Apple controls delivery timing and activity availability.
 APNs delivery was verified on a physical iPhone against doop.design on 2026-10-08.
 

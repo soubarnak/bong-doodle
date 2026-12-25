@@ -465,8 +465,8 @@ export async function renderPrintPdf(
     warnings.push(...warningsFor(item, paper))
   }
   merged.setTitle(title)
-  merged.setProducer('Doop')
-  merged.setCreator('Doop')
+  merged.setProducer('Doodle')
+  merged.setCreator('Doodle')
   const profile = printProfile(options.profile)
   if (!profile) throw new PrintUnavailableError()
   const pdf = await toPdfx(await merged.save(), options.pdfx, title, profile)

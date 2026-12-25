@@ -124,7 +124,7 @@ describe('connected agents', () => {
   it('disconnecting signs the client out at once and asks for consent again', async () => {
     const person = await new Client(server).signUp('connected-cut@test.dev', 'Cutter')
     const other = await new Client(server).signUp('connected-keep@test.dev', 'Keeper')
-    const clientId = await register('Doop for Claude Desktop')
+    const clientId = await register('Doodle for Claude Desktop')
     const tokens = await connect(person, clientId)
     const othersTokens = await connect(other, clientId)
     expect((await connections(person))[0]?.name).toBe('Doodle for Claude Desktop')

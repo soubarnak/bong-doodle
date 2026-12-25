@@ -163,7 +163,7 @@ it('explains the local desktop path and keeps file installation as a collapsed f
   expect(document.querySelector('a[download="doodle.mcpb"]')).not.toBeNull()
 })
 
-it('defaults to a prefilled Add to Claude link on hosted Doop, without a download', async () => {
+it('defaults to a prefilled Add to Claude link on hosted Doodle, without a download', async () => {
   vi.stubGlobal('location', new URL('https://design.example.com'))
   await mount('hosted-canvas')
   await pickAgent('Add Doodle to Claude')

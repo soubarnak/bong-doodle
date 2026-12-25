@@ -1,5 +1,5 @@
 /**
- * Every `data-doop-*` attribute Doop writes or reads, in one place. Most of them sit in a frame's
+ * Every `data-doop-*` attribute Doodle writes or reads, in one place. Most of them sit in a frame's
  * stored HTML: a persisted contract that comments, element links, components, prototypes, locks and
  * drawings hang on, and that agents are told to keep when they rewrite markup. A misspelt copy
  * matches nothing and fails silently, so code names an attribute through `DOOP_ATTR`, never as a
@@ -132,7 +132,7 @@ export const DOOP_ATTR = {
   sync: 'data-doop-sync',
 } as const
 
-/** What every Doop attribute starts with: a prop may not take a name that would read as one. */
+/** What every Doodle attribute starts with: a prop may not take a name that would read as one. */
 export const DOOP_ATTR_PREFIX = 'data-doop-'
 
 /** Persisted import identity. Community copies strip it even without the original importer. */

@@ -747,7 +747,7 @@ describe('over MCP', () => {
 })
 
 describe('the resident agent', () => {
-  const actor = () => actions.resolveActor({ name: 'Doop', kind: 'agent' })
+  const actor = () => actions.resolveActor({ name: 'Doodle', kind: 'agent' })
   const call = (name: string, input: unknown) => ({ type: 'tool_use' as const, id: 't1', name, input })
 
   it('is refused on create, set, edit and rewrite chunks', async () => {

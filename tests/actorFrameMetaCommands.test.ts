@@ -53,7 +53,7 @@ const { canvasPages } = await import('../shared/pages.ts')
 if (sqliteUnavailable) console.warn(`[skipped] ${sqliteUnavailable}`)
 
 const human: Actor = { name: 'Ada', kind: 'user', color: '#2743ee' }
-const agent: Actor = { name: 'Doop', kind: 'agent', color: '#000' }
+const agent: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
 const ada = { id: 'ada', name: 'Ada' }
 
 const canvas = store.createCanvas('frame command parity', 'ada')
@@ -586,11 +586,11 @@ describe.skipIf(!!sqliteUnavailable)('a frame command run by the server and as a
     ['a sign-off without a person', { type: 'set-approval', frameId: 'f', ready: true, by: 'Ada' }],
     [
       'an agent’s sign-off of an unknown status',
-      { type: 'agent-approval', frameId: 'f', status: 'done', user: ada, by: 'Doop', streaming: false },
+      { type: 'agent-approval', frameId: 'f', status: 'done', user: ada, by: 'Doodle', streaming: false },
     ],
     [
       'an agent’s sign-off not saying whether it streams',
-      { type: 'agent-approval', frameId: 'f', status: 'draft', user: ada, by: 'Doop' },
+      { type: 'agent-approval', frameId: 'f', status: 'draft', user: ada, by: 'Doodle' },
     ],
     ['a restore without a version', { type: 'restore-version', frameId: 'f', by: 'Ada' }],
     ['a version without a size', { type: 'restore-version', frameId: 'f', version: { html: '', width: 1 }, by: 'Ada' }],

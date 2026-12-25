@@ -21,7 +21,7 @@ const CANVAS = 'canvas-1'
 it('keeps a card’s answer and its model across a reload', async () => {
   const card: AgentTask = {
     id: 'card-1',
-    agentName: 'Doop',
+    agentName: 'Doodle',
     color: '#000',
     status: 'Make the hero calmer',
     startedAt: 1,
@@ -29,7 +29,7 @@ it('keeps a card’s answer and its model across a reload', async () => {
     claimedAt: 2,
   }
   persist.saveTask(CANVAS, card)
-  persist.saveTask(CANVAS, { ...card, reply: 'Softened the hero.', ranOn: 'Doop (claude-sonnet-5)', endedAt: 3 })
+  persist.saveTask(CANVAS, { ...card, reply: 'Softened the hero.', ranOn: 'Doodle (claude-sonnet-5)', endedAt: 3 })
   await vi.waitFor(async () => {
     const [row] = await db.select().from(t.tasks).where(eq(t.tasks.id, card.id))
     expect(row?.endedAt).toBe(3)
@@ -37,7 +37,7 @@ it('keeps a card’s answer and its model across a reload', async () => {
   const { tasks } = await persist.readTasks(CANVAS)
   expect(tasks.find((x) => x.id === card.id)).toMatchObject({
     reply: 'Softened the hero.',
-    ranOn: 'Doop (claude-sonnet-5)',
+    ranOn: 'Doodle (claude-sonnet-5)',
   })
 })
 
@@ -46,12 +46,12 @@ it('a reply saved just before completion leaves the feedback completed', async (
     id: 'fb-1',
     taskId: 'card-1',
     canvasId: CANVAS,
-    agentName: 'Doop',
+    agentName: 'Doodle',
     from: 'Kevin',
     text: 'Now in blue',
     at: 4,
     deliveredAt: 5,
-    claimedBy: 'Doop',
+    claimedBy: 'Doodle',
   }
   persist.saveFeedback(feedback)
   /* what the end of a run does: the reply, then the completion */
@@ -70,7 +70,7 @@ it('deleting a canvas waits for its queued writes, so no row comes back', async 
   const canvasId = 'canvas-gone'
   const card: AgentTask = {
     id: 'card-gone',
-    agentName: 'Doop',
+    agentName: 'Doodle',
     color: '#000',
     status: 'Make it pop',
     startedAt: 1,
@@ -80,7 +80,7 @@ it('deleting a canvas waits for its queued writes, so no row comes back', async 
     id: 'fb-gone',
     taskId: card.id,
     canvasId,
-    agentName: 'Doop',
+    agentName: 'Doodle',
     from: 'Kevin',
     text: 'More pop',
     at: 2,
@@ -102,10 +102,10 @@ it('deleting a canvas waits for its queued writes, so no row comes back', async 
 })
 
 it('finds the canvases whose agent comment waits for an agent, without opening them', async () => {
-  const row = { snippet: '', fromName: 'Kevin', text: '@Doop make it calmer', at: 1, forAgent: true }
+  const row = { snippet: '', fromName: 'Kevin', text: '@Doodle make it calmer', at: 1, forAgent: true }
   await db.insert(t.comments).values([
     { ...row, id: 'waiting', canvasId: 'canvas-waiting' },
-    { ...row, id: 'taken', canvasId: 'canvas-taken', claimedBy: 'Doop' },
+    { ...row, id: 'taken', canvasId: 'canvas-taken', claimedBy: 'Doodle' },
     { ...row, id: 'note', canvasId: 'canvas-note', forAgent: false },
   ])
   const ids = ['canvas-waiting', 'canvas-taken', 'canvas-note']

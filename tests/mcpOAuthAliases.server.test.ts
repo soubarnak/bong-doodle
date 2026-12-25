@@ -212,7 +212,7 @@ describe('what the provider answers beside the flow', () => {
     }
   })
 
-  it('keeps the parts of the provider Doop has no use for closed', async () => {
+  it('keeps the parts of the provider Doodle has no use for closed', async () => {
     const person = await new Client(server).signUp('alias-closed@test.dev', 'Closed')
     for (const path of [
       '/api/auth/token',

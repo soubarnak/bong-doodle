@@ -1,4 +1,4 @@
-/** Which product an agent is, as far as Doop can tell: read from the MCP
+/** Which product an agent is, as far as Doodle can tell: read from the MCP
  *  client's name (what it sent in `initialize`, else its OAuth application's
  *  name), and failing that from the name the agent gave itself. The client
  *  says which tool connected, never which model runs inside it: Grok in
@@ -39,7 +39,7 @@ const RULES: ReadonlyArray<readonly [RegExp, AgentBrand]> = [
   [/(^|[^a-z])pi([^a-z]|$)/, 'pi'],
 ]
 
-/** the brand a client or agent name reads as, or none (a Doop agent, or a client we cannot place) */
+/** the brand a client or agent name reads as, or none (a Doodle agent, or a client we cannot place) */
 export function agentBrandOf(name: string | undefined): AgentBrand | undefined {
   if (!name) return undefined
   const n = name.toLowerCase()

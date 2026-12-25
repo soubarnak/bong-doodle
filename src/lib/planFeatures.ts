@@ -82,7 +82,7 @@ export const COMPARISON: readonly ComparisonGroup[] = [
     rows: [
       { label: 'plans.rowMcp', cells: everyone },
       { label: 'plans.rowByoAgent', cells: everyone },
-      { label: 'plans.rowDoopAgent', cells: everyone },
+      { label: 'plans.rowDoodleAgent', cells: everyone },
       { label: 'plans.rowAutomations', cells: everyone },
       { label: 'plans.rowApiKeys', cells: { free: false, team: 'soon', enterprise: 'soon' } },
     ],

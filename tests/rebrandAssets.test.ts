@@ -42,7 +42,7 @@ describe('rebrand assets and metadata', () => {
     expect(en.shell.sourceNotice).toBe('Modified AGPL-3.0 software · Source code')
     expect(readRepoFile('src/components/BrandSourceLink.tsx')).toContain('SOURCE_URL')
     /* the licence keeps the original's name in one place */
-    expect(readRepoFile('NOTICE')).toContain('modified version of Doop')
+    expect(readRepoFile('NOTICE')).toContain('modified version of Doodle')
 
     const appRail = readRepoFile('src/components/AppRail.tsx')
     expect(appRail).toContain('BrandSourceLink')

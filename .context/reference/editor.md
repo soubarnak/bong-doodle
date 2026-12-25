@@ -34,7 +34,7 @@ page: [INDEX.md](INDEX.md).
   every link the way a browser would take it: a link to a frame of the open canvas moves the camera
   there (`Stage.followFrameLink`), a page link switches to that page, `#id` scrolls the frame's own
   document (`doop:anchor`; a bare `#` to the top), and anything else opens in a new tab (a relative
-  path against Doop's origin; the system browser in the desktop shell), `mailto:` and `tel:` in
+  path against Doodle's origin; the system browser in the desktop shell), `mailto:` and `tel:` in
   their app. Never followed: a scheme outside http(s), mailto and tel (`javascript:`, `data:`), and
   a link into this canvas naming a frame or page that is gone or hidden. Only while the chord is
   held does a followable link wear a hand cursor and a brand outline (`useLinkModifier`, the
@@ -349,7 +349,7 @@ page: [INDEX.md](INDEX.md).
   label key in the `actions` catalog, menu and section, chords, `edit`, `enabled`, `checked`,
   `run`), and the keyboard (`dispatchActionKey`, called first by `CanvasPage`'s keydown), the ⌘K
   palette (`CommandPalette.tsx`, cmdk through `ui/command.tsx`; text that names no command goes to
-  the agent's composer as a prompt), the main menu off the bar's Doop mark (`MainMenu.tsx`: Go to files, then File,
+  the agent's composer as a prompt), the main menu off the bar's Doodle mark (`MainMenu.tsx`: Go to files, then File,
   Edit, View, Object, Text, Arrange, Help) and the ⌃⇧? sheet (`ShortcutsSheet.tsx`) all read it.
   The layer right-click menu (`ElementContextMenu.tsx`) is mostly registry rows (`ActionMenuItem.tsx`),
   ordered as Figma's and Paper's (select, clipboard with a Copy/Paste as submenu, structure, stacking,
@@ -408,7 +408,7 @@ page: [INDEX.md](INDEX.md).
   selected; with one selected, or an element picked in it, only the links into and out of it, as
   Figma does); MCP has `get_prototype` and
   `set_prototype_start`. `tests/prototype.browser.test.ts` drives the player in Chromium.
-- MCP and the Doop Agent share the `get_prototype` reader (`server/prototypeIndex.ts`). It snapshots
+- MCP and the Doodle Agent share the `get_prototype` reader (`server/prototypeIndex.ts`). It snapshots
   frame order, names, flow starts and documents in one turn. One worker expands compact instances
   and scans changed documents in batches. A 16 MiB cache holds up to 8,192 encoded scan results
   keyed by the loaded document, including negative results. A rerender or reload gets a new key.

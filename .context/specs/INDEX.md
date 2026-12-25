@@ -28,7 +28,7 @@ lists every file in this folder.
 - [frame-versions.md](frame-versions.md) - Per-frame design history: burst-based snapshots of the
   HTML a redesign, stream or restore replaced, the `frame_versions` table, REST + MCP restore, and
   the history modal.
-- [chatgpt-app.md](chatgpt-app.md) - Doop as a ChatGPT app: what app review needs from `/mcp`
+- [chatgpt-app.md](chatgpt-app.md) - Doodle as a ChatGPT app: what app review needs from `/mcp`
   (discovery, DCR, explicit tool annotations, profile tool), the inline preview card component
   (`server/chatgptApp.ts`), setup and testing.
 - [slack-agent.md](slack-agent.md) - Slack app: install per workspace, signed Events API / slash
@@ -50,7 +50,7 @@ lists every file in this folder.
   request, the agent and editor surfaces, who may publish, the Team-plan upsell on canvases without
   a library and resuming after checkout.
 - [storybook-import.md](storybook-import.md) - Storybook import: a team's real components from its
-  published Storybook (or, through the CLI, one on localhost) as Doop components with variants as
+  published Storybook (or, through the CLI, one on localhost) as Doodle components with variants as
   CSS, tokens light and dark and fonts in the library; sync, fidelity check, REST, MCP and CLI.
 - [canvas-performance.md](canvas-performance.md) - Big canvases that follow the hand, in the browser: the problem
   measured in November, the sample canvas as the reference, improvement without targets, one cause per change, Chromium

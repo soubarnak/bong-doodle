@@ -13,7 +13,7 @@ import { photoUrl } from './photoProxy.ts'
  * PEXELS_API_KEY; the Pexels license allows hotlinking, rehosting and
  * modification without attribution. Icon search is keyless: the Iconify API
  * indexes 200k+ open-source icons, including the simple-icons and logos
- * collections (brand marks), served from Doop's own origin (server/iconProxy.ts).
+ * collections (brand marks), served from Doodle's own origin (server/iconProxy.ts).
  */
 
 const PEXELS_ENDPOINT = 'https://api.pexels.com/v1/search'
@@ -24,7 +24,7 @@ export function photoSearchEnabled(): boolean {
 }
 
 export interface PhotoResult {
-  /** Display resolution (~940px wide) on Doop's origin (/photos/…) — what goes in frame HTML. */
+  /** Display resolution (~940px wide) on Doodle's origin (/photos/…) — what goes in frame HTML. */
   image_url: string
   /** Small preview (~280px) used for the visual thumbnail. */
   thumb_url: string
@@ -67,7 +67,7 @@ export async function searchPhotos(
     if (!large || !thumb_url) return []
     return [
       {
-        /* Doop's copy (server/photoProxy.ts), so the photo renders wherever the frame does */
+        /* Doodle's copy (server/photoProxy.ts), so the photo renders wherever the frame does */
         image_url: photoUrl(large),
         thumb_url,
         alt: p.alt || '',
@@ -97,7 +97,7 @@ export async function fetchThumb(url: string): Promise<{ data: string; mime: str
 export interface IconResult {
   /** Iconify id, e.g. "mdi:home" or "logos:stripe". */
   id: string
-  /** The icon on Doop's origin (/icons/…, server/iconProxy.ts), for frame HTML. */
+  /** The icon on Doodle's origin (/icons/…, server/iconProxy.ts), for frame HTML. */
   svg_url: string
 }
 

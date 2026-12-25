@@ -583,7 +583,7 @@ describe.skipIf(!!sqliteUnavailable)('a write taking components up, by the serve
 
 describe.skipIf(!!sqliteUnavailable)('a stream chunk taking components up, as an actor’s dry run', () => {
   it('needs the names it lacks, then takes them up as the server’s chunk does', async () => {
-    const agent: Actor = { name: 'Doop', kind: 'agent', color: '#000' }
+    const agent: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
     const frameId = actions.createFrame(consumerId, { name: 'Streamed', html: '' }, human)!.id
     await settled()
     const chunk = '<!doctype html><html><head></head><body><main><doop-use component="Card"></doop-use></main>'

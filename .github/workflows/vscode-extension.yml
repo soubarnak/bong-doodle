@@ -1,4 +1,4 @@
-# Builds the Doop extension for VS Code and its forks (vscode-extension/) and
+# Builds the Doodle extension for VS Code and its forks (vscode-extension/) and
 # publishes it to both stores:
 # - Visual Studio Marketplace (VS Code itself), with the VSCE_PAT secret: an
 #   Azure DevOps personal access token with the Marketplace → Manage scope,
@@ -99,4 +99,4 @@ jobs:
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && { echo "release exists"; exit 0; }
           gh release create "$GITHUB_REF_NAME" "doop-${GITHUB_REF_NAME#vscode-v}.vsix" \
             --repo "$GITHUB_REPOSITORY" --title "VS Code extension ${GITHUB_REF_NAME#vscode-v}" \
-            --notes "The Doop extension for VS Code, Cursor, Windsurf and VSCodium. Install from the Visual Studio Marketplace or Open VSX, or download the VSIX below and run \`code --install-extension\` on it."
+            --notes "The Doodle extension for VS Code, Cursor, Windsurf and VSCodium. Install from the Visual Studio Marketplace or Open VSX, or download the VSIX below and run \`code --install-extension\` on it."

@@ -10,7 +10,7 @@ import {
 import { setPromptBoxHidden, usePromptBoxHidden } from '../lib/homePreferences'
 import type { AgentScope } from '../../shared/customAgents'
 import { useSkillMenu } from './SkillMenu'
-import { DoopMark } from './Logo'
+import { DoodleMark } from './Logo'
 import { ModelPicker } from './ModelPicker'
 import { BrandMark } from './ui/brand-mark'
 import { IconButton } from './ui/icon-button'
@@ -129,7 +129,7 @@ export function HomeHero({
   /** a send in flight: the composer locks until the canvas opens */
   busy: boolean
   actions: HeroActions
-  /** a timestamp — the rail's "Ask Doop" and ⌘/ ask for the keyboard */
+  /** a timestamp — the rail's "Ask Doodle" and ⌘/ ask for the keyboard */
   focusAt: number
   /** the scope the canvas will be made in, whose skills the / menu lists */
   skillScope: AgentScope
@@ -247,7 +247,7 @@ export function HomeHero({
 
       <div className="relative px-4 pt-10 text-center md:pt-14">
         <span className="mx-auto mb-4 block h-[52px] w-[40px] text-ink md:mb-5 md:h-[62px] md:w-[48px]">
-          <DoopMark animated size="fill" className="block" />
+          <DoodleMark animated size="fill" className="block" />
         </span>
         <h1 className="font-hero text-title font-light leading-none md:text-display">
           {t('home.greeting')}

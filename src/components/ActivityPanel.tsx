@@ -386,7 +386,7 @@ function RecentTaskRow({ task }: { task: AgentTask }) {
   const agentLabel =
     task.agentName ||
     (!task.payload?.outside
-      ? t('panels.activityDoopAgent')
+      ? t('panels.activityDoodleAgent')
       : task.queuedByUserId === userId
         ? t('panels.activityYourAgent')
         : t('panels.activityAgentOf', { name: task.queuedBy ?? '' }))

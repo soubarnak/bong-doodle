@@ -5,7 +5,7 @@ import { Client, freePort, startServer, type Server } from './harness'
 
 /**
  * The Le Chat subscription flow end to end over real HTTP: a mock OIDC issuer
- * (Hydra-shaped) and mock api.mistral.ai stand in for Mistral, the Doop server
+ * (Hydra-shaped) and mock api.mistral.ai stand in for Mistral, the Doodle server
  * runs with MISTRAL_OAUTH_* pointed at them, and the test plays the browser —
  * follows the authorize redirect into the server's loopback catcher, then
  * reads the connected account back.

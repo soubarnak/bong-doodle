@@ -291,7 +291,7 @@ describe('an agent working with components', () => {
         (
           await sheetOf(
             'Note',
-            `<p class="note">${'Doop is on it. '.repeat(80)}</p>`,
+            `<p class="note">${'Doodle is on it. '.repeat(80)}</p>`,
             '.note{margin:0;font:16px/1.5 sans-serif}',
           )
         ).width,
@@ -327,7 +327,7 @@ describe('an agent working with components', () => {
     expect(html).toContain(/data-doop-id="[a-z0-9]{6}"/.exec(full)![0])
   })
 
-  it('edits text copied from the full form, also where it runs into what Doop supplied', async () => {
+  it('edits text copied from the full form, also where it runs into what Doodle supplied', async () => {
     const canvas = newCanvas()
     await button(canvas.id)
     const frameId = await framed(canvas.id, '<h1>Old title</h1><doop-use component="Button" label="Go"></doop-use>')
@@ -496,7 +496,7 @@ describe('an agent working with components', () => {
     const canvas = newCanvas()
     const card = (title: string, id = '') =>
       `<article class="card"${id ? ` data-doop-id="${id}"` : ''}><h3 class="title">${title}</h3><p class="body">Copy for ${title}</p></article>`
-    /* an id an agent wrote itself, not one Doop stamped */
+    /* an id an agent wrote itself, not one Doodle stamped */
     const a = await framed(canvas.id, `${card('One', 'card-one')}${card('Two')}`, 'A')
     const b = await framed(canvas.id, card('Three', 'card-three'), 'B')
 
@@ -770,7 +770,7 @@ describe('an agent working with components', () => {
     expect(clean.text).not.toContain('were not kept')
   })
 
-  /* #517: the CSS an agent writes for a component is the component's. Doop used to keep only the
+  /* #517: the CSS an agent writes for a component is the component's. Doodle used to keep only the
      rules naming something in the main as it stands, so a state it is not in yet ([open], .is-on)
      or an element a script adds was dropped. A page's own stylesheet is still matched against the
      main when a component is made from an element on it. */

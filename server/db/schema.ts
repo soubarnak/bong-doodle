@@ -1044,7 +1044,7 @@ export const residentUsage = pgTable('resident_usage', {
   updatedAt: bigint('updated_at', { mode: 'number' }).notNull(),
 })
 
-/** A user's own model subscription, connected so the Doop Agent keeps running
+/** A user's own model subscription, connected so the Doodle Agent keeps running
  *  once their free tasks are gone. Today that is ChatGPT (OAuth against
  *  auth.openai.com, refreshed here) or a plain OpenAI API key — `kind` says
  *  which, and the token columns are empty for the key path. Secrets: these
@@ -1336,7 +1336,7 @@ export const linearSessions = pgTable(
   (t) => [index('linear_sessions_status_idx').on(t.status)],
 )
 
-/** One bot installation per Slack workspace, billed to its Doop installer. */
+/** One bot installation per Slack workspace, billed to its Doodle installer. */
 export const slackInstallations = pgTable('slack_installations', {
   teamId: text('team_id').primaryKey(),
   userId: text('user_id').notNull().unique(),
@@ -1362,7 +1362,7 @@ export const slackSessions = pgTable(
     teamId: text('team_id').notNull(),
     userId: text('user_id').notNull(),
     channelId: text('channel_id').notNull(),
-    /** the thread Doop answers in; a slash command has none until Doop posts */
+    /** the thread Doodle answers in; a slash command has none until Doodle posts */
     threadTs: text('thread_ts'),
     requesterId: text('requester_id').notNull(),
     /** slash commands only: Slack's response_url fallback when the bot is not in the channel */
@@ -1372,10 +1372,10 @@ export const slackSessions = pgTable(
     status: text('status').notNull().default('pending'),
     canvasId: text('canvas_id'),
     taskId: text('task_id'),
-    /** a follow-up mention in a thread Doop already designed for: reuse that canvas */
+    /** a follow-up mention in a thread Doodle already designed for: reuse that canvas */
     followUp: boolean('follow_up').notNull().default(false),
     error: text('error'),
-    /** ts of the "Doop is on it" message, updated in place with the canvas link */
+    /** ts of the "Doodle is on it" message, updated in place with the canvas link */
     ackTs: text('ack_ts'),
     nextAttemptAt: bigint('next_attempt_at', { mode: 'number' }).notNull().default(0),
     acknowledged: boolean('acknowledged').notNull().default(false),
@@ -1390,7 +1390,7 @@ export const slackSessions = pgTable(
   ],
 )
 
-/** Agents' own reports about Doop: problems (report_issue, kind 'issue') and
+/** Agents' own reports about Doodle: problems (report_issue, kind 'issue') and
  *  ideas or praise (share_feedback, kind 'feedback'). Read by instance admins,
  *  not shown on any canvas. */
 export const agentFeedback = pgTable(

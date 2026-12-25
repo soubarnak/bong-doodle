@@ -203,7 +203,7 @@ page: [INDEX.md](INDEX.md).
   a block written out three or more times (`REUSE`: `create_component` on one copy, then
   `<doop-use>` for the rest in `edit_frame_html`), colors the canvas has as tokens (`TOKENS`, `#hex → var(--name)`, aliases resolved), a
   color palette declared on `:root` or tokens redefined there, and on a canvas with no tokens a frame
-  hardcoding four or more colors. Doop's own blocks (tokens, fonts, component CSS) are not counted;
+  hardcoding four or more colors. Doodle's own blocks (tokens, fonts, component CSS) are not counted;
   `edit_frame_html` stays quiet. `create_component` / `update_component` name rows a main repeats by
   hand (make one a component, `<doop-use>` it in the main) and what `auto_props=false` costs.
   `get_canvas` and the resident kickoff say a canvas has no tokens yet (`NO_TOKENS_BRIEF`).

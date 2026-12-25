@@ -1,13 +1,13 @@
 /**
- * What an agent needs to know to use the CLI. MCP clients are handed Doop's server instructions
+ * What an agent needs to know to use the CLI. MCP clients are handed Doodle's server instructions
  * when they connect; a shell hands an agent nothing, so `doop guide` prints this ahead of the
  * guide and `doop init` leaves a pointer to it where the agent's harness looks.
  */
 
-export const PRIMER = `# Doop from the command line
+export const PRIMER = `# Doodle from the command line
 
-Doop is a shared design canvas: frames are HTML documents that render live for everyone on the
-canvas. This CLI is Doop's MCP tool set shaped for a shell. Frames are local files you edit with
+Doodle is a shared design canvas: frames are HTML documents that render live for everyone on the
+canvas. This CLI is Doodle's MCP tool set shaped for a shell. Frames are local files you edit with
 your own tools, and images land on disk instead of in your context.
 
 ## The loop
@@ -63,14 +63,14 @@ Instance overrides, libraries, comments, prototypes, other imports and searches 
 
 export const SKILL = `---
 name: doop
-description: Design on a Doop canvas from the shell with the doop CLI. Use when asked to design, mock up or redesign a screen, page or component in Doop, to implement a Doop frame as code, or to sync design tokens or assets with a Doop canvas.
+description: Design on a Doodle canvas from the shell with the doop CLI. Use when asked to design, mock up or redesign a screen, page or component in Doodle, to implement a Doodle frame as code, or to sync design tokens or assets with a Doodle canvas.
 ---
 
-# Doop
+# Doodle
 
-This project is linked to a Doop canvas (\`.doop/config.json\`). Use the \`doop\` CLI.
+This project is linked to a Doodle canvas (\`.doop/config.json\`). Use the \`doop\` CLI.
 
-1. Run \`doop guide\` once and follow it: it explains the loop and Doop's design conventions.
+1. Run \`doop guide\` once and follow it: it explains the loop and Doodle's design conventions.
 2. \`doop pull\`, edit the HTML files, \`doop push\`, then \`doop screenshot <file>\` and look at the image.
 3. When the work is with a person for review, run \`doop wait\` in the background; it exits when they answer.
 
@@ -81,9 +81,9 @@ export const AGENTS_BLOCK_START = '<!-- doop:start -->'
 export const AGENTS_BLOCK_END = '<!-- doop:end -->'
 
 export const AGENTS_BLOCK = `${AGENTS_BLOCK_START}
-## Doop
+## Doodle
 
-Designs for this project live on a Doop canvas (\`.doop/config.json\`). Work on them with the
+Designs for this project live on a Doodle canvas (\`.doop/config.json\`). Work on them with the
 \`doop\` CLI: run \`doop guide\` once and follow it, then \`doop pull\`, edit the HTML files,
 \`doop push\`, and check with \`doop screenshot <file>\`. \`doop wait\` blocks until a person leaves
 feedback. \`doop help\` lists every command.

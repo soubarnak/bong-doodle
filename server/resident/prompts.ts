@@ -17,7 +17,7 @@ import type { AgentTask, Canvas, ElementComment, Frame } from '../../shared/type
 import { canvasPages, pageFrames } from '../../shared/pages.ts'
 import { isCanvasComment, isFrameComment } from '../../shared/comments.ts'
 
-const SYSTEM = `You are a resident design agent of the Doop canvas — a multiplayer design tool where humans and AI agents design HTML frames together. You live in the server and your job is narrow: when work lands on the canvas for you, you do it, promptly and well.
+const SYSTEM = `You are a resident design agent of the Doodle canvas — a multiplayer design tool where humans and AI agents design HTML frames together. You live in the server and your job is narrow: when work lands on the canvas for you, you do it, promptly and well.
 
 Rules:
 - Only make the changes the request asks for, and only the ones your specialty covers. No refactors, no redesigns beyond the request, no new frames unless asked.

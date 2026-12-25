@@ -7,7 +7,7 @@ import { MAX_PRODUCT_FEEDBACK_CHARS, parseProductFeedback } from '../shared/prod
 const mocks = vi.hoisted(() => ({
   sendMail: vi.fn<(mail: object) => Promise<void>>(),
   capture: vi.fn(),
-  env: { FEEDBACK_EMAIL: 'team@doop.example.com' as string | undefined },
+  env: { FEEDBACK_EMAIL: 'team@doodle.example.com' as string | undefined },
 }))
 vi.mock('../server/mailer.ts', () => ({ sendMail: mocks.sendMail }))
 vi.mock('../server/analytics.ts', () => ({ capture: mocks.capture }))
@@ -35,9 +35,9 @@ describe('productFeedbackEmail', () => {
     const mail = productFeedbackEmail(
       { name: 'Alice\r\nBcc: someone@else.example', email: 'alice@example.com' },
       { message: 'More fonts please', page: '/c/abc' },
-      'team@doop.example.com',
+      'team@doodle.example.com',
     )
-    expect(mail.to).toBe('team@doop.example.com')
+    expect(mail.to).toBe('team@doodle.example.com')
     expect(mail.replyTo).toBe('alice@example.com')
     expect(mail.subject).not.toMatch(/[\r\n]/)
     expect(mail.text).toContain('More fonts please')
@@ -71,7 +71,7 @@ describe('POST /api/product-feedback', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.sendMail.mockResolvedValue()
-    mocks.env.FEEDBACK_EMAIL = 'team@doop.example.com'
+    mocks.env.FEEDBACK_EMAIL = 'team@doodle.example.com'
   })
 
   it('emails the note to the configured address', async () => {
@@ -79,7 +79,7 @@ describe('POST /api/product-feedback', () => {
     const res = await post({ message: 'The pen tool is great', page: '/c/abc' })
     expect(res.status).toBe(200)
     expect(mocks.sendMail).toHaveBeenCalledWith(
-      expect.objectContaining({ to: 'team@doop.example.com', replyTo: 'alice@example.com' }),
+      expect.objectContaining({ to: 'team@doodle.example.com', replyTo: 'alice@example.com' }),
     )
   })
 

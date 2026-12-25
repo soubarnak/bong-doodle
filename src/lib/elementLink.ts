@@ -35,7 +35,7 @@ const OPENABLE = new Set(['http:', 'https:', 'mailto:', 'tel:'])
  *  into the open canvas naming a frame or page that is gone or hidden goes
  *  nowhere (it would only reopen this canvas; a link to the canvas itself
  *  opens its default page), and so does a scheme that is
- *  not `OPENABLE`. A relative path resolves against Doop's own address, as
+ *  not `OPENABLE`. A relative path resolves against Doodle's own address, as
  *  it would on a page served from there. */
 export function resolveFrameLink(canvas: Omit<Canvas, 'components'>, href: string): FrameLinkTarget | null {
   const raw = href.trim()

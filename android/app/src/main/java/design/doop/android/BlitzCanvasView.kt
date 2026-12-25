@@ -160,7 +160,7 @@ class BlitzCanvasView(context:Context):View(context) {
             } catch(ex:CancellationException) { throw ex } catch(ex:Exception) {
                 e.failed=true;e.dirty=false
                 model?.previewError="A frame preview couldn’t be drawn."
-                android.util.Log.w("DoopRenderer","Preview failed at ${region.width()} × ${region.height()}, scale $density",ex)
+                android.util.Log.w("DoodleRenderer","Preview failed at ${region.width()} × ${region.height()}, scale $density",ex)
             }
             finally { e.rendering=false;invalidate() }
         }

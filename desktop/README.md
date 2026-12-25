@@ -9,7 +9,7 @@ The released installers (macOS DMG, Windows NSIS setup, and the Linux AppImage,
 .deb and .rpm) talk to the hosted
 service at doop.design. Self-hosting your own doop instance? The cog on the
 sign-in screen points the same app at it: the shell checks that the address
-answers as a Doop server (`/api/locale-config`, following redirects to where
+answers as a Doodle server (`/api/locale-config`, following redirects to where
 the pages really load; https only, plain http only on this computer), asks for confirmation in a
 native dialog (the server gets the app's IPC, Claude Code included), saves it
 as `server.json` in the app's data directory and restarts onto it
@@ -115,9 +115,9 @@ sudo dnf install gtk4-devel cmake ninja-build openssl-devel libxdo-devel patchel
 
 Connect AI → Claude → **Add to Claude** opens Claude Desktop's install prompt
 directly, without a save dialog or a file to locate. The page prepares the bundled
-extension with this Doop instance's `/mcp` URL; `claude_add_extension` stages it in
-Doop's cache and opens it with Claude (macOS) or the registered `.mcpb` handler
-(Windows). Claude asks the user to confirm installation, then Doop asks them to
+extension with this Doodle instance's `/mcp` URL; `claude_add_extension` stages it in
+Doodle's cache and opens it with Claude (macOS) or the registered `.mcpb` handler
+(Windows). Claude asks the user to confirm installation, then Doodle asks them to
 approve the OAuth connection. Credentials are never included in this handoff.
 
 The native capability marker `__DOOP_CLAUDE_EXTENSION__` gates this flow so older
@@ -129,10 +129,10 @@ online connector link; local servers require a connection from the user's comput
 Connect AI → Codex → **Add to Codex** registers this instance's `/mcp` URL in
 `~/.codex/config.toml`. ChatGPT desktop's Codex tab and Codex CLI share this config.
 No CLI installation, command execution, or file download is needed for registration.
-Open a new Codex chat afterwards and authenticate Doop through the client's MCP settings;
+Open a new Codex chat afterwards and authenticate Doodle through the client's MCP settings;
 CLI users can run `codex mcp login doop`. OAuth credentials remain managed by Codex.
 
-In a browser, **Open Doop Desktop** sends `doop://connect/codex?origin=…&canvas=…`.
+In a browser, **Open Doodle Desktop** sends `doop://connect/codex?origin=…&canvas=…`.
 Both launch-time and running-app links open the Codex setup screen. The link only
 opens that screen: the user clicks **Add to Codex** inside the app to write config.
 The requesting origin must match the desktop server (the production www alias is
@@ -145,7 +145,7 @@ not subscribed to that canvas; the usual canvas Connect AI dialog keeps that sta
 The installer preserves comments and unrelated settings, keeps same-server credentials
 and tool policies, re-enables a disabled matching entry, and refuses to overwrite a
 different `doop` connection or malformed config. It writes atomically, follows existing
-config symlinks, and honors an existing absolute `CODEX_HOME` inherited by Doop Desktop.
+config symlinks, and honors an existing absolute `CODEX_HOME` inherited by Doodle Desktop.
 Terminal-only environment overrides and WSL configs may differ from the desktop process;
 use manual setup in that environment when needed. No shell environment is imported.
 
@@ -156,7 +156,7 @@ The separate ChatGPT browser setup remains manual and is labeled **Open ChatGPT 
 Run `cargo test --locked` in `desktop/src-tauri` for config and filesystem tests.
 Frontend tests cover native success/error states, older shells, both deep-link delivery
 paths, server mismatches, and canvas context. Before releasing, smoke-test a packaged
-macOS and Windows app with a website handoff, approve Doop's OAuth in Codex, and start
+macOS and Windows app with a website handoff, approve Doodle's OAuth in Codex, and start
 a fresh chat. WSL installation remains a manual CLI path.
 
 Reference: [OpenAI's MCP configuration docs](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
@@ -168,7 +168,7 @@ Connect AI → Mistral Vibe → **Add to Vibe** registers this instance's `/mcp`
 `~/.vibe/config.toml`. The Vibe CLI and Vibe Desktop share this config, so one write covers
 both. OAuth credentials remain managed by Vibe.
 
-In a browser, **Open Doop Desktop** sends `doop://connect/vibe?origin=…&canvas=…`; the same
+In a browser, **Open Doodle Desktop** sends `doop://connect/vibe?origin=…&canvas=…`; the same
 rules as the Codex handoff apply (matching origin, review screen, click to write). CLI users
 can instead run `vibe mcp add doop --url <server>/mcp` and sign in with `/mcp login doop` in a
 session.
@@ -197,15 +197,15 @@ file the person did not pick.
 
 ## Local Claude CLI
 
-Settings → Doop Agent includes **Claude Plan** in shells built with the
+Settings → Doodle Agent includes **Claude Plan** in shells built with the
 local-runner capability. Install the native `claude` executable, sign in through
 `claude auth login` (or the row's **Sign in** button), then choose **Use instead**.
 No Claude Agent SDK is installed or used. The shell invokes `claude -p` directly
 and consumes newline-delimited JSON output.
 
-The first connection shows a native consent dialog. It allows this Doop account
+The first connection shows a native consent dialog. It allows this Doodle account
 on this device to use the CLI's existing login for canvas tasks. Claude credentials
-stay in Claude's local credential storage; Doop never reads or uploads them. The
+stay in Claude's local credential storage; Doodle never reads or uploads them. The
 runner excludes inherited API-key/provider overrides so it does not silently bill
 an API key. Claude's own login and usage limits determine account access.
 
@@ -230,10 +230,10 @@ an API key. Claude's own login and usage limits determine account access.
   Offline work stays queued with no automatic server fallback. Only one desktop
   claims a user's runs at a time. Closing/reloading during a run interrupts it;
   its lease expires and the card becomes retryable. Retry starts a fresh CLI run.
-- The native process receives only the current run's Doop MCP tools. Built-in
+- The native process receives only the current run's Doodle MCP tools. Built-in
   shell/file tools, user/project settings, hooks and unrelated MCP servers are
   disabled. `--bare` is intentionally not used because it skips subscription auth.
-- **Stop task** cancels the local process; **Disconnect** disables Doop's local
+- **Stop task** cancels the local process; **Disconnect** disables Doodle's local
   connection without signing the user out of Claude Code. Recent text output is
   visible in Settings; canvas tool activity appears through existing task/status
   events. The CLI also retains its normal local session history.
@@ -411,7 +411,7 @@ of them is left unsigned.
 What Azure holds (subscription "Azure subscription 1", resource group
 `ResourceGroup`):
 
-- Artifact Signing account `Doop` (East US, `https://eus.codesigning.azure.net`)
+- Artifact Signing account `Doodle` (East US, `https://eus.codesigning.azure.net`)
   with the public-trust certificate profile `doop-public`, issued from the
   individual identity validation (it expires 2027-10-30; renew it in the
   portal before then).

@@ -88,7 +88,7 @@ describe('parseInline', () => {
     expect(parseInline('*so* [doop](https://doop.design)')).toEqual([
       { kind: 'em', children: [{ kind: 'text', text: 'so' }] },
       { kind: 'text', text: ' ' },
-      { kind: 'link', href: 'https://doop.design', children: [{ kind: 'text', text: 'doop' }] },
+      { kind: 'link', href: 'https://doop.design', children: [{ kind: 'text', text: 'doodle' }] },
     ])
   })
 })

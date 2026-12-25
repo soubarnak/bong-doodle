@@ -77,7 +77,7 @@ export function ImportModal({
   )
   const [extractSystem, setExtractSystem] = useState(true)
   const [showPages, setShowPages] = useState(false)
-  /* a repo import with no Doop Agent: who should build it, then how to hand
+  /* a repo import with no Doodle Agent: who should build it, then how to hand
      the cards to the person's own agent, since nothing starts on its own */
   const [repoGuide, setRepoGuide] = useState<RepoGuideState | null>(null)
 
@@ -184,7 +184,7 @@ export function ImportModal({
     const screens = repoReview.manifest.screens.filter((s) => repoSelected.has(screenKey(s)))
     try {
       const result = await api.importGithubScreens(canvasId, repoReview.connection.id, screens, extractSystem)
-      const runner = result.runner ?? { kind: 'doop' as const }
+      const runner = result.runner ?? { kind: 'doodle' as const }
       if (runner.kind === 'agent') {
         posthog.capture('github_screens_imported', {
           requested_count: screens.length,

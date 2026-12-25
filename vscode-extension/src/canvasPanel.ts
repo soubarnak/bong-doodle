@@ -5,7 +5,7 @@ import type { Auth, EmbedTicket } from './auth.ts'
 import { blockedReason } from './blockedView.ts'
 import { canvasUrl, serverUrl } from './server.ts'
 
-/* A canvas, live, in an editor tab: the Doop app itself in an iframe inside a
+/* A canvas, live, in an editor tab: the Doodle app itself in an iframe inside a
    webview, so it is the same multiplayer canvas as in the browser (cursors,
    agents streaming frames in, comments), not a copy. The iframe first loads
    /editor/embed with a one-minute ticket, which signs that one view in
@@ -45,7 +45,7 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
     private readonly log: vscode.LogOutputChannel,
   ) {}
 
-  /** The canvas in the focused Doop tab, if one is focused. */
+  /** The canvas in the focused Doodle tab, if one is focused. */
   activeCanvas(): CanvasRef | undefined {
     return this.active
   }
@@ -60,7 +60,7 @@ export class CanvasPanels implements vscode.WebviewPanelSerializer<PanelState> {
     await this.attach(panel, canvas)
   }
 
-  /** VS Code restoring a Doop tab after a reload: a fresh ticket, the same canvas. */
+  /** VS Code restoring a Doodle tab after a reload: a fresh ticket, the same canvas. */
   async deserializeWebviewPanel(panel: vscode.WebviewPanel, state: PanelState | undefined): Promise<void> {
     /* a canvas id means nothing on another server */
     if (!state?.id || (state.server && state.server !== serverUrl())) {
@@ -173,8 +173,8 @@ function bar(answer: EmbedTicket, origin: string): string {
   if ('error' in answer)
     return `<div class="bar show">Could not reach ${escape(new URL(origin).host)}: ${escape(answer.error)}<button id="retry">Retry</button></div>`
   if ('signedOut' in answer)
-    return `<div class="bar show">Not signed in to Doop: only canvases shared by link open here.<button id="signin">Sign in</button></div>`
+    return `<div class="bar show">Not signed in to Doodle: only canvases shared by link open here.<button id="signin">Sign in</button></div>`
   if (insecure(origin))
-    return `<div class="bar show">${escape(new URL(origin).host)} is served over plain http, so this view cannot stay signed in. Serve Doop over https, or open the canvas in your browser.</div>`
+    return `<div class="bar show">${escape(new URL(origin).host)} is served over plain http, so this view cannot stay signed in. Serve Doodle over https, or open the canvas in your browser.</div>`
   return ''
 }

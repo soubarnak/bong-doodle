@@ -74,7 +74,7 @@ describe.skipIf(!findBrowserPath())('the Storybook CLI', () => {
     expect(sources[0]).toMatchObject({ url: storybookUrl, components: [{ title: 'UI/Button' }] })
     const result = sources[0]!.lastResult!.components[0]!
     expect(result.outcome).toBe('created')
-    /* captured on this machine and drawn by Doop's renderer: the same button */
+    /* captured on this machine and drawn by Doodle's renderer: the same button */
     expect(result.fidelity).toBeGreaterThan(0.9)
   }, 180_000)
 })

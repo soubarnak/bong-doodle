@@ -37,7 +37,7 @@ const CONNECT_POLL_MS = 4000
 
 /**
  * A GitHub import for someone with no Doodle Agent plan, in two stages:
- * choose who builds it (a plan, so Doop does, or an agent of their own),
+ * choose who builds it (a plan, so Doodle does, or an agent of their own),
  * then open that agent with the prompt filled in and watch it take the
  * cards. Connecting an agent from the first stage queues the import for it
  * without leaving the window.

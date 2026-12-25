@@ -8,7 +8,7 @@ import { checkedInput, RESIDENT_TOOL_NAMES } from './toolSchemas.ts'
 import { canReadCanvas, readerOf, FRAME_NOT_READABLE, canvasReadElsewhere, withCanvasHeld } from './toolAccess.ts'
 import { runResidentTool } from './toolHandlers.ts'
 
-/* Only reads, status updates and reports to Doop may precede an answer-only finish. Check before dispatch
+/* Only reads, status updates and reports to Doodle may precede an answer-only finish. Check before dispatch
    so even a malformed edit counts as an attempt, on both the API and desktop paths. */
 const BEFORE_ANSWER = new Set([
   'set_status',

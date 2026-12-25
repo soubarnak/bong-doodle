@@ -54,7 +54,7 @@ import {
    mistral-key account uses, on the server's own key */
 
 /**
- * Which model runs a Doop Agent turn, and on whose bill.
+ * Which model runs a Doodle Agent turn, and on whose bill.
  *
  * Two layers, resolved in this order:
  *
@@ -116,7 +116,7 @@ let anthropic: Anthropic | null = null
 function anthropicTier(model: string = ANTHROPIC_MODEL): AgentModel | null {
   if (!env.ANTHROPIC_API_KEY) {
     warnOnce(
-      '[doop-agent] ANTHROPIC_API_KEY not set — the free Doop Agent tier is off. Users who connect a model account of their own still get the agent; everyone else sees queued cards and @mentions go unpicked. See README → "The Doop Agent".',
+      '[doop-agent] ANTHROPIC_API_KEY not set — the free Doodle Agent tier is off. Users who connect a model account of their own still get the agent; everyone else sees queued cards and @mentions go unpicked. See README → "The Doodle Agent".',
     )
     return null
   }
@@ -124,7 +124,7 @@ function anthropicTier(model: string = ANTHROPIC_MODEL): AgentModel | null {
   const client = anthropic
   return {
     provider: 'anthropic',
-    label: `Doop (${model})`,
+    label: `Doodle (${model})`,
     run: (req) => runAnthropicTurn(client, model, req),
   }
 }
@@ -179,14 +179,14 @@ function azureTier(): AgentModel | null {
   const apiKey = env.AZURE_OPENAI_API_KEY
   if (!endpoint || !deployment || !apiKey) {
     warnOnce(
-      '[doop-agent] DOOP_AGENT_PROVIDER=azure needs AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_DEPLOYMENT and AZURE_OPENAI_API_KEY — the free Doop Agent tier is off until all three are set.',
+      '[doop-agent] DOOP_AGENT_PROVIDER=azure needs AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_DEPLOYMENT and AZURE_OPENAI_API_KEY — the free Doodle Agent tier is off until all three are set.',
     )
     return null
   }
   const config = { endpoint, deployment, apiKey }
   return {
     provider: 'azure',
-    label: `Doop (${deployment})`,
+    label: `Doodle (${deployment})`,
     async run(req) {
       try {
         return await runAzureTurn(config, {
@@ -220,14 +220,14 @@ function azureTier(): AgentModel | null {
 function mistralTier(model: string = env.DOOP_AGENT_MISTRAL_MODEL): AgentModel | null {
   if (!env.MISTRAL_API_KEY) {
     warnOnce(
-      '[doop-agent] DOOP_AGENT_PROVIDER=mistral needs MISTRAL_API_KEY — the free Doop Agent tier is off. Users who connect a model account of their own still get the agent. See README → "The Doop Agent".',
+      '[doop-agent] DOOP_AGENT_PROVIDER=mistral needs MISTRAL_API_KEY — the free Doodle Agent tier is off. Users who connect a model account of their own still get the agent. See README → "The Doodle Agent".',
     )
     return null
   }
   const apiKey = env.MISTRAL_API_KEY
   return {
     provider: 'mistral',
-    label: `Doop (${model})`,
+    label: `Doodle (${model})`,
     vision: true,
     async run(req) {
       try {

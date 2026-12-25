@@ -2,13 +2,13 @@
 
 This prototype runs the official Gemini CLI in a separate cloud container for each pilot user.
 Users can close their browser or laptop while a canvas task runs. Google login and refresh remain
-inside Gemini CLI; Doop does not implement Google's OAuth flow, read Google tokens, or call the
+inside Gemini CLI; Doodle does not implement Google's OAuth flow, read Google tokens, or call the
 Code Assist backend directly. No Gemini API key is needed.
 
 The first PR uses the CLI's documented **headless JSON mode**, rather than ACP. The existing
 resident task queue supplies the prompt and system instructions. A temporary MCP endpoint exposes
 only that run's canvas tools, including screenshots. Canvas mutations and tool-driven status updates
-use Doop's existing realtime channel; assistant text is collected at completion, not streamed.
+use Doodle's existing realtime channel; assistant text is collected at completion, not streamed.
 
 This is an operator-managed pilot, disabled unless `DOOP_GEMINI_CLOUD_WORKERS` is set. It does not
 include a browser terminal, a self-service Connect button, automatic worker provisioning, durable
@@ -20,22 +20,22 @@ The operator must remove pilot enrollment before the user can select a provider 
 ## Architecture
 
 ```text
-Doop resident queue -> assigned user's worker POST /runs -> official Gemini CLI
+Doodle resident queue -> assigned user's worker POST /runs -> official Gemini CLI
          ^                                                   |
          +-------- /gemini-cloud/mcp/<run-id> <----------------+
                    short-lived canvas capability
 ```
 
-- The operator maps a Doop user ID to a worker origin and a random worker secret. The mapping
+- The operator maps a Doodle user ID to a worker origin and a random worker secret. The mapping
   takes precedence over local Claude and connected API accounts for that pilot user. Other users
   keep their existing routing. Worker failures never fall back to a separately billed provider.
 - The worker accepts one job at a time; concurrent jobs fail as busy and can be retried. Each job
   gets a fresh temporary directory, system prompt, and MCP configuration. No conversation is resumed
   between jobs. The persistent volume holds only that human's CLI state.
 - Gemini's built-in filesystem/shell tools, hooks, skills, extensions and subagents are disabled for
-  task execution. Only the run's Doop MCP server is allowed, and its tools are trusted for unattended
+  task execution. Only the run's Doodle MCP server is allowed, and its tools are trusted for unattended
   execution. This configuration is an additional restriction, not a replacement for container isolation.
-- Doop checks the run capability, canvas membership, pilot enrollment and account ban on tool
+- Doodle checks the run capability, canvas membership, pilot enrollment and account ban on tool
   requests, including immediately before queued tool execution. Tools execute serially. Completion
   revokes the capability and waits for already-running tool calls to settle.
 - The worker kills the CLI after 29 minutes, on dispatcher disconnect, or after 1 MB of stdout.
@@ -61,7 +61,7 @@ DOOP_ORIGIN=https://your-doop.example
 ```
 
 Generate the worker secret with `openssl rand -hex 32`. Restrict the env file to its owner
-(`chmod 600 /secure/gemini-alice.env`). `DOOP_ORIGIN` must reach the Doop server process that owns
+(`chmod 600 /secure/gemini-alice.env`). `DOOP_ORIGIN` must reach the Doodle server process that owns
 the resident run; it cannot contain a path, query, credentials, or fragment.
 
 ```sh
@@ -75,11 +75,11 @@ docker run -d --name doop-gemini-alice --init --restart unless-stopped \
   -p 127.0.0.1:4401:4401 doop-gemini-pilot
 ```
 
-That port binding is for a Doop dispatcher on the same host. For separate hosts, use a private
+That port binding is for a Doodle dispatcher on the same host. For separate hosts, use a private
 network or authenticated HTTPS ingress and configure the worker URL accordingly. Do not expose
 unencrypted bearer tokens to the public internet. Do not mount application data, the Docker socket,
 or another user's home directory. Keep worker credentials on encrypted storage with restricted
-backups. Workers need outbound access to Google and the configured Doop origin.
+backups. Workers need outbound access to Google and the configured Doodle origin.
 
 ## Sign in and enroll the pilot user
 
@@ -94,15 +94,15 @@ authorization code into the CLI terminal. Exit the CLI after successful sign-in.
 tokens or authentication output into logs, issues, or PRs. This manual terminal step is the part a
 later browser-based onboarding flow would replace.
 
-Set the following secret on the **Doop server**, using the user's actual Doop ID and the worker
+Set the following secret on the **Doodle server**, using the user's actual Doodle ID and the worker
 origin reachable from that server:
 
 ```dotenv
 DOOP_GEMINI_CLOUD_WORKERS={"<doop-user-id>":{"url":"http://127.0.0.1:4401","token":"<same-worker-secret>"}}
 ```
 
-Restart Doop, then create a canvas task as that user. The account status identifies the Gemini
-cloud pilot. The worker secret only authenticates Doop to the worker; the independently generated
+Restart Doodle, then create a canvas task as that user. The account status identifies the Gemini
+cloud pilot. The worker secret only authenticates Doodle to the worker; the independently generated
 per-run token only authenticates the CLI to one run's canvas tools. Neither is a Google credential.
 Add further users with separate workers, volumes, URLs and secrets; duplicate URLs or secrets are
 rejected. Browser requests cannot supply worker destinations or change this mapping.
@@ -132,7 +132,7 @@ Neither resumes the task automatically. Scale the dispatcher as a single process
 consistent with the resident queue's in-memory ownership. Configure any intervening proxies to allow
 the 30-minute dispatcher request and MCP calls. A failed run may have made partial canvas edits.
 
-To disconnect, remove the user from `DOOP_GEMINI_CLOUD_WORKERS`, restart Doop, stop/remove their
+To disconnect, remove the user from `DOOP_GEMINI_CLOUD_WORKERS`, restart Doodle, stop/remove their
 worker, and remove their dedicated credential volume/backups. Revoke the CLI's Google access in
 the account as appropriate. The normal account picker does not override this operator-managed
 pilot mapping; remove enrollment to restore normal provider selection.

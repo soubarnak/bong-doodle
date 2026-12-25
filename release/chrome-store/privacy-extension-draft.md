@@ -1,8 +1,8 @@
-## Doop Capture Chrome extension
+## Doodle Capture Chrome extension
 
-Doop Capture reads the rendered HTML, text, image references, and computed styles of the page or section you explicitly choose to capture. Processing occurs locally in your browser. The extension can read canvas and video pixels and request font files already used by the page. The extension does not collect browsing history, read your clipboard, or send captured content to our servers automatically. Clicking Copy to Doop writes the capture to your clipboard, where it remains subject to your device's clipboard and clipboard-history settings.
+Doodle Capture reads the rendered HTML, text, image references, and computed styles of the page or section you explicitly choose to capture. Processing occurs locally in your browser. The extension can read canvas and video pixels and request font files already used by the page. The extension does not collect browsing history, read your clipboard, or send captured content to our servers automatically. Clicking Copy to Doodle writes the capture to your clipboard, where it remains subject to your device's clipboard and clipboard-history settings.
 
-When you paste a capture into Doop, it becomes canvas content and is stored and shared under the content, retention, and collaboration provisions of this policy. For large captures, Doop can store the stylesheet and embedded font data as a separate asset accessible to anyone with its asset URL. Capture only content you intend to store and share. Captured pages may contain personal information even when form values are excluded.
+When you paste a capture into Doodle, it becomes canvas content and is stored and shared under the content, retention, and collaboration provisions of this policy. For large captures, Doodle can store the stylesheet and embedded font data as a separate asset accessible to anyone with its asset URL. Capture only content you intend to store and share. Captured pages may contain personal information even when form values are excluded.
 
 Images, CSS backgrounds, videos and fonts may reference their original remote servers. Viewing an imported frame can make requests to those servers, which receive normal request information such as your IP address. The extension does not bundle analytics or remotely hosted executable code.
 

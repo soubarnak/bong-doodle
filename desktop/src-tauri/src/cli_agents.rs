@@ -1,16 +1,16 @@
-//! Coding-agent CLIs the shell runs Doop's canvas tasks on over the Agent
+//! Coding-agent CLIs the shell runs Doodle's canvas tasks on over the Agent
 //! Client Protocol (src/acp.rs): today OpenCode. Claude Code is not one of
 //! them; it has its own transport (src/claude.rs).
 //!
 //! Like the Claude Plan, a CLI agent runs as the person set it up: with their
-//! providers and logins, which never leave this computer, and never see Doop's
-//! server. What it may do for a Doop task is cut down to Doop's canvas tools
+//! providers and logins, which never leave this computer, and never see Doodle's
+//! server. What it may do for a Doodle task is cut down to Doodle's canvas tools
 //! by a configuration this file writes per run (see `prepare_opencode_v2`); the
 //! ACP client lends it no file system or terminal either.
 //!
 //! Adding an agent is an `Agent` entry: where its CLI installs, the oldest
 //! version whose lock-down was checked, how it lists its models, and the
-//! command and configuration that start it as an ACP agent with only Doop's
+//! command and configuration that start it as an ACP agent with only Doodle's
 //! tools.
 use crate::{
     acp::{self, Cancel},
@@ -31,7 +31,7 @@ use std::{
 };
 use tauri::{AppHandle, Emitter, Manager, State};
 
-/// The name Doop's MCP server has in a session, and so the prefix the agent
+/// The name Doodle's MCP server has in a session, and so the prefix the agent
 /// gives its tools (`doop_get_canvas`).
 const MCP_NAME: &str = "doop";
 const RUN_LIMIT: Duration = Duration::from_secs(30 * 60);
@@ -69,7 +69,7 @@ struct TaskConfig<'a> {
 }
 
 /// Keep the command and tool restrictions together. Each major has its own
-/// first version checked to offer only Doop's tools. Never guess for a new major.
+/// first version checked to offer only Doodle's tools. Never guess for a new major.
 struct Release {
     min_version: claude::Version,
     models_args: &'static [&'static str],
@@ -136,11 +136,11 @@ fn opencode_version(line: &str) -> Option<claude::Version> {
     parts.next().is_none().then_some(parsed)
 }
 
-/// OpenCode 1.x configuration for one Doop task, loaded on top of the person's
+/// OpenCode 1.x configuration for one Doodle task, loaded on top of the person's
 /// own (their providers and logins are what the run is for). The task runs as
-/// an agent of its own whose prompt is Doop's and whose permissions deny every
+/// an agent of its own whose prompt is Doodle's and whose permissions deny every
 /// tool but the ones of the MCP server named `doop`: OpenCode leaves a denied
-/// tool out of what it offers the model, so the model is shown Doop's tools
+/// tool out of what it offers the model, so the model is shown Doodle's tools
 /// alone, whatever the person's configuration allows or connects. Checked
 /// against 1.19.6 with a personal configuration that allowed everything and
 /// had an MCP server of its own. The person's own rules file
@@ -155,7 +155,7 @@ fn opencode_v1_config(system: &str, model: Option<&str>) -> Value {
         "default_agent": "doop-canvas",
         "agent": {"doop-canvas": {
             "mode": "primary",
-            "description": "A Doop canvas task",
+            "description": "A Doodle canvas task",
             "prompt": system,
             "permission": permission,
         }},
@@ -219,7 +219,7 @@ fn prepare_opencode_v2(cmd: &mut Command, dir: &Path, task: Option<TaskConfig>) 
         "default_agent": "doop-canvas",
         "agents": {"doop-canvas": {
             "mode": "primary",
-            "description": "A Doop canvas task",
+            "description": "A Doodle canvas task",
             "permissions": permissions,
         }},
     });
@@ -405,13 +405,13 @@ fn supported_cli(agent: &Agent) -> Result<Cli, String> {
         return Ok(cli);
     }
     let Some(found) = cli.version.map(claude::version_text) else {
-        return Err(format!("Doop could not read the version of {} at {}. Check `{} --version`, then refresh.", agent.name, cli.path.display(), agent.binary));
+        return Err(format!("Doodle could not read the version of {} at {}. Check `{} --version`, then refresh.", agent.name, cli.path.display(), agent.binary));
     };
     let Some(min) = minimum(agent, cli.version) else {
-        return Err(format!("This Doop desktop app does not support {} {found}. Check for a Doop update.", agent.name));
+        return Err(format!("This Doodle desktop app does not support {} {found}. Check for a Doodle update.", agent.name));
     };
     Err(format!(
-        "{} {found} at {} is older than the {} Doop needs. Run `{}`, then refresh.",
+        "{} {found} at {} is older than the {} Doodle needs. Run `{}`, then refresh.",
         agent.name,
         cli.path.display(),
         claude::version_text(min),
@@ -464,7 +464,7 @@ fn directory(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(dir)
 }
 
-/// Which Doop accounts agreed, on this computer, to each agent running their tasks.
+/// Which Doodle accounts agreed, on this computer, to each agent running their tasks.
 type Connections = BTreeMap<String, BTreeSet<String>>;
 
 fn read_connections(file: &Path) -> Connections {
@@ -549,9 +549,9 @@ pub async fn cli_agent_connect(app: AppHandle, user_id: String, agent: String, e
         if enabled && !users.contains(&user_id) {
             supported_cli(agent)?;
             let accepted = rfd::MessageDialog::new()
-                .set_title(format!("Use {} for Doop?", agent.name))
+                .set_title(format!("Use {} for Doodle?", agent.name))
                 .set_description(format!(
-                    "Doop will run the {name} installed on this computer for this Doop account's canvas tasks, with the model providers and logins {name} is set up with; whatever they cost is billed by them. Only Doop's canvas tools are enabled: {name} is given no access to your files or terminal. Tasks run while this desktop app is open, and appear in {name}'s session list.",
+                    "Doodle will run the {name} installed on this computer for this Doodle account's canvas tasks, with the model providers and logins {name} is set up with; whatever they cost is billed by them. Only Doodle's canvas tools are enabled: {name} is given no access to your files or terminal. Tasks run while this desktop app is open, and appear in {name}'s session list.",
                     name = agent.name
                 ))
                 .set_buttons(rfd::MessageButtons::OkCancel)
@@ -744,12 +744,12 @@ mod tests {
 
     #[test]
     fn the_run_configuration_gives_the_model_doops_tools_and_no_others() {
-        let config = opencode_v1_config("You design on a Doop canvas.", Some("anthropic/claude-sonnet-5"));
+        let config = opencode_v1_config("You design on a Doodle canvas.", Some("anthropic/claude-sonnet-5"));
         let rules = json!({"*": "deny", "doop_*": "allow"});
         assert_eq!(config["permission"], rules);
         assert_eq!(config["default_agent"], "doop-canvas");
         assert_eq!(config["agent"]["doop-canvas"]["permission"], rules);
-        assert_eq!(config["agent"]["doop-canvas"]["prompt"], "You design on a Doop canvas.");
+        assert_eq!(config["agent"]["doop-canvas"]["prompt"], "You design on a Doodle canvas.");
         assert_eq!(config["agent"]["doop-canvas"]["mode"], "primary");
         assert_eq!(config["model"], "anthropic/claude-sonnet-5");
         assert_eq!(config["share"], "disabled");
@@ -887,7 +887,7 @@ mod tests {
             "token": std::env::var("DOOP_E2E_TOKEN").expect("DOOP_E2E_TOKEN"),
             "model": std::env::var("DOOP_E2E_MODEL").unwrap_or_else(|_| "default".into()),
             "prompt": std::env::var("DOOP_E2E_PROMPT").unwrap_or_else(|_| "Save a note that says hello.".into()),
-            "system": "You are the Doop design agent. Use the doop tools.",
+            "system": "You are the Doodle design agent. Use the doop tools.",
         });
         let server = std::env::var("DOOP_E2E_MCP").expect("DOOP_E2E_MCP");
         let mut said = String::new();

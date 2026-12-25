@@ -4,7 +4,7 @@ import type { StoryAnswer, StoryArgType, StoryCapture, StoryCommand } from './st
 
 /**
  * Rendering one Storybook component every way an import needs it: its base story, each value of
- * each prop it can turn into a Doop variant, and dark. Browser-agnostic: the server drives it with
+ * each prop it can turn into a Doodle variant, and dark. Browser-agnostic: the server drives it with
  * its renderer's pages, the CLI with Playwright. Spec: .context/specs/storybook-import.md.
  */
 
@@ -18,13 +18,13 @@ export interface StoryTab {
   colorScheme?(dark: boolean): Promise<void>
 }
 
-/** A prop of the Doop component, and the Storybook arg it comes from. */
+/** A prop of the Doodle component, and the Storybook arg it comes from. */
 export interface CapturedProp {
-  /** the Doop prop name: lowercase, hyphens */
+  /** the Doodle prop name: lowercase, hyphens */
   name: string
   arg: string
   kind: 'enum' | 'boolean'
-  /** as Doop shows them */
+  /** as Doodle shows them */
   options: string[]
   /** as Storybook takes them, in the same order */
   values: (string | number | boolean)[]

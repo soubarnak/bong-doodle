@@ -28,7 +28,7 @@ export function mountAuthRoutes(app: express.Express): void {
      plugin adds are refused by default rather than discovered later. */
   const MCP_OAUTH_PATHS = /^\/api\/auth\/(mcp\/|oauth2\/(authorize|consent|continue|token))/
   const VIEW_AS_ALLOWED = /^\/api\/auth\/(sign-out|admin\/stop-impersonating)$/
-  /* What better-auth's OAuth provider and its jwt plugin serve that Doop has no use for: client,
+  /* What better-auth's OAuth provider and its jwt plugin serve that Doodle has no use for: client,
      consent and resource management over HTTP (clients register through /oauth2/register and
      people disconnect them in Settings), RP logout, and a JWT of the browser session. Refused
      rather than left for someone to find. What the discovery documents name stays: authorize,

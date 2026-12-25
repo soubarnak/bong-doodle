@@ -1,4 +1,4 @@
-/** How to hand a prompt to the agent a person connected to Doop, read from its
+/** How to hand a prompt to the agent a person connected to Doodle, read from its
  *  MCP client's name (its OAuth application's name): a link that opens the
  *  agent with the prompt filled in (never sent), a command to run in a
  *  terminal, or neither, when copying the prompt is all there is. */
@@ -24,7 +24,7 @@ export interface AgentLaunch {
 }
 
 /* First match wins: Claude Code's and the desktop extension's names contain
-   "Claude" too. Names as they reach Doop: "Claude Code (doop)", "Doop for
+   "Claude" too. Names as they reach Doodle: "Claude Code (doop)", "Doodle for
    Claude Desktop", "Claude", "ChatGPT", "Cursor", "Codex", "Mistral Vibe". */
 const KINDS: ReadonlyArray<readonly [RegExp, AgentLaunchKind]> = [
   [/claude code/, 'claude-code'],

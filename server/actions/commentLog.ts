@@ -5,7 +5,7 @@ import { prepend, dropKey } from './effects.ts'
 
 /* ------------------------------------------------------------------ */
 /* Comments: pinned to a specific element inside a frame, or to a      */
-/* point on the canvas. Comments mentioning @Doop are routed to the    */
+/* point on the canvas. Comments mentioning @Doodle are routed to the    */
 /* resident agent; the rest are notes for the humans in the room.      */
 /* ------------------------------------------------------------------ */
 

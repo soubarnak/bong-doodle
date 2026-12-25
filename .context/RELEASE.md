@@ -45,7 +45,7 @@ with `GITHUB_TOKEN` starts no other workflow.
 The channel is the `DISCORD_RELEASE_WEBHOOK_URL` repo secret, a webhook made under the channel's
 settings → Integrations → Webhooks, whose name and avatar the posts wear. Without it the jobs print
 the message and post nothing. To preview a post, or to announce a release by hand, run
-`node scripts/discord-release.ts --title 'Doop v0.15.0' --url <release page> --changelog CHANGELOG.md
+`node scripts/discord-release.ts --title 'Doodle v0.15.0' --url <release page> --changelog CHANGELOG.md
 --version 0.15.0`, with the variable set to post. Tests: `discordRelease.test.ts`.
 
 ## Self-hosted server (Docker)
@@ -96,7 +96,7 @@ in `.github/actions/setup-desktop`:
   `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` repo secrets exist (see
   `desktop/README.md`). Without them the DMG is unsigned - it still works, but downloaders must
   approve it via System Settings -> Privacy & Security.
-- Windows signing: Azure Artifact Signing (account `Doop`, East US, profile `doop-public`). The
+- Windows signing: Azure Artifact Signing (account `Doodle`, East US, profile `doop-public`). The
   `nsis-windows` job runs in the `desktop-release` environment, logs in through OIDC (app
   registration `doop-desktop-signing`, federated on that environment; `AZURE_CLIENT_ID` /
   `AZURE_TENANT_ID` repo variables, no secret) and passes a CI-only `signCommand` to Tauri
@@ -182,7 +182,7 @@ in `.github/actions/setup-desktop`:
 
 ## Claude Desktop extension
 
-`bun run build:claude-extension` packages `claude-extension/manifest.json`, the Doop logo,
+`bun run build:claude-extension` packages `claude-extension/manifest.json`, the Doodle logo,
 license and pinned `mcp-remote` runtime into `public/claude-extension/doop.mcpb`. Both `dev`
 and `build` run it automatically; Vite copies the download into the production `dist/`.
 Connect AI → Claude offers a prefilled **Add to Claude** link for public HTTPS servers.
@@ -198,14 +198,14 @@ approval and denial through better-auth, for the signed-in account. This also su
 MCP clients that request consent.
 
 `tests/claudeExtension.server.test.ts` extracts the actual archive outside the repository and checks
-tools, resources, OAuth and reconnecting against a fresh Doop server. Before releasing,
+tools, resources, OAuth and reconnecting against a fresh Doodle server. Before releasing,
 also install it in Claude Desktop on macOS and Windows. Installation, build and release
 notes live in [`claude-extension/README.md`](../claude-extension/README.md). No directory
 submission or publication is performed by the build.
 
 ## VS Code extension
 
-`vscode-extension/` is the Doop extension for VS Code and its forks (see its README), published as `doop.doop` by
+`vscode-extension/` is the Doodle extension for VS Code and its forks (see its README), published as `doop.doop` by
 `.github/workflows/vscode-extension.yml`. Bump `version` in `vscode-extension/package.json`, merge, then push the
 tag `vscode-v<version>`: the workflow checks the tag matches, builds the VSIX, publishes it to the Visual Studio
 Marketplace (`VSCE_PAT` secret: an Azure DevOps token with Marketplace → Manage, all accessible organizations) and
@@ -220,7 +220,7 @@ ship with the web app, so deploy the server before tagging.
 
 The doop CLI is the npm package `@doop-design/cli` (`bin`: `doop`), published by
 `.github/workflows/publish-cli.yml`. `bun run pack:cli` (`scripts/pack-doop-cli.mjs`) writes the package to
-`cli/dist`: the bundle Doop serves at `/cli/doop.mjs` (one build, `scripts/doop-cli-bundle.mjs`), its manifest
+`cli/dist`: the bundle Doodle serves at `/cli/doop.mjs` (one build, `scripts/doop-cli-bundle.mjs`), its manifest
 `cli/package.json`, `cli/README.md` and the `LICENSE` where the repository has one.
 
 The CLI has its own version, in `cli/package.json`, as the desktop app and the editor extension have theirs: it
@@ -246,7 +246,7 @@ expires unless its first publish succeeds within two days, so set it up just bef
 
 ## Codex desktop setup
 
-Connect AI → Codex can register Doop directly in the shared Codex config through
+Connect AI → Codex can register Doodle directly in the shared Codex config through
 `codex_add_mcp`. Browser sessions hand off to the installed app with a `doop://connect/codex`
 link; the app opens a review screen and writes only after the user clicks Add to Codex.
 The native capability marker gates older shells. Release the updated desktop binary
@@ -260,7 +260,7 @@ See [`desktop/README.md`](../desktop/README.md#add-to-codex) for release smoke c
 `cursor-plugin/` is a standalone Cursor plugin directory; `.cursor-plugin/marketplace.json` at
 repo root indexes it. It contains the hosted MCP connection, the scoped `doop-design` skill,
 metadata, logo, and license. It needs no build artifact or release download. The app's
-**Connect AI → Cursor → Add to Cursor** uses Cursor's MCP install link for the current Doop
+**Connect AI → Cursor → Add to Cursor** uses Cursor's MCP install link for the current Doodle
 instance and is available independently of marketplace publication.
 
 After local Cursor smoke testing, confirm that `.cursor-plugin/marketplace.json` points to

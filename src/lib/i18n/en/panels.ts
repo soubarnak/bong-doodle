@@ -140,7 +140,7 @@ export const panels = {
   activityClosePanel: 'Close panel',
   activityYourAgent: 'Your agent',
   activityAgentOf: '{name}’s agent',
-  activityDoopAgent: 'Doodle Agent',
+  activityDoodleAgent: 'Doodle Agent',
   activityWaiting: 'waiting',
   activityRecentTasks: 'Recent tasks',
   chatResize: 'Drag to resize the chat · double-click to reset',

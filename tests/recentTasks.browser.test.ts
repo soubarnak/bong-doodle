@@ -15,7 +15,7 @@ function finished(i: number): AgentTask {
   const at = Date.now() - i * 60_000
   return {
     id: `t${i}`,
-    agentName: 'Doop',
+    agentName: 'Doodle',
     color: '#0177d3',
     status: `Task number ${i}`,
     startedAt: at - 30_000,

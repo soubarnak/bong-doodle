@@ -42,7 +42,7 @@ it('packages the same installed dependencies under Bun and Node', async () => {
   for (const name of Object.keys(archive.files).filter((name) => name.endsWith('/package.json'))) {
     expect(await archive.file(name)!.async('string'), name).toBe(await nodeArchive.file(name)!.async('string'))
   }
-  // mcp-remote needs undici 7; Doop itself uses 8. Keep the nested dependency.
+  // mcp-remote needs undici 7; Doodle itself uses 8. Keep the nested dependency.
   const undici = JSON.parse(
     await archive.file('node_modules/mcp-remote/node_modules/undici/package.json')!.async('string'),
   )
@@ -65,7 +65,7 @@ it('ships an installable manifest and all runtime files without repository crede
   expect(archive.file('node_modules/open/xdg-open')).not.toBeNull()
 })
 
-it('runs the extracted download and forwards real Doop tools, instructions and resources', async () => {
+it('runs the extracted download and forwards real Doodle tools, instructions and resources', async () => {
   const owner = await new Client(server).signUp('extension@test.dev', 'Extension Owner')
   const { secret } = (await (await owner.post('/api/agent-keys', { name: 'extension-test' })).json()) as {
     secret: string
@@ -102,7 +102,7 @@ it('runs the extracted download and forwards real Doop tools, instructions and r
   }
 }, 30_000)
 
-it('completes OAuth with Doop and reuses the sign-in after restarting the extension', async () => {
+it('completes OAuth with Doodle and reuses the sign-in after restarting the extension', async () => {
   const owner = await new Client(server).signUp('extension-oauth@test.dev', 'OAuth Owner')
   const stranger = await new Client(server).signUp('extension-stranger@test.dev', 'Stranger')
   const manifest = JSON.parse(await archive.file('manifest.json')!.async('string'))

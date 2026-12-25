@@ -4,7 +4,7 @@ import { Client, sharedServer, type Server } from './harness.ts'
 import { authorizeResumePath, SIGN_IN_PATH } from '../shared/signInPath.ts'
 
 /* Registration is open to anyone, so a stranger could register a client
-   pointing at their own server, send a Doop user the authorize link and trade
+   pointing at their own server, send a Doodle user the authorize link and trade
    the code (with their own PKCE verifier) for an agent token to that
    person's account. Every client must be approved once, by the person, for
    the scopes it asks, before it gets a code without the consent page. The

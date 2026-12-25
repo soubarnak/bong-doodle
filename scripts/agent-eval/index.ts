@@ -150,7 +150,7 @@ async function run(task: Task, agent: Agent, n: number): Promise<Result> {
   mkdirSync(dir, { recursive: true })
   const canvasId = await seedCanvas(base, key.secret, `${task.id} · ${agent.label} · ${n}`, signal)
   const before = await readCanvas(base, key.secret, canvasId, signal)
-  const prompt = `My Doop canvas: ${app.url}/c/${canvasId}\n\n${task.prompt}`
+  const prompt = `My Doodle canvas: ${app.url}/c/${canvasId}\n\n${task.prompt}`
   const started = performance.now()
   const output = await agent
     .run({ prompt, canvasId, mcp: proxy.url(name), key: key.secret, api, dir, signal })

@@ -163,7 +163,7 @@ export const NO_UNDEF_PROBES: LintProbe[] = [
     'new DOMParser()\nnew XMLSerializer()\n',
     [undef(2, 'XMLSerializer')],
   ],
-  ['ios/Doop/SelectionDOM.js', 'new DOMParser()\nnew XMLSerializer()\n', [undef(2, 'XMLSerializer')]],
+  ['ios/Doodle/SelectionDOM.js', 'new DOMParser()\nnew XMLSerializer()\n', [undef(2, 'XMLSerializer')]],
   /* and switch the rule off, for the whole file or a line */
   ['tools/off.mjs', '/* eslint-disable no-undef */\nmissing()\n', []],
   ['tools/offLine.mjs', '// eslint-disable-next-line no-undef\nmissing()\nmissing()\n', [undef(3, 'missing')]],

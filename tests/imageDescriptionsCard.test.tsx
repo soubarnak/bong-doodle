@@ -51,9 +51,9 @@ it('explains an off switch', async () => {
 })
 
 it('says when My model falls back to the server, which pays', async () => {
-  mocks.read.mockResolvedValue({ mode: 'account', describer: { label: 'Doop (haiku)' }, paidBy: 'server' })
+  mocks.read.mockResolvedValue({ mode: 'account', describer: { label: 'Doodle (haiku)' }, paidBy: 'server' })
   await act(async () => root.render(<ImageDescriptionsCard />))
-  expect(container.textContent).toContain('Ready: Doop (haiku)')
+  expect(container.textContent).toContain('Ready: Doodle (haiku)')
   expect(container.textContent).toContain('your account is not charged')
   expect(container.textContent).not.toContain('Runs on your connected account')
 })

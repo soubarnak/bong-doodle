@@ -457,7 +457,7 @@ describe.skipIf(!findBrowserPath())('fit_to_content in a browser', { concurrent:
     /* the card's ::after runs 200px past its box; the clipper's is cut at its edge */
     expect(decorated.height).toBe(300)
 
-    const words = 'Doop measures every line of text that spills past its box. '.repeat(40)
+    const words = 'Doodle measures every line of text that spills past its box. '.repeat(40)
     const spill = frameWith(doc(`<p style="height:40px;margin:0;font:16px/20px sans-serif">${words}</p>`))
     await fit(spill)
     expect(spill.height).toBeGreaterThan(200)

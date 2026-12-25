@@ -168,7 +168,7 @@ describe('who is told', () => {
     await deliver()
     mocks.sendMail.mockClear()
     /* MCP attributes an agent reply to the connecting user — alice here */
-    await actions.replyToComment(root.id, 'Done — bumped the heading', 'Doop', 'alice', 'agent')
+    await actions.replyToComment(root.id, 'Done — bumped the heading', 'Doodle', 'alice', 'agent')
     await deliver()
     expect(sentTo()).toContain('alice@example.com')
     expect(sentTo()).toContain('dave@example.com')
@@ -369,9 +369,9 @@ describe('@mentions', () => {
     const root = await comment('Make it pop', 'dave')
     await deliver()
     mocks.sendMail.mockClear()
-    await actions.replyToComment(root.id, 'Done. @alice', 'Doop', 'alice', 'agent', tagged(['alice'], 'Done. @alice'))
+    await actions.replyToComment(root.id, 'Done. @alice', 'Doodle', 'alice', 'agent', tagged(['alice'], 'Done. @alice'))
     await vi.advanceTimersByTimeAsync(0)
-    expect(mails().find((m) => m.to === 'alice@example.com')?.subject).toBe('Doop mentioned you on “Landing”')
+    expect(mails().find((m) => m.to === 'alice@example.com')?.subject).toBe('Doodle mentioned you on “Landing”')
   })
 
   it('queues the digest at once, so a reply never lands before its parent', async () => {

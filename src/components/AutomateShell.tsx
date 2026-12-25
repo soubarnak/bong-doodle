@@ -13,7 +13,7 @@ import { getLocale, useT, type PlainMessageKey, type Translate } from '@/lib/i18
  * Pieces the Automations and Integrations pages share: the provider and
  * trigger marks and the run status dot. Controls come from `ui/` (Switch,
  * Select). The rail itself is the shell's AppRail. Visual reference: the
- * "Automations 0/1/5" frames on the Doop Dashboard canvas.
+ * "Automations 0/1/5" frames on the Doodle Dashboard canvas.
  */
 
 /* ---- marks ---- */

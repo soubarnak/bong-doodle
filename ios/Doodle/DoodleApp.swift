@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct DoopApp: App {
+struct DoodleApp: App {
     var body: some Scene {
         WindowGroup { ContentView() }
     }

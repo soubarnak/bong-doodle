@@ -64,7 +64,7 @@ describe('the desktop server bridge', () => {
   })
 
   it('shows the shell’s own reason and names servers by host', () => {
-    expect(serverErrorMessage('No Doop server answered.', 'fallback')).toBe('No Doop server answered.')
+    expect(serverErrorMessage('No Doodle server answered.', 'fallback')).toBe('No Doodle server answered.')
     expect(serverErrorMessage(new Error('boom'), 'fallback')).toBe('boom')
     expect(serverErrorMessage({}, 'fallback')).toBe('fallback')
     expect(serverHost('https://doop.example.com')).toBe('doop.example.com')
@@ -93,12 +93,12 @@ describe('the sign-in screen’s server settings', () => {
 
   it('shows why the shell refused, and is usable again', async () => {
     shell({ url: 'https://doop.design', defaultUrl: 'https://doop.design', custom: false }, () =>
-      Promise.reject('No Doop server answered at https://nope.example.'),
+      Promise.reject('No Doodle server answered at https://nope.example.'),
     )
     const input = await openSettings()
     await act(async () => setValue(input, 'nope.example'))
     await act(async () => button('Connect')!.click())
-    expect(document.body.textContent).toContain('No Doop server answered at https://nope.example.')
+    expect(document.body.textContent).toContain('No Doodle server answered at https://nope.example.')
     expect(button('Connect')?.disabled).toBe(false)
   })
 

@@ -242,7 +242,7 @@ async function githubJson(url: string, accessToken: string): Promise<unknown> {
       Authorization: `Bearer ${accessToken}`,
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'doop',
+      'User-Agent': 'bong-doodle',
     },
     signal: AbortSignal.timeout(GITHUB_SIGN_IN_TIMEOUT_MS),
   })

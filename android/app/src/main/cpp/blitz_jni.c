@@ -14,7 +14,7 @@ static char *utf8(JNIEnv *env, jbyteArray bytes) {
     if (out) (*env)->GetByteArrayRegion(env, bytes, 0, size, (jbyte *)out);
     return out;
 }
-static DoopBlitzDoc *doc(jlong ptr) { return (DoopBlitzDoc *)(uintptr_t)ptr; }
+static DoodleBlitzDoc *doc(jlong ptr) { return (DoodleBlitzDoc *)(uintptr_t)ptr; }
 #define JNI_METHOD(name) Java_design_doop_android_BlitzNative_##name
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
@@ -29,7 +29,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
 JNIEXPORT jlong JNICALL JNI_METHOD(create)(JNIEnv *env, jobject self, jbyteArray html, jbyteArray base, jint w, jint h) {
     if (w < 1 || h < 1 || w > 10000 || h > 10000) return 0;
     char *markup = utf8(env, html), *url = utf8(env, base);
-    DoopBlitzDoc *value = markup && url ? doopblitz_doc_new(markup, url, w, h, 1) : NULL;
+    DoodleBlitzDoc *value = markup && url ? doopblitz_doc_new(markup, url, w, h, 1) : NULL;
     free(markup); free(url);
     return (jlong)(uintptr_t)value;
 }

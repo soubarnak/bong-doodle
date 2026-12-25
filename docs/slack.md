@@ -1,13 +1,13 @@
 # Slack integration
 
-Install **Doop** in Slack, mention `@Doop` with a design brief (or run
-`/doop <brief>`), and Doop creates a canvas, runs its resident design agent,
+Install **Doodle** in Slack, mention `@Doodle` with a design brief (or run
+`/doop <brief>`), and Doodle creates a canvas, runs its resident design agent,
 and posts the finished design back in the thread with a link to the canvas.
 
 ## Server setup
 
 1. Create a Slack app at [api.slack.com/apps](https://api.slack.com/apps)
-   named **Doop**. Its name and icon are what people see when they mention it.
+   named **Doodle**. Its name and icon are what people see when they mention it.
 2. Under **OAuth & Permissions**, add the bot scopes `app_mentions:read`,
    `chat:write`, `commands`, `files:write`, `channels:history`,
    `groups:history`, `im:history` and `mpim:history`, and set the redirect URL to
@@ -19,15 +19,15 @@ and posts the finished design back in the thread with a link to the canvas.
    the running server answers its `url_verification` challenge.
 4. Under **Slash Commands**, add `/doop` with the same request URL.
 5. Set `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` and `SLACK_SIGNING_SECRET` on
-   the Doop server. Set `BETTER_AUTH_URL` to its public origin. Restart the
+   the Doodle server. Set `BETTER_AUTH_URL` to its public origin. Restart the
    server; the database migration runs at boot.
-6. In Doop **Settings**, connect the model account that will run designs. A
+6. In Doodle **Settings**, connect the model account that will run designs. A
    configured server model and available resident task allowance also work.
-7. In Doop **Integrations → Slack**, click **Install Doop in Slack** and
+7. In Doodle **Integrations → Slack**, click **Install Doodle in Slack** and
    approve the installation for your workspace.
-8. In Slack, invite `@Doop` to a channel and mention it with a brief. Doop
-   replies “Doop is on it” in a thread, edits that reply to add an **Open
-   design in Doop** link once the canvas exists, and posts the finished
+8. In Slack, invite `@Doodle` to a channel and mention it with a brief. Doodle
+   replies “Doodle is on it” in a thread, edits that reply to add an **Open
+   design in Doodle** link once the canvas exists, and posts the finished
    frame with the canvas link when the design is done, or an actionable
    error if it is not.
 
@@ -37,7 +37,7 @@ not expire; a revoked token shows up as a failed delivery and in the
 
 ## Ownership and behavior
 
-Each Slack workspace has one Doop installer, and each Doop user can install
+Each Slack workspace has one Doodle installer, and each Doodle user can install
 one workspace. Another account cannot silently take over an existing
 installation. Every request bills the installer’s connected model account or
 resident task allowance. Anyone in the workspace who can mention the app or
@@ -46,29 +46,29 @@ redirecting to Slack.
 
 A mention creates one private canvas and one design card attributed to the
 installer. The message becomes a bounded design prompt (up to 4,000 characters
-including Doop’s instructions); Slack mentions, channel links and URLs are
+including Doodle’s instructions); Slack mentions, channel links and URLs are
 rendered as plain text, and the bot’s own mention is removed. The canvas is
 private by default: the installer can invite collaborators or enable link
-sharing in Doop. The Slack link does not grant access to the canvas. Doop
+sharing in Doodle. The Slack link does not grant access to the canvas. Doodle
 ignores messages posted by bots, including its own.
 
-Mentioning `@Doop` again in the same thread queues a follow-up card on the
+Mentioning `@Doodle` again in the same thread queues a follow-up card on the
 same canvas (the agent sees the existing frames), and spends another run. A
-reply in the thread that does not mention `@Doop` does nothing; edits can
+reply in the thread that does not mention `@Doodle` does nothing; edits can
 also be made directly on the canvas. There is no stop signal from Slack:
 cancel a card on the canvas, or disconnect the workspace.
 
 `/doop <brief>` behaves like a mention. Slack shows the acknowledgment
-immediately; Doop then posts its own message in the channel and threads the
-link and result under it. If Doop has not been invited to that channel, the
+immediately; Doodle then posts its own message in the channel and threads the
+link and result under it. If Doodle has not been invited to that channel, the
 link and result go through the slash command’s response URL instead, which
-Slack honours for 30 minutes, so invite `@Doop` for anything long-running.
+Slack honours for 30 minutes, so invite `@Doodle` for anything long-running.
 
-The result message embeds the finished frame via Doop’s public frame image
-URL (`/i/<frameId>.png`), so Slack must be able to reach your Doop host. If
-Slack rejects the image, Doop posts the text and link alone.
+The result message embeds the finished frame via Doodle’s public frame image
+URL (`/i/<frameId>.png`), so Slack must be able to reach your Doodle host. If
+Slack rejects the image, Doodle posts the text and link alone.
 
-Disconnecting in Doop cancels pending/active design cards and removes the
+Disconnecting in Doodle cancels pending/active design cards and removes the
 bot token. Existing canvases stay. Remove the app from Slack as well to revoke
 its access; Slack’s `app_uninstalled` and `tokens_revoked` events also
 disconnect it locally.
@@ -88,14 +88,14 @@ once. The acknowledgment is updated in place rather than re-posted, so a
 retried link never piles up messages; the result is posted once and marked
 reported. Provider failures back off for a minute.
 
-Unclaimed cards survive restart and use Doop’s existing queue recovery.
+Unclaimed cards survive restart and use Doodle’s existing queue recovery.
 Interrupted claimed cards are marked failed by that recovery and reported to
 Slack. Interrupted preparation is failed after two minutes rather than
 automatically spending again; in the narrow crash window after allowance
 consumption, a metered allowance slot may already have been spent. Runs that
-remain unfinished after an hour fail visibly. Retry failed designs in Doop or
-mention `@Doop` again; redelivering the same event never restarts the job. As
-with the existing in-memory resident runner, use one active Doop server
+remain unfinished after an hour fail visibly. Retry failed designs in Doodle or
+mention `@Doodle` again; redelivering the same event never restarts the job. As
+with the existing in-memory resident runner, use one active Doodle server
 process for design execution.
 
 Implementation references: [Events API](https://api.slack.com/apis/events-api),

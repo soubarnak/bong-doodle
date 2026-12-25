@@ -81,7 +81,7 @@ export class CanvasTree implements vscode.TreeDataProvider<Node> {
     try {
       canvases = await this.load()
     } catch (err) {
-      void vscode.window.showErrorMessage(`Doop: could not list canvases. ${(err as Error).message}`)
+      void vscode.window.showErrorMessage(`Doodle: could not list canvases. ${(err as Error).message}`)
       canvases = []
     }
     void vscode.commands.executeCommand('setContext', 'doop.empty', canvases.length === 0)

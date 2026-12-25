@@ -4,7 +4,7 @@ https://github.com/doop-design/doop
 
 # doop
 
-Doop is the open-source alternative to Paper.design: a multiplayer design canvas for humans and AI
+Doodle is the open-source alternative to Paper.design: a multiplayer design canvas for humans and AI
 agents. Every design lives on a shareable Canvas (`/c/<id>`) holding Frames - artboards that
 render real HTML in sandboxed iframes. People edit in the browser; AI agents edit through the
 built-in MCP server, streaming designs in live. Everyone sees cursors, presence, frame edits, agent
@@ -59,8 +59,8 @@ desktop/src-tauri/ - Rust side of the desktop app (system webview: Windows)
 desktop/src-tauri-chromium/ - the same Rust sources on Chromium (CEF): the macOS and Linux apps
 android/, ios/     - native mobile apps
 cli/               - the doop CLI (@doop-design/cli)
-vscode-extension/  - Doop for VS Code
-chrome-extension/  - Doop Capture, a Chrome extension
+vscode-extension/  - Doodle for VS Code
+chrome-extension/  - Doodle Capture, a Chrome extension
 claude-extension/, chatgpt-plugin/, cursor-plugin/, .cursor-plugin/ - agent app packages
 public/            - static files served as-is, including the embeddable doop-sync.js
 docs/              - longer guides

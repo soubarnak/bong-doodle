@@ -1,4 +1,4 @@
-/** The skills card (Settings → Doop Agent, Workspace → Agents). */
+/** The skills card (Settings → Doodle Agent, Workspace → Agents). */
 export const skills = {
   title: 'Skills',
   descriptionWorkspace: 'Instructions everyone in this workspace can ask for by name, on any of its canvases.',

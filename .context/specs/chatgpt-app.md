@@ -1,6 +1,6 @@
 # ChatGPT app
 
-ChatGPT connects to Doop over OAuth at `/mcp`. An inline preview card shows the design
+ChatGPT connects to Doodle over OAuth at `/mcp`. An inline preview card shows the design
 in the conversation.
 
 ## What ChatGPT needs from the server
@@ -20,7 +20,7 @@ read 2026-10-14.
 | Optional `openai/profile` tool for multi-account                                                                                | `get_profile`                                                                                                      |
 
 The OAuth provider advertises `authorization_response_iss_parameter_supported` and includes
-the issuer (`iss`) in authorization responses. Doop does not pin ChatGPT's egress certificate.
+the issuer (`iss`) in authorization responses. Doodle does not pin ChatGPT's egress certificate.
 
 ### How `handleMcpRequest` serves the preview
 
@@ -37,7 +37,7 @@ the issuer (`iss`) in authorization responses. Doop does not pin ChatGPT's egres
 - **JSON responses, Accept normalised.** The SDK transport answers 406 to any `Accept` narrower
   than `application/json, text/event-stream`, and ChatGPT's template-fetch path sends a narrower
   one. `/mcp` now normalises the header and answers with a JSON body instead of an SSE stream
-  (`enableJsonResponse: true`): no Doop tool sends notifications mid-call, so a stream carried
+  (`enableJsonResponse: true`): no Doodle tool sends notifications mid-call, so a stream carried
   nothing a JSON body does not, and JSON is what every client can read.
 - **The component URI is a cache key.** `ui://doop/frame-preview-<n>.html`: any change to the
   markup bumps `PREVIEW_VERSION` and appends the old URI to `RETIRED_PREVIEW_URIS`, which stay
@@ -62,7 +62,7 @@ the issuer (`iss`) in authorization responses. Doop does not pin ChatGPT's egres
   unpublish shared components).
 - `openWorldHint: true` for anything reaching a third party: website viewing/importing, stock
   photos, icons, logos, inspiration, `upload_asset` (fetches a URL),
-  `generate_image` (external image provider). `list_backgrounds` serves Doop's own library, so `false`.
+  `generate_image` (external image provider). `list_backgrounds` serves Doodle's own library, so `false`.
 
 ## The preview card (`server/chatgptApp.ts`)
 
@@ -97,8 +97,8 @@ original `openai/*` aliases set as well:
   to `window.open`) and ChatGPT's original `window.openai` globals (`toolOutput`,
   `openai:set_globals`, `openExternal`). The handshake messages were taken from
   `@modelcontextprotocol/ext-apps` 2.0.3 rather than bundling it, so there is no build step.
-  Colors come from the host's `--color-*` tokens with Doop fallbacks.
-- Image loads are metered: the card runs in a sandbox iframe that sends no Doop cookies, so each
+  Colors come from the host's `--color-*` tokens with Doodle fallbacks.
+- Image loads are metered: the card runs in a sandbox iframe that sends no Doodle cookies, so each
   uncached render counts against the anonymous per-IP budget (`PREVIEW_RENDERS_PER_MIN`, 12).
   Three things keep it inside that budget: `get_frame_screenshot` primes the image cache with
   the render it already made (`primeImage` in `server/previews.ts`, keyed per frame version), so
@@ -119,11 +119,11 @@ see no difference.
 - The in-app Connect modal's ChatGPT entry (`src/components/ConnectModal.tsx`) opens
   `https://chatgpt.com/plugins` with **Add to ChatGPT**, supplies a copyable instance `/mcp`
   URL, and guides **+ → Add custom MCP server → OAuth → Create as a plugin**, sign-in,
-  installation and `@Doop` in a new chat. No file download is needed. This follows OpenAI's
+  installation and `@Doodle` in a new chat. No file download is needed. This follows OpenAI's
   [connection guide](https://developers.openai.com/plugins/deploy/connect-chatgpt), checked
   2026-10-16. Account/workspace policy controls custom-server access.
 - The setup link does not prefill the server URL: no arbitrary-server prefill link is documented.
-  This repo has no verified published Doop plugin ID. Replace the setup link with the actual
+  This repo has no verified published Doodle plugin ID. Replace the setup link with the actual
   directory listing only once one is published; do not derive an ID from the package name.
 - The public-URL flow filters HTTP and common local/private addresses. Those instances show
   guidance to open a public HTTPS instance or configure Secure MCP Tunnel instead. Claude and
@@ -156,12 +156,12 @@ the package; the dashboard rejects them.
 ## Test the app
 
 Connect your instance through the ChatGPT plugin settings. Run a brief and check that the preview card
-renders and “Open in Doop” opens the right canvas. Revoke the token and check that the next call asks
+renders and “Open in Doodle” opens the right canvas. Revoke the token and check that the next call asks
 you to sign in again.
 
 Example prompts for the listing:
 
 - "Design a landing page hero for a coffee subscription. Dark, editorial, one bold display face."
-- "Redesign the pricing section of acme.com on my Doop canvas."
+- "Redesign the pricing section of acme.com on my Doodle canvas."
 - "Turn these three bullet points into a pitch slide."
 - "Make the call-to-action on my hero frame bigger and red."

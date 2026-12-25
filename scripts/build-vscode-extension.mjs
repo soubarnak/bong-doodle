@@ -1,4 +1,4 @@
-/* Builds the Doop extension for VS Code and its forks (vscode-extension/):
+/* Builds the Doodle extension for VS Code and its forks (vscode-extension/):
    one esbuild bundle at vscode-extension/out/extension.js. `--vsix` also
    packs dist/doop.vsix with vsce, for installing by hand or publishing. */
 import { build } from 'esbuild'

@@ -49,7 +49,7 @@ class MainActivity:ComponentActivity() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState);enableEdgeToEdge()
         if(savedInstanceState==null) handle(intent)
-        setContent { DoopTheme { DoopApp(app) } }
+        setContent { DoodleTheme { DoodleApp(app) } }
     }
     override fun onNewIntent(intent:Intent) { super.onNewIntent(intent);setIntent(intent);handle(intent) }
     private fun handle(intent:Intent) {
@@ -60,7 +60,7 @@ class MainActivity:ComponentActivity() {
     override fun onStop() { app.updateForeground(false);super.onStop() }
 }
 
-@Composable fun DoopApp(app:AppModel) {
+@Composable fun DoodleApp(app:AppModel) {
     Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
         when {
             app.settings->SettingsScreen(app)
@@ -83,7 +83,7 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(horizontal=28.dp),horizontalAlignment=Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max=424.dp).fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().padding(top=16.dp),verticalAlignment=Alignment.CenterVertically) {
-                Wordmark();Spacer(Modifier.weight(1f));Tool("Server settings",DoopIcons.Settings) {app.settings=true}
+                Wordmark();Spacer(Modifier.weight(1f));Tool("Server settings",DoodleIcons.Settings) {app.settings=true}
             }
             Spacer(Modifier.height(42.dp))
             Text(if(register) "Make room for\nyour next idea." else "Your ideas.\nAnywhere.",fontFamily=Inter,fontWeight=FontWeight.Medium,fontSize=40.sp,lineHeight=44.sp,letterSpacing=(-1).sp)
@@ -97,7 +97,7 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
                             "microsoft"->Image(painterResource(R.drawable.microsoft_mark),null,Modifier.size(18.dp))
                             "github"->Icon(painterResource(R.drawable.github_mark),null,Modifier.size(18.dp))
                             "apple"->Icon(painterResource(R.drawable.apple_mark),null,Modifier.size(18.dp))
-                            else->Icon(DoopIcons.Key,null,Modifier.size(18.dp))
+                            else->Icon(DoodleIcons.Key,null,Modifier.size(18.dp))
                         }
                         Spacer(Modifier.width(10.dp));Text("Continue with $label",fontWeight=FontWeight.SemiBold)
                     }
@@ -116,7 +116,7 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
                     shape=RoundedCornerShape(10.dp),modifier=Modifier.fillMaxWidth().padding(top=6.dp).height(50.dp)) {
                     Text(if(busy) "Signing in…" else if(register) "Create account" else "Sign in",fontWeight=FontWeight.SemiBold)
                 }
-                TextButton(onClick={register=!register},modifier=Modifier.fillMaxWidth()) {Text(if(register) "Already have an account? Sign in" else "New to Doop? Create an account",fontSize=12.sp)}
+                TextButton(onClick={register=!register},modifier=Modifier.fillMaxWidth()) {Text(if(register) "Already have an account? Sign in" else "New to Doodle? Create an account",fontSize=12.sp)}
             }
             Text(app.client.server.url.host,fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(top=16.dp,bottom=28.dp))
         }
@@ -132,17 +132,17 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
     val visible=app.canvases.filter { it.optString("name").contains(search,true) && (workspace==null || it.string("workspaceId")==workspace) }
     Scaffold(containerColor=MaterialTheme.colorScheme.background,topBar={
         TopAppBar(title={Wordmark()},actions={
-            Tool("Working agents",DoopIcons.AutoAwesome) {working=true}
-            Tool("Refresh library",DoopIcons.Refresh) {app.action {app.reload()}}
-            Tool("Settings",DoopIcons.Settings) {app.settings=true}
+            Tool("Working agents",DoodleIcons.AutoAwesome) {working=true}
+            Tool("Refresh library",DoodleIcons.Refresh) {app.action {app.reload()}}
+            Tool("Settings",DoodleIcons.Settings) {app.settings=true}
         })
-    },floatingActionButton={ExtendedFloatingActionButton(onClick={newCanvas=true},shape=RoundedCornerShape(12.dp),containerColor=MaterialTheme.colorScheme.primary,contentColor=MaterialTheme.colorScheme.onPrimary) { Icon(DoopIcons.Add,null);Spacer(Modifier.width(12.dp));Text("New canvas") }}) { padding ->
+    },floatingActionButton={ExtendedFloatingActionButton(onClick={newCanvas=true},shape=RoundedCornerShape(12.dp),containerColor=MaterialTheme.colorScheme.primary,contentColor=MaterialTheme.colorScheme.onPrimary) { Icon(DoodleIcons.Add,null);Spacer(Modifier.width(12.dp));Text("New canvas") }}) { padding ->
         LazyVerticalGrid(columns=GridCells.Adaptive(280.dp),modifier=Modifier.padding(padding).fillMaxSize(),contentPadding=PaddingValues(start=20.dp,end=20.dp,bottom=100.dp),verticalArrangement=Arrangement.spacedBy(16.dp),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             item(span={GridItemSpan(maxLineSpan)}) {Column {
                 Text("What’s next, ${app.user?.optString("name")?.substringBefore(' ') ?: "designer"}?",fontSize=34.sp,fontFamily=Hanken,fontWeight=FontWeight.Light,modifier=Modifier.padding(top=22.dp,bottom=6.dp))
                 Text("Pick up an idea. Or start something new.",color=MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(search,{search=it},placeholder={Text("Search canvases")},leadingIcon={Icon(DoopIcons.Search,null)},singleLine=true,shape=RoundedCornerShape(10.dp),modifier=Modifier.fillMaxWidth().padding(top=24.dp))
-                Box { TextButton(onClick={workspaceMenu=true}) {Text(app.workspaces.find {it.optString("id")==workspace}?.optString("name") ?: "All workspaces");Icon(DoopIcons.ExpandMore,null)}
+                OutlinedTextField(search,{search=it},placeholder={Text("Search canvases")},leadingIcon={Icon(DoodleIcons.Search,null)},singleLine=true,shape=RoundedCornerShape(10.dp),modifier=Modifier.fillMaxWidth().padding(top=24.dp))
+                Box { TextButton(onClick={workspaceMenu=true}) {Text(app.workspaces.find {it.optString("id")==workspace}?.optString("name") ?: "All workspaces");Icon(DoodleIcons.ExpandMore,null)}
                     DropdownMenu(expanded=workspaceMenu,onDismissRequest={workspaceMenu=false}) {
                         DropdownMenuItem(text={Text("All workspaces")},onClick={workspace=null;workspaceMenu=false})
                         app.workspaces.forEach { w -> DropdownMenuItem(text={Text(w.optString("name"))},onClick={workspace=w.getString("id");workspaceMenu=false}) }
@@ -150,7 +150,7 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
                 }
             } }
             if(visible.isEmpty()) item(span={GridItemSpan(maxLineSpan)}) { Column(Modifier.fillMaxWidth().padding(vertical=60.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                DoopLogo(42)
+                DoodleLogo(42)
                 Text(if(search.isBlank()) "Your next idea starts here." else "No canvases found",modifier=Modifier.padding(12.dp),style=MaterialTheme.typography.titleLarge)
                 Text(if(search.isBlank()) "Create a canvas and make something together." else "Try another name.",color=MaterialTheme.colorScheme.onSurfaceVariant)
             } }
@@ -163,7 +163,7 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
                             Text(canvas.optString("name","Untitled canvas"),fontWeight=FontWeight.SemiBold,maxLines=2,overflow=TextOverflow.Ellipsis)
                             Text("${canvas.optInt("frameCount")} frames"+(if(canvas.optBoolean("shared")) " · Shared with you" else ""),style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(top=6.dp))
                         }
-                        Box { Tool("Canvas actions",DoopIcons.MoreVert) {menu=true}
+                        Box { Tool("Canvas actions",DoodleIcons.MoreVert) {menu=true}
                             DropdownMenu(menu,{menu=false}) {
                                 DropdownMenuItem(text={Text("Rename")},onClick={menu=false;rename=canvas})
                                 DropdownMenuItem(text={Text("Duplicate")},onClick={menu=false;app.action {app.client.data("/api/canvases/${canvas.getString("id")}/duplicate","POST");app.reload()}})
@@ -187,12 +187,12 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
     } }
 }
 
-@Composable private fun CanvasPreview(client:DoopClient,id:String?,fit:Boolean,modifier:Modifier) {
+@Composable private fun CanvasPreview(client:DoodleClient,id:String?,fit:Boolean,modifier:Modifier) {
     val image by produceState<android.graphics.Bitmap?>(null,id,client) {
         if(id!=null) value=withContext(Dispatchers.IO) {runCatching {client.http.newCall(client.request("/i/$id.jpg?preview=")).execute().use { r -> if(r.isSuccessful) r.body?.byteStream()?.use {BitmapFactory.decodeStream(it,null,BitmapFactory.Options().apply {inSampleSize=2})} else null }}.getOrNull()}
     }
     Box(modifier.background(MaterialTheme.colorScheme.surfaceContainer),contentAlignment=Alignment.Center) {
-        image?.let {Image(it.asImageBitmap(),null,Modifier.fillMaxSize(),contentScale=if(fit) ContentScale.Fit else ContentScale.Crop)} ?: Icon(DoopIcons.Layers,null,Modifier.size(40.dp),tint=MaterialTheme.colorScheme.outline)
+        image?.let {Image(it.asImageBitmap(),null,Modifier.fillMaxSize(),contentScale=if(fit) ContentScale.Fit else ContentScale.Crop)} ?: Icon(DoodleIcons.Layers,null,Modifier.size(40.dp),tint=MaterialTheme.colorScheme.outline)
     }
 }
 
@@ -202,7 +202,7 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
     val context=LocalContext.current
     var server by rememberSaveable {mutableStateOf(app.client.server.origin)};var delete by remember {mutableStateOf(false)};var passwordRequired by remember {mutableStateOf(false)}
     var password by remember {mutableStateOf("")}
-    Scaffold(topBar={TopAppBar(title={Text("Settings")},navigationIcon={Tool("Back",DoopIcons.ArrowBack) {app.settings=false}})}) {padding ->
+    Scaffold(topBar={TopAppBar(title={Text("Settings")},navigationIcon={Tool("Back",DoodleIcons.ArrowBack) {app.settings=false}})}) {padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
             app.user?.let {Text(it.optString("name"),style=MaterialTheme.typography.headlineSmall);Text(it.optString("email"),color=MaterialTheme.colorScheme.onSurfaceVariant)}
             Text("Server",fontWeight=FontWeight.SemiBold)
@@ -210,7 +210,7 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
             Button(onClick={app.action {app.changeServer(server)}},enabled=server.trimEnd('/')!=app.client.server.origin) {Text("Use this server")}
             if(app.user!=null) {
                 HorizontalDivider()
-                ListItem(headlineContent={Text("Follow working agents")},supportingContent={Text("Keep a notification with task progress while Doop is in the background.")},trailingContent={Switch(app.followAgents,{if(it) (context as? MainActivity)?.followAgents() else app.updateFollowAgents(false)})})
+                ListItem(headlineContent={Text("Follow working agents")},supportingContent={Text("Keep a notification with task progress while Doodle is in the background.")},trailingContent={Switch(app.followAgents,{if(it) (context as? MainActivity)?.followAgents() else app.updateFollowAgents(false)})})
                 OutlinedButton(onClick={openBrowser(context,app.client.server.origin+"/account")},modifier=Modifier.fillMaxWidth()) {Text("Model accounts and billing")}
                 OutlinedButton(onClick={app.action {app.signOut()}},modifier=Modifier.fillMaxWidth()) {Text("Sign out")}
             }
@@ -218,7 +218,7 @@ fun openBrowser(context:android.content.Context,url:String) { CustomTabsIntent.B
             listOf("Privacy policy" to "/privacy","Terms of service" to "/terms").forEach { (label,path) -> TextButton(onClick={openBrowser(context,app.client.server.origin+path)}) {Text(label)} }
             TextButton(onClick={context.startActivity(Intent(Intent.ACTION_SENDTO,Uri.parse("mailto:support@doop.design")))}) {Text("Contact support")}
             if(app.user!=null) TextButton(onClick={app.action {passwordRequired=app.hasPassword();delete=true}},colors=ButtonDefaults.textButtonColors(contentColor=MaterialTheme.colorScheme.error)) {Text("Delete account")}
-            Text("Doop ${BuildConfig.VERSION_NAME}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Doodle ${BuildConfig.VERSION_NAME}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     if(delete) ActionDialog("Delete your account?",{delete=false},"Delete account",{app.deleteAccount(if(passwordRequired) password else null);delete=false}) {

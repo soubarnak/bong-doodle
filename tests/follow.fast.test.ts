@@ -89,9 +89,9 @@ describe('follow state', () => {
  */
 const frame = (id: string, x = 0): Frame => ({
   ...{ id, canvasId: 'c', name: id, x, y: 0, width: 100, height: 80, html: '' },
-  ...{ createdAt: 0, updatedAt: 0, updatedBy: 'Doop' },
+  ...{ createdAt: 0, updatedAt: 0, updatedBy: 'Doodle' },
 })
-const agent: Presence = { clientId: 'agent:Doop', name: 'Doop', color: '#456', kind: 'agent' }
+const agent: Presence = { clientId: 'agent:Doodle', name: 'Doodle', color: '#456', kind: 'agent' }
 
 describe('following an agent', () => {
   function seed() {
@@ -120,7 +120,7 @@ describe('following an agent', () => {
     const s = seed()
     s.removePresence(agent.clientId)
     expect(useStore.getState().following).toBe(agent.clientId)
-    expect(useStore.getState().followedAgent?.name).toBe('Doop')
+    expect(useStore.getState().followedAgent?.name).toBe('Doodle')
     /* idle: the camera stays on the frame it was last seen on */
     expect(agentFollowFrame(useStore.getState())?.id).toBe('f1')
     /* a reconnect's roster without it keeps the follow too */

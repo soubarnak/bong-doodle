@@ -45,7 +45,7 @@ shapes they use, are in [DESIGN.md](DESIGN.md#components). Each primitive has a 
   caption, `tone` done/muted: the "connected / not connected" line), `Progress`, `Skeleton` (`shape="tile"` takes the
   Tile's `aspect` and matches its footprint, `row` a 56px list row, `card` a 150px card),
   `CodeBlock`, `List` (`PersonRow` is one person on a line: `avatar`, `name`, `detail`,
-  `trailing`), `ChoiceList` / `ChoiceRow` (a ringed panel of rows to go to, as Settings → Doop Agent lists its connections: `icon` an `AppIcon`, `title`, `description`, a chevron unless `trailing`; the import picker's sources, a frame's export formats), `SelectionBar` (`count`, `total`, `actions` of `SelectionBarAction`s: the "N of M
+  `trailing`), `ChoiceList` / `ChoiceRow` (a ringed panel of rows to go to, as Settings → Doodle Agent lists its connections: `icon` an `AppIcon`, `title`, `description`, a chevron unless `trailing`; the import picker's sources, a frame's export formats), `SelectionBar` (`count`, `total`, `actions` of `SelectionBarAction`s: the "N of M
   selected · Clear" line over a checklist; `limit` and `capped` say when it is past or stopped at a limit; its rows'
   checkboxes come from `useChecklist`, which adds shift-click ranges), `Steps` / `Step` (a numbered how-to, numbered by a CSS
   counter), `Tabs` (`TabsList variant="card"` is the phone's full-width pane
@@ -91,7 +91,7 @@ shapes they use, are in [DESIGN.md](DESIGN.md#components). Each primitive has a 
   (`<BrandMark brand="github" size={16} />`). `AppIcon` draws a model provider, import source or
   export format on a rounded tile with an inset edge and a soft drop shadow. Use 32px in a list
   row and 40px beside a modal title. See `Brand` and `AppIconBrand` in `src/components/ui/brand-mark.tsx`.
-  `Wordmark`, `Logo` / `DoopMark` (the bare Disc-D; `animated` hops its dot, as the home greeting
+  `Wordmark`, `Logo` / `DoodleMark` (the bare Disc-D; `animated` hops its dot, as the home greeting
   wears it), `icons.tsx` - identity. Feature tiles (`MetaTile`, the integrations'
   `Tile`s, `AgentIcon`) compose a `BrandMark`; nothing else inlines a logo path.
 - Editor chrome (`PropertyField`, `Toolbar`, `Panel`, `Menu`) - the canvas page's own set, still on

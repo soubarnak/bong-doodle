@@ -1,31 +1,31 @@
 import * as vscode from 'vscode'
-import { agentPrompt, connectAgents, DoopMcpProvider } from './agents.ts'
+import { agentPrompt, connectAgents, DoodleMcpProvider } from './agents.ts'
 import { Auth } from './auth.ts'
 import { CanvasPanels, VIEW_TYPE, type CanvasRef } from './canvasPanel.ts'
 import { CanvasTree, type CanvasInfo } from './canvases.ts'
 import { callTool, canvasIdFrom, canvasUrl, serverUrl } from './server.ts'
 
-/* Doop in the editor, modelled on how pen.dev sits in VS Code, but online:
+/* Doodle in the editor, modelled on how pen.dev sits in VS Code, but online:
    the activity bar lists the account's canvases, a canvas opens as a tab
-   showing the live Doop app, and the coding agents in and around the editor
-   get Doop's MCP server signed in as the same person, so what they design
+   showing the live Doodle app, and the coding agents in and around the editor
+   get Doodle's MCP server signed in as the same person, so what they design
    streams into that tab as they work. */
 
 export function activate(context: vscode.ExtensionContext): void {
-  const log = vscode.window.createOutputChannel('Doop', { log: true })
+  const log = vscode.window.createOutputChannel('Doodle', { log: true })
   const auth = new Auth(context, log)
   const tree = new CanvasTree(auth)
   const panels = new CanvasPanels(context, auth, log)
-  const mcp = new DoopMcpProvider(auth)
+  const mcp = new DoodleMcpProvider(auth)
 
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 90)
-  status.name = 'Doop'
+  status.name = 'Doodle'
 
   const sync = async () => {
     const signedIn = await auth.signedIn()
     await vscode.commands.executeCommand('setContext', 'doop.signedIn', signedIn)
     const user = auth.user()
-    status.text = signedIn ? '$(layout) Doop' : '$(layout) Doop: sign in'
+    status.text = signedIn ? '$(layout) Doodle' : '$(layout) Doodle: sign in'
     status.tooltip = signedIn
       ? `Signed in to ${new URL(serverUrl()).host}${user ? ` as ${user.email}` : ''}`
       : `Sign in to ${new URL(serverUrl()).host}`
@@ -34,7 +34,7 @@ export function activate(context: vscode.ExtensionContext): void {
     tree.refresh()
   }
 
-  /* An item from the tree, a CanvasRef from a command, or the focused Doop tab. */
+  /* An item from the tree, a CanvasRef from a command, or the focused Doodle tab. */
   const canvasOf = (arg: unknown): CanvasRef | undefined => {
     if (arg && typeof arg === 'object') {
       const value = arg as { id?: unknown; name?: unknown; canvas?: CanvasInfo }
@@ -57,7 +57,7 @@ export function activate(context: vscode.ExtensionContext): void {
           canvas,
         })),
       ]),
-      { title: 'Open a Doop canvas', placeHolder: 'Search your canvases', matchOnDescription: true },
+      { title: 'Open a Doodle canvas', placeHolder: 'Search your canvases', matchOnDescription: true },
     )
     if (!pick) return undefined
     if (!pick.canvas) return newCanvas()
@@ -66,9 +66,9 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const newCanvas = async (): Promise<CanvasRef | undefined> => {
     const key = await auth.key()
-    if (!key) return void vscode.window.showWarningMessage('Doop: sign in first.')
+    if (!key) return void vscode.window.showWarningMessage('Doodle: sign in first.')
     const name = await vscode.window.showInputBox({
-      title: 'New Doop canvas',
+      title: 'New Doodle canvas',
       prompt: 'Name the canvas',
       value: vscode.workspace.name ?? '',
       validateInput: (value) => (value.trim() ? null : 'Give it a name'),
@@ -79,7 +79,7 @@ export function activate(context: vscode.ExtensionContext): void {
       tree.refresh()
       return { id: canvas.id, name: canvas.name }
     } catch (err) {
-      void vscode.window.showErrorMessage(`Doop: could not create the canvas. ${(err as Error).message}`)
+      void vscode.window.showErrorMessage(`Doodle: could not create the canvas. ${(err as Error).message}`)
       return undefined
     }
   }
@@ -92,7 +92,7 @@ export function activate(context: vscode.ExtensionContext): void {
   command('doop.signOut', async () => {
     await auth.signOut()
     void vscode.window.showInformationMessage(
-      "Doop: signed out. The editor's agent key was removed, so agents you connected with it are signed out too.",
+      "Doodle: signed out. The editor's agent key was removed, so agents you connected with it are signed out too.",
     )
   })
   command('doop.refresh', () => tree.refresh())
@@ -106,33 +106,33 @@ export function activate(context: vscode.ExtensionContext): void {
   })
   command('doop.openCanvasUrl', async () => {
     const input = await vscode.window.showInputBox({
-      title: 'Open a Doop canvas',
+      title: 'Open a Doodle canvas',
       prompt: 'Paste a canvas link',
       placeHolder: `${serverUrl()}/c/…`,
-      validateInput: (value) => (canvasIdFrom(value) ? null : 'Not a Doop canvas link'),
+      validateInput: (value) => (canvasIdFrom(value) ? null : 'Not a Doodle canvas link'),
     })
     const id = input ? canvasIdFrom(input) : null
     if (!id) return
     const known = tree.list().find((canvas) => canvas.id === id)
-    await panels.show({ id, name: known?.name ?? 'Doop canvas' })
+    await panels.show({ id, name: known?.name ?? 'Doodle canvas' })
   })
   command('doop.openInBrowser', (arg) => {
     const canvas = canvasOf(arg)
     if (canvas) void vscode.env.openExternal(vscode.Uri.parse(canvasUrl(canvas.id)))
   })
-  command('doop.openDoop', () => vscode.env.openExternal(vscode.Uri.parse(serverUrl())))
+  command('doop.openDoodle', () => vscode.env.openExternal(vscode.Uri.parse(serverUrl())))
   command('doop.copyLink', async (arg) => {
     const canvas = canvasOf(arg)
     if (!canvas) return
     await vscode.env.clipboard.writeText(canvasUrl(canvas.id))
-    void vscode.window.setStatusBarMessage('Doop: link copied', 2500)
+    void vscode.window.setStatusBarMessage('Doodle: link copied', 2500)
   })
   command('doop.copyAgentPrompt', async (arg) => {
     const canvas = canvasOf(arg)
     if (!canvas) return
     await vscode.env.clipboard.writeText(agentPrompt(canvas))
     void vscode.window.showInformationMessage(
-      'Doop: a prompt naming this canvas is on your clipboard. Paste it into your agent and finish the sentence.',
+      'Doodle: a prompt naming this canvas is on your clipboard. Paste it into your agent and finish the sentence.',
     )
   })
   command('doop.reloadCanvas', () => panels.reload())

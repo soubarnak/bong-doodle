@@ -631,11 +631,11 @@ describe('the doop CLI', () => {
     expect((await doop(['frames', '--canvas', 'nope'])).code).toBe(5)
 
     const guide = await doop(['guide'])
-    expect(guide.stdout).toContain('# Doop from the command line')
+    expect(guide.stdout).toContain('# Doodle from the command line')
     expect(guide.stdout.length).toBeGreaterThan(3000)
   })
 
-  it('tells the repository’s agents about Doop, once', async () => {
+  it('tells the repository’s agents about Doodle, once', async () => {
     writeFileSync(join(work, 'AGENTS.md'), '# Agents\n\nUse bun.\n')
     expect((await doop(['init', '--skill'])).stdout).toContain('wrote AGENTS.md and .claude/skills/doop/SKILL.md')
     const agents = readFileSync(join(work, 'AGENTS.md'), 'utf8')

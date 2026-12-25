@@ -150,7 +150,7 @@ export const oauthClient = pgTable(
   (t) => [index('oauth_client_user_idx').on(t.userId)],
 )
 
-/* Protected resources tokens can be bound to. Doop binds none (server/mcpOAuth.ts drops
+/* Protected resources tokens can be bound to. Doodle binds none (server/mcpOAuth.ts drops
    the `resource` parameter), so these two stay empty; the plugin's schema names them. */
 
 export const oauthResource = pgTable('oauth_resource', {
@@ -244,7 +244,7 @@ export const oauthAccessToken = pgTable(
     revoked: timestamp('revoked'),
     confirmation: jsonb('confirmation'),
     scopes: text('scopes').array().notNull(),
-    /** Doop's own column, not the plugin's: when /mcp last accepted this token (server/mcpConnections.ts) */
+    /** Doodle's own column, not the plugin's: when /mcp last accepted this token (server/mcpConnections.ts) */
     lastUsedAt: timestamp('last_used_at'),
   },
   (t) => [
@@ -274,7 +274,7 @@ export const oauthConsent = pgTable(
   (t) => [index('oauth_client_consent_client_idx').on(t.clientId), index('oauth_client_consent_user_idx').on(t.userId)],
 )
 
-/** Single-use ids of `private_key_jwt` client assertions; no Doop client uses that method. */
+/** Single-use ids of `private_key_jwt` client assertions; no Doodle client uses that method. */
 export const oauthClientAssertion = pgTable('oauth_client_assertion', {
   id: text('id').primaryKey(),
   expiresAt: timestamp('expires_at').notNull(),

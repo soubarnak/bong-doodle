@@ -1,6 +1,6 @@
 import Foundation
 
-public struct DoopUser: Codable, Equatable {
+public struct DoodleUser: Codable, Equatable {
     public var id: String
     public var name: String
     public var email: String
@@ -207,7 +207,7 @@ public struct PromptContextReference: Identifiable, Equatable {
         self.kind = kind; self.sourceID = sourceID; self.name = name
     }
 
-    public static func people(currentUser: DoopUser?, presences: [CanvasPresence]) -> [Self] {
+    public static func people(currentUser: DoodleUser?, presences: [CanvasPresence]) -> [Self] {
         var people: [Self] = []
         if let user = currentUser {
             people.append(Self(kind: .person, sourceID: user.id, name: user.name))

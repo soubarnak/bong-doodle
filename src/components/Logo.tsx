@@ -29,7 +29,7 @@ const HOP_HEADROOM = 40
  *
  *  `animated` makes the mark hop (still under reduced motion). `size` is the
  *  height in px, or `fill` to take the box a parent sizes. */
-export function DoopMark({
+export function DoodleMark({
   size = 13,
   color,
   animated = false,

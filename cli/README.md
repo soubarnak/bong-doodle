@@ -1,7 +1,7 @@
 # doop
 
-[Doop](https://doop.design) from a shell, for coding agents (Claude Code, Codex, Cursor), scripts and CI. Frames
-and components on a Doop canvas become local files you edit with your own tools; screenshots and exports are
+[Doodle](https://doop.design) from a shell, for coding agents (Claude Code, Codex, Cursor), scripts and CI. Frames
+and components on a Doodle canvas become local files you edit with your own tools; screenshots and exports are
 written to disk.
 
 ```bash
@@ -22,8 +22,8 @@ doop screenshot designs/hero.html   # prints the path to the frame JPEG
 doop wait                           # blocks until a person leaves feedback or a comment
 ```
 
-`doop init` tells the coding agents that work in a repository about Doop, and `doop guide` explains the loop and
-Doop's design conventions to them. `doop help` lists every command.
+`doop init` tells the coding agents that work in a repository about Doodle, and `doop guide` explains the loop and
+Doodle's design conventions to them. `doop help` lists every command.
 
 For CI, sign in with an agent key from **Settings → Agent keys**: `doop login --key dpk_…`, or set
 `DOOP_API_KEY`. For a self-hosted server, name it: `doop login --server https://your-doop`, or set `DOOP_SERVER`.
@@ -32,4 +32,4 @@ For CI, sign in with an agent key from **Settings → Agent keys**: `doop login 
 
 Commands, conflicts, components, CI use and the HTTP API underneath: <https://doop.design/docs/cli>.
 
-Doop is open source under the GNU AGPL v3: <https://github.com/doop-design/doop>.
+Doodle is open source under the GNU AGPL v3: <https://github.com/doop-design/doop>.

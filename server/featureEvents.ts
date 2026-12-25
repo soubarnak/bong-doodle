@@ -1,7 +1,7 @@
 import type { TokenResult } from '../shared/designTokens.ts'
 import { capture } from './analytics.ts'
 
-/** Where a feature was used from: the app, an MCP agent, the resident Doop
+/** Where a feature was used from: the app, an MCP agent, the resident Doodle
  *  Agent, or an automation step. Features agents can reach report from the
  *  server, so the count includes the work done on a person's behalf. */
 export type FeatureVia = 'ui' | 'mcp' | 'resident' | 'automation'

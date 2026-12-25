@@ -42,7 +42,7 @@
       "package-name": "doop-ios",
       "include-component-in-tag": true,
       "skip-github-release": true,
-      "extra-files": ["Doop.xcodeproj/project.pbxproj"]
+      "extra-files": ["Doodle.xcodeproj/project.pbxproj"]
     }
   }
 }

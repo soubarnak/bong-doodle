@@ -27,13 +27,13 @@ jobs:
       - name: Test the Blitz bridge
         run: cargo test --release --manifest-path ios/BlitzKit/rust/Cargo.toml
       - name: Check core contracts
-        run: swift run --package-path ios DoopCoreChecks
+        run: swift run --package-path ios DoodleCoreChecks
       - name: Check canvas connections
         run: bash ios/ConnectionTests/run.sh
       - name: Build iPhone and iPad app
         run: >-
-          xcodebuild -project ios/Doop.xcodeproj -scheme Doop -configuration Debug
+          xcodebuild -project ios/Doodle.xcodeproj -scheme Doodle -configuration Debug
           -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
           -derivedDataPath ios/DerivedData CODE_SIGNING_ALLOWED=NO build
       - name: Verify the app SDK for iPhone Duo
-        run: bash ios/scripts/check-sdk.sh ios/DerivedData/Build/Products/Debug-iphonesimulator/Doop.app/Doop
+        run: bash ios/scripts/check-sdk.sh ios/DerivedData/Build/Products/Debug-iphonesimulator/Doodle.app/Doodle

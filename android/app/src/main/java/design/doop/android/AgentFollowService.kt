@@ -14,7 +14,7 @@ import kotlinx.coroutines.*
 class AgentFollowService:Service() {
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private var polling:Job?=null
-    private var client:DoopClient?=null
+    private var client:DoodleClient?=null
     override fun onBind(intent:Intent?):IBinder?=null
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
         if(intent?.action=="stop") {
@@ -26,7 +26,7 @@ class AgentFollowService:Service() {
         if(Build.VERSION.SDK_INT>=29) startForeground(410,first,ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(410,first)
         if(polling==null) polling=scope.launch {
             val server=getSharedPreferences("settings",0).getString("server","https://doop.design")!!
-            val api=DoopClient(this@AgentFollowService,ServerAddress.parse(server,BuildConfig.DEBUG));client=api
+            val api=DoodleClient(this@AgentFollowService,ServerAddress.parse(server,BuildConfig.DEBUG));client=api
             while(isActive) {
                 try {
                     val active=api.list("/api/canvases").filter {it.objects("activeTasks").isNotEmpty()}

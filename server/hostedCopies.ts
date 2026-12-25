@@ -3,9 +3,9 @@ import type { Response } from 'express'
 import * as storage from './storage.ts'
 
 /**
- * Doop's copies of images from a known source (Iconify icons, Pexels photos), served from Doop's
+ * Doodle's copies of images from a known source (Iconify icons, Pexels photos), served from Doodle's
  * own origin. A frame hotlinking another host rendered blank in screenshots and exports on and off,
- * since the hosted renderer fetches outside pages itself, while Doop's own /a/ assets always loaded.
+ * since the hosted renderer fetches outside pages itself, while Doodle's own /a/ assets always loaded.
  * Each image is fetched from its source once: it is kept in the bucket (<provider>/<sha256 of the source
  * URL>.<ext>) and a small in-memory LRU, so restarts and a source outage leave every image already
  * used loading. Only the source URLs a caller builds and validates reach here.

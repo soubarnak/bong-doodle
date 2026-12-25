@@ -53,8 +53,8 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
 
-  # The iOS app's DoopCore package (ios/Package.swift). Dependabot reads SwiftPM manifests only,
-  # not Xcode projects, so posthog-ios (pinned in Doop.xcodeproj) is bumped by hand.
+  # The iOS app's DoodleCore package (ios/Package.swift). Dependabot reads SwiftPM manifests only,
+  # not Xcode projects, so posthog-ios (pinned in Doodle.xcodeproj) is bumped by hand.
   - package-ecosystem: swift
     directory: /ios
     schedule:

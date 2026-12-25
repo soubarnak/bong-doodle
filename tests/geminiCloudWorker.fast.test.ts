@@ -13,7 +13,7 @@ const job: GeminiCloudJob = {
   id: '1b088126-e936-4339-8c2a-e0593b629865',
   token: 'a'.repeat(64),
   prompt: 'Make a card',
-  system: 'Use Doop tools',
+  system: 'Use Doodle tools',
   maxTurns: 4,
 }
 const secret = 'worker-secret-'.repeat(4)

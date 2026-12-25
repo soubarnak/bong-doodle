@@ -1,6 +1,6 @@
-# Doop architecture
+# Doodle architecture
 
-Doop is a multiplayer design canvas for people and AI agents. A canvas holds pages, a page holds frames, and each
+Doodle is a multiplayer design canvas for people and AI agents. A canvas holds pages, a page holds frames, and each
 frame is a complete HTML document rendered live in the browser. This page answers how the system is put together;
 [data stores](data-stores.md) answers where each kind of data lives, [MCP](mcp.md) how agents work with it, and
 [components](components.md) how components, props, slots and their styling work.
@@ -18,9 +18,9 @@ flowchart TB
     native["Desktop and mobile apps"]
   end
 
-  subgraph server["Doop server, one process"]
+  subgraph server["Doodle server, one process"]
     mcp["MCP endpoint"]
-    resident["Doop Agent<br/>and automations"]
+    resident["Doodle Agent<br/>and automations"]
     api["HTTP API"]
     room["Realtime room<br/>one per canvas"]
     core["Canvases in memory<br/>one transaction per write"]
@@ -67,8 +67,8 @@ flowchart TB
 | HTTP API       | Canvas changes, sign-in, assets, exports and frame images.                                                                                       | Runs writes through the in-memory core                                      |
 | Realtime room  | One WebSocket room per canvas: fans out committed changes, presence, cursors, agent status and the activity feed.                                | Fed by the core after each commit                                           |
 | MCP endpoint   | Lets outside agents inspect and edit canvases.                                                                                                   | Same write path as the HTTP API                                             |
-| Doop Agent     | The built-in agent, run when someone queues a card, @mentions an agent or an automation fires.                                                   | Calls model providers; writes through the core                              |
-| Automations    | Scheduled or triggered workflows that hand work to the Doop Agent or to integrations.                                                            | Inside the server                                                           |
+| Doodle Agent   | The built-in agent, run when someone queues a card, @mentions an agent or an automation fires.                                                   | Calls model providers; writes through the core                              |
+| Automations    | Scheduled or triggered workflows that hand work to the Doodle Agent or to integrations.                                                          | Inside the server                                                           |
 | Renderer       | Every server-side picture: frame images, agent screenshots, PDF and other exports, website imports.                                              | Drives headless Chromium, local or remote                                   |
 | Postgres       | The durable store for everything except asset bytes and actor-held content. Embedded in development.                                             | Written by the server after each commit                                     |
 | Object storage | Asset bytes: uploads, thumbnails, fonts, hosted copies of icons and photos. A local folder when no bucket is set.                                | Read and written by the server                                              |
@@ -137,7 +137,7 @@ write instead and the server applies each commit to memory and the room the same
   are kept once per canvas and added when a frame is rendered, so changing their values rewrites no frames.
 - **Pages load on demand.** Browsers and the server fetch a page's frame HTML only when it is opened, and the
   server drops pages left idle, so large canvases open quickly and memory stays bounded.
-- **Humans and agents are both first-class.** Outside agents connect over MCP; the built-in Doop Agent has
+- **Humans and agents are both first-class.** Outside agents connect over MCP; the built-in Doodle Agent has
   mostly the same tools. Both write through the same path and show up in presence and the activity feed.
 - **Canvas actors hold storage and writes, per canvas.** An opted-in canvas keeps its frames, components and tokens
   in its own actor, which commits every write to it from the canvas's birth. Every other canvas uses the Postgres
@@ -155,7 +155,7 @@ write instead and the server applies each commit to memory and the room the same
 | `actors/`, `generated/`                                  | The canvas actor (code and SQLite schema), its generated client             |
 | `tests/`                                                 | The test suite: unit, integration and browser tests                         |
 | `scripts/`, `cli/`, `workers/`                           | Maintenance scripts, the doop and Storybook CLIs, a Gemini worker           |
-| `claude-extension/`, `cursor-plugin/`, `chatgpt-plugin/` | Packages that connect agent clients to Doop                                 |
+| `claude-extension/`, `cursor-plugin/`, `chatgpt-plugin/` | Packages that connect agent clients to Doodle                               |
 | `chrome-extension/`                                      | Chrome extension                                                            |
 | `public/`                                                | Static files and built bundles                                              |
 | `docs/`, `.context/`                                     | Feature notes, these pages, and the agent-facing reference, specs and plans |
@@ -180,7 +180,7 @@ write instead and the server applies each commit to memory and the room the same
 | Room                 | Every live connection to one canvas; it fans out changes and presence                     |
 | Operation            | One unit of server work (a request, a tool call, a queue turn), run as one transaction    |
 | Canvas actor         | A per-canvas durable store that commits every write to its canvas                         |
-| Doop Agent           | The built-in (resident) agent that runs inside the server                                 |
+| Doodle Agent         | The built-in (resident) agent that runs inside the server                                 |
 
 The detailed subsystem reference is [`.context/reference/`](../../.context/reference/INDEX.md), one page per area. See also [data stores](data-stores.md),
 [MCP](mcp.md) and [components](components.md).

@@ -203,7 +203,7 @@ describe.skipIf(!ACTORS)('a canvas command run for real in its actor', { timeout
           type: 'append-frame-html',
           frameId: 'shown',
           chunk: '<main><h1>Over</h1></main>',
-          actor: { name: 'Doop' },
+          actor: { name: 'Doodle' },
           start: true,
           done: true,
         },

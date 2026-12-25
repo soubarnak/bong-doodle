@@ -15,7 +15,7 @@ export interface StoryEntry {
 export interface StorybookComponent {
   /** the story title, `Components/Button`: what identifies it across syncs */
   title: string
-  /** the Doop component's name, `Button` */
+  /** the Doodle component's name, `Button` */
   name: string
   /** the story it is lifted from */
   baseStoryId: string
@@ -77,7 +77,7 @@ const BASE_STORY = /^(default|primary|basic|playground|base|overview|example)$/i
 
 const pathOf = (path: string | undefined) => path?.replace(/^\.\//, '')
 
-/** Doop names for titles: the last segment, more of the path where two would clash. */
+/** Doodle names for titles: the last segment, more of the path where two would clash. */
 function componentNames(titles: string[]): Map<string, string> {
   const segments = new Map(titles.map((title) => [title, title.split('/').map((part) => part.trim())]))
   const names = new Map<string, string>()

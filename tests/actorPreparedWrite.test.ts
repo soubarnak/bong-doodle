@@ -413,7 +413,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     ).toMatchObject({ ok: true, frames: [{ approval: { status: 'ready_for_dev', approvedFrameUpdatedAt: 1 } }] })
     expect(
       await actor.dryRun(
-        { type: 'agent-approval', frameId: 'meta', status: 'ready_for_dev', user: ada, by: 'Doop', streaming: true },
+        { type: 'agent-approval', frameId: 'meta', status: 'ready_for_dev', user: ada, by: 'Doodle', streaming: true },
         settings,
       ),
     ).toMatchObject({ ok: false, refusal: { kind: 'streaming' } })
@@ -613,7 +613,7 @@ describe.skipIf(!ACTORS)('a frame write prepared inside the canvas actor', { tim
     const before = { index: await actor.index(), content: await actor.content() }
     const pages = canvasPages(store.getCanvas(canvas.id)!).map((page) => page.id)
     const settings = { ...SETTINGS, fonts: [], pages }
-    const doop = { name: 'Doop', kind: 'agent' as const, color: '#000' }
+    const doop = { name: 'Doodle', kind: 'agent' as const, color: '#000' }
 
     const opened = await actor.dryRun(
       {

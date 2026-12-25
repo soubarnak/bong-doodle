@@ -15,7 +15,7 @@ import {
   CUSTOM_API_TYPES,
 } from '../../shared/customProvider.ts'
 
-/** /api/model-account: the person's own model accounts, what keeps the Doop
+/** /api/model-account: the person's own model accounts, what keeps the Doodle
  *  Agent running once the free tasks are gone. Tokens live server-side and are
  *  never returned. The /api session gate upstream means impersonating admins
  *  can look but not change anything. */
@@ -118,7 +118,7 @@ modelAccountsRouter.post('/chatgpt', async (req, res) => {
   }
 })
 
-/* device flow: no redirect URI at all, so it works wherever Doop is hosted.
+/* device flow: no redirect URI at all, so it works wherever Doodle is hosted.
    We poll OpenAI in the background; the browser polls the status below. */
 modelAccountsRouter.post('/chatgpt/device', async (req, res) => {
   if (!modelAccounts.chatgptConnectEnabled()) {

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { changelogSection } from './discord-release.ts'
 
-const appId = '6820090720' // Doop Design, design.doop.ios
+const appId = '6820090720' // Doodle Design, design.doop.ios
 type Resource = {
   type: string
   id: string
@@ -27,7 +27,7 @@ export function releaseNotes(markdown: string, version: string) {
 function release(): Release {
   const version = readFileSync('ios/version.txt', 'utf8').trim()
   const build = process.env.GITHUB_RUN_NUMBER
-  const project = readFileSync('ios/Doop.xcodeproj/project.pbxproj', 'utf8')
+  const project = readFileSync('ios/Doodle.xcodeproj/project.pbxproj', 'utf8')
   const versions = [...project.matchAll(/MARKETING_VERSION = ([^;]+);/g)]
   if (
     !/^\d+\.\d+\.\d+$/.test(version) ||

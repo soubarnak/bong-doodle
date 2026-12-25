@@ -3,10 +3,10 @@
    instructions files): each run starts in an empty folder. Models are pinned, so a later run compares with the
    baseline on the same models; update them together with a new baseline.
 
-   The Doop Agent is the built-in agent, run as the desktop app runs it on a Claude Plan: the run queues a card on
+   The Doodle Agent is the built-in agent, run as the desktop app runs it on a Claude Plan: the run queues a card on
    the canvas, plays the desktop shell's part (polls the relay for the job, runs Claude Code with the job's system
    prompt, the job's run-scoped MCP endpoint and the flags of desktop/src-tauri/src/claude.rs, plus --no-chrome,
-   reports the result), so the prompt, the tools and the instructions are the Doop Agent's own. */
+   reports the result), so the prompt, the tools and the instructions are the Doodle Agent's own. */
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
@@ -23,7 +23,7 @@ export interface RunContext {
   mcp: string
   /** the eval account's agent key */
   key: string
-  /** the eval account's signed-in REST client, for the Doop Agent's relay */
+  /** the eval account's signed-in REST client, for the Doodle Agent's relay */
   api<T = unknown>(method: string, apiPath: string, body?: unknown, requestSignal?: AbortSignal): Promise<T>
   /** an empty folder of the run's own: the agent's working folder and its transcript */
   dir: string
@@ -44,7 +44,7 @@ export interface Agent {
   run(ctx: RunContext): Promise<RunOutput>
 }
 
-/** A run longer than this is stopped and counted as not done; the Doop Agent's own limit is 30 minutes. */
+/** A run longer than this is stopped and counted as not done; the Doodle Agent's own limit is 30 minutes. */
 const TIME_LIMIT_MS = 15 * 60_000
 
 /** Runs a command to its end or the time limit, its stdout and stderr in the run's folder; the exit code, or null
@@ -141,7 +141,7 @@ function claudePath(): string {
 }
 
 /** Claude Code with only the doop MCP server, as desktop/src-tauri/src/claude.rs runs it; `system` replaces its own
- *  system prompt (the Doop Agent's), otherwise it keeps Claude Code's. */
+ *  system prompt (the Doodle Agent's), otherwise it keeps Claude Code's. */
 async function runClaude(
   ctx: RunContext,
   { model, url, token, prompt, system, effort }: ClaudeRun,
@@ -284,7 +284,7 @@ const antigravity = (model: string): Agent => ({
     )
     writeFileSync(
       path.join(agents, 'agents', 'doop-eval.md'),
-      '---\nname: doop-eval\ndescription: Works on a Doop canvas through the doop MCP server.\ntools: [read_file]\n---\n',
+      '---\nname: doop-eval\ndescription: Works on a Doodle canvas through the doop MCP server.\ntools: [read_file]\n---\n',
     )
     /* for this session only (--settings is never saved): the default mode, where reading outside the workspace asks
        first, and a headless run turns down what it cannot ask; MCP tools ask first too, so the doop ones are allowed */
@@ -314,10 +314,10 @@ const antigravity = (model: string): Agent => ({
   },
 })
 
-/** The Doop Agent on a Claude Plan: the eval account's Plan is switched on with `model`, the run plays the desktop. */
+/** The Doodle Agent on a Claude Plan: the eval account's Plan is switched on with `model`, the run plays the desktop. */
 const doopAgent = (model: string, effort: string): Agent => ({
   id: 'doop-agent',
-  label: `Doop Agent (Claude Plan, ${model})`,
+  label: `Doodle Agent (Claude Plan, ${model})`,
   async run(ctx) {
     await ctx.api('PUT', '/api/local-agent', { enabled: true, model, effort })
     const deviceId = randomUUID()

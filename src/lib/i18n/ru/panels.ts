@@ -141,7 +141,7 @@ export const panels: Catalog['panels'] = {
   activityClosePanel: 'Закрыть панель',
   activityYourAgent: 'Ваш агент',
   activityAgentOf: 'Агент пользователя {name}',
-  activityDoopAgent: 'Doodle Agent',
+  activityDoodleAgent: 'Doodle Agent',
   activityWaiting: 'ожидание',
   activityRecentTasks: 'Недавние задачи',
   chatResize: 'Потяните для изменения размера чата · двойной щелчок — сброс',

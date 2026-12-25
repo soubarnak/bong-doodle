@@ -138,5 +138,5 @@ export const connect = {
   vibeSetupTitle: 'Open the matching Doodle server',
   vibeSetupBody:
     'This setup link is for a different Doodle server or is incomplete. Open Connect AI in the desktop app for that server, or use the manual Vibe setup in your browser.',
-  backToDoop: 'Back to Doodle',
+  backToDoodle: 'Back to Doodle',
 } as const

@@ -17,7 +17,7 @@ final class Analytics {
     private var server: ServerAddress?
     private var running = false
     /// The signed-in person, kept so an identify that lands before setup finishes is not lost.
-    private var user: DoopUser?
+    private var user: DoodleUser?
     /// The screen on view while the token was still on its way (the first one at launch).
     private var pendingScreen: (name: String, properties: [String: Any]?)?
 
@@ -99,7 +99,7 @@ final class Analytics {
     }
 
     /// The same distinct id and person properties the web client identifies with (`src/App.tsx`).
-    func identify(_ user: DoopUser) {
+    func identify(_ user: DoodleUser) {
         self.user = user
         guard running else { return }
         PostHogSDK.shared.identify(user.id, userProperties: ["email": user.email, "name": user.name])

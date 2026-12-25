@@ -12,7 +12,7 @@ const { env } = await import('../server/env')
 const { hostedPhoto, photoUrl, servePhoto, upstreamFor, withHostedPhotos } = await import('../server/photoProxy')
 
 /**
- * search_images' photos come from Doop's origin and are copied into the bucket the first time
+ * search_images' photos come from Doodle's origin and are copied into the bucket the first time
  * something loads them, so photography renders in screenshots and exports like an /a/ asset.
  */
 
@@ -41,8 +41,8 @@ afterEach(() => {
   bucket.clear()
 })
 
-describe('photos from Doop', () => {
-  it('turns a Pexels search result into a Doop URL that keeps its size', () => {
+describe('photos from Doodle', () => {
+  it('turns a Pexels search result into a Doodle URL that keeps its size', () => {
     expect(photoUrl(LARGE)).toBe(`${env.BETTER_AUTH_URL}/photos/pexels/3184465.jpeg?h=650&w=940`)
     /* anything else is left as it was */
     expect(photoUrl('https://example.com/photos/1/pexels-photo-1.jpeg')).toBe(
@@ -83,7 +83,7 @@ describe('photos from Doop', () => {
     expect((await call('2.jpeg')).status).toBe(502)
   })
 
-  it('points a frame’s existing Pexels hotlinks at Doop for the renderer, in attributes and CSS', () => {
+  it('points a frame’s existing Pexels hotlinks at Doodle for the renderer, in attributes and CSS', () => {
     const attr = LARGE.replace(/&/g, '&amp;')
     const html = `<img src="${attr}"><div style="background:url(${LARGE}) center/cover"></div>`
     expect(withHostedPhotos(html)).toBe(
@@ -93,7 +93,7 @@ describe('photos from Doop', () => {
     expect(withHostedPhotos('<p>no photos</p>')).toBe('<p>no photos</p>')
   })
 
-  it('reads a Doop photo URL in-process for exports, and ignores other addresses', async () => {
+  it('reads a Doodle photo URL in-process for exports, and ignores other addresses', async () => {
     vi.stubGlobal('fetch', async () => jpegResponse())
     expect(await hostedPhoto(new URL(`${env.BETTER_AUTH_URL}/photos/pexels/42.jpeg?w=400`))).toEqual(JPEG)
     expect(hostedPhoto(new URL('https://example.com/photos/42.jpeg'))).toBeUndefined()

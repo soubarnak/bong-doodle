@@ -15,8 +15,8 @@ const { searchIcons } = await import('../server/imageSearch')
 const { hostedIconSvg, serveIcon, upstreamFor, withHostedIcons } = await import('../server/iconProxy')
 
 /**
- * search_icons' icons come from Doop's origin: a frame hotlinking api.iconify.design rendered
- * blank in screenshots on and off, while Doop's own assets always loaded.
+ * search_icons' icons come from Doodle's origin: a frame hotlinking api.iconify.design rendered
+ * blank in screenshots on and off, while Doodle's own assets always loaded.
  */
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>'
@@ -43,8 +43,8 @@ afterEach(() => {
   bucket.clear()
 })
 
-describe('icons from Doop', () => {
-  it('hands agents a Doop URL from search_icons', async () => {
+describe('icons from Doodle', () => {
+  it('hands agents a Doodle URL from search_icons', async () => {
     vi.stubGlobal('fetch', async () => Response.json({ icons: ['lucide:home', 'mdi:bell-ring'] }))
     const icons = await searchIcons('home')
     expect(icons.map((icon) => icon.svg_url)).toEqual([
@@ -122,7 +122,7 @@ describe('icons from Doop', () => {
     expect(results.every((result) => result.status === 200)).toBe(true)
   })
 
-  it('reads a Doop icon URL in-process for exports, and ignores other addresses', async () => {
+  it('reads a Doodle icon URL in-process for exports, and ignores other addresses', async () => {
     vi.stubGlobal('fetch', async () => svgResponse())
     const svg = await hostedIconSvg(new URL(`${env.BETTER_AUTH_URL}/icons/iconify/lucide/star.svg?color=%23111`))
     expect(svg?.toString()).toBe(SVG)
@@ -137,7 +137,7 @@ describe('icons from Doop', () => {
     expect((await call('lucide', 'flaky.svg')).status).toBe(502)
   })
 
-  it('points a frame’s existing Iconify hotlinks at Doop for the renderer, query kept', () => {
+  it('points a frame’s existing Iconify hotlinks at Doodle for the renderer, query kept', () => {
     const html = `<img src="https://api.iconify.design/lucide/home.svg?color=%23111&amp;height=20"><p>api.iconify.design</p>`
     expect(withHostedIcons(html)).toBe(
       `<img src="${env.BETTER_AUTH_URL}/icons/iconify/lucide/home.svg?color=%23111&amp;height=20"><p>api.iconify.design</p>`,

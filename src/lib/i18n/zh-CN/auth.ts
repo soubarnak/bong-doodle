@@ -79,7 +79,7 @@ export const auth: Catalog['auth'] = {
   desktopSignedIn: '你已登录。',
   desktopHandoffFailed: '无法将登录状态传回 Doodle 应用，请返回应用重试。',
   desktopSendingBack: '正在返回 Doodle 应用… 之后你可以关闭此标签页。',
-  openDoop: '打开 Doodle',
+  openDoodle: '打开 Doodle',
   desktopConnectTitle: '返回 Doodle 应用。',
   desktopConnectBody: 'Doodle 将在应用中为已登录的账号完成连接，之后你可以关闭此标签页。',
   desktopConnectFailed: '无法将连接传回 Doodle 应用，请返回应用重试。',

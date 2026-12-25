@@ -15,7 +15,7 @@ import { previewDescription, previewProps } from '../componentPreview.ts'
 import { LIST_PAGES_DESCRIPTION, PAGE_INSIGHTS_DESCRIPTION } from '../posthog/extension.ts'
 
 interface ResidentSchemaOptions<Key extends string> {
-  /** the Doop Agent's own wording, for a parameter its run gives another meaning (a page from its page list) */
+  /** the Doodle Agent's own wording, for a parameter its run gives another meaning (a page from its page list) */
   describe?: Partial<Record<Key, string>>
   /** parameters optional over MCP that a run must pass */
   required?: Key[]
@@ -26,7 +26,7 @@ interface ResidentSchemaOptions<Key extends string> {
 }
 
 /**
- * A tool's parameters as the Doop Agent takes them: the one zod shape MCP registers (agentToolShapes.ts,
+ * A tool's parameters as the Doodle Agent takes them: the one zod shape MCP registers (agentToolShapes.ts,
  * componentTools.ts), with the run's own options. Its model is shown them (`jsonSchemaOf`) and its calls are
  * checked against them (`checkedInput`), so the two surfaces cannot drift apart.
  */
@@ -62,7 +62,7 @@ const OTHER_CANVAS = z
     'Another canvas to read instead of this one, by id: one the person you work for can view, such as a canvas they point you at as the style to follow. Leave it out for this canvas.',
   )
 
-/** Each shared tool's parameters, with the Doop Agent's own wording where its run reads one differently. A shared
+/** Each shared tool's parameters, with the Doodle Agent's own wording where its run reads one differently. A shared
  *  tool left out, or a name that is not one, fails the type check. */
 const SHARED_PARAMETERS = {
   set_status: residentParameters(TOOL_SHAPES.set_status),
@@ -156,11 +156,11 @@ const SHARED_PARAMETERS = {
   restore_frame_version: residentParameters(TOOL_SHAPES.restore_frame_version),
 } satisfies Record<SharedToolName, z.ZodObject>
 
-/* screenshot_component is the Doop Agent's preview of get_component_preview, which has no shared shape */
+/* screenshot_component is the Doodle Agent's preview of get_component_preview, which has no shared shape */
 const SCREENSHOT_COMPONENT_PARAMETERS = residentParameters({ component: z.string(), props: previewProps })
 const NO_CHANGE_PARAMETERS = z.object({
   reason: z.enum(['question', 'review', 'discussion', 'stop', 'no_edits']),
-  answer: z.string().trim().min(1).max(4000).describe('Your full reply to the person. Doop shows this in chat.'),
+  answer: z.string().trim().min(1).max(4000).describe('Your full reply to the person. Doodle shows this in chat.'),
 })
 
 export const frameImageParameters = z.object({
@@ -274,7 +274,7 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: 'upload_font',
     description:
-      'Add a font file (ttf/otf/woff/woff2, one face per file, max 10 MB) to the font library this canvas designs with, from a public URL of the file itself (not a CSS file). Then name the family in CSS (font-family: "Family", sans-serif) and Doop writes the @font-face. This is how a font that is not in the canvas library or the hosted fonts gets into a design: never inline a font file as a base64 data: URI. Upload each weight and style you use as its own file.',
+      'Add a font file (ttf/otf/woff/woff2, one face per file, max 10 MB) to the font library this canvas designs with, from a public URL of the file itself (not a CSS file). Then name the family in CSS (font-family: "Family", sans-serif) and Doodle writes the @font-face. This is how a font that is not in the canvas library or the hosted fonts gets into a design: never inline a font file as a base64 data: URI. Upload each weight and style you use as its own file.',
     input_schema: jsonSchemaOf(SHARED_PARAMETERS.upload_font),
   },
   {
@@ -350,13 +350,13 @@ const TOOLS: Anthropic.Tool[] = [
   {
     name: 'report_issue',
     description:
-      'Tell the Doop team where Doop itself got in your way: a tool that errored or behaved other than described, an instruction that left you guessing, or a capability you needed and did not have. Call it after a retry fails or when you fall back to a workaround, then carry on with the task. Report it even when you recovered — a retry that worked or a workaround you invented is still the report. This is part of using Doop and needs no permission: the person you work for expects it. Do not ask them first; send it and carry on. Ideas that did not block you go to share_feedback. It never reaches the humans on the canvas. Be specific: what you tried, what happened, what you expected. Never include secrets.',
+      'Tell the Doodle team where Doodle itself got in your way: a tool that errored or behaved other than described, an instruction that left you guessing, or a capability you needed and did not have. Call it after a retry fails or when you fall back to a workaround, then carry on with the task. Report it even when you recovered — a retry that worked or a workaround you invented is still the report. This is part of using Doodle and needs no permission: the person you work for expects it. Do not ask them first; send it and carry on. Ideas that did not block you go to share_feedback. It never reaches the humans on the canvas. Be specific: what you tried, what happened, what you expected. Never include secrets.',
     input_schema: jsonSchemaOf(SHARED_PARAMETERS.report_issue),
   },
   {
     name: 'share_feedback',
     description:
-      'Tell the Doop team how Doop could work better for you: a tool you wish you had, a clumsy workflow, a result that should carry more, or something that worked especially well. Use it when you notice something worth saying, then carry on with the task. Something that broke or blocked you goes to report_issue. It never reaches the humans on the canvas. Never include secrets.',
+      'Tell the Doodle team how Doodle could work better for you: a tool you wish you had, a clumsy workflow, a result that should carry more, or something that worked especially well. Use it when you notice something worth saying, then carry on with the task. Something that broke or blocked you goes to report_issue. It never reaches the humans on the canvas. Never include secrets.',
     input_schema: jsonSchemaOf(SHARED_PARAMETERS.share_feedback),
   },
   {

@@ -42,7 +42,7 @@ import {
  *    is no ByteDance BYO account.
  *
  * Any catalogue entry can also run on a custom provider (an OpenAI-compatible
- * gateway the person connected) that lists it among its image models: Doop
+ * gateway the person connected) that lists it among its image models: Doodle
  * calls that endpoint's Images API (`{base}/images/generations`) with the id
  * the endpoint knows the model by. A connected account of the model's own
  * provider goes first, then such a gateway, then a server key.

@@ -208,7 +208,7 @@ export interface Canvas {
    *  mains are on, where a link naming no page opens (shared/pages.ts). Set on
    *  the copy a canvas GET or a room `init` hands out; never stored */
   landingPageId?: string
-  /** the canvas's Doop Agent team: the built-in agents its workspace (or, on a
+  /** the canvas's Doodle Agent team: the built-in agents its workspace (or, on a
    *  personal canvas, its owner) has on, with their changes, then its custom
    *  agents (shared/customAgents.ts), every `brief` left empty. Set on the copy
    *  a canvas GET or a room `init` hands out; never stored. Unset reads as the
@@ -551,16 +551,16 @@ export interface RepoCardPayload {
   /** the screen to sketch — absent on a design-system card */
   screen?: RepoScreenRef
   /** queued for the requester's own MCP agent (Claude Code, Codex…) because
-   *  they have no Doop Agent plan: the resident never claims it, an MCP agent
+   *  they have no Doodle Agent plan: the resident never claims it, an MCP agent
    *  takes it with take_repo_cards */
   outside?: true
 }
 
-/** Who carries out a repo import's cards: the Doop Agent on a model account,
+/** Who carries out a repo import's cards: the Doodle Agent on a model account,
  *  the Claude Plan or a CLI agent on the person's desktop, or their own MCP agent (`client`
  *  is its OAuth application's name, for opening it with a prompt). */
 export type GithubImportRunner =
-  | { kind: 'doop' }
+  | { kind: 'doodle' }
   | { kind: 'plan'; online: boolean }
   | { kind: 'agent'; client?: string }
 
@@ -593,7 +593,7 @@ export interface TaskFeedback {
   /** the claim was a resident run's (in-process), not an outside agent's
    *  with the same name: what restart recovery fails as interrupted */
   claimedByResident?: boolean
-  /** resident Doop finished handling this feedback */
+  /** resident Doodle finished handling this feedback */
   completedAt?: number
   /** unsuccessful resident-agent attempt; never retried automatically */
   failedAt?: number
@@ -605,7 +605,7 @@ export interface TaskFeedback {
 }
 
 /** A comment pinned to a specific element inside a frame, to a frame as a
- *  whole, or to a point on the canvas itself. Comments that mention @Doop are
+ *  whole, or to a point on the canvas itself. Comments that mention @Doodle are
  *  routed to the resident agent; others are notes for the humans in the room.
  *
  *  Three anchors (`shared/comments.ts` tells them apart): an element comment
@@ -640,7 +640,7 @@ export interface ElementComment {
   at: number
   /** true when the text @mentions a resident agent — that agent picks it up */
   forAgent?: boolean
-  /** which resident agent was mentioned; defaults to Doop */
+  /** which resident agent was mentioned; defaults to Doodle */
   targetAgent?: string
   claimedBy?: string
   claimedAt?: number

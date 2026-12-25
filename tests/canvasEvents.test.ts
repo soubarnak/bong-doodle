@@ -42,7 +42,7 @@ const FRAME: Frame = {
 }
 const card = (): AgentTask => ({
   id: 't1',
-  agentName: 'Doop',
+  agentName: 'Doodle',
   color: '#000',
   status: 'Make it pop',
   startedAt: 1,
@@ -88,7 +88,7 @@ describe('what is an event', () => {
       'alice',
       'alice',
     ))!
-    const reply = (await actions.replyToComment(root.id, 'Yo', 'Doop', 'alice', 'agent'))!
+    const reply = (await actions.replyToComment(root.id, 'Yo', 'Doodle', 'alice', 'agent'))!
     await actions.resolveComment(root.id, 'alice')
     expect(seen.map((s) => s.event.type)).toEqual(['comment.created', 'comment.replied', 'comment.resolved'])
     expect(seen[0]!.event).toMatchObject({ comment: { id: root.id }, frame: { id: 'f1' }, actorKind: 'user' })

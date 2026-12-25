@@ -73,7 +73,7 @@ describe('replying to a comment', () => {
   it('protects agent replies, ambiguous older replies and active agent requests', async () => {
     const parent = await root()
     const agent = (await actions.replyToComment(parent.id, 'Done', 'Bot', 'alice', 'agent'))!
-    const request = (await actions.replyToComment(parent.id, '@doop fix', 'alice', 'alice'))!
+    const request = (await actions.replyToComment(parent.id, '@doodle fix', 'alice', 'alice'))!
     const old = (await actions.replyToComment(parent.id, 'Legacy', 'alice', 'alice'))!
     delete old.authorKind
     for (const item of [agent, request, old]) {

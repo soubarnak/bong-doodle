@@ -82,7 +82,7 @@ export interface FrameWriteStore {
   /** this write is about to run the engine on the canvas (the server notes the canvas on
    *  the operation in progress) */
   noteWork?(): void
-  /** where Doop serves its icon copies, when frame writes on this store point Iconify hotlinks
+  /** where Doodle serves its icon copies, when frame writes on this store point Iconify hotlinks
    *  there (shared/frameCommands.ts `CanvasSupplies`): templates are then read and derived in
    *  that form too, so an instance whose icon a write rehosted is not an override */
   readonly iconOrigin?: string

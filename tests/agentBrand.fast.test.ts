@@ -31,7 +31,7 @@ describe('agentBrandOf', () => {
     expect(agentBrandOf(client)).toBe(brand)
   })
 
-  it.each(['mcp', 'rmcp', 'api-client', 'pipeline', 'ngrok', 'Bau', 'Doop', '', 'vibecoder', 'providence'])(
+  it.each(['mcp', 'rmcp', 'api-client', 'pipeline', 'ngrok', 'Bau', 'Doodle', '', 'vibecoder', 'providence'])(
     'places %s nowhere',
     (client) => {
       expect(agentBrandOf(client)).toBeUndefined()

@@ -45,7 +45,7 @@ export function TopBar({
   return <div data-slot="top-bar" className={cn(topBarVariants({ variant, className }))} {...props} />
 }
 
-/** The Doop mark at the left edge: the way back to the level above. */
+/** The Doodle mark at the left edge: the way back to the level above. */
 export function TopBarHome({ label, to }: { label: string; to: string }) {
   return (
     <Tooltip label={label} side="bottom" align="start">

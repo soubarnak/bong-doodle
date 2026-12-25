@@ -706,7 +706,7 @@ export async function runResidentTool(
           canvasId,
           userId: runState.payerId ?? store.getCanvas(canvasId)?.ownerId,
         })
-        return saved.ok ? ok('sent to the Doop team — carry on with the task') : fail(saved.error)
+        return saved.ok ? ok('sent to the Doodle team — carry on with the task') : fail(saved.error)
       }
       case 'list_posthog_pages':
       case 'get_page_insights': {

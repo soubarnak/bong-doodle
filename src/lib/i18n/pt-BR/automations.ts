@@ -59,7 +59,7 @@ export const automations: Catalog['automations'] = {
   examplePosthogWeeklyName: 'Redesign semanal guiado por dados',
   examplePosthogWeeklyBlurb: 'Lê os insights do PostHog de uma página toda segunda e rascunha o que os números pedem.',
 
-  roleBlurbDoop: 'Designer generalista — faz a coisa acontecer',
+  roleBlurbDoodle: 'Designer generalista — faz a coisa acontecer',
   roleBlurbUx: 'Fluxo, hierarquia, estados, affordances',
   roleBlurbCopy: 'Títulos, microtexto, rótulos, CTAs',
   roleBlurbBrand: 'Paleta, tipografia, logo, tom de voz',

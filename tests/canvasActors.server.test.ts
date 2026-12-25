@@ -1535,7 +1535,7 @@ describe.skipIf(!ACTORS)('canvas-actors', { timeout: 60_000 }, () => {
     const grant = await actors.CanvasActor.prepareWebsocket({
       actorId: canvas.id,
       metadata: {
-        by: { name: 'Doop', kind: 'user', color: '#9c9b99' },
+        by: { name: 'Doodle', kind: 'user', color: '#9c9b99' },
         readOnly: true,
         accessVersion: await actor.accessVersion(),
       },

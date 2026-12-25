@@ -85,7 +85,7 @@ export async function finishInstall(userId: string, state: string, code: string)
   })
   const identity = await linearQuery(
     `Bearer ${tokens.accessToken}`,
-    'query DoopAgentIdentity { viewer { id name } organization { id name } }',
+    'query DoodleAgentIdentity { viewer { id name } organization { id name } }',
     {},
     z.object({
       viewer: z.object({ id: z.string(), name: z.string() }),
@@ -114,7 +114,7 @@ export async function finishInstall(userId: string, state: string, code: string)
     })
     .returning()
   if (!rows.length)
-    throw new LinearError('This Linear workspace already has a Doop installer. Ask them to disconnect it first.', 409)
+    throw new LinearError('This Linear workspace already has a Doodle installer. Ask them to disconnect it first.', 409)
 }
 
 export async function getInstallation(userId: string) {

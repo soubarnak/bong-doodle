@@ -128,9 +128,9 @@ async function written(frame: Frame, sent: string, actor: Actor) {
 function agentNameOf(req: express.Request): string {
   const raw = req.get(AGENT_HEADER)?.trim() ?? ''
   try {
-    return decodeURIComponent(raw).slice(0, 80) || 'Doop CLI'
+    return decodeURIComponent(raw).slice(0, 80) || 'Doodle CLI'
   } catch {
-    return raw.slice(0, 80) || 'Doop CLI'
+    return raw.slice(0, 80) || 'Doodle CLI'
   }
 }
 

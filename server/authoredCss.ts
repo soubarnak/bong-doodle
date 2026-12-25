@@ -6,7 +6,7 @@ import { htmlBlocks, withoutBlocks } from '../shared/htmlBlocks.ts'
 
 const DOOP_STYLE = new RegExp(`\\b(?:${DOOP_ATTR.tokens}|${DOOP_ATTR.fonts}|${DOOP_ATTR.componentCss})\\b`, 'i')
 
-/** The CSS the author wrote: their <style> blocks and style attributes, without the blocks Doop writes. */
+/** The CSS the author wrote: their <style> blocks and style attributes, without the blocks Doodle writes. */
 export function authoredCss(html: string): { sheets: string[]; inline: string[] } {
   const own = withoutBlocks(html, 'style', DOOP_STYLE)
   const sheets = [...htmlBlocks(own, 'style')].map(({ body }) => body)

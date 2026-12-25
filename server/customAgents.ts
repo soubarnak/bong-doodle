@@ -1,8 +1,9 @@
 import { nanoid } from 'nanoid'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { db } from './db/index.ts'
 import * as t from './db/schema.ts'
-import { AGENT_ROLES, type AgentRole, type Roster } from '../shared/agents.ts'
+import { FORMER_DEFAULT_ROLE_ID, currentRoleId } from '../shared/formerNames.ts'
+import { AGENT_ROLES, DEFAULT_ROLE_ID, type AgentRole, type Roster } from '../shared/agents.ts'
 import {
   MAX_CUSTOM_AGENTS,
   type AgentScope,
@@ -43,7 +44,12 @@ export async function hydrateCustomAgents(): Promise<void> {
   rows.clear()
   for (const row of all) rows.set(row.id, row)
   overrides.clear()
-  for (const row of changed) overrides.set(overrideKey(row.scope, row.roleId), row)
+  for (const row of changed) {
+    const roleId = currentRoleId(row.roleId)
+    /* settings kept under an agent's former id hold until they are saved again under its present one */
+    if (roleId !== row.roleId && changed.some((other) => other.scope === row.scope && other.roleId === roleId)) continue
+    overrides.set(overrideKey(row.scope, roleId), { ...row, roleId })
+  }
 }
 
 /** A built-in agent with one team's changes applied. */
@@ -301,7 +307,11 @@ async function writeOverride(row: OverrideRow): Promise<void> {
 }
 
 async function removeOverride(scope: string, roleId: string): Promise<void> {
-  await db.delete(t.agentOverrides).where(and(eq(t.agentOverrides.scope, scope), eq(t.agentOverrides.roleId, roleId)))
+  /* a row under the default agent's former id would come back at the next boot */
+  const stored = roleId === DEFAULT_ROLE_ID ? [roleId, FORMER_DEFAULT_ROLE_ID] : [roleId]
+  await db
+    .delete(t.agentOverrides)
+    .where(and(eq(t.agentOverrides.scope, scope), inArray(t.agentOverrides.roleId, stored)))
   overrides.delete(overrideKey(scope, roleId))
 }
 

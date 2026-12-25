@@ -55,7 +55,7 @@ import { slimRun, withRunEffects, type Versioning } from './actorRuns.ts'
  * The frames of one canvas whose owner has the canvas-actors feature flag
  * (server/actorFrames.ts), and their only writer: every write of the canvas's frames,
  * components and tokens is a command the actor runs and commits here (`run`; a browser's
- * edit, `editAsCommand`). The Doop server stays the hub: it keeps the canvas in memory as
+ * edit, `editAsCommand`). The Doodle server stays the hub: it keeps the canvas in memory as
  * the actor commits it, and owns pages, history and activity. Browsers on the canvas send
  * their frame edits straight here.
  *

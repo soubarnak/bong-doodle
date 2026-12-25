@@ -15,9 +15,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "000000000000000000000005"
-               BuildableName = "Doop.app"
-               BlueprintName = "Doop"
-               ReferencedContainer = "container:Doop.xcodeproj">
+               BuildableName = "Doodle.app"
+               BlueprintName = "Doodle"
+               ReferencedContainer = "container:Doodle.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -44,9 +44,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "000000000000000000000005"
-            BuildableName = "Doop.app"
-            BlueprintName = "Doop"
-            ReferencedContainer = "container:Doop.xcodeproj">
+            BuildableName = "Doodle.app"
+            BlueprintName = "Doodle"
+            ReferencedContainer = "container:Doodle.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>

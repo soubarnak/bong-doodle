@@ -17,7 +17,7 @@ import { reactMarkup } from './support/jsxOracle.ts'
 /*
  * `doop import paper`, end to end and to the pixel: the built CLI reads artboards from an MCP
  * server standing in for Paper (tests/fixtures/paper/fakePaper.mjs), lands them as frames on a
- * real server, and each frame as Doop's renderer draws it is compared, pixel by pixel, with the
+ * real server, and each frame as Doodle's renderer draws it is compared, pixel by pixel, with the
  * same JSX rendered by React in the same Chromium.
  */
 
@@ -213,7 +213,7 @@ describe.skipIf(!findBrowserPath())('importing from Paper', () => {
     )
     expect(changed.differing).toBeGreaterThan(0)
 
-    /* the picture is Doop's own copy now, not the address Paper served it from */
+    /* the picture is Doodle's own copy now, not the address Paper served it from */
     const card = data.imported.find((entry) => entry.name === 'card')
     expect(card?.assets).toBe(1)
     const html = await doop(['call', 'get_frame', `frame_id=${card?.frame}`])

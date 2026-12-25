@@ -25,13 +25,13 @@ val Inter = FontFamily((100..900 step 100).map { weight ->
 val Hanken = FontFamily((100..900 step 100).map { weight ->
     Font(R.font.hanken_grotesk, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
 })
-val DoopBlue = Color(0xFF2683DE)
+val DoodleBlue = Color(0xFF2683DE)
 
 private fun type(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, hero: Boolean = false) = TextStyle(
     fontFamily = if (hero) Hanken else Inter, fontWeight = weight,
     fontSize = size.sp, lineHeight = line.sp, letterSpacing = if (size >= 20) (-.3).sp else 0.sp
 )
-private val DoopTypography = Typography(
+private val DoodleTypography = Typography(
     displayLarge = type(48, 54, FontWeight.Light, true), displayMedium = type(40, 46, FontWeight.Light, true),
     displaySmall = type(34, 40, FontWeight.Light, true), headlineLarge = type(30, 36, FontWeight.Medium),
     headlineMedium = type(24, 30, FontWeight.Medium), headlineSmall = type(20, 26, FontWeight.SemiBold),
@@ -41,7 +41,7 @@ private val DoopTypography = Typography(
     labelMedium = type(12, 16, FontWeight.Medium), labelSmall = type(11, 15, FontWeight.Medium)
 )
 
-@Composable fun DoopTheme(content: @Composable () -> Unit) {
+@Composable fun DoodleTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val ink = if (dark) Color(0xFFF2F2F2) else Color(0xFF111111)
     val surface = if (dark) Color(0xFF1C1C1C) else Color.White
@@ -53,7 +53,7 @@ private val DoopTypography = Typography(
     val palette = base.copy(
         primary = ink, onPrimary = surface, primaryContainer = ink, onPrimaryContainer = surface,
         secondary = ink, onSecondary = surface, secondaryContainer = inset, onSecondaryContainer = ink,
-        tertiary = DoopBlue, onTertiary = Color.White, tertiaryContainer = inset, onTertiaryContainer = ink,
+        tertiary = DoodleBlue, onTertiary = Color.White, tertiaryContainer = inset, onTertiaryContainer = ink,
         background = paper, onBackground = ink, surface = surface, onSurface = ink,
         surfaceVariant = inset, onSurfaceVariant = muted, surfaceTint = Color.Transparent,
         surfaceBright = surface, surfaceDim = inset, surfaceContainer = surface,
@@ -65,20 +65,20 @@ private val DoopTypography = Typography(
         errorContainer = if (dark) Color(0xFF3B211E) else Color(0xFFFFEFEC),
         onErrorContainer = if (dark) Color(0xFFFFB4A8) else Color(0xFF8D291B)
     )
-    MaterialTheme(colorScheme = palette, typography = DoopTypography,
+    MaterialTheme(colorScheme = palette, typography = DoodleTypography,
         shapes = Shapes(extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(8.dp),
             medium = RoundedCornerShape(12.dp), large = RoundedCornerShape(16.dp), extraLarge = RoundedCornerShape(24.dp)),
         content = content)
 }
 
-@Composable fun DoopLogo(size: Int = 30) {
+@Composable fun DoodleLogo(size: Int = 30) {
     Image(painterResource(R.drawable.doop_logo), null, Modifier.size(size.dp))
 }
 
 @Composable fun Wordmark() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        DoopLogo()
-        Text("Doop", fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, letterSpacing = (-.18).sp)
+        DoodleLogo()
+        Text("Doodle", fontFamily = Inter, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, letterSpacing = (-.18).sp)
     }
 }
 

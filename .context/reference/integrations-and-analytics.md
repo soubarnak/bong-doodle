@@ -107,7 +107,7 @@ page: [INDEX.md](INDEX.md).
     `routeRejections.test.ts`.
 - Which client: web events carry posthog-js's `$os`; the desktop shell registers `desktop_app`,
   `desktop_app_platform` (`macos` / `windows` / `linux`) and `desktop_app_version` on every event
-  (`src/lib/posthog.ts`); the iOS app sends its own through posthog-ios (`ios/Doop/Analytics.swift`,
+  (`src/lib/posthog.ts`); the iOS app sends its own through posthog-ios (`ios/Doodle/Analytics.swift`,
   `$lib = posthog-ios`, `ios_app: true`, named `$screen`s), with the token from the public
   `GET /api/analytics-config` (`analyticsConfig` in `server/analytics.ts`: `VITE_POSTHOG_KEY`, else
   `POSTHOG_KEY`, else null and the app sends nothing) and through that server's `/relay`.

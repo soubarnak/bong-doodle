@@ -8,7 +8,7 @@ import type { Auth } from './auth.ts'
 import { withoutTable } from './toml.ts'
 import { canvasUrl, serverUrl } from './server.ts'
 
-/* Coding agents get Doop the way they get any MCP server: the remote /mcp
+/* Coding agents get Doodle the way they get any MCP server: the remote /mcp
    endpoint, signed in with the extension's agent key, so there is no OAuth
    round trip per agent and the agent designs as the person signed in here.
 
@@ -21,7 +21,7 @@ import { canvasUrl, serverUrl } from './server.ts'
 
 const SERVER_NAME = 'doop'
 
-export class DoopMcpProvider implements vscode.McpServerDefinitionProvider<vscode.McpHttpServerDefinition> {
+export class DoodleMcpProvider implements vscode.McpServerDefinitionProvider<vscode.McpHttpServerDefinition> {
   private readonly changed = new vscode.EventEmitter<void>()
   readonly onDidChangeMcpServerDefinitions = this.changed.event
 
@@ -38,7 +38,7 @@ export class DoopMcpProvider implements vscode.McpServerDefinitionProvider<vscod
     const key = await this.auth.key()
     if (!key) return []
     return [
-      new vscode.McpHttpServerDefinition('Doop', vscode.Uri.parse(`${serverUrl()}/mcp`), {
+      new vscode.McpHttpServerDefinition('Doodle', vscode.Uri.parse(`${serverUrl()}/mcp`), {
         Authorization: `Bearer ${key}`,
       }),
     ]
@@ -173,7 +173,7 @@ function targets(): AgentTarget[] {
 export async function connectAgents(auth: Auth): Promise<void> {
   const key = await auth.key()
   if (!key) {
-    void vscode.window.showWarningMessage('Doop: sign in first.')
+    void vscode.window.showWarningMessage('Doodle: sign in first.')
     return
   }
   const url = `${serverUrl()}/mcp`
@@ -185,7 +185,7 @@ export async function connectAgents(auth: Auth): Promise<void> {
     target,
   }))
   const picked = await vscode.window.showQuickPick(items, {
-    title: 'Connect coding agents to Doop',
+    title: 'Connect coding agents to Doodle',
     placeHolder: 'Adds a "doop" MCP server, signed in as you, to each agent you pick',
     canPickMany: true,
     ignoreFocusOut: true,
@@ -197,16 +197,16 @@ export async function connectAgents(auth: Auth): Promise<void> {
       await target.write(url, key)
       done.push(target.label)
     } catch (err) {
-      void vscode.window.showErrorMessage(`Doop: could not update ${target.file}: ${(err as Error).message}`)
+      void vscode.window.showErrorMessage(`Doodle: could not update ${target.file}: ${(err as Error).message}`)
     }
   }
   if (done.length)
     void vscode.window.showInformationMessage(
-      `Doop: connected ${done.join(', ')}. Restart a running agent session to pick it up.`,
+      `Doodle: connected ${done.join(', ')}. Restart a running agent session to pick it up.`,
     )
 }
 
 /** What to tell a coding agent to work on a canvas. */
 export function agentPrompt(canvas: { id: string; name: string }): string {
-  return `Use the Doop MCP server to work on the Doop canvas "${canvas.name}" (canvas_id: ${canvas.id}, ${canvasUrl(canvas.id)}). Call get_guide and get_canvas first, then `
+  return `Use the Doodle MCP server to work on the Doodle canvas "${canvas.name}" (canvas_id: ${canvas.id}, ${canvasUrl(canvas.id)}). Call get_guide and get_canvas first, then `
 }

@@ -66,7 +66,7 @@ describe('changelogSection', () => {
 describe('discordMessage', () => {
   it('is one embed linked to the release, its sections as headings over bullets', () => {
     const message = discordMessage({
-      title: 'Doop v0.16.0',
+      title: 'Doodle v0.16.0',
       url: RELEASE_URL,
       sections: changelogSection(CHANGELOG, '0.16.0'),
     })
@@ -74,7 +74,7 @@ describe('discordMessage', () => {
       allowed_mentions: { parse: [] },
       embeds: [
         {
-          title: 'Doop v0.16.0',
+          title: 'Doodle v0.16.0',
           url: RELEASE_URL,
           color: 0x0177d3,
           description:
@@ -86,8 +86,8 @@ describe('discordMessage', () => {
   })
 
   it('is the title and link alone when the release has no notes', () => {
-    const [embed] = discordMessage({ title: 'Doop v0.16.0', url: RELEASE_URL, sections: [] }).embeds
-    expect(embed).toEqual({ title: 'Doop v0.16.0', url: RELEASE_URL, color: 0x0177d3 })
+    const [embed] = discordMessage({ title: 'Doodle v0.16.0', url: RELEASE_URL, sections: [] }).embeds
+    expect(embed).toEqual({ title: 'Doodle v0.16.0', url: RELEASE_URL, color: 0x0177d3 })
   })
 
   it('keeps whole entries within Discord’s limit and counts the ones left out', () => {
@@ -98,7 +98,7 @@ describe('discordMessage', () => {
       { heading: 'Bug Fixes', entries: entries('fix') },
     ]
     const description =
-      discordMessage({ title: 'Doop v0.16.0', url: RELEASE_URL, sections }).embeds[0]?.description ?? ''
+      discordMessage({ title: 'Doodle v0.16.0', url: RELEASE_URL, sections }).embeds[0]?.description ?? ''
 
     expect(description.length).toBeLessThanOrEqual(DESCRIPTION_LIMIT)
     const shown = description.split('\n').filter((line) => line.startsWith('- '))
@@ -118,7 +118,7 @@ describe('discordMessage', () => {
       { heading: 'Bug Fixes', entries: [long] },
     ]
     const description =
-      discordMessage({ title: 'Doop v0.16.0', url: RELEASE_URL, sections }).embeds[0]?.description ?? ''
+      discordMessage({ title: 'Doodle v0.16.0', url: RELEASE_URL, sections }).embeds[0]?.description ?? ''
     expect(description).toBe(`**Features**\n- ${long}\n\n…and 1 more in the [release notes](${RELEASE_URL}).`)
   })
 })
@@ -129,7 +129,7 @@ describe('the script', () => {
   const args = [
     SCRIPT,
     '--title',
-    'Doop v0.16.0',
+    'Doodle v0.16.0',
     '--url',
     RELEASE_URL,
     '--changelog',
@@ -154,12 +154,12 @@ describe('the script', () => {
       const env = { ...process.env, DISCORD_RELEASE_WEBHOOK_URL: `http://127.0.0.1:${port}/webhook` }
       const { stdout } = await run(process.execPath, args, { env })
 
-      expect(stdout).toContain('Posted "Doop v0.16.0" to Discord')
+      expect(stdout).toContain('Posted "Doodle v0.16.0" to Discord')
       expect(received).toHaveLength(1)
       expect(received[0]?.method).toBe('POST')
       expect(received[0]?.type).toBe('application/json')
       expect(JSON.parse(received[0]?.body ?? '')).toEqual(
-        discordMessage({ title: 'Doop v0.16.0', url: RELEASE_URL, sections: changelogSection(CHANGELOG, '0.16.0') }),
+        discordMessage({ title: 'Doodle v0.16.0', url: RELEASE_URL, sections: changelogSection(CHANGELOG, '0.16.0') }),
       )
     } finally {
       server.close()
@@ -184,6 +184,6 @@ describe('the script', () => {
     const env = { ...process.env, DISCORD_RELEASE_WEBHOOK_URL: '' }
     const { stdout } = await run(process.execPath, args, { env })
     expect(stdout).toContain('DISCORD_RELEASE_WEBHOOK_URL is not set, so nothing is posted')
-    expect(stdout).toContain('"title": "Doop v0.16.0"')
+    expect(stdout).toContain('"title": "Doodle v0.16.0"')
   })
 })

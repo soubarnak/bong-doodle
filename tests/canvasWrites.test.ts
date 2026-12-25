@@ -68,7 +68,7 @@ const { DEFAULT_ROLE_ID, roleName } = await import('../shared/agents.ts')
 wireCanvasWrites()
 
 const user: Actor = { name: 'Ada', kind: 'user', color: '#2743ee' }
-const agent: Actor = { name: 'Doop', kind: 'agent', color: '#000' }
+const agent: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
 let sent: ServerMessage[]
 let canvasId: string
 

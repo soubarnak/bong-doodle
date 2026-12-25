@@ -80,7 +80,7 @@ async function posthogApi<T>(
   if (!response.ok) await response.body?.cancel().catch(() => {})
   if (response.status === 401) throw new PostHogError('PostHog rejected this key. Create a new personal API key.', 409)
   if (response.status === 403) {
-    throw new PostHogError('This key is missing a scope Doop needs: give it project:read and query:read.', 409)
+    throw new PostHogError('This key is missing a scope Doodle needs: give it project:read and query:read.', 409)
   }
   if (response.status === 404) throw new PostHogError('PostHog has no such project for this key.', 404)
   if (response.status === 429) throw new PostHogError('PostHog rate limit reached. Try again in a minute.', 429)

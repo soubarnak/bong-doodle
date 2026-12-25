@@ -2,7 +2,7 @@
 //! the shell drives a coding agent's CLI that is not Claude Code (which keeps
 //! its own, tighter transport in claude.rs). The agent is started as a child
 //! process and spoken to in newline-delimited JSON-RPC 2.0 over its stdin and
-//! stdout: `initialize`, `session/new` (which hands it Doop's MCP server, the
+//! stdout: `initialize`, `session/new` (which hands it Doodle's MCP server, the
 //! run's token in a header), one `session/prompt`, and the `session/update`
 //! notifications it streams until that prompt answers with a stop reason.
 //!
@@ -10,7 +10,7 @@
 //! terminal capability, and every permission the agent asks for is refused.
 //! Which tools the agent has at all is its own configuration, written per
 //! agent in cli_agents.rs; this file only checks, as a second line, that no
-//! tool other than Doop's ran to completion.
+//! tool other than Doodle's ran to completion.
 //!
 //! Written against the protocol by hand rather than on the `agent-client-protocol`
 //! crate: the client side of one prompt is a few messages, the crate is async
@@ -43,7 +43,7 @@ const MAX_PROGRESS_CHARS: usize = 2_000;
 /// How long a stopped agent gets to answer its prompt as cancelled.
 const CANCEL_GRACE: Duration = Duration::from_secs(3);
 
-/// The MCP server a session is given: Doop's, for one run.
+/// The MCP server a session is given: Doodle's, for one run.
 pub struct McpServer {
     pub name: String,
     pub url: String,
@@ -120,7 +120,7 @@ impl Conversation {
         request(INITIALIZE, "initialize", json!({
             "protocolVersion": PROTOCOL_VERSION,
             "clientCapabilities": {"fs": {"readTextFile": false, "writeTextFile": false}, "terminal": false},
-            "clientInfo": {"name": "doop", "title": "Doop", "version": env!("CARGO_PKG_VERSION")},
+            "clientInfo": {"name": "doop", "title": "Doodle", "version": env!("CARGO_PKG_VERSION")},
         }))
     }
 
@@ -190,7 +190,7 @@ impl Conversation {
         }
     }
 
-    /// A tool that ran and is not one of Doop's. The agent's configuration
+    /// A tool that ran and is not one of Doodle's. The agent's configuration
     /// should have kept it from the model entirely; a call the agent refused
     /// (the model named a tool it was never offered) ends `failed` and is fine.
     fn check_tool(&mut self, id: &str, update: &Value) {
@@ -203,7 +203,7 @@ impl Conversation {
         }
         let shown: String = name.chars().take(80).collect();
         self.outcome = Some(Outcome::failed(format!(
-            "{} ran a tool that is not one of Doop's ({shown}), so the run was stopped. Update {} and retry.",
+            "{} ran a tool that is not one of Doodle's ({shown}), so the run was stopped. Update {} and retry.",
             self.session.agent_name, self.session.agent_name
         )));
     }
@@ -230,13 +230,13 @@ impl Conversation {
         let name = &self.session.agent_name;
         if result["protocolVersion"].as_u64() != Some(PROTOCOL_VERSION) {
             self.outcome = Some(Outcome::failed(format!(
-                "{name} speaks a version of the Agent Client Protocol this Doop app does not. Update both and retry."
+                "{name} speaks a version of the Agent Client Protocol this Doodle app does not. Update both and retry."
             )));
             return None;
         }
         if result["agentCapabilities"]["mcpCapabilities"]["http"] != true {
             self.outcome = Some(Outcome::failed(format!(
-                "{name} cannot reach Doop's tools: it does not connect to HTTP MCP servers. Update it and retry."
+                "{name} cannot reach Doodle's tools: it does not connect to HTTP MCP servers. Update it and retry."
             )));
             return None;
         }
@@ -263,7 +263,7 @@ impl Conversation {
                 .and_then(|option| option["currentValue"].as_str());
             if active != Some(mode) {
                 self.outcome = Some(Outcome::failed(format!(
-                    "{} did not confirm Doop's restricted agent. Check its configuration, then retry.", self.session.agent_name
+                    "{} did not confirm Doodle's restricted agent. Check its configuration, then retry.", self.session.agent_name
                 )));
                 return None;
             }
@@ -679,7 +679,7 @@ mod tests {
         // The title of a running call becomes its command, so the first name is the one checked.
         conversation.receive(&update(json!({"sessionUpdate": "tool_call_update", "toolCallId": "c2", "title": "doop_fake", "status": "completed"})));
         let outcome = conversation.outcome().unwrap();
-        assert!(!outcome.success && outcome.text.contains("not one of Doop's (bash)"));
+        assert!(!outcome.success && outcome.text.contains("not one of Doodle's (bash)"));
 
         let mut conversation = prompted();
         conversation.receive(&update(json!({"sessionUpdate": "tool_call_update", "toolCallId": "never-announced", "status": "completed"})));

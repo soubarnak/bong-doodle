@@ -101,7 +101,7 @@ pub struct Doc {
     document: HtmlDocument,
     transparent: bool,
     net: Arc<AssetProvider>,
-    /// The URL the frame is served from (the Doop server's origin). The document's own
+    /// The URL the frame is served from (the Doodle server's origin). The document's own
     /// `<base href>` is resolved against it on every parse, so it is kept rather than the result.
     base_url: String,
     width: u32,
@@ -110,7 +110,7 @@ pub struct Doc {
 }
 
 /// Blitz keys pending images by the requested URL, but blitz-net returns the
-/// final URL after redirects. Keep the original key for Doop images served
+/// final URL after redirects. Keep the original key for Doodle images served
 /// through signed storage redirects. Other resources (e.g. iframe documents)
 /// still need their final URL to resolve relative references.
 struct AssetProvider {
@@ -211,7 +211,7 @@ impl Doc {
         let net = Arc::new(AssetProvider { inner: Provider::new(Some(Arc::new(Waker))) });
         // Parse against the server origin with the fetches held. An imported page carries
         // `<base href="https://site/">` for its `/img/x.png` paths; when its base differs, parse
-        // again against it and drop the held fetches (they point at the Doop server), as a
+        // again against it and drop the held fetches (they point at the Doodle server), as a
         // browser resolves every URL against the document's base.
         let held = Arc::new(HeldFetches::new(&net));
         let mut document = parse(html, base_url, Arc::clone(&held) as _, width, height, scale);

@@ -85,7 +85,7 @@ page: [INDEX.md](INDEX.md).
 - SSO on better-auth 1.7 (`server/auth.ts`): SSO is a generic OAuth
   provider with id `oidc`, which 1.7 signs in like a social one (`signIn.social({ provider: 'oidc' })`,
   callback `/api/auth/callback/oidc`). Identity providers were given the 1.6 callback,
-  `/api/auth/oauth2/callback/oidc`, so that is still the redirect URI Doop sends
+  `/api/auth/oauth2/callback/oidc`, so that is still the redirect URI Doodle sends
   (`ssoRedirectUri`) and the path it answers on (`currentAuthPath` in `server/mcpOAuth.ts`), and
   an account is still found by the subject 1.6 stored (`accountSubject`). 1.7 verifies the ID
   token against the provider's JWKS (issuer, audience, expiry and the request's nonce). An error
@@ -95,13 +95,13 @@ page: [INDEX.md](INDEX.md).
   `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` are both set (an OAuth app, not the `GITHUB_APP_*`
   importer), reported as `github` by `GET /api/oidc-config`. The iOS app offers GitHub for sign-in
   and registration when this flag is true and uses the desktop browser handoff
-  (`ios/Doop/Core/ProviderSignIn.swift`). The profile read is ours rather than
+  (`ios/Doodle/Core/ProviderSignIn.swift`). The profile read is ours rather than
   better-auth's: the address is the primary one from `/user/emails` with its `verified` flag, which
   is what lets a sign-in link to an existing unverified account like the other providers do. The
   public profile address is never used, and a failed read of either endpoint fails the sign-in. It
   always reads github.com's API, not `GITHUB_API_URL`. Tests: `oidcConfig.test.ts`.
 - MCP OAuth (`server/mcpOAuth.ts`: `@better-auth/oauth-provider` with the `jwt` plugin, which signs
-  ID tokens; 1.7 dropped the `mcp()` plugin Doop used): endpoints under `/api/auth/oauth2/*`
+  ID tokens; 1.7 dropped the `mcp()` plugin Doodle used): endpoints under `/api/auth/oauth2/*`
   (authorize, token, register, userinfo, introspect, revoke, consent, continue; the provider's
   other routes and `/api/auth/token` are refused, `UNUSED_AUTH_PATHS` in `server/routes/auth.ts`), which
   the root `/.well-known` documents name (less the provider's `end_session_endpoint`, which is refused). 1h access tokens, 30-day refresh tokens
@@ -113,7 +113,7 @@ page: [INDEX.md](INDEX.md).
   Disconnect ends a token at once; `/mcp` reads the row itself (`mcpGrant`: not expired or
   revoked, client not disabled, session not ended). Tokens and client secrets are stored as the
   base64url SHA-256 of the value (`storedToken`). Tables: `oauth_client`, `oauth_refresh_token`,
-  `oauth_opaque_access_token` (with Doop's `last_used_at`), `oauth_client_consent`, `jwks`, and
+  `oauth_opaque_access_token` (with Doodle's `last_used_at`), `oauth_client_consent`, `jwks`, and
   the provider's unused `oauth_resource`, `oauth_client_resource`, `oauth_client_assertion`.
   Migration `0074_oauth_provider` creates them and copies 1.6's `oauth_application`,
   `oauth_access_token` and `oauth_consent` rows over, hashing in SQL, so agents connected before
@@ -124,7 +124,7 @@ page: [INDEX.md](INDEX.md).
   `/api/auth/mcp/{authorize,token,register,userinfo,jwks}`, `/api/auth/oauth2/callback/:id` and
   the old SSO start `/api/auth/sign-in/oauth2`; a token request sent as JSON, and a client secret
   in the Basic header or the body whichever the client registered (`presentClientCredentials`);
-  a registration naming scopes Doop does not offer or response types besides `code`
+  a registration naming scopes Doodle does not offer or response types besides `code`
   (`registrationBody`). `allowInsecureRedirectUri` admits plain-http redirects only on an
   instance itself served over http.
   Consent is the provider's own: a client gets a code without the page only once this person

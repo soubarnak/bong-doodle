@@ -35,8 +35,8 @@ import { cn } from '../lib/utils'
 type Editing = { kind: 'new' } | { kind: 'custom'; agent: CustomAgent } | { kind: 'builtin'; agent: BuiltInAgent }
 
 /**
- * A team's Doop Agent roster as a settings card: the built-in agents, each
- * switchable off (Doop excepted) and editable, then the custom agents this
+ * A team's Doodle Agent roster as a settings card: the built-in agents, each
+ * switchable off (Doodle excepted) and editable, then the custom agents this
  * team added. `workspaceId` picks a workspace's team (on its canvases);
  * without it the card manages the person's own, on their personal canvases.
  */
@@ -142,7 +142,7 @@ export function CustomAgents({ workspaceId }: { workspaceId?: string }) {
               <Switch
                 size="sm"
                 checked={agent.enabled}
-                /* everything addressed to no one, and to an agent that is off, goes to Doop */
+                /* everything addressed to no one, and to an agent that is off, goes to Doodle */
                 disabled={agent.id === DEFAULT_ROLE_ID}
                 title={agent.id === DEFAULT_ROLE_ID ? t('agents.defaultStaysOn') : undefined}
                 aria-label={t('agents.toggle', { name: agent.name })}

@@ -78,7 +78,12 @@ describe('POST /api/canvases/:id/comments', () => {
   })
 
   it('meters an @mention like an element comment', async () => {
-    const res = await owner.post(`/api/canvases/${canvasId}/comments`, { pageId, x: 0, y: 0, text: '@doop add a hero' })
+    const res = await owner.post(`/api/canvases/${canvasId}/comments`, {
+      pageId,
+      x: 0,
+      y: 0,
+      text: '@doodle add a hero',
+    })
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ error: 'resident_limit' })
   })
@@ -393,7 +398,7 @@ describe('PATCH /api/comments/:id', () => {
     expect((await owner.patch(path, { text: '@Owner 99px' })).status).toBe(403)
     expect((await stranger.patch(path, { text: '@Owner 99px' })).status).toBe(403)
     expect((await author.patch(path, { text: '  ' })).status).toBe(400)
-    for (const text of ['42px', '@Author 42px', '@Owner @doop 42px', '@Owner @@designer', '@Owner @Owner']) {
+    for (const text of ['42px', '@Author 42px', '@Owner @doodle 42px', '@Owner @@designer', '@Owner @Owner']) {
       expect(await (await author.patch(path, { text })).json()).toMatchObject({ error: 'mentions_changed' })
     }
     const room = await listen(owner)
@@ -451,15 +456,15 @@ it('retains the element placement and edits across a server restart', async () =
 
 describe('@mentioning a person', () => {
   it("reads a member's name as theirs, not as an agent's that it starts with", async () => {
-    const fan = await new Client(server).signUp('fan@test.dev', 'Doop Fan')
+    const fan = await new Client(server).signUp('fan@test.dev', 'Doodle Fan')
     expect((await owner.post(`/api/canvases/${canvasId}/members`, { email: 'fan@test.dev' })).status).toBe(200)
     /* with no resident tasks left, an agent mention would be refused */
-    const res = await owner.post(`/api/canvases/${canvasId}/comments`, { pageId, x: 1, y: 1, text: '@Doop Fan hi' })
+    const res = await owner.post(`/api/canvases/${canvasId}/comments`, { pageId, x: 1, y: 1, text: '@Doodle Fan hi' })
     const comment = await res.json()
     expect(res.status, JSON.stringify(comment)).toBe(200)
     expect(comment.forAgent).toBeUndefined()
     const people = await (await fan.get(`/api/canvases/${canvasId}/people`)).json()
-    expect(people.map((p: { name: string }) => p.name)).toEqual(['Owner', 'Doop Fan'])
+    expect(people.map((p: { name: string }) => p.name)).toEqual(['Owner', 'Doodle Fan'])
   })
 })
 

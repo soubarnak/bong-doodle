@@ -34,7 +34,7 @@ import {
 
    Why the embed needs its own sign-in: the editor shows the canvas in an
    iframe inside a webview, whose top frame is `vscode-webview://…`. To the
-   browser engine the Doop origin there is a third party, so the ordinary
+   browser engine the Doodle origin there is a third party, so the ordinary
    SameSite=Lax session cookie is never sent, and the canvas would load signed
    out. The embed sets the session cookie again as SameSite=None, Secure and
    Partitioned (CHIPS): it lives in a cookie jar keyed by that webview's top
@@ -213,7 +213,7 @@ export function mountEditorSessionRoutes(app: Express): void {
     }
     const target = editorRedirect(request.redirect)
     if (!target || !/^[0-9a-f]{32}$/.test(request.state))
-      return res.status(400).json({ error: 'this link is not from a Doop editor extension' })
+      return res.status(400).json({ error: 'this link is not from a Doodle editor extension' })
     const code = rememberPending(codes, {
       userId: req.user!.id,
       name: `${target.editor} extension`,

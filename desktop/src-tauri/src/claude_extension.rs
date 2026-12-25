@@ -1,5 +1,5 @@
 //! Hand the extension to Claude's installer. Claude still owns the installation
-//! confirmation; Doop only stages the bundle in its cache and opens it.
+//! confirmation; Doodle only stages the bundle in its cache and opens it.
 use std::fs;
 use tauri::{AppHandle, Manager};
 #[cfg(not(target_os = "macos"))]

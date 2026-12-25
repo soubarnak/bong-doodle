@@ -24,7 +24,7 @@ everything else goes: [INDEX.md](INDEX.md#where-new-documentation-goes).
 - Zustand 5.1 - client-side state management.
 - Radix UI primitives (`@radix-ui/react-*`, ^1.x-2.x) + shadcn 4.24.1 - accessible UI primitives
   generated into `src/components/ui`; `cmdk` 1.x behind the ⌘K palette.
-- `@anthropic-ai/sdk` 1.19.0 and `@modelcontextprotocol/sdk` 1.32.2 - power the built-in Doop
+- `@anthropic-ai/sdk` 1.19.0 and `@modelcontextprotocol/sdk` 1.32.2 - power the built-in Doodle
   Agent and the MCP server that lets external agents (e.g. Claude Code) design on a canvas.
 - `mcp-remote` 0.18.3 - MCP proxy bundled in the Claude extension by `scripts/build-claude-extension.mjs`.
 - `stripe` 23.3.0 - workspace subscriptions, checkout and webhooks in `server/billing.ts`.

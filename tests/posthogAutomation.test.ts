@@ -142,7 +142,7 @@ async function latestRun() {
   return run
 }
 
-const agentStep = { type: 'agent', title: 'Redesign', prompt: 'Fix what the data says.', roles: ['doop'] }
+const agentStep = { type: 'agent', title: 'Redesign', prompt: 'Fix what the data says.', roles: ['doodle'] }
 
 describe('the PostHog pull step', () => {
   it('reads the page, links its imported frame and hands the reading to the agent', async () => {

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { finite } from '../shared/schemaFields.ts'
 import { plainWording } from '../server/zodWording.ts'
 
-/* The words a REST 400 and a refused Doop Agent call have always named a wrong value with
+/* The words a REST 400 and a refused Doodle Agent call have always named a wrong value with
    (server/zodWording.ts): each row is a schema, a value it refuses and what was said. */
 
 const said = (schema: z.ZodType, value: unknown) =>

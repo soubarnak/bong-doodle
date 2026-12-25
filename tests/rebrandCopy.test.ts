@@ -48,7 +48,7 @@ describe('T5 rebrand copy, email identity, and MCP identity', () => {
 
       expect(locale.auth.networkError, `${locale.name} auth.networkError`).toContain('Doodle')
       expect(locale.auth.unreachable, `${locale.name} auth.unreachable`).toContain('Doodle')
-      expect(locale.auth.openDoop, `${locale.name} auth.openDoop`).toContain('Doodle')
+      expect(locale.auth.openDoodle, `${locale.name} auth.openDoodle`).toContain('Doodle')
       expect(locale.auth.serverTitle, `${locale.name} auth.serverTitle`).toContain('Doodle')
       expect(locale.auth.serverLede, `${locale.name} auth.serverLede`).toContain('Doodle')
       expect(locale.auth.desktopConnectTitle, `${locale.name} auth.desktopConnectTitle`).toContain('Doodle')

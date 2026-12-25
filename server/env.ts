@@ -243,12 +243,12 @@ const schema = {
   CHATGPT_DEVICE_URL: str({ default: undefined }),
   /* Le Chat subscriptions (kind 'mistral-sub'): OIDC against Mistral's Hydra
      issuer, with the Mistral Vibe CLI's public client by default until
-     Mistral issues Doop its own — the same arrangement the ChatGPT flow has
+     Mistral issues Doodle its own — the same arrangement the ChatGPT flow has
      with the Codex CLI's client. The browser sign-in redirects to a loopback
      port; 8766 is the one the Vibe client has registered. */
   MISTRAL_OAUTH_ISSUER: origin({ default: 'https://auth.mistral.ai' }),
   /* the Mistral Vibe CLI's public OIDC client; overridable if Mistral ever
-     issues Doop its own */
+     issues Doodle its own */
   MISTRAL_OAUTH_CLIENT_ID: str({ default: '829da7e7-628f-4795-829a-8cca609c76d4' }),
   /* pin a workspace other than the first the account belongs to */
   MISTRAL_OAUTH_WORKSPACE_ID: str({ default: undefined }),
@@ -277,7 +277,7 @@ const schema = {
   MISTRAL_CHAT_URL: str({ default: 'https://api.mistral.ai/v1/chat/completions' }),
   /* the management API the sign-in's tenant discovery reads */
   MISTRAL_API_URL: str({ default: 'https://api.mistral.ai/v1' }),
-  /* custom providers (Settings → Doop Agent → Custom provider): any OpenAI-
+  /* custom providers (Settings → Doodle Agent → Custom provider): any OpenAI-
      or Anthropic-compatible endpoint a person names. Off switches the feature
      off and takes existing ones out of use. Their URLs are user input, so they
      are reached only over public addresses unless PRIVATE_HOSTS is on, for a
@@ -316,7 +316,7 @@ const schema = {
   PEXELS_API_KEY: str({ default: undefined }),
   /* an Iconify API of our own (github.com/iconify/api), asked in place of api.iconify.design */
   ICONIFY_API_URL: origin({ default: undefined }),
-  /* sent to ICONIFY_API_URL as `Authorization: Bearer …`, for a proxy in front of it that admits only Doop */
+  /* sent to ICONIFY_API_URL as `Authorization: Bearer …`, for a proxy in front of it that admits only Doodle */
   ICONIFY_API_KEY: str({ default: undefined }),
   BRANDFETCH_CLIENT_ID: str({ default: undefined }),
   ONEPAGELOVE_API_KEY: str({ default: undefined }),

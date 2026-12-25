@@ -288,14 +288,14 @@ export interface RepoManifest {
 }
 
 /** An import queues board cards — nothing lands on the canvas until the
- *  Doop Agent finishes each one. `rejected` lists selections the server no
+ *  Doodle Agent finishes each one. `rejected` lists selections the server no
  *  longer finds in the repo manifest. */
 export interface GithubImportResult {
   cards: string[]
   rejected: string[]
   /** who carries the cards out (absent from a server before this) */
   runner?: GithubImportRunner
-  /** cards that were waiting for their own agent, now the Doop Agent's */
+  /** cards that were waiting for their own agent, now the Doodle Agent's */
   handedOver?: number
 }
 
@@ -313,13 +313,13 @@ export interface DiscoveredSite {
 /** A CLI agent as the account has it set, and whether a desktop that can run it is polling. */
 export type CliAgentStatus = CliAgentPreference & { online: boolean }
 
-/** The Doop Agent's free-task meter for the signed-in user. */
+/** The Doodle Agent's free-task meter for the signed-in user. */
 export interface Allowance {
   used: number
   limit: number
   /** connected an agent of their own over MCP — unmetered */
   connected: boolean
-  /** connected a model account the Doop Agent itself can run on */
+  /** connected a model account the Doodle Agent itself can run on */
   byoModel: boolean
   byoKind?: ModelAccountKind | LocalProvider | 'gemini-cloud'
   byoEmail?: string

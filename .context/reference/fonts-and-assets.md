@@ -54,7 +54,7 @@ page: [INDEX.md](INDEX.md).
   the ordinary `POST /api/fonts`, so a local font becomes a library font rather than a
   device-only reference. Collections (`.ttc`, `.dfont`) and files over 10 MB are left out by
   name. A confirm dialog before the upload says the fonts are shared with the library and that
-  OS fonts are often licensed for one person; Doop checks no licences (Figma's posture for shared
+  OS fonts are often licensed for one person; Doodle checks no licences (Figma's posture for shared
   fonts). Tests: the Rust unit tests in `fonts.rs`, `localFonts.fast.test.ts`.
 
 ## Images and icons
@@ -67,7 +67,7 @@ page: [INDEX.md](INDEX.md).
   model descriptions, including on restart (`describe_skipped = 'inline'`).
 
 - Image uploads (`server/assets.ts`) recognize PNG, JPEG, WebP, GIF, SVG and still AVIF by their bytes.
-  Doop stores AVIF unchanged and serves it as `image/avif`. As with other raster images, the description
+  Doodle stores AVIF unchanged and serves it as `image/avif`. As with other raster images, the description
   worker sends the model a JPEG preview and agents get the original image URL.
 
 - Uploads also take 3D files and video (`createUpload`): glb, gltf, hdr, exr, ktx2, mp4 and webm, told
@@ -80,7 +80,7 @@ page: [INDEX.md](INDEX.md).
   `mediaUploads.test.ts`.
 
 - Uploaded assets from the bucket (`GET /a/<id>.<ext>` in `server/routes/assets.ts`, `signedGetUrl` in
-  `server/storage.ts`): the URL in frame HTML is always `/a/<id>.<ext>` on Doop's origin. By default the
+  `server/storage.ts`): the URL in frame HTML is always `/a/<id>.<ext>` on Doodle's origin. By default the
   server reads the asset's row, downloads the object and sends it (immutable, nosniff, open CORS). With
   `ASSET_REDIRECTS=true` and a bucket it answers with a 302 to a signed link on the bucket instead, with
   no database read and no bytes through the process: sandboxed frames share no browser cache, so a
@@ -108,11 +108,11 @@ page: [INDEX.md](INDEX.md).
   frames that use it. A bucket lifecycle rule on
   `render/` removes old files independently. A layer's cut-out, an agent's screenshot and a
   dashboard preview (`thumb/`) never go there. A HEAD, a `?download` and an agent app's preview card
-  (`?card`, whose host loads images from Doop's origin alone) use separate captures with unique names.
+  (`?card`, whose host loads images from Doodle's origin alone) use separate captures with unique names.
   The server reads those files back. They and agent screenshots share the five-minute cache with
   per-frame dependency checks, separate from public redirects. A failed bucket lookup falls
   back to rendering and a render the bucket refuses is served from memory. An agent's screenshot (MCP
-  `get_frame_screenshot`, the Doop Agent's `screenshot_frame`; `frameScreenshot`) is this cache's
+  `get_frame_screenshot`, the Doodle Agent's `screenshot_frame`; `frameScreenshot`) is this cache's
   `/i/<id>.jpg?scale=<n>&quality=90&card` image: a JPEG at quality 90 (half the capture time of a PNG on the remote
   browser, a third of the bytes; a frame with no background is drawn on white), answered from the cache
   while the frame, the tokens it names and the components it uses are as they were, one render for a burst,
@@ -124,9 +124,9 @@ page: [INDEX.md](INDEX.md).
   the 120 ms wait after fonts settle and takes a fresh screenshot with natural playback unless
   `finish_animations: true` is explicit. A timed chat card loads the same JPEG by its own
   `?capture=` key. Stale or missing captures return 404 and never start a render.
-  The Doop Agent's picture is cut to the top 4000px of a taller frame, an image of its own in the cache. Tests:
+  The Doodle Agent's picture is cut to the top 4000px of a taller frame, an image of its own in the cache. Tests:
   `previews.test.ts`, `mcpScreenshotCache.test.ts`, `assetRedirect.test.ts`.
-- Icons and stock photos from Doop's origin (`server/hostedCopies.ts`, `server/iconProxy.ts`,
+- Icons and stock photos from Doodle's origin (`server/hostedCopies.ts`, `server/iconProxy.ts`,
   `server/photoProxy.ts`): `search_icons` hands out `/icons/iconify/<prefix>/<name>.svg` and `search_images`
   `/photos/pexels/<id>.jpeg?w=&h=` (the provider in the path, so another source can sit beside it), which the server fetches from Iconify or Pexels the first time
   anything loads them and keeps in the bucket (`iconify/` and `pexels/<sha256 of the source URL>.<ext>`)
@@ -137,9 +137,9 @@ page: [INDEX.md](INDEX.md).
   like an `/a/` asset (nosniff, open CORS, a script-free CSP on SVG; photos immutable). Hotlinks to
   `api.iconify.design` rendered blank in screenshots on and off, since the hosted renderer fetched
   them itself; the renderer (`loadFrameInto`) also points a frame's existing Iconify and Pexels
-  hotlinks at Doop before loading it. Pexels' licence
+  hotlinks at Doodle before loading it. Pexels' licence
   allows rehosting; arbitrary hotlinked images are never copied. Every frame write also points
-  Iconify hotlinks (slash or colon form) at Doop (`shared/hostedIcons.ts`, through the canvas
+  Iconify hotlinks (slash or colon form) at Doodle (`shared/hostedIcons.ts`, through the canvas
   supplies' `iconOrigin` and on a stream's healed partials; component templates are read and
   derived in that form through the write store's `iconOrigin`) and starts fetching the copies two
   at a time (`warmHostedIcons`), since viewers' browsers loading a canvas full of hotlinked icons

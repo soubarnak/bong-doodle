@@ -71,7 +71,7 @@ const { DEFAULT_ROLE_ID, roleName } = await import('../shared/agents.ts')
 
 const OWNER = 'owner-1'
 const user: Actor = { name: 'Ada', kind: 'user', color: '#2743ee' }
-const agent: Actor = { name: 'Doop', kind: 'agent', color: '#000' }
+const agent: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
 const chip = { name: 'Chip', html: '<span class="chip">Chip</span>', css: '.chip { color: var(--brand) }' }
 let sent: ServerMessage[]
 let workspaces = 0

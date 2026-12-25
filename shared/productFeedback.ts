@@ -1,4 +1,4 @@
-/** Feedback a person leaves the Doop team from the app (the rail, the account
+/** Feedback a person leaves the Doodle team from the app (the rail, the account
  *  menu, the canvas Help menu). Agents have their own channel: agentFeedback. */
 
 export const MAX_PRODUCT_FEEDBACK_CHARS = 2000

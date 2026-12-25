@@ -3,7 +3,7 @@ import Foundation
 /// Test-only collaborators for the production CanvasModel. The socket and
 /// receive/retry loop are real; no live account or server is involved.
 @MainActor
-final class DoopClient {
+final class DoodleClient {
     let server: ServerAddress
     let session: URLSession
     var dataHandler: ((String, String, [String: Any]?) async throws -> Data)?
@@ -41,14 +41,14 @@ private final class LoopbackTrust: NSObject, URLSessionDelegate {
 @MainActor
 final class AgentLiveActivities {
     static let shared = AgentLiveActivities()
-    func observe(canvas: CanvasDocument?, tasks: [CanvasTask], client: DoopClient) {}
-    func endCanvas(id: String, client: DoopClient) async {}
+    func observe(canvas: CanvasDocument?, tasks: [CanvasTask], client: DoodleClient) {}
+    func endCanvas(id: String, client: DoodleClient) async {}
 }
 
 @main
 struct ConnectionChecks {
     @MainActor static func main() async throws {
-        let client = DoopClient(port: Int(CommandLine.arguments[1])!)
+        let client = DoodleClient(port: Int(CommandLine.arguments[1])!)
         defer { client.session.invalidateAndCancel() }
         let large = CanvasModel(id: "large", client: client)
         large.error = "Keep this unrelated save error"
@@ -120,7 +120,7 @@ struct ConnectionChecks {
         print("Canvas connection integration checks passed (large init, 20 restarts, retry, invalid data, oversized receive, deleted canvas, live canvas comments and replies).")
     }
 
-    @MainActor private static func checkSaveVersions(_ client: DoopClient) async throws {
+    @MainActor private static func checkSaveVersions(_ client: DoodleClient) async throws {
         defer { client.dataHandler = nil }
         let model = CanvasModel(id: "version", client: client)
         func frame(_ version: Int, _ rendered: Int, _ html: String, name: String = "New") -> [String: Any] {
@@ -154,7 +154,7 @@ struct ConnectionChecks {
         precondition(model.selected?.name == "Old" && !model.canUndo)
     }
 
-    @MainActor private static func checkPaging(_ client: DoopClient) async throws {
+    @MainActor private static func checkPaging(_ client: DoodleClient) async throws {
         let model = CanvasModel(id: "paged", client: client)
         defer { model.stop(); client.dataHandler = nil }
         var reads = [[String]]()
@@ -252,7 +252,7 @@ struct ConnectionChecks {
         print("Paged HTML checks passed (1,000 frames, prefix, eviction, read-only, paste, undo versions, invalidation, reconnect).")
     }
 
-    @MainActor private static func checkEdits(_ client: DoopClient) async throws {
+    @MainActor private static func checkEdits(_ client: DoodleClient) async throws {
         let model = CanvasModel(id: "edits", client: client)
         model.canvas = try JSONDecoder().decode(CanvasDocument.self, from: Data(#"{"id":"edits","name":"Edits","frames":[],"pages":[{"id":"first-page","name":"First"},{"id":"design-page","name":"Design"}]}"#.utf8))
         model.connected = true
@@ -458,7 +458,7 @@ struct ConnectionChecks {
         model.apply(try JSONDecoder().decode(CanvasEvent.self, from: data))
     }
 
-    @MainActor private static func checkSavedViews(_ client: DoopClient) throws {
+    @MainActor private static func checkSavedViews(_ client: DoodleClient) throws {
         let user = UUID().uuidString
         defer { UserDefaults.standard.removeObject(forKey: "canvasViews:\(client.server.origin.absoluteString):\(user):views") }
         let pages = [["id": "a", "name": "First"], ["id": "b", "name": "Second"]]
@@ -488,7 +488,7 @@ struct ConnectionChecks {
         precondition(removed.activePageID == "a" && removed.savedCamera == first)
     }
 
-    @MainActor private static func checkPages(_ client: DoopClient) async throws {
+    @MainActor private static func checkPages(_ client: DoodleClient) async throws {
         let model = CanvasModel(id: "pages", client: client)
         func frame(_ id: String, page: String? = nil, x: Double = 0) -> [String: Any] {
             var result: [String: Any] = ["id": id, "canvasId": "pages", "name": id, "x": x, "y": 0,
@@ -618,7 +618,7 @@ struct ConnectionChecks {
         print("Canvas page checks passed (isolated frames/comments/cursors, switching, selection, live updates, reconnect, legacy frames, page-local creation and cross-page undo).")
     }
 
-    @MainActor private static func checkPageMoves(_ client: DoopClient) async throws {
+    @MainActor private static func checkPageMoves(_ client: DoodleClient) async throws {
         let model = CanvasModel(id: "moves", client: client)
         defer { client.dataHandler = nil }
         let pages = [["id": "a", "name": "One"], ["id": "b", "name": "Two"], ["id": "c", "name": "Three"]]

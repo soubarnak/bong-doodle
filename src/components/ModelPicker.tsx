@@ -4,7 +4,7 @@ import { navigate } from '../lib/navigate'
 import { cn } from '@/lib/utils'
 import { BrandMark, type Brand } from './ui/brand-mark'
 import { EffortSlider } from './ConnectionTable'
-import { DoopMark } from './Logo'
+import { DoodleMark } from './Logo'
 import { useAgentModels } from './ModelAccount'
 import { useAgentRunners, useRunnerPick } from '../lib/runnerPick'
 import {
@@ -147,7 +147,7 @@ export function ModelPicker({ disabled = false }: { disabled?: boolean }) {
                 <BrandMark brand={mark} size={12} />
               ) : (
                 /* no connection behind it: the agent's own mark */
-                <DoopMark size={11} className="block" />
+                <DoodleMark size={11} className="block" />
               )}
             </span>
           }

@@ -145,7 +145,7 @@ function withAgentsBlock(existing: string): string {
   return `${existing.trimEnd()}${existing.trim() ? '\n\n' : ''}${AGENTS_BLOCK}\n`
 }
 
-/** Tells the coding agents that work in this repository that Doop is here: a block in
+/** Tells the coding agents that work in this repository that Doodle is here: a block in
  *  AGENTS.md, and a Claude Code skill where the repository is set up for Claude (or with --skill). */
 export function init(context: Context): Promise<Outcome> {
   const root = context.project?.root ?? context.cwd

@@ -81,12 +81,12 @@ describe('normalize', () => {
   it('keeps only real steps, and the ids that could name an agent', () => {
     const steps = normalizeSteps([
       { type: 'pull', accountId: 'act_1', filter: 'everything', canvasId: 'c1' },
-      { type: 'agent', prompt: ' Review it ', roles: ['Bogus!', 'bogus', 'ux', 'doop'], canvasId: 'c1' },
+      { type: 'agent', prompt: ' Review it ', roles: ['Bogus!', 'bogus', 'ux', 'doodle'], canvasId: 'c1' },
     ])
     expect(steps).toEqual([
       { id: 's1', type: 'pull', provider: 'meta', accountId: 'act_1', filter: 'active', canvasId: 'c1' },
       /* `bogus` is shaped like a custom handle: only the canvas can rule it out */
-      { id: 's2', type: 'agent', title: '', prompt: 'Review it', roles: ['bogus', 'ux', 'doop'], canvasId: 'c1' },
+      { id: 's2', type: 'agent', title: '', prompt: 'Review it', roles: ['bogus', 'ux', 'doodle'], canvasId: 'c1' },
     ])
     /* the server narrows to the first agent the step's canvas has */
     const narrowed = narrowStepRoles(steps as Step[], () => AGENT_ROLES)
@@ -110,14 +110,14 @@ describe('normalize', () => {
 
   it('says what is missing before an automation can run', () => {
     expect(incompleteReason([])).toBe('Add a step')
-    expect(incompleteReason([{ id: 's1', type: 'agent', title: '', prompt: 'x', roles: ['doop'], canvasId: '' }])).toBe(
-      'Pick a canvas for every step',
-    )
+    expect(
+      incompleteReason([{ id: 's1', type: 'agent', title: '', prompt: 'x', roles: ['doodle'], canvasId: '' }]),
+    ).toBe('Pick a canvas for every step')
     expect(
       incompleteReason([{ id: 's1', type: 'pull', provider: 'meta', accountId: '', filter: 'active', canvasId: 'c' }]),
     ).toBe('Pick a Meta ad account')
     expect(
-      incompleteReason([{ id: 's1', type: 'agent', title: '', prompt: 'x', roles: ['doop'], canvasId: 'c' }]),
+      incompleteReason([{ id: 's1', type: 'agent', title: '', prompt: 'x', roles: ['doodle'], canvasId: 'c' }]),
     ).toBeUndefined()
   })
 

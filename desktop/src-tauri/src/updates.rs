@@ -347,7 +347,7 @@ pub mod menu {
                 dialog(
                     &app,
                     "Custom desktop build",
-                    "This app connects to a custom Doop server or is a development build. Contact whoever provided this app for an updated desktop build.",
+                    "This app connects to a custom Doodle server or is a development build. Contact whoever provided this app for an updated desktop build.",
                 )
                 .show()
                 .await;

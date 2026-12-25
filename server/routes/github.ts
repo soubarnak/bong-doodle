@@ -176,7 +176,7 @@ export function mountGithubRoutes(app: express.Express): void {
     }
   })
 
-  /** Who carries out a repo import's cards, as the import answers it: the Doop
+  /** Who carries out a repo import's cards, as the import answers it: the Doodle
    *  Agent on a model account, the Claude Plan on the person's desktop (online
    *  or not), or the person's own MCP agent, with the client to open it in. */
   async function importRunner(userId: string, outside: boolean): Promise<GithubImportRunner> {
@@ -184,7 +184,7 @@ export function mountGithubRoutes(app: express.Express): void {
     const { default: provider } = await readConnections(userId)
     const local = localAgentKindOf(provider)
     if (local) return { kind: 'plan', online: localAgentRuns.online(userId, local) }
-    return { kind: 'doop' }
+    return { kind: 'doodle' }
   }
 
   /* one import at a time per repo connection — see the route */
@@ -238,18 +238,18 @@ export function mountGithubRoutes(app: express.Express): void {
         /* nothing new to queue (all rejected, or already on the board) and none
            waiting to hand over costs nothing */
         if (!planned && !waiting) return { cards: [] as string[] }
-        /* the import is the Doop Agent's work, card by card — same gate as a card
+        /* the import is the Doodle Agent's work, card by card — same gate as a card
            typed on the board: a free task, or the requester's own model account */
         const gate = await allowance.consumeResidentTask(req.user!.id)
         if (gate.ok) {
           /* a plan connected since an import queued for their own agent: the
-             cards still waiting go to the Doop Agent now */
-          const handedOver = await actions.handRepoCardsToDoop(c.id, conn.id, req.user!.id)
+             cards still waiting go to the Doodle Agent now */
+          const handedOver = await actions.handRepoCardsToDoodle(c.id, conn.id, req.user!.id)
           if (!planned) await allowance.refundResidentTask(gate, req.user!.id)
           const cards = planned ? await actions.addRepoCards(c.id, input, req.user!.name, req.user!.id) : []
           return { cards: cards.map((card) => card.id), handedOver }
         }
-        /* no Doop Agent plan, but an agent of their own over MCP (Claude Code,
+        /* no Doodle Agent plan, but an agent of their own over MCP (Claude Code,
            Codex…): the cards wait for it, the server reads the repo for it */
         if (gate.connected) {
           const cards = planned

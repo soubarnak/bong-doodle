@@ -38,7 +38,7 @@ const { blankComponent } = await import('../server/components.ts')
 
 /**
  * Frame HTML that hotlinks Iconify is saved, and streamed to viewers, pointed
- * at Doop's copies, and saving it starts fetching them: a canvas full of icons
+ * at Doodle's copies, and saving it starts fetching them: a canvas full of icons
  * never bursts api.iconify.design from viewers' browsers (it answers with 429
  * and the icons stay blank until a reload).
  */
@@ -79,7 +79,7 @@ afterEach(() => {
 const settle = () => vi.advanceTimersByTimeAsync(1)
 
 describe('icons on frame writes', () => {
-  it('points a created frame at Doop’s copies, slash and colon forms, and starts fetching them', async () => {
+  it('points a created frame at Doodle’s copies, slash and colon forms, and starts fetching them', async () => {
     const canvasId = store.createCanvas('icons', 'kevin').id
     const html = `<img src="${HOTLINK}"><i style="mask:url(https://api.iconify.design/lucide:x.svg)"></i>`
     const frame = actions.createFrame(canvasId, { name: 'Hero', html }, agent)!

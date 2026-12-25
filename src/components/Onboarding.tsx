@@ -74,7 +74,7 @@ export function Onboarding({ canvasId }: { canvasId: string }) {
   /* live detection — flips only ever go false -> true */
   const live = useMemo(() => {
     /* "connected" means an OUTSIDE agent over MCP — the resident team
-       (Doop and the specialists) doesn't count towards the setup steps */
+       (Doodle and the specialists) doesn't count towards the setup steps */
     /* …and neither does a background import, which only looks like one */
     const outside = (name: string) => name !== '' && !roleByAgentName(name, roster) && !isJobWorker(name)
     const agentHere = Object.values(presences).some((p) => p.kind === 'agent' && outside(p.name))

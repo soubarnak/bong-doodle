@@ -8,7 +8,7 @@ vi.mock('../server/db/index.ts', async () => {
   const schema = await import('../server/db/schema.ts')
   return { db: drizzle(await migratedPglite(), { schema }) }
 })
-/* what Doop sends to Glassray, held in memory */
+/* what Doodle sends to Glassray, held in memory */
 const sent: Record<string, unknown>[] = []
 vi.mock('@glassray/signals', () => ({
   init: () => {},

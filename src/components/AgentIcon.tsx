@@ -1,11 +1,11 @@
-/** Brand icons for well-known agents; the Doop mark otherwise. The marks
+/** Brand icons for well-known agents; the Doodle mark otherwise. The marks
  *  themselves come from the BrandMark registry — this only knows which agent
  *  wears which brand. */
 
 import { agentBrandOf, type AgentBrand } from '../../shared/agentBrand'
 import { useStore } from '../lib/store'
 import { AppIcon, BrandMark, type AppIconBrand } from './ui/brand-mark'
-import { DoopMark, Logo } from './Logo'
+import { DoodleMark, Logo } from './Logo'
 
 export function AgentIcon({
   name,
@@ -26,9 +26,9 @@ export function AgentIcon({
     return undefined
   })
   const shown = brand ?? present ?? agentBrandOf(name)
-  /* Anything else is a Doop agent (the built-in roles, or an unknown MCP
+  /* Anything else is a Doodle agent (the built-in roles, or an unknown MCP
      client) and wears the brand's own mark, as on the marketing site. */
-  if (!shown) return <DoopMark size={size} color={color} />
+  if (!shown) return <DoodleMark size={size} color={color} />
   return <BrandMark brand={shown} size={size} color={color} className="mr-px inline-block align-[-2px]" />
 }
 
@@ -44,7 +44,7 @@ const AGENT_APP_ICONS: Partial<Record<AgentBrand, AppIconBrand>> = {
 }
 
 /** An agent as an app icon: its brand's own tile and colors (Claude's orange,
- *  ChatGPT's knot on white), Doop's black tile for a Doop agent, and the brand
+ *  ChatGPT's knot on white), Doodle's black tile for a Doodle agent, and the brand
  *  mark on a plain tile for a client without an icon of its own. */
 export function AgentTile({ name, brand, size = 18 }: { name: string; brand?: AgentBrand; size?: number }) {
   const shown = brand ?? agentBrandOf(name)

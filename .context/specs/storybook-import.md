@@ -1,6 +1,6 @@
 # Storybook import
 
-A team's real components, from its Storybook, as Doop components on a canvas, with its theme as
+A team's real components, from its Storybook, as Doodle components on a canvas, with its theme as
 the canvas's tokens and its fonts in the font library, kept in step with code by re-syncing. Agents
 then compose screens from the team's own parts (`<doop-use>`), not lookalikes.
 
@@ -59,7 +59,7 @@ An extension (`server/storybook/`, `src/integrations/storybook/`), removable as 
   that prop; its rules are rewritten to `.sb-root[data-<prop>="<value>"]` (root) or
   `.sb-v<k>:is(.sb-root[data-<prop>="<value>"] *)` (a descendant, marked `sb-v<k>`, one marker per class and prop condition), and the class
   leaves the markup. Descendants only when the renders have the same element tree. A value whose
-  render differs in markup, not just classes, is noted (Doop variants are CSS).
+  render differs in markup, not just classes, is noted (Doodle variants are CSS).
 - Rules: `(hover: hover)` unwrapped and `(hover: none)` dropped (canvas = desktop with a mouse);
   `.dark` gets `[data-doop-theme="dark"]` beside it; Tailwind's `--tw-*` defaults trimmed to the
   ones used; duplicates out.

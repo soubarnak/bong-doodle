@@ -1,5 +1,5 @@
 import Foundation
-import DoopCore
+import DoodleCore
 
 enum FrameWorkersChecks {
     static func run() throws {

@@ -24,27 +24,27 @@
 		000000000000000000000340 /* Blitz/AgentMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000315 /* Blitz/AgentMark.swift */; };
 		000000000000000000000301 /* Blitz/BlitzCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000311 /* Blitz/BlitzCanvasView.swift */; };
 		000000000000000000000302 /* Blitz/CanvasStress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000313 /* Blitz/CanvasStress.swift */; };
-		0000000000000000000000C8 /* DoopApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000064 /* DoopApp.swift */; };
+		0000000000000000000000C8 /* DoodleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000064 /* DoodleApp.swift */; };
 		0000000000000000000000CA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000066 /* ContentView.swift */; };
 		0000000000000000000000CB /* Core/ServerAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000067 /* Core/ServerAddress.swift */; };
 		0000000000000000000000CC /* Core/ExportDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000068 /* Core/ExportDirectory.swift */; };
 		0000000000000000000000D2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000006E /* Assets.xcassets */; };
 		000000000000000000000332 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000330 /* PrivacyInfo.xcprivacy */; };
-		000000000000000000000333 /* DoopActivity/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000331 /* DoopActivity/PrivacyInfo.xcprivacy */; };
+		000000000000000000000333 /* DoodleActivity/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000331 /* DoodleActivity/PrivacyInfo.xcprivacy */; };
 		000000000000000000000190 /* Core/Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000012C /* Core/Models.swift */; };
-		000000000000000000000191 /* DoopClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000012D /* DoopClient.swift */; };
+		000000000000000000000191 /* DoodleClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000012D /* DoodleClient.swift */; };
 		000000000000000000000192 /* CanvasModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000012E /* CanvasModel.swift */; };
 		000000000000000000000194 /* NativeCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000130 /* NativeCanvasView.swift */; };
 		0000000000000000000003A6 /* PageList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000003A5 /* PageList.swift */; };
-		000000000000000000000262 /* Doop/Core/AgentActivityState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000258 /* Doop/Core/AgentActivityState.swift */; };
+		000000000000000000000262 /* Doodle/Core/AgentActivityState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000258 /* Doodle/Core/AgentActivityState.swift */; };
 		000000000000000000000263 /* Shared/AgentActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000259 /* Shared/AgentActivityAttributes.swift */; };
-		000000000000000000000264 /* Doop/AgentLiveActivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000025A /* Doop/AgentLiveActivities.swift */; };
-		000000000000000000000265 /* Doop/GlassDock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000025B /* Doop/GlassDock.swift */; };
-		00000000000000000000026C /* Doop/Core/AgentActivityState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000258 /* Doop/Core/AgentActivityState.swift */; };
+		000000000000000000000264 /* Doodle/AgentLiveActivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000025A /* Doodle/AgentLiveActivities.swift */; };
+		000000000000000000000265 /* Doodle/GlassDock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000025B /* Doodle/GlassDock.swift */; };
+		00000000000000000000026C /* Doodle/Core/AgentActivityState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000258 /* Doodle/Core/AgentActivityState.swift */; };
 		00000000000000000000026D /* Shared/AgentActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000259 /* Shared/AgentActivityAttributes.swift */; };
-		00000000000000000000026E /* DoopActivity/DoopActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000025C /* DoopActivity/DoopActivity.swift */; };
-		00000000000000000000026F /* Doop/Core/Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000025D /* Doop/Core/Models.swift */; };
-		000000000000000000000277 /* DoopActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000276 /* DoopActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		00000000000000000000026E /* DoodleActivity/DoodleActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000025C /* DoodleActivity/DoodleActivity.swift */; };
+		00000000000000000000026F /* Doodle/Core/Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000025D /* Doodle/Core/Models.swift */; };
+		000000000000000000000277 /* DoodleActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000276 /* DoodleActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0000000000000000000003A0 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0000000000000000000003A1 /* Analytics.swift */; };
 		0000000000000000000003A2 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = 0000000000000000000003A4 /* PostHog */; };
 /* End PBXBuildFile section */
@@ -55,7 +55,7 @@
 			containerPortal = 000000000000000000000001 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 000000000000000000000280;
-			remoteInfo = DoopActivity;
+			remoteInfo = DoodleActivity;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -66,7 +66,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				000000000000000000000277 /* DoopActivity.appex in Embed App Extensions */,
+				000000000000000000000277 /* DoodleActivity.appex in Embed App Extensions */,
 			);
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -92,26 +92,26 @@
 		000000000000000000000311 /* Blitz/BlitzCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Blitz/BlitzCanvasView.swift; sourceTree = "<group>"; };
 		000000000000000000000313 /* Blitz/CanvasStress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Blitz/CanvasStress.swift; sourceTree = "<group>"; };
 		000000000000000000000312 /* doopblitz.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = doopblitz.h; path = BlitzKit/include/doopblitz.h; sourceTree = SOURCE_ROOT; };
-		000000000000000000000064 /* DoopApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoopApp.swift; sourceTree = "<group>"; };
+		000000000000000000000064 /* DoodleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoodleApp.swift; sourceTree = "<group>"; };
 		000000000000000000000330 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		000000000000000000000331 /* DoopActivity/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = DoopActivity/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		000000000000000000000331 /* DoodleActivity/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = DoodleActivity/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		000000000000000000000066 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		000000000000000000000067 /* Core/ServerAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/ServerAddress.swift; sourceTree = "<group>"; };
 		000000000000000000000068 /* Core/ExportDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/ExportDirectory.swift; sourceTree = "<group>"; };
 		00000000000000000000006E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		00000000000000000000006F /* Doop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Doop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		00000000000000000000006F /* Doodle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Doodle.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		00000000000000000000012C /* Core/Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core/Models.swift; sourceTree = "<group>"; };
-		00000000000000000000012D /* DoopClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoopClient.swift; sourceTree = "<group>"; };
+		00000000000000000000012D /* DoodleClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoodleClient.swift; sourceTree = "<group>"; };
 		00000000000000000000012E /* CanvasModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasModel.swift; sourceTree = "<group>"; };
 		000000000000000000000130 /* NativeCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCanvasView.swift; sourceTree = "<group>"; };
 		0000000000000000000003A5 /* PageList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageList.swift; sourceTree = "<group>"; };
-		000000000000000000000258 /* Doop/Core/AgentActivityState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doop/Core/AgentActivityState.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000258 /* Doodle/Core/AgentActivityState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doodle/Core/AgentActivityState.swift; sourceTree = SOURCE_ROOT; };
 		000000000000000000000259 /* Shared/AgentActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/AgentActivityAttributes.swift; sourceTree = SOURCE_ROOT; };
-		00000000000000000000025A /* Doop/AgentLiveActivities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doop/AgentLiveActivities.swift; sourceTree = SOURCE_ROOT; };
-		00000000000000000000025B /* Doop/GlassDock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doop/GlassDock.swift; sourceTree = SOURCE_ROOT; };
-		00000000000000000000025C /* DoopActivity/DoopActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoopActivity/DoopActivity.swift; sourceTree = SOURCE_ROOT; };
-		00000000000000000000025D /* Doop/Core/Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doop/Core/Models.swift; sourceTree = SOURCE_ROOT; };
-		000000000000000000000276 /* DoopActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = DoopActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		00000000000000000000025A /* Doodle/AgentLiveActivities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doodle/AgentLiveActivities.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000025B /* Doodle/GlassDock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doodle/GlassDock.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000025C /* DoodleActivity/DoodleActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoodleActivity/DoodleActivity.swift; sourceTree = SOURCE_ROOT; };
+		00000000000000000000025D /* Doodle/Core/Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Doodle/Core/Models.swift; sourceTree = SOURCE_ROOT; };
+		000000000000000000000276 /* DoodleActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = DoodleActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0000000000000000000003A1 /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -137,19 +137,19 @@
 		000000000000000000000002 = {
 			isa = PBXGroup;
 			children = (
-				000000000000000000000258 /* Doop/Core/AgentActivityState.swift */,
+				000000000000000000000258 /* Doodle/Core/AgentActivityState.swift */,
 				000000000000000000000259 /* Shared/AgentActivityAttributes.swift */,
-				00000000000000000000025A /* Doop/AgentLiveActivities.swift */,
-				00000000000000000000025B /* Doop/GlassDock.swift */,
-				00000000000000000000025C /* DoopActivity/DoopActivity.swift */,
-				000000000000000000000331 /* DoopActivity/PrivacyInfo.xcprivacy */,
-				00000000000000000000025D /* Doop/Core/Models.swift */,
-				000000000000000000000003 /* Doop */,
+				00000000000000000000025A /* Doodle/AgentLiveActivities.swift */,
+				00000000000000000000025B /* Doodle/GlassDock.swift */,
+				00000000000000000000025C /* DoodleActivity/DoodleActivity.swift */,
+				000000000000000000000331 /* DoodleActivity/PrivacyInfo.xcprivacy */,
+				00000000000000000000025D /* Doodle/Core/Models.swift */,
+				000000000000000000000003 /* Doodle */,
 				000000000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		000000000000000000000003 /* Doop */ = {
+		000000000000000000000003 /* Doodle */ = {
 			isa = PBXGroup;
 			children = (
 				00000000000000000000012C /* Core/Models.swift */,
@@ -162,7 +162,7 @@
 				000000000000000000000359 /* Core/AppleSignIn.swift */,
 				000000000000000000000357 /* WebSignIn.swift */,
 				0000000000000000000003A1 /* Analytics.swift */,
-				00000000000000000000012D /* DoopClient.swift */,
+				00000000000000000000012D /* DoodleClient.swift */,
 				00000000000000000000012E /* CanvasModel.swift */,
 				000000000000000000000130 /* NativeCanvasView.swift */,
 				0000000000000000000003A5 /* PageList.swift */,
@@ -174,7 +174,7 @@
 				000000000000000000000311 /* Blitz/BlitzCanvasView.swift */,
 				000000000000000000000313 /* Blitz/CanvasStress.swift */,
 				000000000000000000000312 /* doopblitz.h */,
-				000000000000000000000064 /* DoopApp.swift */,
+				000000000000000000000064 /* DoodleApp.swift */,
 				000000000000000000000330 /* PrivacyInfo.xcprivacy */,
 				000000000000000000000066 /* ContentView.swift */,
 				000000000000000000000067 /* Core/ServerAddress.swift */,
@@ -183,14 +183,14 @@
 				000000000000000000000370 /* Fonts */,
 				000000000000000000000372 /* Info.plist */,
 			);
-			path = Doop;
+			path = Doodle;
 			sourceTree = "<group>";
 		};
 		000000000000000000000004 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				00000000000000000000006F /* Doop.app */,
-				000000000000000000000276 /* DoopActivity.appex */,
+				00000000000000000000006F /* Doodle.app */,
+				000000000000000000000276 /* DoodleActivity.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -198,9 +198,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		000000000000000000000005 /* Doop */ = {
+		000000000000000000000005 /* Doodle */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 00000000000000000000000B /* Build configuration list for PBXNativeTarget "Doop" */;
+			buildConfigurationList = 00000000000000000000000B /* Build configuration list for PBXNativeTarget "Doodle" */;
 			buildPhases = (
 				000000000000000000000320 /* Build Blitz library */,
 				000000000000000000000006 /* Sources */,
@@ -213,17 +213,17 @@
 			dependencies = (
 				000000000000000000000285 /* PBXTargetDependency */,
 			);
-			name = Doop;
+			name = Doodle;
 			packageProductDependencies = (
 				0000000000000000000003A4 /* PostHog */,
 			);
-			productName = Doop;
-			productReference = 00000000000000000000006F /* Doop.app */;
+			productName = Doodle;
+			productReference = 00000000000000000000006F /* Doodle.app */;
 			productType = "com.apple.product-type.application";
 		};
-		000000000000000000000280 /* DoopActivity */ = {
+		000000000000000000000280 /* DoodleActivity */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 00000000000000000000028A /* Build configuration list for PBXNativeTarget "DoopActivity" */;
+			buildConfigurationList = 00000000000000000000028A /* Build configuration list for PBXNativeTarget "DoodleActivity" */;
 			buildPhases = (
 				000000000000000000000281 /* Sources */,
 				000000000000000000000282 /* Resources */,
@@ -233,9 +233,9 @@
 			);
 			dependencies = (
 			);
-			name = DoopActivity;
-			productName = DoopActivity;
-			productReference = 000000000000000000000276 /* DoopActivity.appex */;
+			name = DoodleActivity;
+			productName = DoodleActivity;
+			productReference = 000000000000000000000276 /* DoodleActivity.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -246,7 +246,7 @@
 			attributes = {
 				LastUpgradeCheck = 1600;
 			};
-			buildConfigurationList = 00000000000000000000000A /* Build configuration list for PBXProject "Doop" */;
+			buildConfigurationList = 00000000000000000000000A /* Build configuration list for PBXProject "Doodle" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -262,8 +262,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				000000000000000000000005 /* Doop */,
-				000000000000000000000280 /* DoopActivity */,
+				000000000000000000000005 /* Doodle */,
+				000000000000000000000280 /* DoodleActivity */,
 			);
 		};
 /* End PBXProject section */
@@ -284,7 +284,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				000000000000000000000333 /* DoopActivity/PrivacyInfo.xcprivacy in Resources */,
+				000000000000000000000333 /* DoodleActivity/PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -314,10 +314,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				000000000000000000000262 /* Doop/Core/AgentActivityState.swift in Sources */,
+				000000000000000000000262 /* Doodle/Core/AgentActivityState.swift in Sources */,
 				000000000000000000000263 /* Shared/AgentActivityAttributes.swift in Sources */,
-				000000000000000000000264 /* Doop/AgentLiveActivities.swift in Sources */,
-				000000000000000000000265 /* Doop/GlassDock.swift in Sources */,
+				000000000000000000000264 /* Doodle/AgentLiveActivities.swift in Sources */,
+				000000000000000000000265 /* Doodle/GlassDock.swift in Sources */,
 				000000000000000000000190 /* Core/Models.swift in Sources */,
 				000000000000000000000350 /* Core/FrameSnapping.swift in Sources */,
 				000000000000000000000362 /* Core/FrameWorkers.swift in Sources */,
@@ -328,7 +328,7 @@
 				000000000000000000000358 /* Core/AppleSignIn.swift in Sources */,
 				000000000000000000000356 /* WebSignIn.swift in Sources */,
 				0000000000000000000003A0 /* Analytics.swift in Sources */,
-				000000000000000000000191 /* DoopClient.swift in Sources */,
+				000000000000000000000191 /* DoodleClient.swift in Sources */,
 				000000000000000000000192 /* CanvasModel.swift in Sources */,
 				000000000000000000000194 /* NativeCanvasView.swift in Sources */,
 				0000000000000000000003A6 /* PageList.swift in Sources */,
@@ -338,7 +338,7 @@
 				000000000000000000000390 /* Blitz/FrameWorkBadge.swift in Sources */,
 				000000000000000000000301 /* Blitz/BlitzCanvasView.swift in Sources */,
 				000000000000000000000302 /* Blitz/CanvasStress.swift in Sources */,
-				0000000000000000000000C8 /* DoopApp.swift in Sources */,
+				0000000000000000000000C8 /* DoodleApp.swift in Sources */,
 				0000000000000000000000CA /* ContentView.swift in Sources */,
 				0000000000000000000000CB /* Core/ServerAddress.swift in Sources */,
 				0000000000000000000000CC /* Core/ExportDirectory.swift in Sources */,
@@ -349,10 +349,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				00000000000000000000026C /* Doop/Core/AgentActivityState.swift in Sources */,
+				00000000000000000000026C /* Doodle/Core/AgentActivityState.swift in Sources */,
 				00000000000000000000026D /* Shared/AgentActivityAttributes.swift in Sources */,
-				00000000000000000000026E /* DoopActivity/DoopActivity.swift in Sources */,
-				00000000000000000000026F /* Doop/Core/Models.swift in Sources */,
+				00000000000000000000026E /* DoodleActivity/DoodleActivity.swift in Sources */,
+				00000000000000000000026F /* Doodle/Core/Models.swift in Sources */,
 				000000000000000000000340 /* Blitz/AgentMark.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -362,7 +362,7 @@
 /* Begin PBXTargetDependency section */
 		000000000000000000000285 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 000000000000000000000280 /* DoopActivity */;
+			target = 000000000000000000000280 /* DoodleActivity */;
 			targetProxy = 000000000000000000000284 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -392,14 +392,14 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = Doop/DoopDebug.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Doodle/DoodleDebug.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = N29YR8ZK97;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Doop/Info.plist;
+				INFOPLIST_FILE = Doodle/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = doop;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -448,14 +448,14 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = Doop/DoopRelease.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Doodle/DoodleRelease.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = N29YR8ZK97;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Doop/Info.plist;
+				INFOPLIST_FILE = Doodle/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = doop;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -508,8 +508,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = N29YR8ZK97;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = DoopActivity/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Doop Agent Status";
+				INFOPLIST_FILE = DoodleActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Doodle Agent Status";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				MARKETING_VERSION = 0.2.0; /* x-release-please-version */
 				PRODUCT_BUNDLE_IDENTIFIER = design.doop.ios.activity;
@@ -530,8 +530,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = N29YR8ZK97;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = DoopActivity/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Doop Agent Status";
+				INFOPLIST_FILE = DoodleActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Doodle Agent Status";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
 				MARKETING_VERSION = 0.2.0; /* x-release-please-version */
 				PRODUCT_BUNDLE_IDENTIFIER = design.doop.ios.activity;
@@ -546,7 +546,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		00000000000000000000000A /* Build configuration list for PBXProject "Doop" */ = {
+		00000000000000000000000A /* Build configuration list for PBXProject "Doodle" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				000000000000000000000014 /* Debug */,
@@ -555,7 +555,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		00000000000000000000000B /* Build configuration list for PBXNativeTarget "Doop" */ = {
+		00000000000000000000000B /* Build configuration list for PBXNativeTarget "Doodle" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				000000000000000000000016 /* Debug */,
@@ -564,7 +564,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		00000000000000000000028A /* Build configuration list for PBXNativeTarget "DoopActivity" */ = {
+		00000000000000000000028A /* Build configuration list for PBXNativeTarget "DoodleActivity" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				00000000000000000000028B /* Debug */,

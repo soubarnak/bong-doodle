@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { agentLaunch, agentLaunchKind } from '../shared/agentLaunch.ts'
 
-/* The client names agents reach Doop with (oauth_application.name). */
+/* The client names agents reach Doodle with (oauth_application.name). */
 describe('agentLaunchKind', () => {
   it('tells Claude Code, the desktop extension and the Claude connector apart', () => {
     expect(agentLaunchKind('Claude Code (doop)')).toBe('claude-code')
-    expect(agentLaunchKind('Doop for Claude Desktop')).toBe('claude-desktop')
+    expect(agentLaunchKind('Doodle for Claude Desktop')).toBe('claude-desktop')
     expect(agentLaunchKind('Claude')).toBe('claude')
     expect(agentLaunchKind('ChatGPT')).toBe('chatgpt')
     expect(agentLaunchKind('Cursor')).toBe('cursor')
@@ -23,7 +23,7 @@ describe('agentLaunch', () => {
   it('fills the prompt in, encoded, wherever a link exists', () => {
     const encoded = encodeURIComponent(prompt)
     expect(agentLaunch('Claude Code (doop)', prompt).url).toBe(`claude-cli://open?q=${encoded}`)
-    expect(agentLaunch('Doop for Claude Desktop', prompt).url).toBe(`claude://claude.ai/new?q=${encoded}`)
+    expect(agentLaunch('Doodle for Claude Desktop', prompt).url).toBe(`claude://claude.ai/new?q=${encoded}`)
     expect(agentLaunch('Claude', prompt).url).toBe(`https://claude.ai/new?q=${encoded}`)
     expect(agentLaunch('ChatGPT', prompt).url).toBe(`https://chatgpt.com/?q=${encoded}`)
     expect(agentLaunch('Cursor', prompt).url).toBe(`https://cursor.com/link/prompt?text=${encoded}`)

@@ -1170,7 +1170,7 @@ describe('the actor host, as #655 was reviewed', () => {
         saved: [],
         started: true,
         stream: {
-          actor: { name: 'Doop', kind: 'agent' },
+          actor: { name: 'Doodle', kind: 'agent' },
           escaped: false,
           lastActivity: 1234,
           tail: '<main><h1>Li',
@@ -1188,7 +1188,7 @@ describe('the actor host, as #655 was reviewed', () => {
         replacedLeftOut: false,
       },
     } satisfies RunResult)
-    const doop: Actor = { name: 'Doop', kind: 'agent', color: '#000' }
+    const doop: Actor = { name: 'Doodle', kind: 'agent', color: '#000' }
     await runOperation('chunk', canvasId, () =>
       runCanvasWrite(canvasId, { type: 'append-frame-html', frameId, chunk: '<main><h1>Li', actor: doop, start: true }),
     )

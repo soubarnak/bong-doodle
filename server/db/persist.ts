@@ -64,6 +64,7 @@ import { componentRow, frameRow, revisionRows, tokenRow } from './contentRows.ts
 import * as t from './schema.ts'
 import { extractAssetIds } from '../assets.ts'
 import { AGENT_ROLES, isJobWorker, roleByAgentName } from '../../shared/agents.ts'
+import { currentAgentName, currentRoleId } from '../../shared/formerNames.ts'
 import { isCommunityCategory } from '../../shared/types.ts'
 import { storedLinkAccess, type CanvasRole, type LinkAccess } from '../../shared/canvasRole.ts'
 import { MAX_COMPONENT_HISTORY } from '../../shared/components.ts'
@@ -1533,7 +1534,7 @@ export function saveTask(canvasId: string, task: AgentTask) {
           failureReason: row.failureReason,
           pipeline: row.pipeline,
           stage: row.stage,
-          /* a repo card handed from the person's own agent to the Doop Agent changes it */
+          /* a repo card handed from the person's own agent to the Doodle Agent changes it */
           payload: row.payload,
           frameIds: row.frameIds,
           reply: row.reply,
@@ -1590,7 +1591,7 @@ export function saveFeedback(fb: TaskFeedback) {
 function taskFromRow(row: typeof t.tasks.$inferSelect): AgentTask {
   return {
     id: row.id,
-    agentName: row.agentName,
+    agentName: currentAgentName(row.agentName),
     ...(row.agentKey != null ? { agentKey: row.agentKey } : {}),
     ...(row.owner != null ? { owner: row.owner } : {}),
     color: row.color,
@@ -1603,7 +1604,7 @@ function taskFromRow(row: typeof t.tasks.$inferSelect): AgentTask {
     ...(row.claimedAt != null ? { claimedAt: row.claimedAt } : {}),
     ...(row.failedAt != null ? { failedAt: row.failedAt } : {}),
     ...(row.failureReason != null ? { failureReason: row.failureReason } : {}),
-    ...(row.pipeline ? { pipeline: row.pipeline.split(',').filter(Boolean) } : {}),
+    ...(row.pipeline ? { pipeline: row.pipeline.split(',').filter(Boolean).map(currentRoleId) } : {}),
     ...(row.stage != null ? { stage: row.stage } : {}),
     ...(row.attachments ? { attachments: row.attachments.split(',').filter(Boolean) } : {}),
     ...repoCardFields(row.kind, row.payload),
@@ -1620,15 +1621,15 @@ function feedbackFromRow(row: typeof t.feedback.$inferSelect): TaskFeedback {
     id: row.id,
     taskId: row.taskId,
     canvasId: row.canvasId,
-    agentName: row.agentName,
-    ...(row.targetAgent != null ? { targetAgent: row.targetAgent } : {}),
+    agentName: currentAgentName(row.agentName),
+    ...(row.targetAgent != null ? { targetAgent: currentAgentName(row.targetAgent) } : {}),
     from: row.fromName,
     ...(row.fromUserId != null ? { fromUserId: row.fromUserId } : {}),
     ...runnerField(row.runner),
     text: row.text,
     at: row.at,
     ...(row.deliveredAt != null ? { deliveredAt: row.deliveredAt } : {}),
-    ...(row.claimedBy != null ? { claimedBy: row.claimedBy } : {}),
+    ...(row.claimedBy != null ? { claimedBy: currentAgentName(row.claimedBy) } : {}),
     ...(row.claimedByResident != null ? { claimedByResident: row.claimedByResident } : {}),
     ...(row.completedAt != null ? { completedAt: row.completedAt } : {}),
     ...(row.failedAt != null ? { failedAt: row.failedAt } : {}),
@@ -1718,7 +1719,7 @@ export async function readTaskSummaries(canvasIds: readonly string[]): Promise<{
   const rows = (agentRows as unknown as { rows: Record<string, unknown>[] }).rows
   const agents = rows.map((row) => ({
     canvasId: String(row.canvas_id),
-    name: String(row.agent_name),
+    name: currentAgentName(String(row.agent_name)),
     owner: row.owner == null ? undefined : String(row.owner),
     lastAt: Number(row.last_at),
   }))
@@ -1940,15 +1941,15 @@ function commentOf(row: typeof t.comments.$inferSelect): ElementComment {
     ...(row.pageId != null ? { pageId: row.pageId } : {}),
     ...(row.x != null ? { x: row.x } : {}),
     ...(row.y != null ? { y: row.y } : {}),
-    from: row.fromName,
+    from: row.authorKind === 'agent' ? currentAgentName(row.fromName) : row.fromName,
     ...(row.fromUserId != null ? { fromUserId: row.fromUserId } : {}),
     text: row.text,
     at: row.at,
     ...(row.forAgent ? { forAgent: true } : {}),
     ...(row.authorKind ? { authorKind: row.authorKind } : {}),
     ...(row.editedAt != null ? { editedAt: row.editedAt } : {}),
-    ...(row.targetAgent != null ? { targetAgent: row.targetAgent } : {}),
-    ...(row.claimedBy != null ? { claimedBy: row.claimedBy } : {}),
+    ...(row.targetAgent != null ? { targetAgent: currentAgentName(row.targetAgent) } : {}),
+    ...(row.claimedBy != null ? { claimedBy: currentAgentName(row.claimedBy) } : {}),
     ...(row.claimedAt != null ? { claimedAt: row.claimedAt } : {}),
     ...(row.failedAt != null ? { failedAt: row.failedAt } : {}),
     ...(row.failureReason != null ? { failureReason: row.failureReason } : {}),
@@ -2026,7 +2027,7 @@ async function bootComments(): Promise<Map<string, string>> {
 function activityItem(row: typeof t.activity.$inferSelect): ActivityItem {
   return {
     id: row.id,
-    actorName: row.actorName,
+    actorName: row.actorKind === 'agent' ? currentAgentName(row.actorName) : row.actorName,
     actorKind: row.actorKind as ActivityItem['actorKind'],
     actorColor: row.actorColor,
     message: row.message,
@@ -2326,7 +2327,7 @@ export async function readMemoryLogs(
       source: row.source as DesignDecision['source'],
       ...(row.frameId != null ? { frameId: row.frameId } : {}),
       from: row.fromName,
-      ...(row.agentName != null ? { agentName: row.agentName } : {}),
+      ...(row.agentName != null ? { agentName: currentAgentName(row.agentName) } : {}),
       at: row.at,
       ...(row.distilledAt != null ? { distilledAt: row.distilledAt } : {}),
     })),

@@ -1,5 +1,5 @@
 /**
- * doop: Doop from a shell, for coding agents and scripts.
+ * doop: Doodle from a shell, for coding agents and scripts.
  *
  * Shaped for a process that has a filesystem: frames and components are pulled to local files
  * and pushed back, screenshots and exports land on disk and only their path is printed, and
@@ -14,7 +14,7 @@
  *   doop push                     changed files -> the canvas
  *   doop screenshot designs/hero.html
  *
- * Built to public/cli/doop.mjs by scripts/build-doop-cli.mjs and served by Doop, so a server
+ * Built to public/cli/doop.mjs by scripts/build-doop-cli.mjs and served by Doodle, so a server
  * always hands out the CLI that matches its tools. Behaviour: .context/reference/agents.md.
  */
 import { parseCommandLine } from './doop/args.ts'
@@ -61,12 +61,12 @@ const COMMANDS: Record<string, Command> = {
   },
   init: {
     run: init,
-    summary: 'tell coding agents in this repository about Doop (AGENTS.md, Claude skill)',
+    summary: 'tell coding agents in this repository about Doodle (AGENTS.md, Claude skill)',
     usage: ['doop init [--skill]'],
   },
   guide: {
     run: guide,
-    summary: 'how to design in Doop: read this first',
+    summary: 'how to design in Doodle: read this first',
     usage: ['doop guide [components|images|prototypes|redesigns|comments-and-agents|export|imported-frames]'],
   },
   frames: { run: frames, summary: 'the frames on the canvas', usage: ['doop frames [--ready]'] },
@@ -148,7 +148,7 @@ const COMMANDS: Record<string, Command> = {
 function overview(): string {
   const width = Math.max(...Object.keys(COMMANDS).map((name) => name.length))
   return [
-    'doop: design on a Doop canvas from the shell',
+    'doop: design on a Doodle canvas from the shell',
     '',
     ...Object.entries(COMMANDS).map(([name, command]) => `  ${name.padEnd(width)}  ${command.summary}`),
     '',

@@ -328,7 +328,7 @@ export interface State {
   bumpLibrary(): void
   /** replace the open canvas's design tokens and themes (the room sends the whole list) */
   setTokensLocal(tokens: DesignToken[], themes: string[]): void
-  /** the canvas's Doop Agent team changed (a room `team` message) */
+  /** the canvas's Doodle Agent team changed (a room `team` message) */
   setTeamLocal(team: AgentRole[]): void
   /** the canvas's workspace changed its frame statuses */
   setFrameStatusesLocal(statuses: FrameStatus[]): void

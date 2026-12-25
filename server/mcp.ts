@@ -65,7 +65,7 @@ export function buildMcpServer(
     const session = randomUUID()
     wrapMcpServer(server, {
       product: 'bong-doodle',
-      // Keep Doop's own reports and omit the SDK tool that forwards chat reactions.
+      // Keep Doodle's own reports and omit the SDK tool that forwards chat reactions.
       reportTools: false,
       reactionTool: false,
       ownReportTool: 'report_issue',

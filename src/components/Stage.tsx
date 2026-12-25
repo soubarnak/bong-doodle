@@ -25,7 +25,7 @@ import { PrototypeOverlay } from './PrototypeOverlay'
 import { PrototypeAnchorPreview } from './PrototypeAnchorPreview'
 import { clientIntegrations } from '../integrations'
 import { GhostFrames } from './GhostFrames'
-import { DoopMark } from './Logo'
+import { DoodleMark } from './Logo'
 import { Cursors } from './Cursors'
 import { FollowFrame } from './FollowFrame'
 import { InteractBar } from './InteractBar'
@@ -208,7 +208,7 @@ function StageLoading({ opening, area }: { opening: boolean; area: StageInsets }
         className="flex flex-col items-center gap-[7px] rounded-control bg-canvas px-3 py-2 text-body text-ink-soft motion-safe:animate-[fade-in_140ms_ease-out]"
       >
         {/* The menu's 14px mark plus a pixel of headroom for the dot's hop. */}
-        <DoopMark animated size={15} className="block" />
+        <DoodleMark animated size={15} className="block" />
         {/* Reveal the dots without moving the label or changing the live region's text. */}
         <span className="whitespace-nowrap">
           {label.replace(/…$/, '')}

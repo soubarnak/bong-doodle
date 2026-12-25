@@ -157,7 +157,7 @@ page: [INDEX.md](INDEX.md).
   embedded subsets), the page count in `imagePaste.test.ts`.
 - Storybook import (`.context/specs/storybook-import.md`, an extension: `server/storybook/`,
   `src/integrations/storybook/`, shared `shared/storybook*.ts`, CLI `cli/doop-storybook.ts` built to
-  `public/cli/doop-storybook.mjs` by `bun run build:storybook-cli`): a Storybook's stories into Doop
+  `public/cli/doop-storybook.mjs` by `bun run build:storybook-cli`): a Storybook's stories into Doodle
   components. `storybookPage` runs in the story's page (the server's renderer for a public
   Storybook; the developer's Playwright, Puppeteer or Chrome through the CLI for localhost or a VPN,
   which sends captures to MCP `import_storybook` with an agent key): props from the preview's

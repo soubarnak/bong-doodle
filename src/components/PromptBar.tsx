@@ -12,7 +12,7 @@ import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
 import { Note } from './ui/note'
 import { Tooltip } from './ui/tooltip'
-import { DoopMark } from './Logo'
+import { DoodleMark } from './Logo'
 import { ArrowUpIcon, AttachmentIcon, BookOpenIcon, FrameIcon, XIcon } from './ui/icons'
 import { ModelPicker } from './ModelPicker'
 import { navigate } from '../lib/navigate'
@@ -147,7 +147,7 @@ async function sendPrompt(args: {
        picker beside the send button shows */
     const runner = currentRunnerPick()
     /* "@copy tighten the hero" goes to the Copywriter, "@copy @a11y …" to
-       both in that order; no mention is Doop's */
+       both in that order; no mention is Doodle's */
     const mentioned = mentionedRoles(text, store.canvas?.team ?? AGENT_ROLES).map((role) => role.id)
     const card = await api.addCard(
       canvasId,
@@ -578,7 +578,7 @@ export function PromptBar({ canvasId }: { canvasId: string }) {
             </Note>
           ) : (
             <Note size="sm" className="text-caption text-ink-soft">
-              <DoopMark size={11} /> {t('panels.promptSent')}
+              <DoodleMark size={11} /> {t('panels.promptSent')}
             </Note>
           )}
         </div>

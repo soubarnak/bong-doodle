@@ -1,5 +1,5 @@
 /* When to ask for a GitHub star (StarCard): only once someone has come back
-   to Doop on a few different days, never on a first visit, and never again
+   to Doodle on a few different days, never on a first visit, and never again
    once they starred or said no. Kept per browser, like the native-app promo. */
 
 const STORAGE_KEY = 'doop:github-star'
@@ -34,7 +34,7 @@ function dayOf(at: number): string {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 }
 
-/** Counts today as a day Doop was used. */
+/** Counts today as a day Doodle was used. */
 export function noteActiveDay(now = Date.now()) {
   const state = read()
   if (state.done) return

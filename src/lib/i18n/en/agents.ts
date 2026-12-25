@@ -1,4 +1,4 @@
-/** The agent team card (Settings → Doop Agent, Workspace → Agents). */
+/** The agent team card (Settings → Doodle Agent, Workspace → Agents). */
 export const agents = {
   title: 'Agent team',
   descriptionWorkspace: 'The Doodle Agent team on every canvas in this workspace.',

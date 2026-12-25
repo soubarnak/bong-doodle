@@ -155,7 +155,7 @@ function detectAgentName(env: NodeJS.ProcessEnv): string {
   if (env.CURSOR_AGENT) return 'Cursor'
   if (env.GEMINI_CLI) return 'Gemini'
   if (env.CODEX_SANDBOX || env.CODEX_HOME) return 'Codex'
-  return 'Doop CLI'
+  return 'Doodle CLI'
 }
 
 /** The name people see beside the work: `--agent`, `DOOP_AGENT_NAME`, else the harness's. */

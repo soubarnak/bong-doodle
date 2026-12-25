@@ -9,7 +9,7 @@ import { store } from './store.ts'
  *  design tokens it names (shared/designTokens.ts), the @font-face rules for the
  *  library fonts it uses (shared/fonts.ts) and the stylesheet link for the hosted
  *  fonts it names (shared/webFonts.ts), so naming a token or a family is all it takes.
- *  Its Iconify hotlinks point at Doop's copies, which start downloading now. */
+ *  Its Iconify hotlinks point at Doodle's copies, which start downloading now. */
 export function withCanvasFaces(canvasId: string, html: string): string {
   const canvas = store.getCanvas(canvasId)
   if (!canvas) return html

@@ -1,4 +1,4 @@
-/* The interface's own faces, served from Doop's origin: Inter (the UI and
+/* The interface's own faces, served from Doodle's origin: Inter (the UI and
    headings), Geist Mono (values) and Hanken Grotesk Light (the home greeting).
    The files are the Google Fonts builds as the @fontsource packages ship them
    (OFL); Vite fingerprints them into /assets. Only the faces and scripts the
@@ -176,7 +176,7 @@
    file covers (Hebrew, Arabic, some symbols) falls through to it, and where
    Arial has the glyph it is drawn at 107% of Arial's size with Inter's line
    metrics, a little larger than plain Arial would draw it.
-   Every stack lists its fallback after 'Doop Keys', which would otherwise lose
+   Every stack lists its fallback after 'Doodle Keys', which would otherwise lose
    the key symbols to the fallback's for good. */
 @font-face {
   font-family: 'Inter Fallback';

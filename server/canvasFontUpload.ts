@@ -6,7 +6,7 @@ import type { CustomFont, FontScope } from '../shared/fonts.ts'
  * An agent adding a font file to the library a canvas designs with
  * (upload_font over MCP, its curl ticket, and the resident's upload_font):
  * the canvas's workspace library, or its owner's own for a personal canvas.
- * The font is then used by family name and Doop writes the @font-face, the
+ * The font is then used by family name and Doodle writes the @font-face, the
  * way an uploaded library font always is, instead of the file riding inside
  * the frame as base64.
  */
@@ -45,6 +45,6 @@ export function uploadedFontResult(font: CustomFont) {
     weight: font.weight,
     style: font.style,
     css: `font-family: "${font.family}", sans-serif;`,
-    note: `Added to this canvas's font library. Name the family in CSS (${`font-family: "${font.family}"`}) and Doop writes the @font-face into the frame; never inline the file. Upload each weight and style you use as its own file.`,
+    note: `Added to this canvas's font library. Name the family in CSS (${`font-family: "${font.family}"`}) and Doodle writes the @font-face into the frame; never inline the file. Upload each weight and style you use as its own file.`,
   }
 }

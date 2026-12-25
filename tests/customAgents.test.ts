@@ -63,7 +63,7 @@ describe('parseCustomAgentInput', () => {
   })
 
   it('refuses handles and names the built-in team answers to', () => {
-    for (const handle of ['doop', 'copy', 'uxlead', 'usability', 'a11y'])
+    for (const handle of ['doodle', 'copy', 'uxlead', 'usability', 'a11y'])
       expect(parseCustomAgentInput({ ...valid, handle })).toMatchObject({ ok: false })
     expect(parseCustomAgentInput({ ...valid, name: 'copywriter' })).toMatchObject({ ok: false })
     for (const name of ['Storybook import', ...optionalJobWorkers])
@@ -107,11 +107,11 @@ describe('a roster with custom agents', () => {
     expect(roleName('seo', roster)).toBe('SEO Reviewer')
     expect(roleName('seo', AGENT_ROLES)).toBe(DEFAULT_ROLE_NAME)
     expect(normalizePipeline(['seo', 'gone', 'polish', 'seo'], roster)).toEqual(['seo', 'polish'])
-    expect(normalizePipeline(['seo'], AGENT_ROLES)).toEqual(['doop'])
+    expect(normalizePipeline(['seo'], AGENT_ROLES)).toEqual(['doodle'])
   })
 
   it('unlinks a custom mention in an agent’s own words', () => {
-    expect(withoutMentions('asked @seo and @doop', roster)).toBe('asked seo and doop')
+    expect(withoutMentions('asked @seo and @doodle', roster)).toBe('asked seo and doodle')
   })
 
   it('keeps a custom handle on an automation step for the canvas to judge', () => {
@@ -119,7 +119,7 @@ describe('a roster with custom agents', () => {
       { type: 'agent', title: 'Review', prompt: 'Check', roles: ['seo'], canvasId: 'c1' },
       { type: 'agent', title: 'Junk', prompt: 'Check', roles: ['Not A Handle!'], canvasId: 'c1' },
     ])
-    expect(Array.isArray(steps) && steps.map((s) => s.type === 'agent' && s.roles)).toEqual([['seo'], ['doop']])
+    expect(Array.isArray(steps) && steps.map((s) => s.type === 'agent' && s.roles)).toEqual([['seo'], ['doodle']])
   })
 })
 

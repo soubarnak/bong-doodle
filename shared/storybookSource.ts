@@ -11,7 +11,7 @@ export interface StorybookSourceComponent {
   storyId?: string
   /** a selector for the part of the story that is the component */
   select?: string
-  /** the Doop component it became */
+  /** the Doodle component it became */
   componentId?: string
   /** what it was built to last time: an unchanged build is not sent again */
   hash?: string
@@ -27,7 +27,7 @@ export interface StorybookComponentResult {
   componentId?: string
   /** share of the story's pixels the component draws the same, 0-1 */
   fidelity?: number
-  /** what the agent or person should hear: notes from the build and from Doop's checks */
+  /** what the agent or person should hear: notes from the build and from Doodle's checks */
   notes: string[]
 }
 

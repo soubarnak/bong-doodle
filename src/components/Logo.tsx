@@ -60,9 +60,11 @@ export function DoodleMark({
           animated &&
             'origin-center animate-[disc-hop_2.4s_cubic-bezier(.5,0,.5,1)_infinite] [transform-box:fill-box] motion-reduce:animate-none',
         )}
-        transform="translate(2.765143,475.709540) scale(0.100000,-0.100000)"
       >
-        <path d={B_GLYPH_PATH} />
+        {/* a group of its own: the hop's CSS transform would replace the attribute and draw the glyph ten times too large */}
+        <g transform="translate(2.765143,475.709540) scale(0.100000,-0.100000)">
+          <path d={B_GLYPH_PATH} />
+        </g>
       </g>
     </svg>
   )

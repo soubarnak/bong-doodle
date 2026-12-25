@@ -1,5 +1,5 @@
 /** The tools whose calls are kept for the person whose agent made them: what cannot simply be drawn over. */
-export const LOGGED_TOOLS = {
+const LOGGED_TOOLS = {
   delete_canvas: 'delete',
   delete_component: 'delete',
   delete_folder: 'delete',

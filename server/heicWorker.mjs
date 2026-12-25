@@ -1,5 +1,6 @@
 import decode from 'heic-decode'
 import sharp from 'sharp'
+import { Buffer } from 'node:buffer'
 import { parentPort, workerData } from 'node:worker_threads'
 
 /**

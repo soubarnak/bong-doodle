@@ -243,6 +243,41 @@ useStore.subscribe((state, previous) => {
     requestWantedPages()
 })
 
+/* what is selected, for the person's own agent to ask about (get_selection): sent once the
+   selection rests, and again on a rejoin */
+const SELECTION_REST_MS = 150
+const MAX_SELECTED = 100
+let selectionTimer: number | undefined
+let announcedSelection = ''
+
+function announceSelection() {
+  if (!joined || joinedAsGuest) return
+  const { selectedIds, selectedElement, selectedElements } = useStore.getState()
+  const msg: ClientMessage = {
+    type: 'selection',
+    frameIds: selectedIds.slice(0, MAX_SELECTED),
+    element: selectedElement && {
+      frameId: selectedElement.frameId,
+      selectors: (selectedElements.length ? selectedElements : [selectedElement.selector]).slice(0, MAX_SELECTED),
+    },
+  }
+  const said = JSON.stringify(msg)
+  if (said === announcedSelection) return
+  announcedSelection = said
+  sendWs(msg)
+}
+
+useStore.subscribe((state, previous) => {
+  if (
+    state.selectedIds === previous.selectedIds &&
+    state.selectedElement === previous.selectedElement &&
+    state.selectedElements === previous.selectedElements
+  )
+    return
+  window.clearTimeout(selectionTimer)
+  selectionTimer = window.setTimeout(announceSelection, SELECTION_REST_MS)
+})
+
 /** Keep these frames' pages here and current while they are on screen outside
  *  the editor's page (a prototype's screens): asked for whenever they are not
  *  here, again after a failed read, and kept in the room's memory. Returns the
@@ -444,6 +479,8 @@ function handle(msg: ServerMessage) {
       s.setDecisions(msg.decisions)
       s.setProposals(msg.proposals)
       joined = true
+      announcedSelection = ''
+      announceSelection()
       requestWantedPages()
       break
     case 'views:invalidate':

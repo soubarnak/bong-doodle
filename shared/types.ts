@@ -744,6 +744,9 @@ export type ClientMessage =
   | { type: 'cursor'; x: number; y: number }
   | { type: 'viewport'; viewport: PeerViewport }
   | { type: 'editing'; frameId: string | null }
+  /** what the person has selected, kept for their own agents (get_selection) and sent to no one:
+   *  the frames, and the elements picked inside one of them, by selector */
+  | { type: 'selection'; frameIds: string[]; element: { frameId: string; selectors: string[] } | null }
   | { type: 'frame:drag'; frameId: string; x: number; y: number; width: number; height: number; rotation?: number }
 
 export type ServerMessage =

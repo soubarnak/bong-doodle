@@ -5,6 +5,12 @@ import type { CanvasRole } from '../../shared/canvasRole.ts'
 import type { Presence } from '../../shared/types.ts'
 import type { SentFrames } from '../legacyFrames.ts'
 
+export interface Selection {
+  frameIds: string[]
+  element: { frameId: string; selectors: string[] } | null
+  at: number
+}
+
 export interface Conn {
   ws: WebSocket
   canvasId: string
@@ -32,6 +38,8 @@ export interface Conn {
    *  it says): their HTML stays in memory (store.evictIdle). A page it only
    *  read (`page:load` for an export or an undo) is not one of them */
   shown: Set<string>
+  /** what the person has selected in this tab, for their own agents (`selectionOf`) */
+  selection?: Selection
   /** the browser reads pages as it opens them (its join said `pagesOnDemand`).
    *  One from before (an open tab on an older bundle, the native apps) is sent
    *  the whole canvas and every frame's HTML, as it always was */
@@ -62,6 +70,15 @@ const emptyRoom: ReadonlySet<Conn> = new Set()
 
 export function room(canvasId: string): ReadonlySet<Conn> {
   return byCanvas.get(canvasId) ?? emptyRoom
+}
+
+/** What a person has selected on a canvas: in the tab where they picked something last. Theirs
+ *  alone, so an agent reads the selection of the account it is connected as and no one else's. */
+export function selectionOf(canvasId: string, userId: string | undefined): { open: boolean; selection?: Selection } {
+  if (!userId) return { open: false }
+  const mine = [...room(canvasId)].filter((conn) => conn.userId === userId && !conn.silent)
+  const [selection] = mine.flatMap((conn) => conn.selection ?? []).sort((a, b) => b.at - a.at)
+  return { open: mine.length > 0, ...(selection ? { selection } : {}) }
 }
 
 /** The canvases with a room open: what a notice for many canvases goes to. */

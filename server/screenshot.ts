@@ -6,6 +6,7 @@ import type { Frame } from '../shared/types.ts'
 import { placeInHead } from '../shared/htmlSlots.ts'
 import { previewMoment, signalsReady } from '../shared/previewTiming.ts'
 import { composedHtml, isWholeDocument } from './frameCompose.ts'
+import { checksOn, type FrameChecks } from './frameCheck.ts'
 import { guardPublicPageRequests, RENDERED_PAGE_POLICY } from './publicUrl.ts'
 import { isSignedLinkUrl } from './storage.ts'
 import { withHostedIcons } from './iconProxy.ts'
@@ -380,10 +381,27 @@ export function inspectFrame(frame: Frame, options: InspectOptions = {}): Promis
   return renderer.withPage('inspecting the frame', RENDER_TIMEOUT_MS, (page) => inspectOn(page, frame, options))
 }
 
+/** Everything `inspectFrame` finds, plus what only a drawn page can tell: contrast, names and
+ *  the state of its 3D scenes (server/frameCheck.ts). */
+export function checkFrame(frame: Frame): Promise<FrameInspection & { checks: FrameChecks }> {
+  return renderer.withPage('checking the frame', RENDER_TIMEOUT_MS, async (page) => {
+    const inspection = await inspectOn(page, frame, {}, true)
+    return { ...inspection, checks: await checksOn(page) }
+  })
+}
+
+/** A frame loaded as it is for its picture, for `work` to read and then photograph. */
+export function onDrawnFrame<T>(frame: Frame, work: (page: Page, shoot: () => Promise<Buffer>) => Promise<T>) {
+  return renderer.withPage('comparing the frame', RENDER_TIMEOUT_MS, async (page) => {
+    await loadFrameInto(page, frame, { picture: true })
+    return work(page, () => screenshotOn(page, frame, 1, { finishAnimations: true }))
+  })
+}
+
 const MAX_PROBLEMS = 30
 
-async function inspectOn(page: Page, frame: Frame, options: InspectOptions): Promise<FrameInspection> {
-  const loadProblems = await loadFrameInto(page, frame)
+async function inspectOn(page: Page, frame: Frame, options: InspectOptions, picture = false): Promise<FrameInspection> {
+  const loadProblems = await loadFrameInto(page, frame, { picture })
   {
     const inspection = await page.evaluate(
       ({ asked, frameWidth, frameHeight, maxProblems }) => {
@@ -660,6 +678,14 @@ async function inspectOn(page: Page, frame: Frame, options: InspectOptions): Pro
             .filter((r) => r.width > 0 && r.height > 0)
           return { el, shown, lines }
         })
+        type Sized = (typeof sized)[number]
+        const isBackdrop = (picture: Sized, over: Sized) =>
+          ['img', 'svg', 'video'].includes(picture.el.tagName.toLowerCase()) &&
+          picture.shown.width >= frameWidth * 0.9 &&
+          over.shown.left >= picture.shown.left - 1 &&
+          over.shown.top >= picture.shown.top - 1 &&
+          over.shown.right <= picture.shown.right + 1 &&
+          over.shown.bottom <= picture.shown.bottom + 1
         const overlapOf = (a: DOMRect[], b: DOMRect[]) => {
           for (const x of a)
             for (const y of b) {
@@ -675,6 +701,8 @@ async function inspectOn(page: Page, frame: Frame, options: InspectOptions): Pro
             const a = sized[i]!
             const b = sized[j]!
             if (a.el.contains(b.el) || b.el.contains(a.el)) continue
+            /* a picture as wide as the frame with the content on it is a background */
+            if (isBackdrop(a, b) || isBackdrop(b, a)) continue
             const hit = overlapOf(a.lines, b.lines)
             if (!hit) continue
             report({

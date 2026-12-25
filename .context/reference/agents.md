@@ -88,6 +88,19 @@ page: [INDEX.md](INDEX.md).
   Tool calls enter through `execTool.ts`, which uses `toolSchemas.ts` to validate inputs and `toolAccess.ts`
   to check access before dispatching to `toolHandlers.ts`. Screenshot results are built in `images.ts`.
 
+- The design-to-code tools (`server/mcp/tools/codeLoop.ts`): `get_selection` reads what the person's own open tab
+  last announced (the room message `selection`, sent by `src/lib/ws.ts` once it rests, kept on the connection and
+  read through `selectionOf`; guests send none). `wait_for_feedback` holds one call for at most 50 seconds and claims
+  a request only when it returns it. `get_changes_since` compares saved versions (`server/mcp/htmlChanges.ts`).
+  `export_code` uses `shared/frameCode.ts`, which shares its converters with the editor's code panel. `check_frame`
+  adds `server/frameCheck.ts` (contrast on plain backgrounds, names, 3D scenes) to `inspect_frame`. `compare_with_code`
+  (`server/designCompare.ts`) opens public pages only; a page on localhost is compared through an uploaded
+  screenshot. `apply_edits` is one transaction and one undo step. The resident agent has none of them
+  (`tests/agentToolParity.test.ts` says why). Tests: `codeLoopTools.server.test.ts`, `frameCheck.chrome.test.ts`,
+  `frameCode.test.ts`.
+- `/mcp?tools=design,review` registers only those sets (`server/mcp/toolSets.ts`); no `tools` registers all. The
+  four MCP prompts are in `server/mcp/prompts.ts`.
+
 - In Memory → Decisions, editors can turn off automatic saving for the whole canvas
   (`canvases.decision_capture_enabled`, on by default). This stops new entries from completed feedback,
   resolved agent comments and `save_decision` on both agent surfaces. Existing decisions and rules stay in

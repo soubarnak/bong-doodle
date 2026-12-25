@@ -31,6 +31,9 @@ function argsCanvases(args: unknown): { canvasIds: Set<string>; unplaced: string
 /** Tools that read the frame they name and no other. */
 const READS_ONE_FRAME = new Set([
   'api frame.read',
+  'check_frame',
+  'compare_with_code',
+  'export_code',
   'get_frame',
   'get_frame_screenshot',
   'inspect_frame',
@@ -43,6 +46,7 @@ const READS_ONE_FRAME = new Set([
 const WRITES_ONE_FRAME = new Set([
   'api frame.write',
   'append_frame_html',
+  'apply_edits',
   'edit_frame_html',
   'restore_frame_version',
   'set_frame_approval',

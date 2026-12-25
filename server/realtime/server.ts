@@ -125,6 +125,9 @@ export function attachRealtime(server: http.Server): WebSocketServer {
           presence.activeFrameId = msg.frameId
           broadcast(canvasId, { type: 'editing', clientId: presence.clientId, frameId: msg.frameId }, presence.clientId)
           break
+        case 'selection':
+          conn.selection = { frameIds: msg.frameIds, element: msg.element, at: Date.now() }
+          break
         case 'frame:drag':
           broadcast(
             canvasId,

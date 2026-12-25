@@ -54,10 +54,23 @@ const BY_CONTEXT = [
   'delete_webhook',
 ]
 
+/** The design-to-code loop between a canvas and an agent working in a repository on the person's
+ *  own machine; a resident has neither a repository nor a person at its keyboard. */
+const CODE_LOOP = [
+  'get_selection',
+  'wait_for_feedback', // its feedback arrives in the kickoff
+  'get_changes_since',
+  'export_code',
+  'compare_with_code',
+]
+
 /** Real gaps: MCP agents can do these and resident agents cannot yet. */
 const MISSING = [
   'delete_frame',
   'set_page_background',
+  /* a resident makes its edits one by one, and is shown layout and load problems by inspect_frame */
+  'apply_edits',
+  'check_frame',
   'export_frame',
   'upload_asset',
   ...optionalMcpTools,
@@ -147,7 +160,12 @@ async function paramDrift() {
 it('gives resident agents every MCP tool, or records why not', async () => {
   const resident = new Set(RESIDENT_TOOL_NAMES)
   const unaccounted = (await mcpToolNames()).filter(
-    (name) => !resident.has(name) && !EQUIVALENT[name] && !BY_CONTEXT.includes(name) && !MISSING.includes(name),
+    (name) =>
+      !resident.has(name) &&
+      !EQUIVALENT[name] &&
+      !BY_CONTEXT.includes(name) &&
+      !CODE_LOOP.includes(name) &&
+      !MISSING.includes(name),
   )
   expect(unaccounted).toEqual([])
 })
@@ -155,7 +173,7 @@ it('gives resident agents every MCP tool, or records why not', async () => {
 it('keeps the exception lists honest', async () => {
   const mcp = new Set(await mcpToolNames())
   const resident = new Set(RESIDENT_TOOL_NAMES)
-  for (const name of [...Object.keys(EQUIVALENT), ...BY_CONTEXT, ...MISSING]) {
+  for (const name of [...Object.keys(EQUIVALENT), ...BY_CONTEXT, ...CODE_LOOP, ...MISSING]) {
     expect(mcp.has(name), `${name} is no longer an MCP tool`).toBe(true)
     expect(resident.has(name), `${name} is now a resident tool; drop it from the exceptions`).toBe(false)
   }

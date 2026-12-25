@@ -17,6 +17,9 @@ import { isPeerViewport } from './viewport.ts'
  *  Bound so no visitor can hand every peer a megabyte key; real ids are 12 to 40 characters. */
 const id = z.string().min(1).max(200)
 
+/** the most frames or elements a selection names; past it the browser sends the first ones (src/lib/ws.ts) */
+const MAX_SELECTED = 100
+
 /* A join is checked lightly: one dropped leaves the visitor waiting for an `init` that never
    comes. Only `clientId` is bound, as it becomes the visitor's presence key; the canvas, page
    and frame are looked up (an unknown canvas is closed 4404, an unknown page or frame opens the
@@ -53,6 +56,11 @@ export const clientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('cursor'), x: finite, y: finite }),
   z.object({ type: z.literal('viewport'), viewport: peerViewportSchema }),
   z.object({ type: z.literal('editing'), frameId: id.nullable() }),
+  z.object({
+    type: z.literal('selection'),
+    frameIds: z.array(id).max(MAX_SELECTED),
+    element: z.object({ frameId: id, selectors: z.array(z.string().max(1000)).max(MAX_SELECTED) }).nullable(),
+  }),
   z.object({
     type: z.literal('frame:drag'),
     frameId: id,

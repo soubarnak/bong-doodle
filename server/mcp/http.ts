@@ -11,6 +11,7 @@ import { MCP_SCOPES, mcpGrant } from '../mcpOAuth.ts'
 import { getUserName, isBanned } from '../auth.ts'
 import { agentConnectionEvent } from '../extensions.ts'
 import { captureDaily, captureThrottled } from '../analytics.ts'
+import { askedToolSets } from './toolSets.ts'
 import { rememberClient, rememberedClient } from './clients.ts'
 
 /** Stateless streamable-HTTP MCP endpoint. */
@@ -49,6 +50,7 @@ export async function serveMcpRequest(
     clientName?: string,
     claimsCards?: boolean,
     connection?: string,
+    toolSets?: readonly string[],
   ) => McpServer,
 ) {
   if (req.method !== 'POST') {
@@ -154,6 +156,11 @@ export async function serveMcpRequest(
       }
     }
   }
+  const toolSets = askedToolSets(req.query.tools)
+  if ('error' in toolSets) {
+    res.status(400).json({ jsonrpc: '2.0', error: { code: -32602, message: toolSets.error }, id: null })
+    return
+  }
   const owner = session?.userId ? await getUserName(session.userId) : undefined
   const oauthClientId = session?.clientId
   const client = bearer && session ? await rememberedClient(bearer).catch(() => undefined) : undefined
@@ -164,6 +171,7 @@ export async function serveMcpRequest(
     clientName,
     client?.claimsCards,
     oauthClientId ?? session?.keyId,
+    toolSets.sets,
   )
   /* Stateless, and plain JSON rather than an SSE stream per response: no
      tool here sends notifications mid-call, so a stream carries nothing a

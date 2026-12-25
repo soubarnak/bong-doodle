@@ -956,9 +956,13 @@ tools; `tests/agentToolParity.test.ts` lists the MCP tools it does not have yet.
 
 ### MCP tools
 
-42 tools: 40 built in ([`server/mcp.ts`](server/mcp.ts)) plus the two Linear tools its extension
-registers ([`server/linear/extension.ts`](server/linear/extension.ts)). Every tool carries
-read-only / destructive / idempotent annotations; the server registers no MCP prompts.
+The tools below are built in ([`server/mcp.ts`](server/mcp.ts)); extensions such as Linear
+([`server/linear/extension.ts`](server/linear/extension.ts)) add theirs. Every tool carries
+read-only / destructive / idempotent annotations. The server also offers four ready-made prompts:
+`design_from_repo`, `build_frame`, `fix_comments` and `review_screen`.
+
+An agent that does better with fewer tools can connect to part of them: `/mcp?tools=design,review`. The
+sets are `design`, `components`, `review`, `code` and `3d`; without `tools` it gets all of them.
 
 | Tool                     | What it does                                                                                                        |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
@@ -987,6 +991,14 @@ read-only / destructive / idempotent annotations; the server registers no MCP pr
 | **Prototypes**           |                                                                                                                     |
 | `get_prototype`          | Each page's flow start and every interaction (trigger, action, target), flagging links to missing frames            |
 | `set_prototype_start`    | Choose the frame a page's clickable prototype starts on                                                             |
+| **From design to code**  |                                                                                                                     |
+| `get_selection`          | What the person has selected on the canvas right now, with its HTML, component and tokens                           |
+| `wait_for_feedback`      | Wait up to 50 seconds for a comment or feedback request, then return it                                             |
+| `get_changes_since`      | Which frames changed since a version or time, and what changed in each                                              |
+| `export_code`            | A frame or element as React, Tailwind, Vue or plain HTML, using the canvas components and tokens                    |
+| `compare_with_code`      | Compare a running page, or a screenshot of it, with its frame: missing text, sizes, fonts, colors                   |
+| `check_frame`            | Script errors, missing files, contrast, unnamed controls, overflow and 3D scenes in one call                        |
+| `apply_edits`            | Several exact edits across frames, all or none, undone in one step                                                  |
 | **Collaboration**        |                                                                                                                     |
 | `get_feedback`           | Fetch & claim open human feedback requests — for agents whose job is to poll the canvas periodically                |
 | `get_comments`           | Read element and canvas comments with their replies, optionally filtered by frame or resolution state, no claiming  |

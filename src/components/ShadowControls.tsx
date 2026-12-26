@@ -67,7 +67,10 @@ export function ShadowControls({
           const hex = rgbToHex(layer.color, true)
           const suffix = layers.length > 1 ? ` ${index + 1}` : ''
           return (
-            <div key={index} className="mt-1.5 space-y-1.5 border-t border-line-soft pt-1.5 first:mt-0 first:border-t-0 first:pt-0">
+            <div
+              key={index}
+              className="mt-1.5 space-y-1.5 border-t border-line-soft pt-1.5 first:mt-0 first:border-t-0 first:pt-0"
+            >
               <div className="grid grid-cols-2 gap-1.5">
                 <NumberField
                   label={`X offset${suffix}`}

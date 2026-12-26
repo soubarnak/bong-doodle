@@ -11,12 +11,7 @@ type PaddingSide = 'top' | 'right' | 'bottom' | 'left'
 type SpacingProperty = 'row-gap' | 'column-gap' | `padding-${PaddingSide}`
 
 interface SpacingDragModule {
-  computeSpacingValue: (input: {
-    initial: number
-    delta: number
-    shiftKey?: boolean
-    cancelled?: boolean
-  }) => number
+  computeSpacingValue: (input: { initial: number; delta: number; shiftKey?: boolean; cancelled?: boolean }) => number
   resolvePaddingSides: (side: PaddingSide, altKey: boolean) => readonly PaddingSide[]
   computeSpacingPatch: (input: {
     target: SpacingProperty

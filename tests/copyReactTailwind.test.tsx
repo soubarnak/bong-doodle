@@ -162,7 +162,9 @@ describe('Copy as React and Copy as Tailwind', () => {
       reactItem!.click()
     })
 
-    const expectedReact = htmlToReact('<div id="layer" class="card" style="display: flex; padding: 16px;"><span>Hello</span></div>')
+    const expectedReact = htmlToReact(
+      '<div id="layer" class="card" style="display: flex; padding: 16px;"><span>Hello</span></div>',
+    )
     expect(writeText).toHaveBeenCalledWith(expectedReact)
 
     writeText.mockClear()

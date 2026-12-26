@@ -19,7 +19,11 @@ interface ParsedValue<U extends string> {
 
 interface TypographyCssModule {
   parseLineHeight: (raw: string | null | undefined, fontSize?: number | null) => ParsedValue<'px' | 'ratio' | 'normal'>
-  formatLineHeight: (value: number | null | undefined, unit?: 'px' | 'ratio' | 'normal', fontSize?: number | null) => string
+  formatLineHeight: (
+    value: number | null | undefined,
+    unit?: 'px' | 'ratio' | 'normal',
+    fontSize?: number | null,
+  ) => string
   parseLetterSpacing: (raw: string | null | undefined) => ParsedValue<'px' | 'em' | 'normal'>
   formatLetterSpacing: (value: number | null | undefined, unit?: 'px' | 'em' | 'normal') => string
 }

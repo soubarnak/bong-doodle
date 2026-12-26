@@ -172,9 +172,7 @@ describe('effectsCss', () => {
     expect(setBlurPx('none', 4)).toBe('blur(4px)')
     expect(setBlurPx('', 8)).toBe('blur(8px)')
     expect(setBlurPx('brightness(1.1)', 4)).toBe('brightness(1.1) blur(4px)')
-    expect(setBlurPx('brightness(1.1) blur(4px) contrast(0.9)', 10)).toBe(
-      'brightness(1.1) blur(10px) contrast(0.9)',
-    )
+    expect(setBlurPx('brightness(1.1) blur(4px) contrast(0.9)', 10)).toBe('brightness(1.1) blur(10px) contrast(0.9)')
 
     // Clearing blur preserves other functions, and returns 'none' when nothing remains
     expect(setBlurPx('brightness(1.1) blur(4px)', 0)).toBe('brightness(1.1)')

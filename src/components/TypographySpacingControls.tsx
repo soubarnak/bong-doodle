@@ -2,12 +2,7 @@ import type { ReactNode } from 'react'
 import { commonValue } from '../lib/cssValues'
 import type { ElementInfo, StylePatch } from '../lib/frameBridge'
 import { useT } from '../lib/i18n'
-import {
-  formatLetterSpacing,
-  formatLineHeight,
-  parseLetterSpacing,
-  parseLineHeight,
-} from '../lib/typographyCss'
+import { formatLetterSpacing, formatLineHeight, parseLetterSpacing, parseLineHeight } from '../lib/typographyCss'
 import { NumberField, PropertyRow, type FieldToken } from './ui/property-field'
 
 export interface TypographySpacingControlsProps {

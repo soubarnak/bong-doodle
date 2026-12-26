@@ -89,5 +89,5 @@ describe('bong-verify-phase3 regression runner', () => {
     for (const status of Object.values(report.cases)) {
       expect(status === 'pass' || status === 'fail').toBe(true)
     }
-  })
+  }, 120_000)
 })

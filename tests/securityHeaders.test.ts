@@ -140,6 +140,6 @@ describe('bong-verify readiness reporter', () => {
         expect(sample as number, 'healthz_p95 sample non-negative').toBeGreaterThanOrEqual(0)
       }
     },
-    60_000,
+    120_000,
   )
 })

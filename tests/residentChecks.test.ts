@@ -100,6 +100,12 @@ beforeEach(async () => {
   )
   mocks.pickModel.mockReset()
   vi.spyOn(screenshot, 'renderFrame').mockResolvedValue(Buffer.from('image'))
+  vi.spyOn(screenshot, 'renderGrown').mockImplementation(async (frame, _maxSide, choose) => ({
+    image: Buffer.from('image'),
+    frame,
+    laidOut: { width: frame.width, height: frame.height },
+    choice: choose(frame),
+  }))
   canvasId = store.createCanvas('checks', OWNER).id
   const created = await exec(runState(), 'create_component', {
     name: 'Button',
